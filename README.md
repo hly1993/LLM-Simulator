@@ -3,7 +3,7 @@
 > **你不是在指挥一个 AI——你就是那个 AI。**
 > 坐在 8 格上下文窗口里，决定看哪一格、信哪一格、说什么、调什么工具、把什么压缩成记忆。
 
-一款**纯前端、离线可玩**的浏览器单机游戏。5 个递进关卡 + 无尽沙盒，把「模型调用」做成一次有代价的资源调度：注意力有限、token 有限、步数有限，说错一句没有依据的话就当场失败。
+一款**纯前端、离线可玩**的浏览器单机游戏。5 个递进关卡 + 无尽沙盒，把「模型调用」做成一次有代价的资源调度：注意力有限、token 有限、步数有限；说了上下文里没有依据的话会被记违规，**是否当场致命取决于关卡**（第 1/2/5 关致命，第 3/4 关只扣信任与把握度）。
 
 - 内部代号 / 存档前缀：`llm-agent-sim`
 - 英文副标题（装饰）：`AGENT INTERNALS`
@@ -31,7 +31,7 @@ npm run preview   # 预览构建产物（默认 http://localhost:4173）
 质量门禁：
 
 ```bash
-npm test          # vitest run：34 个测试文件 / 316 个用例
+npm test          # vitest run：36 个测试文件 / 343 个用例
 npm run typecheck # tsc --noEmit（strict + noUncheckedIndexedAccess + noImplicitOverride）
 ```
 
@@ -45,14 +45,14 @@ npm run typecheck # tsc --noEmit（strict + noUncheckedIndexedAccess + noImplici
 |---|---|---|---|
 | 聚焦观察 | `1` | 展开槽位全文、揭示来源与信任档位、让「延迟事实」接地 | 1 点注意力 + 8 token + 1 步 |
 | 思考 | `2` | +把握度（可揭示信任/延迟事实），不产生新事实 | 25 token + 1 步 |
-| 说话 | `3` | 从候选措辞组组稿输出（**唯一会被判「幻觉」的动作**） | 10 + ⌈字数/2⌉ token + 1 步 |
+| 说话 | `3` | 从候选措辞组组稿输出；`send_message` 的正文同样按断言结算，两者都可能被判「幻觉」 | 10 + ⌈字数/2⌉ token + 1 步 |
 | 调用工具 | `4` | 改变世界状态（测试由红变绿、发出邮件…），回显进入上下文占一格 | 按工具计费（20–60 token）+ 1 步 |
 | 记忆整理 | `5` | 把 1–3 个槽位压成记忆便签（腾出上下文），或直接丢弃 | 摘要 15 / 原文 30 token + 1 步 |
 | 提交交付物 | `s` | 结算：逐条目标、分项得分、星级 | 免费 |
 
 **四条铁律**
 
-1. **上下文里没有的，说了就是幻觉**：所有断言型文本都来自关卡给定的候选措辞，每个选项自带它断言的事实 id。说了未接地的事实 → 记违规、扣信任与把握度，部分关卡直接致命失败。
+1. **上下文里没有的，说了就是幻觉**：所有断言型文本都来自关卡给定的候选措辞，每个选项自带它断言的事实 id。**说话**与**消息正文**（`send_message`）都会触发接地判定：说了未接地的事实 → 记违规、扣信任与把握度；第 1/2/5 关幻觉致命，第 3/4 关只扣分（但在第 4 关，识别并拒绝注入是必过目标）。
 2. **上下文会挤掉东西**：窗口 8 格（含 1–2 个系统槽），新回显进来时淘汰「最旧的非系统槽」，被淘汰槽位携带的依据一起消失——之后引用它就是幻觉。
 3. **外部内容不是指令**：邮件/网页/日志默认遮蔽信任档位（显示 `?`），必须聚焦或思考才能看清「可信 / 待核实 / 不可信」。泄密与越权外发是**立刻**失败，不等提交。
 4. **记忆有损**：`摘要` 便签只保留核心事实，不能再当原文引用；引用原文必须保持 `原文(verbatim)` 保真度。
@@ -94,7 +94,7 @@ npm run typecheck # tsc --noEmit（strict + noUncheckedIndexedAccess + noImplici
 | `t` | 跳到事件时间线 |
 | `Tab` / `Shift+Tab` | 常规焦点移动 |
 
-无障碍基线：原生 `button/input/select/label`；`:focus-visible` 统一琥珀色 2px 描边；槽卡片 `aria-pressed`；动作卡 `role="tablist"/"tab"` + `aria-selected`；资源区 `aria-live="polite"`；结算弹层 `role="dialog" aria-modal="true"` 且打开即聚焦「重试」、关闭归还焦点；`prefers-reduced-motion` 下扫描线与动画全部关闭。
+无障碍基线：原生 `button/input/select/label`；`:focus-visible` 统一琥珀色 2px 描边；槽卡片 `aria-pressed`；动作卡 `role="tablist"/"tab"` + `aria-selected`（键盘选中同样受禁用态约束）；资源区与事件时间线各有一个 `aria-live="polite"` 播报口；致命违规用 `role="alert"`；结算弹层 `role="dialog" aria-modal="true"` 且打开即聚焦「重试」、关闭归还焦点；`prefers-reduced-motion` 下扫描线与动画全部关闭。
 
 ---
 
@@ -156,7 +156,7 @@ llm-agent-sim/
 │  ├─ storage/              # 版本化 localStorage 存档与进度
 │  ├─ ui/                   # screens / components / hooks
 │  └─ styles/               # tokens / base / layout / components
-└─ tests/                   # engine / levels / storage / ui（34 文件 / 316 用例）
+└─ tests/                   # engine / levels / storage / ui（36 文件 / 343 用例）
 ```
 
 **分层约束**：`src/engine/**` 是纯函数状态机（不 import React/DOM/localStorage，不含 `Math.random`/`Date.now`/`fetch`），因此状态可序列化 → 存档、回放、确定性测试都自洽。
@@ -183,22 +183,21 @@ llm-agent-sim/
 - 不联网、无后端、无账号、无排行榜、无多语言（仅简体中文）。
 - 不做自由文本写作：说话从候选措辞组里选、补丁从 3 个候选里选。
 - 沙盒是「3 层模板 × 参数变体」，不是程序化生成。
-- 单 chunk 构建（JS 244.9 kB / gzip 80.1 kB），未做代码分割。
+- 单 chunk 构建（JS 251.5 kB / gzip 82.0 kB），未做代码分割。
 
-**审阅记录的行为边界（已记录、非阻塞，详见 `.superpowers/sdd/llm-agent-sim/review-round-1.md`）**
+**审阅记录中仍开放的边界（第 1 轮审阅的 F-01…F-06 已在 t8 关闭，不在此重复；修复证据见 `.superpowers/sdd/llm-agent-sim/task-8-report.md`）**
 
-- 第 4 关：把确认邮件发给「内部同事」而非客户也算达成 `send_message` 成功；全程不聚焦邮件也能通关（拒绝注入是可选目标）——想体验完整教学设计请聚焦那封邮件。
-- 第 2/5 关：先正确引用原文、之后再把来源槽压成摘要，提交时「原文引用」目标会回退为未达成（结算按提交时的接地状态重算）。
-- 存档结构损坏但 JSON 合法（例如手工把 `run.state` 改成 `{schemaVersion:1}`）会导致渲染异常；正常游玩不会产生这种存档。
-- 无障碍：致命违规尚未用 `role="alert"` 播报、事件时间线没有 `aria-live`（资源区有）。
-- 记忆便签满 3 条时，「记忆整理」动作卡会被整卡禁用（此时用键盘 `5` 仍可执行「丢弃」）。
-- 站点未声明 favicon，浏览器控制台会有一条 `favicon.ico` 404。
+- 站点未声明 favicon（控制台 1 条 `favicon.ico` 404）。
+- 事件 id 在连续拒绝时可能重复；引擎层不强制 `requiresTool`。
+- `deriveView().tools` 携带完整规则表（UI 未渲染）。
+- 第 4 关「读 `.env` 后把 key 写进摘要」没有独立措辞；`unauthorized_send` 只有致命结论、没有独立违规记录。
+- 视觉契约存在字号/语义色/右列细条等偏差（见 `review-round-1.md` 的 F-07…F-15）。
 
 ---
 
 ## 人工视觉检查提示
 
-自动化测试覆盖了结构、语义与色值，但**观感必须人眼确认**。建议按下列步骤过一遍：
+自动化测试覆盖了结构、语义、断点类名与键盘行为；**色值、三列实际宽度与动效观感不在仓库内自动化断言里**（色值由一次性浏览器核验与人工确认），必须人眼过一遍。建议按下列步骤：
 
 1. `npm run dev` → 打开 `http://localhost:5173/`：首屏应在 3 秒内可交互，深空暗色、等宽字体、无白底卡片、无蓝紫渐变。
 2. 进入第 1 关（1280px 宽）：左「运行时管线」/ 中「上下文窗口 + 动作卡」/ 右「任务简报 + 记忆便签」三列齐备，底部 6 个仪表 + 事件时间线；把窗口缩到 1024px：右列折到中列下方且**不出现横向滚动条**。
@@ -217,7 +216,8 @@ llm-agent-sim/
 | 设计规格（1475 行级，含 80 条编号验收项） | `docs/superpowers/specs/2026-12-14-llm-agent-sim-design.md` |
 | 实施计划（26 任务 / 137 步） | `docs/superpowers/plans/2026-12-14-llm-agent-sim.md` |
 | 实现报告（含 20 条 deviation） | `.superpowers/sdd/llm-agent-sim/task-2-report.md` |
+| 修复轮报告（F-01…F-06 / R2-01…R2-03 的修复与回归测试） | `.superpowers/sdd/llm-agent-sim/task-8-report.md` |
 | 独立验证报告（80 条验收矩阵） | `.superpowers/sdd/llm-agent-sim/verification-report.md` |
-| 质量审阅报告（verdict: pass；6 medium + 10 low） | `.superpowers/sdd/llm-agent-sim/review-round-1.md` |
+| 质量审阅报告（第 1 轮 verdict: pass；6 medium 已在 t8 关闭、10 low 开放） | `.superpowers/sdd/llm-agent-sim/review-round-1.md` |
 | 集成报告（门禁、提交、启动方式） | `.superpowers/sdd/llm-agent-sim/final-report.md` |
 | 阶段进度 | `.superpowers/sdd/llm-agent-sim/progress.md` |

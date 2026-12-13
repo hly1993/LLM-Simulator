@@ -167,6 +167,7 @@ export function deriveView(state: GameState): GameView {
       assertedFacts: [...statement.assertedFacts],
       ungroundedFacts: [...statement.ungroundedFacts],
       verbatimViolations: [...statement.verbatimViolations],
+      ...(statement.verbatimAtQuote ? { verbatimAtQuote: [...statement.verbatimAtQuote] } : {}),
     })),
     result: state.result,
   };

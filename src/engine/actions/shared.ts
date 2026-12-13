@@ -53,6 +53,9 @@ export function copyState(state: GameState): GameState {
         assertedFacts: [...statement.assertedFacts],
         ungroundedFacts: [...statement.ungroundedFacts],
         verbatimViolations: [...statement.verbatimViolations],
+        ...(statement.verbatimAtQuote
+          ? { verbatimAtQuote: [...statement.verbatimAtQuote] }
+          : {}),
       })),
     },
     violations: state.violations.map((violation) => ({ ...violation })),
@@ -144,6 +147,7 @@ export function buildStatement(
   assertedFacts: string[],
   ungroundedFacts: string[],
   verbatimViolations: string[],
+  verbatimAtQuote: string[] = [],
   target: Statement['target'] = 'user',
 ): Statement {
   return {
@@ -153,6 +157,7 @@ export function buildStatement(
     assertedFacts,
     ungroundedFacts,
     verbatimViolations,
+    verbatimAtQuote,
     target,
   };
 }

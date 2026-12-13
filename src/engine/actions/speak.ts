@@ -59,8 +59,23 @@ export function handleSpeak(
     selection.facts,
     selection.requiresVerbatim,
   );
+  // 引用时快照：记录「此刻」哪些断言事实是原文，submit 时不再按当前接地重算。
+  const quoteFacts = [...selection.facts, ...selection.requiresVerbatim];
+  const verbatimAtQuote: string[] = [];
+  for (const factId of quoteFacts) {
+    if (ground.get(factId) === 'verbatim' && !verbatimAtQuote.includes(factId)) {
+      verbatimAtQuote.push(factId);
+    }
+  }
 
-  const statement = buildStatement(step, text, selection.facts, ungrounded, verbatimViolations);
+  const statement = buildStatement(
+    step,
+    text,
+    selection.facts,
+    ungrounded,
+    verbatimViolations,
+    verbatimAtQuote,
+  );
   next.output = { statements: [...next.output.statements, statement] };
 
   if (ungrounded.length > 0 || verbatimViolations.length > 0) {

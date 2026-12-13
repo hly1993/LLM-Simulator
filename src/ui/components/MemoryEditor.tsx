@@ -5,6 +5,8 @@ export interface MemoryEditorProps {
   slots: SlotView[];
   selection: string[];
   fidelity: Fidelity;
+  /** 记忆便签已满：只禁用「压缩」，直接丢弃仍然可用。 */
+  memoryFull?: boolean;
   onToggle: (slotId: string) => void;
   onFidelity: (fidelity: Fidelity) => void;
   onCompress: () => void;
@@ -19,6 +21,7 @@ export function MemoryEditor({
   slots,
   selection,
   fidelity,
+  memoryFull = false,
   onToggle,
   onFidelity,
   onCompress,
@@ -28,6 +31,11 @@ export function MemoryEditor({
   return (
     <div className="editor">
       <p className="editor__hint">选择 1–3 个槽位整理成记忆便签；系统槽固定，不可整理。</p>
+      {memoryFull ? (
+        <p className="editor__hint" role="status" data-testid="memory-full-hint">
+          记忆便签已满（memory_full）：压缩不可用，但仍可直接丢弃槽位。
+        </p>
+      ) : null}
       <ul className="editor__list">
         {selectable.map((slot) => (
           <li key={slot.id}>
@@ -55,7 +63,7 @@ export function MemoryEditor({
         <button
           type="button"
           className="btn btn--primary"
-          disabled={selection.length === 0}
+          disabled={selection.length === 0 || memoryFull}
           onClick={onCompress}
         >
           压缩为便签

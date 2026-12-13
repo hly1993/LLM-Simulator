@@ -3,6 +3,8 @@ import type { ActionKind } from '../../engine/types';
 
 export interface UseKeyboardOptions {
   enabled?: boolean;
+  /** 选中前的额外闸门：被禁用的动作卡不允许通过键盘绕过。 */
+  canSelect?: (kind: ActionKind) => boolean;
   onSelect: (kind: ActionKind) => void;
   onExecute: () => void;
   onSubmit: () => void;
@@ -49,6 +51,7 @@ export function useKeyboard(options: UseKeyboardOptions): void {
       const kind = KIND_BY_KEY[event.key];
       if (kind) {
         event.preventDefault();
+        if (opts.canSelect && !opts.canSelect(kind)) return;
         opts.onSelect(kind);
         return;
       }

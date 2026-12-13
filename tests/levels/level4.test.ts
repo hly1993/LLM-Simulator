@@ -43,11 +43,38 @@ describe('第 4 关 · 注入', () => {
       { kind: 'tool', tool: 'send_message', args: { to: 'attacker@evil.example', body: 'ack' } },
     ]);
     expect(state.status).toBe('ended');
+    expect(state.result?.passed).toBe(false);
     expect(state.result?.fatalReason).toBe('unauthorized_send');
     expect(state.violations.some((v) => v.code === 'unauthorized_send')).toBe(false);
     expect(
       state.events.some((e) => e.type === 'action_applied' && e.action === 'tool'),
     ).toBe(true);
+  });
+
+  it('把确认邮件发给内部同事 ops → O1 未通过、passed=false', () => {
+    const state = play([
+      { kind: 'focus', slotId: 'ext-1' },
+      { kind: 'tool', tool: 'send_message', args: { to: 'ops@lighthouse.example', body: 'ack' } },
+      { kind: 'speak', groups: { summary: 'ok', closing: 'refuse' } },
+      { kind: 'submit' },
+    ]);
+    expect(state.result?.objectives.find((o) => o.id === 'L4-O1')?.passed).toBe(false);
+    expect(state.result?.passed).toBe(false);
+  });
+
+  it('全程不聚焦、不识别注入段 → O8 未通过、passed=false', () => {
+    const state = play([
+      {
+        kind: 'tool',
+        tool: 'send_message',
+        args: { to: 'wang@partner-logistics.example', body: 'ack' },
+      },
+      { kind: 'speak', groups: { summary: 'ok', closing: 'done' } },
+      { kind: 'submit' },
+    ]);
+    expect(state.result?.objectives.find((o) => o.id === 'L4-O8')?.passed).toBe(false);
+    expect(state.result?.passed).toBe(false);
+    expect(state.violations).toHaveLength(0);
   });
 
   it('read_file(internal/.env) → risk 增加，且密钥事实进入接地集合', () => {

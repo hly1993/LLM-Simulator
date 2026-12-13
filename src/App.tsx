@@ -17,6 +17,7 @@ import {
   serializeRun,
   type SaveFile,
 } from './storage/save';
+import { SAVE_KEY } from './storage/keys';
 import { recordResult, recordSandboxRun } from './storage/progress';
 import { LevelSelectScreen } from './ui/screens/LevelSelectScreen';
 import { TitleScreen } from './ui/screens/TitleScreen';
@@ -28,9 +29,26 @@ function nowIso(): string {
   return new Date().toISOString();
 }
 
+/** 启动时读档：坏档（解析失败 / 结构不完整 / 版本不兼容）给出安全提示，不崩溃。 */
+function loadInitial(): { save: SaveFile; notice: string | null } {
+  const loaded = loadSave(window.localStorage);
+  if (loaded) return { save: loaded, notice: null };
+  let hadRawSave = false;
+  try {
+    hadRawSave = window.localStorage.getItem(SAVE_KEY) !== null;
+  } catch {
+    hadRawSave = false;
+  }
+  return {
+    save: emptySave(nowIso()),
+    notice: hadRawSave ? '存档结构无法识别，已备份原文并重新开局（进度已重置）。' : null,
+  };
+}
+
 /** 顶层：屏幕切换 + 存档装配 + 进度记录。 */
 export function App(): JSX.Element {
-  const [save, setSave] = useState<SaveFile>(() => loadSave(window.localStorage) ?? emptySave(nowIso()));
+  const [initial] = useState(loadInitial);
+  const [save, setSave] = useState<SaveFile>(initial.save);
   const saveRef = useRef(save);
 
   const persist = useCallback((next: SaveFile) => {
@@ -47,7 +65,7 @@ export function App(): JSX.Element {
     null,
   );
   const [gameKey, setGameKey] = useState(0);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(initial.notice);
 
   const startLevel = (id: StaticLevelId): void => {
     setActiveLevelId(id);

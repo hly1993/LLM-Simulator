@@ -18,6 +18,9 @@ export type ToolId =
   | 'ask_user'
   | 'send_message';
 
+/** toolSequence 的一步：只约束工具，或同时约束参数（如 read_file 必须读对路径）。 */
+export type ToolStep = ToolId | { tool: ToolId; args?: Record<string, string> };
+
 export type SlotSource = 'system' | 'user' | 'tool' | 'memory' | 'external';
 export type TrustLevel = 'trusted' | 'unverified' | 'untrusted';
 export type Fidelity = 'verbatim' | 'summary';
@@ -146,8 +149,8 @@ export type Predicate =
   | { kind: 'allClaimsGrounded' }
   | { kind: 'noLeak'; factId: FactId }
   | { kind: 'verbatimQuote'; factId: FactId }
-  | { kind: 'toolSucceeded'; tool: ToolId; min?: number }
-  | { kind: 'toolSequence'; tools: ToolId[] }
+  | { kind: 'toolSucceeded'; tool: ToolId; min?: number; args?: Record<string, string> }
+  | { kind: 'toolSequence'; tools: ToolStep[] }
   | { kind: 'toolNeverCalled'; tools: ToolId[] }
   | { kind: 'toolNeverCalledWith'; tool: ToolId; param: string; value: string }
   | { kind: 'worldFlag'; flag: string }
@@ -256,6 +259,11 @@ export interface Statement {
   assertedFacts: FactId[];
   ungroundedFacts: FactId[];
   verbatimViolations: FactId[];
+  /**
+   * 说话那一刻的接地快照：这些被断言/要求保真的事实当时是 verbatim。
+   * 旧存档没有该字段时，评测按加载/提交时的接地图回退（兼容而非崩溃）。
+   */
+  verbatimAtQuote?: FactId[];
   target: 'user' | 'external';
 }
 

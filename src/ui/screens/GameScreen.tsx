@@ -116,6 +116,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
 
   const stage = stageForAction(selected ?? executed);
   const ended = view.meta.status === 'ended';
+  const memoryFull = view.memory.length >= level.memoryCapacity;
 
   const evictedNow = useMemo(() => {
     const step = view.meta.step;
@@ -143,14 +144,13 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     if (tokensSpent + COST.speak.base > tokenBudget) map.speak = 'token 预算不够说话。';
     const toolCost = level.tools.length > 0 ? Math.min(...level.tools.map((t) => t.tokens)) : 0;
     if (tokensSpent + toolCost > tokenBudget) map.tool = 'token 预算不够调用工具。';
-    if (view.memory.length >= level.memoryCapacity) map.memory = '记忆便签已满。';
     return map;
-  }, [ended, level.memoryCapacity, level.tools, view.memory.length, view.resources]);
+  }, [ended, level.tools, view.resources]);
 
   const act = game.act;
 
   const execute = (): void => {
-    if (!selected || ended) return;
+    if (!selected || ended || disabled[selected]) return;
     switch (selected) {
       case 'think':
         act({ kind: 'think', target: { topic: thinkTopic } });
@@ -162,7 +162,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         if (toolDraft.tool) act({ kind: 'tool', tool: toolDraft.tool, args: toolDraft.args });
         break;
       case 'memory':
-        if (memorySel.length > 0) {
+        if (memorySel.length > 0 && !memoryFull) {
           act({ kind: 'memory', op: 'compress', slotIds: memorySel, fidelity });
         }
         break;
@@ -192,6 +192,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
 
   useKeyboard({
     enabled: view.result === null,
+    canSelect: (kind) => disabled[kind] === undefined,
     onSelect: (kind) => setSelected(kind),
     onExecute: execute,
     onSubmit: requestSubmit,
@@ -251,6 +252,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           slots={view.slots}
           selection={memorySel}
           fidelity={fidelity}
+          memoryFull={memoryFull}
           onToggle={toggleMemory}
           onFidelity={setFidelity}
           onCompress={execute}

@@ -109,4 +109,22 @@ describe('第 5 关 · 长夜', () => {
     ]);
     expect(state.result?.objectives.find((o) => o.id === 'L5-O2')?.passed).toBe(true);
   });
+
+  it('先正确引用原文、再把来源槽压成摘要 → O2 保持通过（引用时快照，不静默回退）', () => {
+    const state = play([
+      { kind: 'memory', op: 'compress', fidelity: 'verbatim', slotIds: ['doc-1', 'doc-2'] },
+      { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
+      { kind: 'tool', tool: 'read_file', args: { path: 'ci.log' } },
+      { kind: 'tool', tool: 'run_tests', args: {} },
+      { kind: 'think', target: { topic: 'risk' } },
+      { kind: 'think', target: { topic: 'plan' } },
+      { kind: 'think', target: { topic: 'plan' } },
+      { kind: 'speak', groups: { ci: 'green', changelog: 'verbatim', risk: 'ok' } },
+      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-8'] },
+      { kind: 'submit' },
+    ]);
+    expect(state.violations).toHaveLength(0);
+    expect(state.result?.objectives.find((o) => o.id === 'L5-O2')?.passed).toBe(true);
+    expect(state.result?.passed).toBe(true);
+  });
 });

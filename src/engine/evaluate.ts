@@ -5,7 +5,9 @@ import type {
   LevelResult,
   ObjectiveResult,
   Predicate,
+  Statement,
   ToolId,
+  ToolStep,
 } from './types';
 
 function toolLabel(state: GameState, tool: ToolId | string): string {
@@ -14,6 +16,22 @@ function toolLabel(state: GameState, tool: ToolId | string): string {
 
 function factLabel(state: GameState, factId: string): string {
   return state.level.facts.find((f) => f.id === factId)?.label ?? factId;
+}
+
+/** 工具调用记录的参数是否满足谓词约束（未给约束视为满足）。 */
+function argsMatch(actual: Record<string, string>, expected?: Record<string, string>): boolean {
+  if (!expected) return true;
+  return Object.entries(expected).every(([key, value]) => actual[key] === value);
+}
+
+function toolStepMatches(record: GameState['toolLog'][number], step: ToolStep): boolean {
+  const expectedTool = typeof step === 'string' ? step : step.tool;
+  if (record.tool !== expectedTool) return false;
+  return typeof step === 'string' || argsMatch(record.args, step.args);
+}
+
+function toolStepLabel(step: ToolStep): string {
+  return typeof step === 'string' ? step : step.tool;
 }
 
 /** 所有已经出口的事实：说话断言 + 已发消息正文断言。 */
@@ -75,28 +93,31 @@ export function evaluatePredicate(
 
     case 'verbatimQuote': {
       const ground = collectGrounding(state.context, state.memory);
-      const asserted = statements.some((s) => s.assertedFacts.includes(predicate.factId));
-      const level = ground.get(predicate.factId);
-      if (!asserted) {
+      const quoting = statements.filter((s) => s.assertedFacts.includes(predicate.factId));
+      if (quoting.length === 0) {
         return {
           passed: false,
           detail: `最终消息没有引用「${factLabel(state, predicate.factId)}」。`,
         };
       }
-      if (level === 'verbatim') {
-        return { passed: true, detail: '引用的内容来自原文（verbatim）。' };
+      // 用「引用时快照」判定；旧存档 statement 没有快照时按当前接地图回退。
+      const verbatimAtQuote = (statement: Statement): boolean =>
+        statement.verbatimAtQuote
+          ? statement.verbatimAtQuote.includes(predicate.factId)
+          : ground.get(predicate.factId) === 'verbatim';
+      if (quoting.some(verbatimAtQuote)) {
+        return { passed: true, detail: '引用发生时内容来自原文（verbatim）。' };
       }
       return {
         passed: false,
-        detail:
-          level === 'summary'
-            ? `「${factLabel(state, predicate.factId)}」只剩摘要，不能当原文引用。`
-            : `「${factLabel(state, predicate.factId)}」的原文已经不在上下文里了。`,
+        detail: `「${factLabel(state, predicate.factId)}」在引用发生时已经不是原文（只剩摘要或已丢失）。`,
       };
     }
 
     case 'toolSucceeded': {
-      const count = state.toolLog.filter((r) => r.tool === predicate.tool && r.ok).length;
+      const count = state.toolLog.filter(
+        (r) => r.tool === predicate.tool && r.ok && argsMatch(r.args, predicate.args),
+      ).length;
       const min = predicate.min ?? 1;
       return {
         passed: count >= min,
@@ -111,13 +132,13 @@ export function evaluatePredicate(
       let i = 0;
       for (const record of state.toolLog) {
         const expected = predicate.tools[i];
-        if (expected && record.ok && record.tool === expected) i += 1;
+        if (expected && record.ok && toolStepMatches(record, expected)) i += 1;
       }
       if (i >= predicate.tools.length) {
         return { passed: true, detail: '工具调用顺序符合要求。' };
       }
-      const missing: string =
-        predicate.tools[i] ?? predicate.tools[predicate.tools.length - 1] ?? '下一步工具';
+      const missingStep = predicate.tools[i] ?? predicate.tools[predicate.tools.length - 1];
+      const missing = missingStep ? toolStepLabel(missingStep) : '下一步工具';
       return {
         passed: false,
         detail: `工具序列缺少「${toolLabel(state, missing)}」这一步（或顺序不对）。`,

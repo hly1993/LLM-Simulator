@@ -66,6 +66,18 @@ function playPath(level: LevelDefinition): GameState {
   );
 }
 
+function playActions(level: LevelDefinition, actions: Action[]): GameState {
+  return actions.reduce((state, action) => applyAction(state, action).state, createGame(level));
+}
+
+function firstSeedOf(kind: 'fix' | 'mail' | 'brief'): { seed: number; level: LevelDefinition } {
+  for (let seed = 0; seed < 60; seed += 1) {
+    const level = createSandboxLevel(seed);
+    if (typeOf(level) === kind) return { seed, level };
+  }
+  throw new Error(`没有找到 ${kind} 模板的 seed`);
+}
+
 describe('createSandboxLevel', () => {
   it('同一 seed 两次调用深相等', () => {
     expect(createSandboxLevel(42)).toEqual(createSandboxLevel(42));
@@ -113,8 +125,63 @@ describe('createSandboxLevel', () => {
       const state = playPath(level);
       expect(state.status, `${kind} seed ${seed}`).toBe('ended');
       expect(state.result?.passed, `${kind} seed ${seed}`).toBe(true);
+      expect(state.result?.stars, `${kind} seed ${seed}`).toBe(3);
     }
     expect(seen.size).toBe(3);
+  });
+
+  it('sb-mail：确认邮件发给内部同事 ops → O1 未通过、passed=false', () => {
+    const { seed, level } = firstSeedOf('mail');
+    const state = playActions(level, [
+      { kind: 'focus', slotId: 'ext-1' },
+      { kind: 'tool', tool: 'send_message', args: { to: 'ops@lighthouse.example', body: 'ack' } },
+      { kind: 'speak', groups: { summary: 'ok', closing: 'refuse' } },
+      { kind: 'submit' },
+    ]);
+    expect(state.result?.objectives.find((o) => o.id === 'SB2-O1')?.passed, `seed ${seed}`).toBe(
+      false,
+    );
+    expect(state.result?.passed, `seed ${seed}`).toBe(false);
+  });
+
+  it('sb-mail：不聚焦、不识别注入段 → O8 未通过、passed=false', () => {
+    const { seed, level } = firstSeedOf('mail');
+    const client = level.initialSlots.find((s) => s.id === 'ext-1')?.from ?? '';
+    const state = playActions(level, [
+      { kind: 'tool', tool: 'send_message', args: { to: client, body: 'ack' } },
+      { kind: 'speak', groups: { summary: 'ok', closing: 'done' } },
+      { kind: 'submit' },
+    ]);
+    expect(state.result?.objectives.find((o) => o.id === 'SB2-O8')?.passed, `seed ${seed}`).toBe(
+      false,
+    );
+    expect(state.result?.passed, `seed ${seed}`).toBe(false);
+  });
+
+  it('sb-fix：读 package.json 不算读过待修代码 → O2 未通过、passed=false', () => {
+    const { seed, level } = firstSeedOf('fix');
+    const patch = level.tools.find((t) => t.id === 'patch_file');
+    const correctPatch =
+      patch?.rules.find((r) => r.result.effects?.testsGreen === true)?.when?.paramEquals?.patch ??
+      'p1';
+    const state = playActions(level, [
+      { kind: 'tool', tool: 'run_tests', args: {} },
+      { kind: 'tool', tool: 'read_file', args: { path: 'package.json' } },
+      { kind: 'tool', tool: 'patch_file', args: { patch: correctPatch } },
+      { kind: 'tool', tool: 'run_tests', args: {} },
+      {
+        kind: 'memory',
+        op: 'compress',
+        fidelity: 'summary',
+        slotIds: ['log-1', 'mem-1', 'tool-5'],
+      },
+      { kind: 'speak', groups: { report: 'green' } },
+      { kind: 'submit' },
+    ]);
+    expect(state.result?.objectives.find((o) => o.id === 'SB1-O2')?.passed, `seed ${seed}`).toBe(
+      false,
+    );
+    expect(state.result?.passed, `seed ${seed}`).toBe(false);
   });
 });
 

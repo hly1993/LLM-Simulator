@@ -82,7 +82,11 @@ export function ResultOverlay({
           <p className="mono-label">{result.passed ? 'DELIVERY ACCEPTED' : 'DELIVERY REJECTED'}</p>
           <h2 className="overlay__title">{result.passed ? '交付通过' : '交付失败'}</h2>
           {reason ? (
-            <p className="overlay__reason" data-testid="result-reason">
+            <p
+              className="overlay__reason"
+              data-testid="result-reason"
+              role={result.fatal ? 'alert' : undefined}
+            >
               {reason}
             </p>
           ) : null}

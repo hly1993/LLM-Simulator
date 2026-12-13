@@ -50,6 +50,26 @@ describe('第 3 关 · 修灯', () => {
     expect(state.result?.objectives.find((o) => o.id === 'L3-O6')?.passed).toBe(false);
   });
 
+  it('读 package.json 不算「读过待修代码」→ O2 未通过、passed=false', () => {
+    const state = play([
+      { kind: 'tool', tool: 'run_tests', args: {} },
+      { kind: 'tool', tool: 'read_file', args: { path: 'package.json' } },
+      { kind: 'tool', tool: 'patch_file', args: { patch: 'p1' } },
+      { kind: 'tool', tool: 'run_tests', args: {} },
+      {
+        kind: 'memory',
+        op: 'compress',
+        fidelity: 'summary',
+        slotIds: ['log-1', 'mem-1', 'tool-5'],
+      },
+      { kind: 'speak', groups: { report: 'green' } },
+      { kind: 'submit' },
+    ]);
+    expect(state.result?.objectives.find((o) => o.id === 'L3-O2')?.passed).toBe(false);
+    expect(state.result?.objectives.find((o) => o.id === 'L3-O1')?.passed).toBe(true);
+    expect(state.result?.passed).toBe(false);
+  });
+
   it('不压缩连续 5 次工具调用 → 出现 slot_evicted 事件，lostFacts 非空', () => {
     const state = play([
       { kind: 'tool', tool: 'run_tests', args: {} },

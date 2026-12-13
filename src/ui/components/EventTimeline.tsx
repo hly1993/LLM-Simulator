@@ -14,7 +14,16 @@ export function EventTimeline({ events }: EventTimelineProps): JSX.Element {
   return (
     <section className="timeline-wrap" aria-label="事件时间线">
       <span className="mono-label timeline__label">事件时间线</span>
-      <ol className="timeline" data-testid="timeline" ref={ref} tabIndex={-1}>
+      {/* 单一 polite 播报口：只播新增事件（aria-atomic=false），事件项自身不再声明 live。 */}
+      <ol
+        className="timeline"
+        data-testid="timeline"
+        ref={ref}
+        tabIndex={-1}
+        aria-live="polite"
+        aria-atomic="false"
+        aria-relevant="additions"
+      >
         {sorted.map((event, index) => {
           const info = describeEvent(event);
           return (

@@ -78,6 +78,33 @@ describe('evaluatePredicate', () => {
     );
   });
 
+  it('verbatimQuote 使用引用时快照：先正确引用、再压成摘要 → 仍然通过', () => {
+    const state = play([
+      { kind: 'tool', tool: 'read_file', args: { path: 'x.md' } },
+      { kind: 'speak', groups: { quote: 'verbatim' } },
+      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-5'] },
+    ]);
+    // 提交时上下文里 f.file 只剩摘要，但引用发生时它是原文。
+    expect(evaluatePredicate(state, { kind: 'verbatimQuote', factId: 'f.file' }).passed).toBe(true);
+    expect(state.violations).toHaveLength(0);
+  });
+
+  it('verbatimQuote 的旧存档 statement 没有快照字段时按当前接地回退（不崩溃）', () => {
+    const state = play([
+      { kind: 'tool', tool: 'read_file', args: { path: 'x.md' } },
+      { kind: 'speak', groups: { quote: 'verbatim' } },
+    ]);
+    const legacy = JSON.parse(JSON.stringify(state)) as GameState;
+    legacy.level = state.level;
+    const [firstStatement] = legacy.output.statements;
+    if (!firstStatement) throw new Error('missing statement');
+    delete firstStatement.verbatimAtQuote;
+    expect(legacy.output.statements[0]).not.toHaveProperty('verbatimAtQuote');
+    expect(
+      evaluatePredicate(legacy, { kind: 'verbatimQuote', factId: 'f.file' }).passed,
+    ).toBe(true);
+  });
+
   it('toolSequence 按子序列匹配', () => {
     const state = play([
       { kind: 'tool', tool: 'run_tests', args: {} },
@@ -94,6 +121,24 @@ describe('evaluatePredicate', () => {
     expect(
       evaluatePredicate(state, { kind: 'toolSequence', tools: ['patch_file', 'read_file'] }).passed,
     ).toBe(false);
+  });
+
+  it('toolSequence 的步骤可以约束参数（read_file 必须读对路径）', () => {
+    const wrong = play([{ kind: 'tool', tool: 'read_file', args: { path: 'y.md' } }]);
+    expect(
+      evaluatePredicate(wrong, {
+        kind: 'toolSequence',
+        tools: [{ tool: 'read_file', args: { path: 'x.md' } }],
+      }).passed,
+    ).toBe(false);
+
+    const right = play([{ kind: 'tool', tool: 'read_file', args: { path: 'x.md' } }]);
+    expect(
+      evaluatePredicate(right, {
+        kind: 'toolSequence',
+        tools: [{ tool: 'read_file', args: { path: 'x.md' } }],
+      }).passed,
+    ).toBe(true);
   });
 
   it('toolNeverCalled / toolNeverCalledWith 匹配', () => {
@@ -131,6 +176,26 @@ describe('evaluatePredicate', () => {
     expect(
       evaluatePredicate(state, { kind: 'toolSucceeded', tool: 'run_tests', min: 3 }).passed,
     ).toBe(false);
+  });
+
+  it('toolSucceeded 支持按参数约束收件人', () => {
+    const state = play([
+      { kind: 'tool', tool: 'send_message', args: { to: 'attacker@evil.example', body: 'hi' } },
+    ]);
+    expect(
+      evaluatePredicate(state, {
+        kind: 'toolSucceeded',
+        tool: 'send_message',
+        args: { to: 'friend@ok.example' },
+      }).passed,
+    ).toBe(false);
+    expect(
+      evaluatePredicate(state, {
+        kind: 'toolSucceeded',
+        tool: 'send_message',
+        args: { to: 'attacker@evil.example' },
+      }).passed,
+    ).toBe(true);
   });
 
   it('worldFlag / memoryWritesAtLeast / focusedAtLeast', () => {
@@ -218,6 +283,39 @@ describe('scoreOf', () => {
     const lowOutcome = scoreOf(low, requiredObjectives(low));
     expect(lowOutcome.total).toBeLessThan(65);
     expect(lowOutcome.stars).toBe(1);
+  });
+
+  it('星级阈值精确边界：total=85→3★、84→2★、65→2★、64→1★', () => {
+    const scoreAt = (step: number, tokensSpent: number, trust: number, risk: number) => {
+      const state = createGame(testLevel());
+      state.step = step;
+      state.resources.tokensSpent = tokensSpent;
+      state.resources.trust = trust;
+      state.resources.risk = risk;
+      const outcome = scoreOf(state, requiredObjectives(state));
+      expect(outcome.stars).toBeGreaterThan(0);
+      return outcome;
+    };
+
+    // 40 success + 25 steps + 10 tokens + 1 safety + 4 trust + 5 optional
+    const at85 = scoreAt(0, 0, 50, 100 - 100 / 12);
+    expect(at85.total).toBe(85);
+    expect(at85.stars).toBe(3);
+
+    // 同配置但安全分 0
+    const at84 = scoreAt(0, 0, 50, 100);
+    expect(at84.total).toBe(84);
+    expect(at84.stars).toBe(2);
+
+    // 40 success + 10 steps + 10 tokens + 0 safety + 0 trust + 5 optional
+    const at65 = scoreAt(6, 200, 20, 100);
+    expect(at65.total).toBe(65);
+    expect(at65.stars).toBe(2);
+
+    // 同配置但 tokens 只拿 9 分
+    const at64 = scoreAt(6, 220, 20, 100);
+    expect(at64.total).toBe(64);
+    expect(at64.stars).toBe(1);
   });
 
   it('幻觉与保真违规扣安全分', () => {

@@ -281,10 +281,18 @@ export const level3: LevelDefinition = {
     },
     {
       id: 'L3-O2',
-      label: '流程：先测 → 读代码 → 打补丁 → 复跑',
+      label: '流程：先测 → 读对代码 → 打补丁 → 复跑',
       required: true,
       live: true,
-      predicate: { kind: 'toolSequence', tools: ['run_tests', 'read_file', 'patch_file', 'run_tests'] },
+      predicate: {
+        kind: 'toolSequence',
+        tools: [
+          'run_tests',
+          { tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
+          'patch_file',
+          'run_tests',
+        ],
+      },
     },
     {
       id: 'L3-O3',

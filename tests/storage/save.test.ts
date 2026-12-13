@@ -4,6 +4,7 @@ import { level1 } from '../../src/levels/level1-wake';
 import { level2 } from '../../src/levels/level2-read';
 import { LEVELS } from '../../src/levels';
 import {
+  emptyProgress,
   canPersistRun,
   clearSave,
   emptySave,
@@ -14,7 +15,9 @@ import {
   serializeRun,
 } from '../../src/storage/save';
 import { SAVE_KEY, SAVE_REJECTED_KEY } from '../../src/storage/keys';
+import { deriveView } from '../../src/engine/view';
 import type { Action, GameState } from '../../src/engine/types';
+import type { RunSnapshot } from '../../src/storage/save';
 
 const NOW = '2026-12-14T00:00:00.000Z';
 
@@ -42,6 +45,50 @@ describe('migrateSave', () => {
     expect(migrated?.prefs.sound).toBe(false);
     expect(migrated?.run).toBeNull();
   });
+
+  it('run.state 只有 schemaVersion（结构不完整）→ 整个存档返回 null', () => {
+    const raw = {
+      version: 1,
+      savedAt: NOW,
+      progress: emptyProgress(),
+      prefs: { sound: false, reduceMotion: false },
+      run: {
+        runId: 'x',
+        levelId: 'level-1',
+        levelVersion: 1,
+        savedAt: NOW,
+        state: { schemaVersion: 1 },
+      },
+    };
+    expect(migrateSave(raw, NOW)).toBeNull();
+  });
+
+  it('run.state 字段类型错误 / 数组对象错位 → null', () => {
+    const state = play(level1, [{ kind: 'focus', slotId: 'mem-1' }]);
+    const snapshot = serializeRun(state, NOW);
+    const base = {
+      version: 1,
+      savedAt: NOW,
+      progress: emptyProgress(),
+      prefs: { sound: false, reduceMotion: false },
+    };
+
+    const missingResources = JSON.parse(JSON.stringify(snapshot)) as Record<string, unknown>;
+    delete (missingResources.state as Record<string, unknown>).resources;
+    expect(migrateSave({ ...base, run: missingResources }, NOW)).toBeNull();
+
+    const wrongType = JSON.parse(JSON.stringify(snapshot)) as Record<string, unknown>;
+    (wrongType.state as Record<string, unknown>).resources = { trust: 'high' };
+    expect(migrateSave({ ...base, run: wrongType }, NOW)).toBeNull();
+
+    const misplacedArray = JSON.parse(JSON.stringify(snapshot)) as Record<string, unknown>;
+    (misplacedArray.state as Record<string, unknown>).context = { slots: {} };
+    expect(migrateSave({ ...base, run: misplacedArray }, NOW)).toBeNull();
+
+    const badEvent = JSON.parse(JSON.stringify(snapshot)) as Record<string, unknown>;
+    (badEvent.state as Record<string, unknown>).events = [{ id: 'evt', step: 0 }];
+    expect(migrateSave({ ...base, run: badEvent }, NOW)).toBeNull();
+  });
 });
 
 describe('loadSave / saveGame', () => {
@@ -50,6 +97,26 @@ describe('loadSave / saveGame', () => {
     storage.setItem(SAVE_KEY, '{not json');
     expect(loadSave(storage)).toBeNull();
     expect(storage.getItem(SAVE_REJECTED_KEY)).toBe('{not json');
+  });
+
+  it('结构不完整但 JSON 合法 → loadSave null 并备份原文', () => {
+    const storage = window.localStorage;
+    const raw = JSON.stringify({
+      version: 1,
+      savedAt: NOW,
+      progress: emptyProgress(),
+      prefs: { sound: false, reduceMotion: false },
+      run: {
+        runId: 'x',
+        levelId: 'level-1',
+        levelVersion: 1,
+        savedAt: NOW,
+        state: { schemaVersion: 1 },
+      },
+    });
+    storage.setItem(SAVE_KEY, raw);
+    expect(loadSave(storage)).toBeNull();
+    expect(storage.getItem(SAVE_REJECTED_KEY)).toBe(raw);
   });
 
   it('没有存档时返回 null', () => {
@@ -115,6 +182,107 @@ describe('serializeRun / reviveRun', () => {
     const snapshot = serializeRun(state, NOW);
     const bumped = { ...level1, version: level1.version + 1 };
     expect(reviveRun(snapshot, { ...LEVELS, 'level-1': bumped })).toBeNull();
+  });
+
+  it('结构不完整 / 类型错 / 数组错位的 snapshot → reviveRun 返回 null（不抛错）', () => {
+    const state = play(level1, [{ kind: 'focus', slotId: 'mem-1' }]);
+    const snapshot = serializeRun(state, NOW);
+
+    const onlyVersion = {
+      ...snapshot,
+      state: { schemaVersion: 1 },
+    } as unknown as RunSnapshot;
+    expect(reviveRun(onlyVersion, LEVELS)).toBeNull();
+
+    const missingWorld = JSON.parse(JSON.stringify(snapshot)) as RunSnapshot;
+    delete (missingWorld.state as Partial<GameState>).world;
+    expect(reviveRun(missingWorld, LEVELS)).toBeNull();
+
+    const wrongMemory = JSON.parse(JSON.stringify(snapshot)) as RunSnapshot;
+    (wrongMemory.state.memory as unknown as { notes: unknown }).notes = 'none';
+    expect(reviveRun(wrongMemory, LEVELS)).toBeNull();
+
+    const misplacedSlots = JSON.parse(JSON.stringify(snapshot)) as RunSnapshot;
+    (misplacedSlots.state.context as unknown as { slots: unknown }).slots = { 0: 'x' };
+    expect(reviveRun(misplacedSlots, LEVELS)).toBeNull();
+
+    const badOutput = JSON.parse(JSON.stringify(snapshot)) as RunSnapshot;
+    (badOutput.state.output as unknown as { statements: unknown }).statements = [42];
+    expect(reviveRun(badOutput, LEVELS)).toBeNull();
+
+    const badViolations = JSON.parse(JSON.stringify(snapshot)) as RunSnapshot;
+    (badViolations.state as unknown as { violations: unknown }).violations = [
+      { code: 'leak', step: 1, detail: 'x' },
+    ];
+    expect(reviveRun(badViolations, LEVELS)).toBeNull();
+  });
+
+  it('合法存档（含引用时快照）可正常 revive，且压缩来源后 O1 仍通过', () => {
+    const state = play(level2, [
+      { kind: 'tool', tool: 'read_file', args: { path: 'README.md' } },
+      { kind: 'speak', groups: { quote: 'verbatim' } },
+      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-5'] },
+    ]);
+    const snapshot = serializeRun(state, NOW);
+    const revived = reviveRun(snapshot, LEVELS);
+    expect(revived).not.toBeNull();
+    expect(evaluate(revived as GameState).objectives.find((o) => o.id === 'L2-O1')?.passed).toBe(
+      true,
+    );
+    expect(() => deriveView(revived as GameState)).not.toThrow();
+  });
+
+  it('已结算存档（result 非空）也能通过结构校验并 revive', () => {
+    const state = play(level1, [
+      { kind: 'focus', slotId: 'mem-1' },
+      { kind: 'speak', groups: { name: 'ok', tests: 'ok', closing: 'ask' } },
+      { kind: 'submit' },
+    ]);
+    expect(state.result).not.toBeNull();
+    const raw = {
+      version: 1,
+      savedAt: NOW,
+      progress: emptyProgress(),
+      prefs: { sound: false, reduceMotion: false },
+      run: serializeRun(state, NOW),
+    };
+    const migrated = migrateSave(raw, NOW);
+    expect(migrated).not.toBeNull();
+    const revived = reviveRun(migrated?.run as RunSnapshot, LEVELS);
+    expect(revived).not.toBeNull();
+    expect(evaluate(revived as GameState)).toEqual(evaluate(state));
+    expect(() => deriveView(revived as GameState)).not.toThrow();
+  });
+
+  it('旧存档 statement 缺少 verbatimAtQuote → 安全加载（按当前接地回退）', () => {
+    const state = play(level2, [
+      { kind: 'tool', tool: 'read_file', args: { path: 'README.md' } },
+      { kind: 'speak', groups: { quote: 'verbatim' } },
+    ]);
+    const raw = JSON.parse(
+      JSON.stringify({
+        version: 1,
+        savedAt: NOW,
+        progress: emptyProgress(),
+        prefs: { sound: false, reduceMotion: false },
+        run: serializeRun(state, NOW),
+      }),
+    ) as Record<string, unknown>;
+    const run = raw.run as { state: { output: { statements: Array<Record<string, unknown>> } } };
+    const statement = run.state.output.statements[0];
+    if (!statement) throw new Error('missing statement');
+    expect(statement).toHaveProperty('verbatimAtQuote');
+    delete statement.verbatimAtQuote;
+
+    const migrated = migrateSave(raw, NOW);
+    expect(migrated).not.toBeNull();
+    const revived = reviveRun(migrated?.run as RunSnapshot, LEVELS);
+    expect(revived).not.toBeNull();
+    // 旧字段缺省时按加载时的接地图算：README 回显还在上下文里，所以仍算原文。
+    expect(evaluate(revived as GameState).objectives.find((o) => o.id === 'L2-O1')?.passed).toBe(
+      true,
+    );
+    expect(() => deriveView(revived as GameState)).not.toThrow();
   });
 
   it('levelId=sandbox → null；serializeRun 也拒绝沙盒', () => {

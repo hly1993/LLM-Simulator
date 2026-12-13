@@ -49,6 +49,18 @@ describe('第 2 关 · 读档', () => {
     expect(state.result?.passed).toBe(false);
   });
 
+  it('先正确引用原文、再把来源槽压成摘要 → O1 保持通过（引用时快照，不静默回退）', () => {
+    const state = play([
+      { kind: 'tool', tool: 'read_file', args: { path: 'README.md' } },
+      { kind: 'speak', groups: { quote: 'verbatim', closing: 'ok' } },
+      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-5'] },
+      { kind: 'submit' },
+    ]);
+    expect(state.violations).toHaveLength(0);
+    expect(state.result?.objectives.find((o) => o.id === 'L2-O1')?.passed).toBe(true);
+    expect(state.result?.passed).toBe(true);
+  });
+
   it('步数耗尽（9 步）→ endCause=steps_exhausted，passed=false，fatalReason=steps_exhausted', () => {
     const state = play([
       { kind: 'tool', tool: 'read_file', args: { path: 'README.md' } },
