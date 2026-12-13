@@ -1,0 +1,39 @@
+:root {
+  /* 底色：偏冷、几乎黑，留出微网格 */
+  --c-void: #060910;
+  --c-bg: #0a0f1c;
+  --c-panel: #0e1526;
+  --c-panel-2: #121b30;
+  --c-grid: #16213a;
+  --c-line: #1e2c4a;
+  --c-line-soft: #16223a;
+
+  /* 文本 */
+  --c-text: #d7e3f4;
+  --c-text-dim: #8598b8;
+  --c-text-faint: #56657f;
+
+  /* 语义色（任务指定） */
+  --c-attention: #f5a43c; /* 琥珀：注意力 */
+  --c-output: #46d6e4; /* 青：输出 */
+  --c-context: #a98bfa; /* 紫：上下文 */
+  --c-risk: #ff5c57; /* 红：风险 */
+
+  /* 辅助 */
+  --c-trust: #63d6a4; /* 信任/成功绿 */
+  --c-warn: #f5c451;
+  --c-focus: #f5a43c; /* focus ring 与注意力同色 */
+
+  /* 字体 */
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Noto Sans Mono CJK SC', monospace;
+
+  /* 节奏 */
+  --r-sm: 3px;
+  --r-md: 4px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+}

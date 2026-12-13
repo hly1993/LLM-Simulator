@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+
+# 本地环境与编辑器
+*.local
+.DS_Store
+
+# 测试覆盖率
+coverage/
+
+# 临时日志
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 团队协作运行时状态（非交付物；过程报告在 .superpowers/sdd/ 下，会提交）
+.agent-teams/

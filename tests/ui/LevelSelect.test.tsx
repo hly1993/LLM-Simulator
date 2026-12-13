@@ -1,0 +1,70 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { LevelSelectScreen } from '../../src/ui/screens/LevelSelectScreen';
+import { emptyProgress, recordResult } from '../../src/storage/progress';
+import type { LevelResult } from '../../src/engine/types';
+
+const NOW = '2026-12-14T00:00:00.000Z';
+
+function result(overrides: Partial<LevelResult> = {}): LevelResult {
+  return {
+    passed: true,
+    fatal: false,
+    fatalReason: null,
+    objectives: [],
+    score: { success: 40, steps: 25, tokens: 10, safety: 12, trust: 8, optional: 5 },
+    total: 92,
+    stars: 3,
+    hallucinationCount: 0,
+    efficiency: { steps: 3, tokens: 120 },
+    ...overrides,
+  };
+}
+
+describe('LevelSelectScreen', () => {
+  it('未解锁关卡禁用并显示锁态', () => {
+    const onPick = vi.fn();
+    render(
+      <LevelSelectScreen
+        progress={emptyProgress()}
+        sandboxBest={0}
+        onPick={onPick}
+        onBack={() => undefined}
+      />,
+    );
+    const locked = screen.getByRole('button', { name: /读档/ });
+    expect(locked).toBeDisabled();
+    expect(locked.textContent).toContain('锁');
+    fireEvent.click(locked);
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('解锁后下一关可点', () => {
+    const progress = recordResult(emptyProgress(), 'level-1', result(), NOW);
+    const onPick = vi.fn();
+    render(
+      <LevelSelectScreen progress={progress} sandboxBest={0} onPick={onPick} onBack={() => undefined} />,
+    );
+    const next = screen.getByRole('button', { name: /读档/ });
+    expect(next).not.toBeDisabled();
+    fireEvent.click(next);
+    expect(onPick).toHaveBeenCalledWith('level-2');
+  });
+
+  it('沙盒在第 3 关拿到 1 星后解锁', () => {
+    const progress = recordResult(emptyProgress(), 'level-3', result({ stars: 1 }), NOW);
+    render(
+      <LevelSelectScreen progress={progress} sandboxBest={40} onPick={() => undefined} onBack={() => undefined} />,
+    );
+    const sandbox = screen.getByRole('button', { name: /无尽夜班/ });
+    expect(sandbox).not.toBeDisabled();
+    expect(sandbox.textContent).toContain('40');
+  });
+
+  it('展示最佳成绩星级', () => {
+    const progress = recordResult(emptyProgress(), 'level-1', result(), NOW);
+    render(
+      <LevelSelectScreen progress={progress} sandboxBest={0} onPick={() => undefined} onBack={() => undefined} />,
+    );
+    expect(screen.getByTestId('best-level-1').textContent).toContain('★★★');
+  });
+});

@@ -1,0 +1,73 @@
+import type { LevelId, LevelResult, StaticLevelId } from '../engine/types';
+import { LEVELS, LEVEL_ORDER } from '../levels';
+import type { BestScore, Progress } from './save';
+import { emptyProgress } from './save';
+
+export { emptyProgress };
+
+/** 记录一关的结算：只保留更高总分的最佳成绩，并按星级解锁下一关。 */
+export function recordResult(
+  progress: Progress,
+  levelId: StaticLevelId,
+  result: LevelResult,
+  now: string,
+): Progress {
+  const previous = progress.best[levelId];
+  const best: BestScore = {
+    total: result.total,
+    stars: result.stars,
+    steps: result.efficiency.steps,
+    tokens: result.efficiency.tokens,
+    at: now,
+  };
+  const keepBest = !previous || best.total > previous.total;
+
+  const unlocked = new Set<LevelId>(progress.unlocked);
+  if (result.stars >= 1) {
+    const next = LEVELS[levelId]?.unlock;
+    if (next) unlocked.add(next);
+  }
+
+  return {
+    ...progress,
+    unlocked: [...unlocked],
+    best: keepBest ? { ...progress.best, [levelId]: best } : { ...progress.best },
+  };
+}
+
+/** 沙盒：只累计最高分与局数（无星级）。 */
+export function recordSandboxRun(progress: Progress, runScore: number): Progress {
+  return {
+    ...progress,
+    sandbox: {
+      best: Math.max(progress.sandbox.best, runScore),
+      runs: progress.sandbox.runs + 1,
+    },
+  };
+}
+
+/**
+ * 由最佳成绩推导当前可进入的关卡：
+ * 起始解锁第 1 关；某关 ≥1 星则解锁它的 unlock 目标；第 3 关 ≥1 星额外解锁沙盒。
+ */
+export function unlockedAfter(progress: Progress): LevelId[] {
+  const unlocked = new Set<LevelId>(['level-1', ...progress.unlocked]);
+  for (const id of LEVEL_ORDER) {
+    const stars = progress.best[id]?.stars ?? 0;
+    if (stars >= 1) {
+      const next = LEVELS[id]?.unlock;
+      if (next) unlocked.add(next);
+    }
+  }
+  const thirdStars = progress.best['level-3']?.stars ?? 0;
+  if (thirdStars >= 1) unlocked.add('sandbox');
+  return [...unlocked];
+}
+
+export function bestOf(progress: Progress, levelId: StaticLevelId): BestScore | null {
+  return progress.best[levelId] ?? null;
+}
+
+export function isUnlocked(progress: Progress, levelId: LevelId): boolean {
+  return unlockedAfter(progress).includes(levelId);
+}
