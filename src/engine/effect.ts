@@ -199,12 +199,16 @@ export function buildTurnEffect(
   const objectives = activeObjectives(after);
   // F-10 口径：objective 变化没有独立事件；用本回合 action_applied 作为源事件，
   // 回退到 claim_emitted / resource_changed；详细模式因此每行仍可追溯。
-  const actionSource = newEvents.find(
-    (event) =>
-      event.type === 'action_applied' ||
-      event.type === 'claim_emitted' ||
-      event.type === 'resource_changed',
-  );
+  const actionSource =
+    newEvents.find(
+      (event) =>
+        event.type === 'action_applied' ||
+        event.type === 'claim_emitted' ||
+        event.type === 'resource_changed',
+    ) ??
+    // F-25-02：撤回回滚了 events，newEvents 为空；只有撤回回合才用 undo_applied，
+    // 普通回合不会拿到该事件。
+    (opts.undo ? after.events.find((event) => event.type === 'undo_applied') : undefined);
   for (const objective of objectives) {
     const live = objective.live === true;
     const passedBefore = live ? evaluatePredicate(before, objective.predicate).passed : null;

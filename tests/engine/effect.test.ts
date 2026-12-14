@@ -1,6 +1,7 @@
 import { applyAction, createGame } from '../../src/engine/engine';
 import { applyCurveball, nextCurveball } from '../../src/engine/curveball';
 import { buildTurnEffect, effectFieldsFor, fieldGranularityFor } from '../../src/engine/effect';
+import { undoLastAction } from '../../src/engine/undo';
 import type { EffectFieldId } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
 
@@ -84,6 +85,38 @@ describe('差异卡：delta 必须等于前后状态差', () => {
     expect(objective?.direction).toBe('up');
     expect(objective?.good).toBe(true);
     expect(objective?.sourceEventId).toBeDefined();
+  });
+
+  it('撤回回合 objective 行 sourceEventId 指向 undo_applied（F-25-02）', () => {
+    let state = createGame(testLevel());
+    state = applyAction(state, { kind: 'speak', text: '核心事实成立。' }).state;
+    const beforeUndo = state;
+    const undone = undoLastAction(state);
+    expect(undone.ok).toBe(true);
+    if (!undone.ok) return;
+    const undoEvent = undone.state.events.find((event) => event.type === 'undo_applied');
+    expect(undoEvent).toBeDefined();
+    const report = buildTurnEffect(beforeUndo, undone.state, {
+      action: 'focus',
+      detailMode: true,
+      undo: { step: 1, refundedTokens: 8 },
+    });
+    const objective = report.rows.find((row) => row.id === 'objective:O1');
+    expect(objective?.sourceEventId).toBe(undoEvent?.id);
+
+    // 普通回合不使用 undo_applied 作为 objective 源事件。
+    const normalBefore = createGame(testLevel());
+    const normalAfter = applyAction(normalBefore, {
+      kind: 'speak',
+      text: '核心事实成立。',
+    }).state;
+    const normal = buildTurnEffect(normalBefore, normalAfter, {
+      action: 'speak',
+      detailMode: true,
+    });
+    const normalObjective = normal.rows.find((row) => row.id === 'objective:O1');
+    expect(normalObjective?.sourceEventId).toBeDefined();
+    expect(normalObjective?.sourceEventId).not.toBe(undoEvent?.id);
   });
 
   it('紧凑模式 rows ≤ 6；详细模式 sections 保留全部行', () => {

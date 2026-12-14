@@ -169,6 +169,20 @@ describe('首次启动第一人称开场 v2（全屏 / 18–24s / 无常驻 USER
     expect(screen.getByTestId('intro-sequence')).not.toHaveClass('intro--dock');
   });
 
+  it('reveal 阶段提示不再说「点击任意处」；SKIP 仍可结束（F-25-01）', () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    render(<IntroSequence reducedMotion={false} onFinish={onFinish} />);
+    act(() => vi.advanceTimersByTime(20000));
+    expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-phase', 'reveal');
+    const hint = screen.getByTestId('intro-hint');
+    expect(hint).not.toHaveTextContent('点击任意处');
+    expect(hint).toHaveTextContent(/ESC/);
+    expect(hint).toHaveTextContent(/SKIP/);
+    fireEvent.click(screen.getByTestId('intro-skip'));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
   it('OS 级 prefers-reduced-motion 也走全屏静态短开场（无需改存档偏好）', () => {
     const original = window.matchMedia;
     window.matchMedia = ((query: string) =>

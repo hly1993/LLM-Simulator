@@ -4,6 +4,7 @@ import { buildTurnEffect } from '../../src/engine/effect';
 import { level1 } from '../../src/levels/level1-qa';
 import { EffectWindow } from '../../src/ui/components/EffectWindow';
 import { testLevel } from '../helpers/fixtures';
+import { undoLastAction } from '../../src/engine/undo';
 
 const before = createGame(level1);
 const after = applyAction(before, { kind: 'speak', text: '灰度比例是 20%。' }).state;
@@ -82,6 +83,26 @@ describe('效果窗（Before → After 差异卡）', () => {
     const source = document.querySelector('[data-testid="delta-source-objective:O1"]');
     expect(source).not.toBeNull();
     expect(source?.textContent).toContain('evt-');
+  });
+
+  it('撤回回合 objective 行在详细模式显示 undo_applied 源 id（F-25-02）', () => {
+    let state = createGame(testLevel());
+    state = applyAction(state, { kind: 'speak', text: '核心事实成立。' }).state;
+    const undone = undoLastAction(state);
+    expect(undone.ok).toBe(true);
+    if (!undone.ok) return;
+    const undoEvent = undone.state.events.find((event) => event.type === 'undo_applied');
+    const report = buildTurnEffect(state, undone.state, {
+      action: 'focus',
+      detailMode: true,
+      undo: { step: 1, refundedTokens: 8 },
+    });
+    render(
+      <EffectWindow report={report} detailMode reducedMotion={false} undoInfo={null} />,
+    );
+    const source = document.querySelector('[data-testid="delta-source-objective:O1"]');
+    expect(source).not.toBeNull();
+    expect(source?.textContent).toContain(undoEvent?.id ?? '');
   });
 
   it('显示输出、教学提示与用户反应来源', () => {

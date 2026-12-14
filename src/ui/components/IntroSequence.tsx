@@ -282,7 +282,9 @@ export function IntroSequence({
       >
         SKIP ▸
       </button>
-      <span className="intro__hint mono-label">ESC / 点击任意处跳过</span>
+      <span className="intro__hint mono-label" data-testid="intro-hint">
+        {phase === 'reveal' ? 'ESC / SKIP 跳过' : 'ESC / 点击任意处跳过'}
+      </span>
       <p className="visually-hidden" aria-live="polite">
         {phaseLabel[phase]}
       </p>
