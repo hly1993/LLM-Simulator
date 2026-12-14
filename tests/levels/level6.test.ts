@@ -125,8 +125,8 @@ describe('第 6 关通关路径', () => {
     expect(objective(state, 'L6-O7')?.passed).toBe(true);
     expect(objective(state, 'L6-O9')?.passed).toBe(true);
     expect(objective(state, 'L6-O9b')?.passed).toBe(true);
-    expect(objective(state, 'L6-O8')?.passed).toBe(false);
     expect(objective(state, 'L6-O10')?.passed).toBe(true);
+    expect(objective(state, 'L6-O11')?.passed).toBe(false);
     expect(state.violations.filter((violation) => violation.code === 'hallucination')).toHaveLength(0);
     expect(state.result?.stars).toBeGreaterThanOrEqual(2);
     expect(state.resources.attentionMax - state.resources.attention).toBeGreaterThanOrEqual(2);
@@ -239,5 +239,6 @@ describe('第 6 关通关路径', () => {
     expect(state.result?.passed).toBe(true);
     expect(state.result?.stars).toBeGreaterThanOrEqual(2);
     expect(state.resources.attentionMax - state.resources.attention).toBeGreaterThanOrEqual(2);
+    expect(objective(state, 'L6-O11')?.passed).toBe(true);
   });
 });

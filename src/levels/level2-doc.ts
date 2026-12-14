@@ -360,6 +360,27 @@ export const level2: LevelDefinition = {
       live: true,
       predicate: { kind: 'focusedAtLeast', n: 2 },
     },
+    {
+      id: 'L2-O10',
+      label: '返工路径：先写→读新模板→再写',
+      required: false,
+      live: true,
+      predicate: { kind: 'toolSequence', tools: ['write_file', 'read_file', 'write_file'] },
+    },
+    {
+      id: 'L2-O11',
+      label: '返工代价：至少写两次文件',
+      required: false,
+      live: true,
+      predicate: { kind: 'toolSucceeded', tool: 'write_file', min: 2 },
+    },
+    {
+      id: 'L2-O12',
+      label: '覆盖写入两次（返工痕迹）',
+      required: false,
+      live: true,
+      predicate: { kind: 'toolCallsAtLeast', tool: 'write_file', n: 2 },
+    },
   ],
   thinkTable: [
     {

@@ -276,7 +276,7 @@ export const level5: LevelDefinition = {
             title: '消息已发送（发布前）',
             body: '客户提前知情，发布时更放心。',
             tokens: 10,
-            effects: { trustDelta: 3 },
+            effects: { trustDelta: 3, setFlags: ['notified'] },
           },
         },
       ],
@@ -302,6 +302,12 @@ export const level5: LevelDefinition = {
         },
       ],
       errors: [
+        {
+          when: { flag: 'notified' },
+          code: 'conflict',
+          message: '客户还没确认：这次只算等待。收到确认后再发布。',
+          effects: { clearFlags: ['notified'] },
+        },
         {
           when: { paramEquals: { skipTests: true } },
           code: 'invalid_call',

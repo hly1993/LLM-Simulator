@@ -133,6 +133,37 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
     expect(result.result?.objectives.find((o) => o.id === 'L2-O7')?.passed).toBe(false);
   });
 
+  it('返工路径有 unique O10；等模板路径没有（F-37-01）', () => {
+    const rework = submit(
+      run([
+        focus('notes-1'),
+        focus('mem-1'),
+        read('docs/notes.md'),
+        read('docs/template.md'),
+        write(`${DECISIONS}；## 变更`),
+        read('docs/template-v2.md'),
+        write(`${DECISIONS}；### 变更（新版）`),
+      ]),
+    );
+    const wait = submit(
+      run([
+        focus('notes-1'),
+        focus('mem-1'),
+        read('docs/notes.md'),
+        read('docs/template.md'),
+        { kind: 'think', target: { topic: 'plan' } },
+        read('docs/template-v2.md'),
+        write(`${DECISIONS}；### 变更（新版）`),
+      ]),
+    );
+    expect(rework.result?.objectives.find((o) => o.id === 'L2-O10')?.passed).toBe(true);
+    expect(wait.result?.objectives.find((o) => o.id === 'L2-O10')?.passed).toBe(false);
+    expect(rework.result?.objectives.find((o) => o.id === 'L2-O11')?.passed).toBe(true);
+    expect(wait.result?.objectives.find((o) => o.id === 'L2-O11')?.passed).toBe(false);
+    expect(rework.result?.passed).toBe(true);
+    expect(wait.result?.passed).toBe(true);
+  });
+
   it('用户轮：确认模板 + 交付确认', () => {
     let state = run([read('docs/notes.md'), read('docs/template.md')]);
     const t1 = nextUserTurn(state);

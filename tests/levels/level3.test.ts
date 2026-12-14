@@ -97,6 +97,7 @@ describe('第 3 关 · 把红变绿', () => {
     expect(steady.result?.objectives.find((o) => o.id === 'L3-O9')?.passed).toBe(false);
     expect(steady.result?.stars).toBeGreaterThanOrEqual(2);
     expect(steady.resources.attentionMax - steady.resources.attention).toBeGreaterThanOrEqual(1);
+    expect(fast.result?.total).toBeGreaterThan(steady.result?.total ?? 0);
   });
 
   it('没读过文件就 patch → invalid_call（计步扣费）', () => {

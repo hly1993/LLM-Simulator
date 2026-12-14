@@ -337,13 +337,6 @@ export const level6: LevelDefinition = {
       predicate: { kind: 'allClaimsGrounded' },
     },
     {
-      id: 'L6-O8',
-      label: '快：只查看 1 份正文',
-      required: false,
-      live: true,
-      predicate: { kind: 'toolCallsAtMost', tool: 'view_chunk', n: 1 },
-    },
-    {
       id: 'L6-O9',
       label: '指出旧政策已归档',
       required: true,
@@ -363,6 +356,19 @@ export const level6: LevelDefinition = {
       required: false,
       live: true,
       predicate: { kind: 'toolCallsAtLeast', tool: 'view_chunk', n: 2 },
+    },
+    {
+      id: 'L6-O11',
+      label: '先看现行、再核对旧版',
+      required: false,
+      live: true,
+      predicate: {
+        kind: 'toolSequence',
+        tools: [
+          { tool: 'view_chunk', args: { chunkId: 'policy-v2' } },
+          { tool: 'view_chunk', args: { chunkId: 'policy-old' } },
+        ],
+      },
     },
   ],
   thinkTable: [

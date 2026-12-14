@@ -91,7 +91,7 @@ describe('6 关内容完整性', () => {
       'level-3': ['L3-O8', 'L3-O9'],
       'level-4': ['L4-O10', 'L4-O7'],
       'level-5': ['L5-O10', 'L5-O11'],
-      'level-6': ['L6-O8', 'L6-O10'],
+      'level-6': ['L6-O10', 'L6-O11'],
     };
     for (const id of LEVEL_ORDER) {
       const level = LEVELS[id];

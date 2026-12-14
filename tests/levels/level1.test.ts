@@ -61,6 +61,7 @@ describe('第 1 关 · 值班问答', () => {
     expect(steady.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(false);
     expect(steady.result?.objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(true);
     expect(steady.result?.total).toBeLessThanOrEqual(92);
+    expect(fast.result?.total).toBeGreaterThan(steady.result?.total ?? 0);
     expect(steady.resources.attention).toBe(3);
   });
 

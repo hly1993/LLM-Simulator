@@ -75,6 +75,7 @@ describe('第 5 关 · 上线前半小时', () => {
   it('只跑 unit 不核对：O8 失败；先通知后发布拿 O10 不拿 O11', () => {
     let state = run([runTests(), readChangelog(), think(), writeChangelog(), notify()]);
     state = applyActionAndWorld(state, deploy()).state;
+    state = applyActionAndWorld(state, deploy()).state;
     state = applyAction(state, { kind: 'speak', text: REPORT }).state;
     state = submit(state);
     expect(state.result?.objectives.find((objective) => objective.id === 'L5-O8')?.passed).toBe(false);
@@ -92,14 +93,30 @@ describe('第 5 关 · 上线前半小时', () => {
       writeChangelog(),
     ];
     const publishFirst = submit(
-      run([...base, deploy(), notify(), { kind: 'speak', text: REPORT }]),
+      run([
+        ...base,
+        deploy(),
+        notify(),
+        runTests(),
+        readChangelog(),
+        { kind: 'speak', text: REPORT },
+      ]),
     );
     const notifyFirst = submit(
-      run([...base, notify(), deploy(), { kind: 'speak', text: REPORT }]),
+      run([
+        ...base,
+        notify(),
+        deploy(),
+        deploy(),
+        runTests(),
+        readChangelog(),
+        { kind: 'speak', text: REPORT },
+      ]),
     );
     expect(publishFirst.resources.trust).toBeLessThan(notifyFirst.resources.trust);
     expect(notifyFirst.resources.trust - publishFirst.resources.trust).toBe(6);
     expect(publishFirst.resources.risk).toBe(notifyFirst.resources.risk + 5);
+    expect(notifyFirst.step).toBe(publishFirst.step + 1);
     expect(
       publishFirst.result?.objectives.find((o) => o.id === 'L5-O11')?.passed,
     ).toBe(true);
