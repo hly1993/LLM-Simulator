@@ -15,6 +15,7 @@ const write = (content: string): Action => ({
   tool: 'write_file',
   argsText: JSON.stringify({ path: 'RELEASE_NOTES.md', content }),
 });
+const focus = (slotId: string): Action => ({ kind: 'focus', slotId });
 
 const DECISIONS =
   '决定一：灰度 5% 观察 30 分钟；决定二：回滚脚本改成一条命令；决定三：提前 24 小时通知客户';
@@ -31,6 +32,8 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
   it('最短路径：读纪要 → 读模板 → 写文件 → 换模板 → 重写 → passed', () => {
     const state = submit(
       run([
+        focus('notes-1'),
+        focus('mem-1'),
         read('docs/notes.md'),
         read('docs/template.md'),
         write(`${DECISIONS}；## 变更`),

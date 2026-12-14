@@ -148,6 +148,7 @@ describe('战术终端 HUD（Part A）', () => {
 
   it('MISSION DEBRIEF：评级、星级、盖章、数字滚动、徽章墙与 NEXT MISSION 使用真实结果', () => {
     let state = createGame(level1);
+    state = applyAction(state, { kind: 'focus', slotId: 'mem-1' }).state;
     state = applyAction(state, { kind: 'tool', tool: 'search_docs', argsText: '{"query":"灰度"}' }).state;
     state = applyAction(state, { kind: 'tool', tool: 'search_docs', argsText: '{"query":"负责人"}' }).state;
     state = applyAction(state, { kind: 'speak', text: '灰度比例是 5%。发布负责人是林岚。' }).state;

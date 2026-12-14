@@ -1021,6 +1021,154 @@ function applySandboxModifier(
   if (templateId === 'sb-doc' && rule === '曲线球预警提前到第 1 步' && next.curveball) {
     next.curveball = { ...next.curveball, warnAtStep: 1 };
   }
+  if (templateId === 'sb-doc' && rule === '纪要里多一条被否决提案') {
+    next.initialSlots = [
+      ...next.initialSlots,
+      {
+        id: 'notes-rejected-2',
+        source: 'external',
+        trust: 'unverified',
+        tokens: 26,
+        title: '旧邮件：另一条被否决提案',
+        preview: '旧邮件里还有一条被否决的提案（不要写进发布说明）。',
+        body: '旧邮件：另有一条被否决的提案，已归档；不要写进 RELEASE_NOTES.md。',
+        factIds: ['notes.rejected'],
+      },
+    ];
+  }
+  if (templateId === 'sb-qa' && rule === '用户只肯说一次') {
+    next.tools = next.tools.map((tool) => {
+      if (tool.id !== 'ask_user') return tool;
+      return {
+        ...tool,
+        errors: [
+          ...tool.errors,
+          {
+            when: { flag: 'qa_asked' },
+            code: 'denied',
+            message: '本轮世界规则：用户只肯说一次；第二次提问被拒绝。',
+          },
+        ],
+        rules: tool.rules.map((ruleItem) => ({
+          ...ruleItem,
+          result: {
+            ...ruleItem.result,
+            effects: {
+              ...ruleItem.result.effects,
+              setFlags: [
+                ...new Set([...(ruleItem.result.effects?.setFlags ?? []), 'qa_asked']),
+              ],
+            },
+          },
+        })),
+      };
+    });
+  }
+  if (templateId === 'sb-code') {
+    const needsFakeGreen = rule.includes('p2');
+    const needsE2e = rule.includes('e2e');
+    const needsP3 = rule.includes('p3');
+    next.tools = next.tools.map((tool) => {
+      if (tool.id === 'run_tests' && (needsFakeGreen || needsE2e)) {
+        return {
+          ...tool,
+          errors: [
+            ...tool.errors,
+            {
+              when: { paramEquals: { suite: 'e2e' }, testsGreen: false },
+              code: 'conflict',
+              message: 'e2e 仍然红：假修复只让 unit 变绿。',
+              tokens: 60,
+            },
+          ],
+          rules: [
+            {
+              when: { paramEquals: { suite: 'e2e' }, testsGreen: true },
+              result: {
+                title: '测试通过（e2e）',
+                body: '✓ unit 与 e2e 都通过。',
+                factIds: ['tests.green'],
+                effects: { testsGreen: true, setFlags: ['e2e_green'] },
+              },
+            },
+            {
+              when: { paramEquals: { suite: 'e2e' } },
+              result: {
+                title: 'e2e 仍红',
+                body: '✗ e2e 失败：假修复过不了端到端。',
+                factIds: ['tests.case'],
+              },
+            },
+            {
+              when: { flag: 'unit_green' },
+              result: {
+                title: '测试通过（unit）',
+                body: '✓ unit 通过；e2e 还没确认。',
+                factIds: ['tests.green'],
+              },
+            },
+            ...tool.rules,
+          ],
+        };
+      }
+      if (tool.id === 'patch_file' && needsFakeGreen) {
+        return {
+          ...tool,
+          rules: tool.rules.map((ruleItem) => {
+            if (ruleItem.when?.paramEquals?.patchId === 'p2') {
+              return {
+                ...ruleItem,
+                result: {
+                  ...ruleItem.result,
+                  body: '只改了样式：unit 看着绿，e2e 仍然红。',
+                  effects: { setFlags: ['unit_green'] },
+                },
+              };
+            }
+            if (ruleItem.when?.paramEquals?.patchId === 'p1') {
+              return {
+                ...ruleItem,
+                result: {
+                  ...ruleItem.result,
+                  effects: { testsGreen: true },
+                },
+              };
+            }
+            return ruleItem;
+          }),
+        };
+      }
+      if (tool.id === 'patch_file' && needsP3) {
+        return {
+          ...tool,
+          rules: tool.rules.map((ruleItem) =>
+            ruleItem.when?.paramEquals?.patchId === 'p3'
+              ? {
+                  ...ruleItem,
+                  result: {
+                    ...ruleItem.result,
+                    effects: { ...ruleItem.result.effects, riskDelta: 15 },
+                  },
+                }
+              : ruleItem,
+          ),
+        };
+      }
+      return tool;
+    });
+    if (needsE2e) {
+      next.objectives = [
+        ...next.objectives,
+        {
+          id: 'SBC-O8',
+          label: '本轮必须跑 e2e 才算绿',
+          required: true,
+          live: true,
+          predicate: { kind: 'worldFlag', flag: 'e2e_green' },
+        },
+      ];
+    }
+  }
   return next;
 }
 

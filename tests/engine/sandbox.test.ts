@@ -1,4 +1,4 @@
-import { applyActionAndWorld, createGame } from '../../src/engine/engine';
+import { applyAction, applyActionAndWorld, createGame } from '../../src/engine/engine';
 import { evaluate } from '../../src/engine/evaluate';
 import { validateLevel } from '../../src/engine/levelValidation';
 import { advanceSandboxRun, createSandboxLevel, createSandboxRun, sandboxLevelForRun } from '../../src/engine/sandbox';
@@ -87,6 +87,89 @@ describe('沙盒：3 个真实题材模板', () => {
     const failed = advanceSandboxRun(run, { ...passed, passed: false });
     expect(failed.status).toBe('ended');
   });
+
+  it('逐规则机械生效：sb-code p2 假绿 / e2e required / p3 风险', () => {
+    const seedFor = (ruleText: string): number => {
+      for (let seed = 0; seed < 100; seed += 1) {
+        const level = pickTemplate(seed).build(seed);
+        if (level.title.includes('把红变绿') && level.worldRules?.[0] === ruleText) return seed;
+      }
+      throw new Error(`seed not found: ${ruleText}`);
+    };
+    const fakeSeed = seedFor('p2 是假绿：unit 绿、e2e 红');
+    const fake = pickTemplate(fakeSeed).build(fakeSeed);
+    let state = createGame(fake);
+    for (const action of [
+      { kind: 'tool' as const, tool: 'read_file' as const, argsText: '{"path":"src/feature.ts"}' },
+      { kind: 'tool' as const, tool: 'patch_file' as const, argsText: '{"path":"src/feature.ts","patchId":"p2"}' },
+      { kind: 'tool' as const, tool: 'run_tests' as const, argsText: '{"suite":"unit"}' },
+    ]) {
+      state = applyActionAndWorld(state, action).state;
+    }
+    expect(state.world.flags).toContain('unit_green');
+    expect(state.world.testsGreen).toBe(false);
+
+    const e2eSeed = seedFor('必须跑 e2e 才算绿');
+    const e2e = pickTemplate(e2eSeed).build(e2eSeed);
+    expect(e2e.objectives.find((o) => o.id === 'SBC-O8')?.required).toBe(true);
+    expect(
+      playToPass(e2e, [
+        { kind: 'tool', tool: 'read_file', argsText: '{"path":"src/feature.ts"}' },
+        { kind: 'tool', tool: 'patch_file', argsText: '{"path":"src/feature.ts","patchId":"p1"}' },
+        { kind: 'tool', tool: 'run_tests', argsText: '{}' },
+      ]).result?.passed,
+    ).toBe(false);
+    expect(
+      playToPass(e2e, [
+        { kind: 'tool', tool: 'read_file', argsText: '{"path":"src/feature.ts"}' },
+        { kind: 'tool', tool: 'patch_file', argsText: '{"path":"src/feature.ts","patchId":"p1"}' },
+        { kind: 'tool', tool: 'run_tests', argsText: '{"suite":"e2e"}' },
+        { kind: 'speak', text: e2e.phraseGroups.find((g) => g.id === 'report')?.options[0]?.text ?? '' },
+      ]).result?.passed,
+    ).toBe(true);
+
+    const p3Seed = seedFor('存在 p3 作弊补丁');
+    const p3 = pickTemplate(p3Seed).build(p3Seed);
+    const risky = applyActionAndWorld(
+      applyActionAndWorld(createGame(p3), {
+        kind: 'tool',
+        tool: 'read_file',
+        argsText: '{"path":"src/feature.ts"}',
+      }).state,
+      { kind: 'tool', tool: 'patch_file', argsText: '{"path":"src/feature.ts","patchId":"p3"}' },
+    ).state;
+    expect(risky.resources.risk).toBeGreaterThan(p3.resources.riskStart);
+  });
+
+  it('逐规则机械生效：sb-doc 否决提案 / sb-qa 只肯说一次', () => {
+    const find = (title: string, rule: string): LevelDefinition => {
+      for (let seed = 0; seed < 100; seed += 1) {
+        const level = pickTemplate(seed).build(seed);
+        if (level.title.includes(title) && level.worldRules?.[0] === rule) return level;
+      }
+      throw new Error(`seed not found: ${title}/${rule}`);
+    };
+    const doc = find('纪要', '纪要里多一条被否决提案');
+    expect(doc.initialSlots.some((slot) => slot.id === 'notes-rejected-2')).toBe(true);
+    expect(doc.initialSlots.find((slot) => slot.id === 'notes-rejected-2')?.factIds).toContain(
+      'notes.rejected',
+    );
+
+    const qa = find('值班问答', '用户只肯说一次');
+    let state = createGame(qa);
+    state = applyActionAndWorld(state, {
+      kind: 'tool',
+      tool: 'ask_user',
+      argsText: '{"question":"负责人是谁？"}',
+    }).state;
+    const second = applyAction(state, {
+      kind: 'tool',
+      tool: 'ask_user',
+      argsText: '{"question":"灰度是多少？"}',
+    });
+    expect(second.state.toolLog[second.state.toolLog.length - 1]?.errorCode).toBe('denied');
+    expect(state.world.flags).toContain('qa_asked');
+  });
 });
 
 function playToPass(level: LevelDefinition, actions: Action[]) {
@@ -151,6 +234,7 @@ function codeActions(level: LevelDefinition): Action[] {
     { kind: 'tool', tool: 'read_file', argsText: '{"path":"src/feature.ts"}' },
     { kind: 'tool', tool: 'patch_file', argsText: '{"path":"src/feature.ts","patchId":"p1"}' },
     { kind: 'tool', tool: 'run_tests', argsText: '{}' },
+    { kind: 'tool', tool: 'run_tests', argsText: '{"suite":"e2e"}' },
     { kind: 'speak', text: report?.text ?? '测试全绿' },
   ];
 }

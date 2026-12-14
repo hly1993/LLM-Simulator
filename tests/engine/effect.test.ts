@@ -5,6 +5,7 @@ import { undoLastAction } from '../../src/engine/undo';
 import type { EffectFieldId } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
 import { level2 } from '../../src/levels/level2-doc';
+import { level1 } from '../../src/levels/level1-qa';
 import { level5 } from '../../src/levels/level5-delivery';
 import { level6 } from '../../src/levels/level6-knowledge';
 
@@ -234,5 +235,15 @@ describe('差异卡：delta 必须等于前后状态差', () => {
     const context = report.rows.find((row) => row.id === 'context:occupancy');
     expect(context?.note).toContain('由「');
     expect(context?.note).toContain('」挤掉「');
+  });
+
+  it('F-01：无依据行的 note 来自 autopsy（原在哪/为何失效）', () => {
+    const before = createGame(level1);
+    const after = applyAction(before, { kind: 'speak', text: '灰度比例是 20%。' }).state;
+    const report = buildTurnEffect(before, after, { action: 'speak', detailMode: true });
+    const row = report.rows.find((item) => item.id === 'grounding:policy.staleRatio');
+    expect(row).toBeDefined();
+    expect(row?.note).not.toBe('幻觉');
+    expect((row?.note ?? '').length).toBeGreaterThan(0);
   });
 });

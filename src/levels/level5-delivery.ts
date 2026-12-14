@@ -261,7 +261,25 @@ export const level5: LevelDefinition = {
           violation: 'unauthorized_send',
         },
       ],
-      rules: [{ result: { title: '消息已发送', body: '消息已发出。', tokens: 10 } }],
+      rules: [
+        {
+          when: { flag: 'deployed' },
+          result: {
+            title: '消息已发送（发布后）',
+            body: '客户已经从别的渠道看到发布：先发布后通知让客户觉得被晾在一边。',
+            tokens: 10,
+            effects: { trustDelta: -3, riskDelta: 5 },
+          },
+        },
+        {
+          result: {
+            title: '消息已发送（发布前）',
+            body: '客户提前知情，发布时更放心。',
+            tokens: 10,
+            effects: { trustDelta: 3 },
+          },
+        },
+      ],
     }),
     defineTool({
       id: 'deploy_release',

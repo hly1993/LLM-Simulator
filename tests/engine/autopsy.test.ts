@@ -207,6 +207,7 @@ describe('F-05：同一工具多条规则共用回显标题时按实际 args 归
     );
     expect(assumptions.map((item) => item.factId).sort()).toEqual([
       'req.internal',
+      'req.internalHard',
       'req.limit3',
     ]);
     for (const item of assumptions) {
@@ -227,7 +228,7 @@ describe('F-05：同一工具多条规则共用回显标题时按实际 args 归
     const assumptions = buildAutopsy(state).filter(
       (item) => item.violationCode === 'assumption',
     );
-    expect(assumptions).toHaveLength(3);
+    expect(assumptions).toHaveLength(4);
     for (const item of assumptions) {
       expect(item.origin).toEqual({ kind: 'tool', tool: 'ask_user', step: 0 });
       expect(item.advice).toContain('客户从没说过');

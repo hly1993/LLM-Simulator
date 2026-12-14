@@ -20,10 +20,10 @@ describe('效果窗（Before → After 差异卡）', () => {
     const row = document.querySelector('[data-delta-id="resource:trust"]') as HTMLElement;
     expect(row).not.toBeNull();
     expect(row.textContent).toContain('信任');
-    expect(row.textContent).toContain('55');
+    expect(row.textContent).toContain('25');
     expect(row.textContent).toContain('→');
-    expect(row.textContent).toContain('15');
-    expect(row.textContent).toContain('(−40)');
+    expect(row.textContent).toContain('0');
+    expect(row.textContent).toContain('(−25)');
     expect(row.textContent).toContain('↓');
     expect(row.getAttribute('data-good')).toBe('false');
     expect(row.className).toContain('delta--bad');

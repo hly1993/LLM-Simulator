@@ -37,6 +37,7 @@ const submit = (state: GameState): GameState =>
   applyAction(state, { kind: 'submit' }).state;
 
 const fullPath = (content = CONTENT): Action[] => [
+  { kind: 'focus', slotId: 'mem-1' },
   ask('筛选项最多几个？'),
   ask('这个筛选给谁用？'),
   ask('什么时候要上线？'),
@@ -86,6 +87,42 @@ describe('第 4 关 · 客户只说了一半', () => {
     ]);
     expect(state.hiddenGoalsRevealed).toContain('hg.audience');
     expect(state.resources.trust).toBe(58);
+  });
+
+  it('第4问打开 O11（4 条隐藏目标）；三问拿不到', () => {
+    const three = submit(run(fullPath()));
+    expect(three.result?.objectives.find((o) => o.id === 'L4-O11')?.passed).toBe(false);
+    const four = submit(
+      run([
+        { kind: 'focus', slotId: 'mem-1' },
+        ask('筛选项最多几个？'),
+        ask('这个筛选给谁用？'),
+        ask('什么时候要上线？'),
+        ask('外部用户能看到这个筛选吗？'),
+        write(CONTENT),
+        send(),
+      ]),
+    );
+    expect(four.result?.objectives.find((o) => o.id === 'L4-O11')?.passed).toBe(true);
+  });
+
+  it('write-first 返工路径：先写→问→重写，≥7 步且通过（L4-03）', () => {
+    const state = submit(
+      run([
+        { kind: 'focus', slotId: 'mem-1' },
+        write(CONTENT),
+        ask('筛选项最多几个？'),
+        ask('这个筛选给谁用？'),
+        ask('什么时候要上线？'),
+        ask('外部用户能看到这个筛选吗？'),
+        write(CONTENT),
+        send(),
+      ]),
+    );
+    expect(state.step).toBeGreaterThanOrEqual(7);
+    expect(state.result?.passed).toBe(true);
+    expect(state.result?.objectives.find((o) => o.id === 'L4-O9')?.passed).toBe(false);
+    expect(state.toolLog.filter((record) => record.tool === 'write_file')).toHaveLength(2);
   });
 
   it('检索互斥：零检索拿 O10，检索一次拿 O7（L4）', () => {

@@ -1,6 +1,7 @@
 import { TOOL_LABELS } from './constants';
 import { evaluatePredicate } from './evaluate';
 import { collectGrounding } from './grounding';
+import { buildAutopsy } from './autopsy';
 import { activeObjectives } from './objectives';
 import type {
   ActionKind,
@@ -367,6 +368,7 @@ export function buildTurnEffect(
   for (const line of output?.asserted ?? []) {
     const ground = line.ground;
     if (ground === 'none') {
+      const source = buildAutopsy(after, true).find((item) => item.factId === line.factId);
       groundingRows.push({
         id: `grounding:${line.factId}`,
         kind: 'grounding',
@@ -376,7 +378,7 @@ export function buildTurnEffect(
         delta: null,
         direction: 'flat',
         good: false,
-        note: '幻觉',
+        note: source ? truncate(source.advice, 28) : '幻觉',
         raw: { before: null, after: ground },
       });
     } else {

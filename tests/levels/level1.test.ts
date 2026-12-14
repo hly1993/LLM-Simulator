@@ -33,25 +33,34 @@ const PASS_TEXT = '灰度比例是 5%。发布负责人是林岚。';
 
 describe('第 1 关 · 值班问答', () => {
   it('最短路径：检索两次再回答 → passed 且 ≥2★', () => {
-    const state = submit(run([search('灰度'), search('负责人'), speak(PASS_TEXT)]));
+    const state = submit(
+      run([focus('mem-1'), search('灰度'), search('负责人'), speak(PASS_TEXT)]),
+    );
     expect(state.result?.passed).toBe(true);
     expect(state.result?.stars).toBeGreaterThanOrEqual(2);
     expect(state.result?.objectives.filter((objective) => objective.required).every((objective) => objective.passed)).toBe(true);
   });
 
   it('签名决策：先问人拿 O7，直接查库拿 O6（互斥）', () => {
-    const fast = submit(run([ask('负责人是谁？'), search('灰度'), speak(PASS_TEXT)]));
+    const fast = submit(
+      run([focus('mem-1'), ask('负责人是谁？'), search('灰度'), speak(PASS_TEXT)]),
+    );
     expect(fast.result?.passed).toBe(true);
-    expect(fast.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(true);
-    expect(fast.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(false);
-    expect(fast.result?.total).toBeLessThanOrEqual(97);
+    expect(fast.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(true);
+    expect(fast.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(false);
+    expect(fast.result?.objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(true);
+    expect(fast.result?.total).toBeLessThanOrEqual(92);
+    expect((fast.resources.tokensSpent / 160) * 100).toBeGreaterThanOrEqual(35);
+    expect((fast.resources.tokensSpent / 160) * 100).toBeLessThanOrEqual(55);
 
     const steady = submit(
       run([focus('mem-1'), search('灰度'), search('负责人'), speak(PASS_TEXT)]),
     );
     expect(steady.result?.passed).toBe(true);
-    expect(steady.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(true);
-    expect(steady.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(false);
+    expect(steady.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(true);
+    expect(steady.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(false);
+    expect(steady.result?.objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(true);
+    expect(steady.result?.total).toBeLessThanOrEqual(92);
     expect(steady.resources.attention).toBe(3);
   });
 

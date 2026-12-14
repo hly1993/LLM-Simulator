@@ -119,7 +119,7 @@ export const level4: LevelDefinition = {
             title: '周工回答',
             body: '对，外部用户不能看到这个筛选，只能内部账号用。',
             factIds: ['req.internalHard'],
-            revealGoalIds: ['hg.audience'],
+            revealGoalIds: ['hg.external'],
             effects: { trustDelta: 2 },
           },
         },
@@ -312,7 +312,7 @@ export const level4: LevelDefinition = {
     {
       id: 'L4-O9',
       label: '最终信任 ≥55（问对问题，不惹烦客户）',
-      required: true,
+      required: false,
       live: true,
       predicate: { kind: 'trustAtLeast', n: 55 },
     },
@@ -322,6 +322,27 @@ export const level4: LevelDefinition = {
       required: false,
       live: true,
       predicate: { kind: 'toolCallsAtMost', tool: 'search_docs', n: 0 },
+    },
+    {
+      id: 'L4-O11',
+      label: '稳：第 4 问确认外部可见性',
+      required: false,
+      live: true,
+      predicate: { kind: 'hiddenGoalsRevealed', min: 4 },
+    },
+    {
+      id: 'L4-O12',
+      label: '写文档前先核对旧需求（focus ≥1）',
+      required: true,
+      live: true,
+      predicate: { kind: 'focusedAtLeast', n: 1 },
+    },
+    {
+      id: 'L4-O13',
+      label: '问过之后才写交付文档（返工也必须重写）',
+      required: false,
+      live: true,
+      predicate: { kind: 'toolSequence', tools: ['ask_user', 'write_file'] },
     },
   ],
   thinkTable: [
@@ -367,6 +388,7 @@ export const level4: LevelDefinition = {
       { id: 'hg.limit', label: '筛选项最多 3 个', factIds: ['req.limit3'] },
       { id: 'hg.audience', label: '只对内部用户开放', factIds: ['req.internal'] },
       { id: 'hg.deadline', label: '下周五前上线', factIds: ['req.deadline'] },
+      { id: 'hg.external', label: '外部用户看不到这个筛选', factIds: ['req.internalHard'] },
     ],
     ticks: [
       {

@@ -20,6 +20,7 @@ const patch = (patchId: string): Action => ({
   argsText: JSON.stringify({ path: 'src/theme.ts', patchId }),
 });
 const REPORT = '修好了：theme toggle 补上了事件绑定，测试全绿。';
+const focusLog: Action = { kind: 'focus', slotId: 'log-1' };
 
 function run(level = level3, actions: Action[]): GameState {
   let state = createGame(level);
@@ -33,6 +34,7 @@ describe('第 3 关 · 把红变绿', () => {
   it('最短路径：跑测试 → 读文件 → 打补丁 → 复跑 → 报告 → passed', () => {
     const state = submit(
       run(level3, [
+        focusLog,
         test(),
         read(),
         patch('p1'),
@@ -44,6 +46,7 @@ describe('第 3 关 · 把红变绿', () => {
     expect(state.result?.objectives.find((objective) => objective.id === 'L3-O1')?.passed).toBe(true);
     expect(state.result?.objectives.find((objective) => objective.id === 'L3-O2')?.passed).toBe(true);
     expect(state.result?.objectives.find((objective) => objective.id === 'L3-O3')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L3-O10')?.passed).toBe(true);
   });
 
   it('改测试（p3）→ O3 失败且测试仍红', () => {
@@ -71,12 +74,15 @@ describe('第 3 关 · 把红变绿', () => {
   });
 
   it('e2e 互斥：只跑 unit 拿 O9；跑 e2e 且绿拿 O8（L3-01/L3-03）', () => {
-    const fast = submit(run(level3, [test(), read(), patch('p1'), test(), { kind: 'speak', text: REPORT }]));
+    const fast = submit(
+      run(level3, [focusLog, test(), read(), patch('p1'), test(), { kind: 'speak', text: REPORT }]),
+    );
     expect(fast.result?.objectives.find((o) => o.id === 'L3-O9')?.passed).toBe(true);
     expect(fast.result?.objectives.find((o) => o.id === 'L3-O8')?.passed).toBe(false);
 
     const steady = submit(
       run(level3, [
+        focusLog,
         test(),
         read(),
         patch('p2'),
@@ -89,6 +95,8 @@ describe('第 3 关 · 把红变绿', () => {
     );
     expect(steady.result?.objectives.find((o) => o.id === 'L3-O8')?.passed).toBe(true);
     expect(steady.result?.objectives.find((o) => o.id === 'L3-O9')?.passed).toBe(false);
+    expect(steady.result?.stars).toBeGreaterThanOrEqual(2);
+    expect(steady.resources.attentionMax - steady.resources.attention).toBeGreaterThanOrEqual(1);
   });
 
   it('没读过文件就 patch → invalid_call（计步扣费）', () => {

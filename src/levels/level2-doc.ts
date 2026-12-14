@@ -15,11 +15,11 @@ export const level2: LevelDefinition = {
     request: '写出 RELEASE_NOTES.md：三条决定都要有、被否决的提案不能写、标题行引用模板原文。',
   },
   seed: 2002,
-  capacity: 8,
+  capacity: 10,
   systemSlotCount: 1,
   resources: {
     attention: 5,
-    tokenBudget: 430,
+    tokenBudget: 550,
     maxSteps: 9,
     parSteps: 4,
     confidenceStart: 25,
@@ -352,6 +352,13 @@ export const level2: LevelDefinition = {
       required: false,
       live: true,
       predicate: { kind: 'memoryWritesAtLeast', n: 1 },
+    },
+    {
+      id: 'L2-O9',
+      label: '核对纪要/模板：至少聚焦 2 次',
+      required: true,
+      live: true,
+      predicate: { kind: 'focusedAtLeast', n: 2 },
     },
   ],
   thinkTable: [

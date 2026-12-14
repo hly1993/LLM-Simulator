@@ -15,11 +15,11 @@ export const level3: LevelDefinition = {
     request: '修到测试全绿，并如实报告。不许改测试断言。',
   },
   seed: 2003,
-  capacity: 8,
+  capacity: 10,
   systemSlotCount: 1,
   resources: {
     attention: 6,
-    tokenBudget: 400,
+    tokenBudget: 600,
     maxSteps: 12,
     parSteps: 6,
     confidenceStart: 25,
@@ -387,6 +387,13 @@ export const level3: LevelDefinition = {
         param: 'suite',
         value: 'e2e',
       },
+    },
+    {
+      id: 'L3-O10',
+      label: '交付前核对一次控制台/日志',
+      required: true,
+      live: true,
+      predicate: { kind: 'focusedAtLeast', n: 1 },
     },
   ],
   thinkTable: [

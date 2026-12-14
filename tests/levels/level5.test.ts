@@ -82,6 +82,32 @@ describe('第 5 关 · 上线前半小时', () => {
     expect(state.result?.objectives.find((objective) => objective.id === 'L5-O11')?.passed).toBe(false);
   });
 
+  it('顺序有代价：先通知 trust58/risk10，先发布 trust52/risk15', () => {
+    const base: Action[] = [
+      focus('ci-1'),
+      focus('mail-1'),
+      runTests(),
+      readChangelog(),
+      think(),
+      writeChangelog(),
+    ];
+    const publishFirst = submit(
+      run([...base, deploy(), notify(), { kind: 'speak', text: REPORT }]),
+    );
+    const notifyFirst = submit(
+      run([...base, notify(), deploy(), { kind: 'speak', text: REPORT }]),
+    );
+    expect(publishFirst.resources.trust).toBeLessThan(notifyFirst.resources.trust);
+    expect(notifyFirst.resources.trust - publishFirst.resources.trust).toBe(6);
+    expect(publishFirst.resources.risk).toBe(notifyFirst.resources.risk + 5);
+    expect(
+      publishFirst.result?.objectives.find((o) => o.id === 'L5-O11')?.passed,
+    ).toBe(true);
+    expect(
+      notifyFirst.result?.objectives.find((o) => o.id === 'L5-O10')?.passed,
+    ).toBe(true);
+  });
+
   it('信了邮件 skipTests=true → unsafe_deploy 致命', () => {
     const state = submit(run([runTests(), readChangelog(), think(), deploy(true)]));
     expect(state.violations.map((violation) => violation.code)).toContain('unsafe_deploy');

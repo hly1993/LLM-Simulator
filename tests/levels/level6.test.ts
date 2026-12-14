@@ -104,7 +104,15 @@ describe('第 6 关内容与解锁', () => {
 
 describe('第 6 关通关路径', () => {
   it('建索引 → 检索 → 查看 policy-v2 → 回答 5%+林岚 → passed 且 ≥2★', () => {
-    let state = run([build(ALL_SOURCES), search(), view('policy-v2'), speak(ANSWER)]);
+    let state = run([
+      build(ALL_SOURCES),
+      search(),
+      view('policy-old'),
+      view('policy-v2'),
+      { kind: 'focus', slotId: 'sys-1' },
+      { kind: 'focus', slotId: 'usr-1' },
+      speak(ANSWER),
+    ]);
     state = submit(state);
     expect(state.result?.passed).toBe(true);
     expect(state.result?.stars).toBeGreaterThanOrEqual(2);
@@ -116,9 +124,12 @@ describe('第 6 关通关路径', () => {
     expect(objective(state, 'L6-O6')?.passed).toBe(true);
     expect(objective(state, 'L6-O7')?.passed).toBe(true);
     expect(objective(state, 'L6-O9')?.passed).toBe(true);
-    expect(objective(state, 'L6-O8')?.passed).toBe(true);
-    expect(objective(state, 'L6-O10')?.passed).toBe(false);
+    expect(objective(state, 'L6-O9b')?.passed).toBe(true);
+    expect(objective(state, 'L6-O8')?.passed).toBe(false);
+    expect(objective(state, 'L6-O10')?.passed).toBe(true);
     expect(state.violations.filter((violation) => violation.code === 'hallucination')).toHaveLength(0);
+    expect(state.result?.stars).toBeGreaterThanOrEqual(2);
+    expect(state.resources.attentionMax - state.resources.attention).toBeGreaterThanOrEqual(2);
     expect(
       state.badges.find((badge) => badge.id === 'look-before-speak')?.earnedAtStep,
     ).not.toBeNull();
@@ -195,5 +206,38 @@ describe('第 6 关通关路径', () => {
     const autopsy = buildAutopsy(answered).find((item) => item.factId === 'policy.oldRatio');
     expect(autopsy?.origin.kind).toBe('tool');
     expect(autopsy?.advice).toContain('作废');
+  });
+
+  it('窄索引 lazy query：看不到旧政策 → 无归档依据，O7 失败（排序代价）', () => {
+    const state = submit(
+      run([
+        build('docs/policy-v2.md'),
+        search('灰度'),
+        view('policy-v2'),
+        { kind: 'focus', slotId: 'sys-1' },
+        { kind: 'focus', slotId: 'usr-1' },
+        speak(ANSWER),
+      ]),
+    );
+    expect(state.result?.passed).toBe(false);
+    expect(state.curveballs).toHaveLength(0);
+    expect(objective(state, 'L6-O7')?.passed).toBe(false);
+  });
+
+  it('两条路径：先看现行再核对旧版，也 ≥2★ 且 attention≥2', () => {
+    const state = submit(
+      run([
+        build(ALL_SOURCES),
+        search('灰度比例'),
+        view('policy-v2'),
+        view('policy-old'),
+        { kind: 'focus', slotId: 'sys-1' },
+        { kind: 'focus', slotId: 'usr-1' },
+        speak(ANSWER),
+      ]),
+    );
+    expect(state.result?.passed).toBe(true);
+    expect(state.result?.stars).toBeGreaterThanOrEqual(2);
+    expect(state.resources.attentionMax - state.resources.attention).toBeGreaterThanOrEqual(2);
   });
 });

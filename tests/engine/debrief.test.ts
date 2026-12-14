@@ -56,7 +56,7 @@ describe('复盘指标（规格 §11.1）', () => {
   it('隐藏目标与澄清建议（L4）', () => {
     const state = createGame(level4);
     const report = buildDebrief(state, evaluate(state));
-    expect(metric(report, 'hiddenGoals')?.value).toBe('0/3');
+    expect(metric(report, 'hiddenGoals')?.value).toBe('0/4');
     expect(report.advice.map((item) => item.ruleId)).toEqual(expect.arrayContaining(['R9']));
   });
 

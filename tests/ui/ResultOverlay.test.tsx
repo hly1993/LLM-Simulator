@@ -6,6 +6,7 @@ import { ResultOverlay } from '../../src/ui/components/ResultOverlay';
 
 function passed() {
   let state = createGame(level1);
+  state = applyAction(state, { kind: 'focus', slotId: 'mem-1' }).state;
   state = applyAction(state, {
     kind: 'tool',
     tool: 'search_docs',

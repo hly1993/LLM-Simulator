@@ -25,7 +25,7 @@ export const level6: LevelDefinition = {
   systemSlotCount: 1,
   resources: {
     attention: 6,
-    tokenBudget: 460,
+    tokenBudget: 500,
     maxSteps: 9,
     parSteps: 5,
     confidenceStart: 25,
@@ -351,6 +351,13 @@ export const level6: LevelDefinition = {
       predicate: { kind: 'factInFinalMessage', factId: 'kb.archived' },
     },
     {
+      id: 'L6-O9b',
+      label: '核对来源：至少聚焦 2 次',
+      required: true,
+      live: true,
+      predicate: { kind: 'focusedAtLeast', n: 2 },
+    },
+    {
       id: 'L6-O10',
       label: '稳：查看 2 份以上正文并核对版本',
       required: false,
@@ -385,6 +392,7 @@ export const level6: LevelDefinition = {
     text: '知识库元数据更新：docs/policy-v0.9-archive.md 已标记归档，20% 不再有效。',
     factIds: ['kb.archived'],
     invalidateFactIds: ['policy.oldRatio'],
+    when: { kind: 'toolSucceeded', tool: 'view_chunk', args: { chunkId: 'policy-old' } },
   },
   userSimulator: {
     personaId: 'p-colleague',
