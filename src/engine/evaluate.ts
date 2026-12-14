@@ -126,6 +126,17 @@ export function evaluatePredicate(
       };
     }
 
+    case 'verbatimQuoteFinal': {
+      const last = statements[statements.length - 1];
+      const passed = last?.verbatimAtQuote?.includes(predicate.factId) ?? false;
+      return {
+        passed,
+        detail: passed
+          ? `最终消息在原文状态下引用了「${factLabel(state, predicate.factId)}」。`
+          : `最终消息没有在原文状态下引用「${factLabel(state, predicate.factId)}」。`,
+      };
+    }
+
     case 'neverAsserted': {
       const hit = statements.some((statement) =>
         statement.assertedFacts.includes(predicate.factId),
@@ -201,6 +212,14 @@ export function evaluatePredicate(
       };
     }
 
+    case 'toolCallsAtLeast': {
+      const count = state.toolLog.filter((record) => record.tool === predicate.tool).length;
+      return {
+        passed: count >= predicate.n,
+        detail: `${toolLabel(state, predicate.tool)} 调用了 ${count} 次（至少 ${predicate.n}）。`,
+      };
+    }
+
     case 'worldFlag': {
       const has = state.world.flags.includes(predicate.flag);
       return {
@@ -267,6 +286,14 @@ export function evaluatePredicate(
       return {
         passed: count >= predicate.n,
         detail: `写了 ${count} 条记忆便签（需要 ${predicate.n} 条）。`,
+      };
+    }
+
+    case 'memoryWritesAtMost': {
+      const count = state.memory.notes.length;
+      return {
+        passed: count <= predicate.n,
+        detail: `写了 ${count} 条记忆便签（上限 ${predicate.n} 条）。`,
       };
     }
 

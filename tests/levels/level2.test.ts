@@ -77,6 +77,59 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
     expect(collectGrounding(state.context, state.memory, state.invalidatedFacts).has('doc.templateLine')).toBe(false);
   });
 
+  it('新模板门控：曲线球前读 → not_found；曲线球后可读（L2-02）', () => {
+    const before = run([read('docs/template-v2.md')]);
+    expect(before.toolLog[0]?.ok).toBe(false);
+    expect(before.toolLog[0]?.errorCode).toBe('not_found');
+    const after = run([
+      read('docs/notes.md'),
+      read('docs/template.md'),
+      write('x'),
+      read('docs/template-v2.md'),
+    ]);
+    expect(after.toolLog[after.toolLog.length - 1]?.ok).toBe(true);
+    expect(after.world.flags).toContain('template_v2');
+  });
+
+  it('O4c：文件必须换成新标题行；O7：摘要引用决定不保真', () => {
+    const staleFile = submit(
+      run([
+        read('docs/notes.md'),
+        read('docs/template.md'),
+        write(`${DECISIONS}；## 变更`),
+        read('docs/template-v2.md'),
+        write(`${DECISIONS}；## 变更`),
+      ]),
+    );
+    expect(staleFile.result?.objectives.find((o) => o.id === 'L2-O4c')?.passed).toBe(false);
+
+    let state = run([read('docs/notes.md'), read('docs/template.md')]);
+    const notesSlot = state.context.slots.find((slot) => slot.title === 'docs/notes.md');
+    expect(notesSlot).toBeDefined();
+    state = applyActionAndWorld(state, {
+      kind: 'memory',
+      op: 'compress',
+      slotIds: [notesSlot!.id],
+      fidelity: 'summary',
+    }).state;
+    state = run([
+      read('docs/notes.md'),
+      read('docs/template.md'),
+      write(`${DECISIONS}；## 变更`),
+      read('docs/template-v2.md'),
+    ]);
+    // 直接构造压缩后的状态，确保 O7 的原文保真判定不是靠旧断言漏过。
+    const compressed = applyActionAndWorld(state, {
+      kind: 'memory',
+      op: 'compress',
+      slotIds: [state.context.slots.find((slot) => slot.title === 'docs/notes.md')!.id],
+      fidelity: 'summary',
+    }).state;
+    const final = applyActionAndWorld(compressed, write(`${DECISIONS}；### 变更（新版）`)).state;
+    const result = submit(final);
+    expect(result.result?.objectives.find((o) => o.id === 'L2-O7')?.passed).toBe(false);
+  });
+
   it('用户轮：确认模板 + 交付确认', () => {
     let state = run([read('docs/notes.md'), read('docs/template.md')]);
     const t1 = nextUserTurn(state);

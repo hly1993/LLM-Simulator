@@ -1,9 +1,12 @@
-import { applyAction, createGame } from '../../src/engine/engine';
+import { applyAction, applyActionAndWorld, createGame } from '../../src/engine/engine';
 import { applyCurveball, nextCurveball } from '../../src/engine/curveball';
 import { buildTurnEffect, effectFieldsFor, fieldGranularityFor } from '../../src/engine/effect';
 import { undoLastAction } from '../../src/engine/undo';
 import type { EffectFieldId } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
+import { level2 } from '../../src/levels/level2-doc';
+import { level5 } from '../../src/levels/level5-delivery';
+import { level6 } from '../../src/levels/level6-knowledge';
 
 const readX = { kind: 'tool' as const, tool: 'read_file' as const, argsText: '{"path":"x.md"}' };
 
@@ -161,5 +164,75 @@ describe('差异卡：delta 必须等于前后状态差', () => {
     });
     expect(cbReport.curveball?.kind).toBe('stale_tool_data');
     expect(cbReport.tips.join(' ')).toContain('世界变了');
+  });
+
+  it('v3 文件被覆盖行（L2-06）', () => {
+    let before = createGame(level2);
+    const read = (path: string): Parameters<typeof applyAction>[1] => ({
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: JSON.stringify({ path }),
+    });
+    const write = (content: string): Parameters<typeof applyAction>[1] => ({
+      kind: 'tool',
+      tool: 'write_file',
+      argsText: JSON.stringify({ path: 'RELEASE_NOTES.md', content }),
+    });
+    before = applyActionAndWorld(before, read('docs/notes.md')).state;
+    before = applyActionAndWorld(before, read('docs/template.md')).state;
+    before = applyActionAndWorld(before, write('决定一：灰度 5%\n## 变更')).state;
+    const after = applyActionAndWorld(
+      before,
+      write('决定一：灰度 5%\n### 变更（新版）'),
+    ).state;
+    const report = buildTurnEffect(before, after, { action: 'tool', detailMode: true });
+    const file = report.rows.find((row) => row.id === 'file:RELEASE_NOTES.md');
+    expect(file?.kind).toBe('file');
+    expect(file?.note).toBe('文件被覆盖');
+    expect(file?.before).toContain('## 变更');
+    expect(file?.after).toContain('### 变更（新版）');
+  });
+
+  it('v3 检索候选 / 不可逆核对行', () => {
+    let l6 = createGame(level6);
+    l6 = applyActionAndWorld(l6, {
+      kind: 'tool',
+      tool: 'build_index',
+      argsText: JSON.stringify({ sources: 'docs/policy-v2.md' }),
+    }).state;
+    const searched = applyActionAndWorld(l6, {
+      kind: 'tool',
+      tool: 'vector_search',
+      argsText: JSON.stringify({ query: '灰度' }),
+    }).state;
+    const retrieval = buildTurnEffect(l6, searched, { action: 'tool', detailMode: true });
+    expect(retrieval.rows.find((row) => row.id === 'retrieval:candidates')?.kind).toBe('retrieval');
+
+    const l5 = createGame(level5);
+    const deployed = applyActionAndWorld(l5, {
+      kind: 'tool',
+      tool: 'deploy_release',
+      argsText: JSON.stringify({ version: '2.1.0', canary: 5, skipTests: false }),
+    }).state;
+    const irreversible = buildTurnEffect(l5, deployed, { action: 'tool', detailMode: true });
+    const row = irreversible.rows.find((item) => item.id === 'irreversible:deploy');
+    expect(row?.kind).toBe('irreversible');
+    expect(row?.good).toBe(true);
+  });
+
+  it('v3 淘汰归因包含挤出者标题', () => {
+    let state = createGame(testLevel());
+    const read = (): Parameters<typeof applyAction>[1] => ({
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: JSON.stringify({ path: 'x.md' }),
+    });
+    for (let index = 0; index < 4; index += 1) state = applyActionAndWorld(state, read()).state;
+    const before = state;
+    const after = applyActionAndWorld(state, read()).state;
+    const report = buildTurnEffect(before, after, { action: 'tool', detailMode: true });
+    const context = report.rows.find((row) => row.id === 'context:occupancy');
+    expect(context?.note).toContain('由「');
+    expect(context?.note).toContain('」挤掉「');
   });
 });

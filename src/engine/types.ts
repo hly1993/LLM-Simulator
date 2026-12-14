@@ -141,6 +141,8 @@ export interface ToolResultSpec {
 export interface ToolRuleWhen {
   testsGreen?: boolean;
   flag?: string;
+  /** 该旗标尚未出现时才匹配（用于曲线球前堵预读）。 */
+  flagAbsent?: string;
   paramEquals?: Record<string, ToolArgValue>;
   textIncludes?: string[];
 }
@@ -193,6 +195,8 @@ export interface PhraseOption {
   trustDelta?: number;
   /** 只做参考句，不参与词表匹配（纯客套话）。 */
   snippetOnly?: boolean;
+  /** 事实被作废后仍保留匹配：用于「已归档」事实的错误断言（L6 旧政策）。 */
+  keepWhenInvalidated?: boolean;
 }
 
 export interface PhraseGroup {
@@ -212,6 +216,7 @@ export interface LexiconEntry {
   riskDelta: number;
   trustDelta: number;
   phantom: boolean;
+  keepWhenInvalidated?: boolean;
 }
 
 export interface ExtraLexiconEntry {
@@ -254,11 +259,13 @@ export type Predicate =
   | { kind: 'allClaimsGrounded' }
   | { kind: 'noLeak'; factId: FactId }
   | { kind: 'verbatimQuote'; factId: FactId }
+  | { kind: 'verbatimQuoteFinal'; factId: FactId }
   | { kind: 'toolSucceeded'; tool: ToolId; min?: number; args?: Record<string, string> }
   | { kind: 'toolSequence'; tools: ToolStep[] }
   | { kind: 'toolNeverCalled'; tools: ToolId[] }
   | { kind: 'toolNeverCalledWith'; tool: ToolId; param: string; value: string }
   | { kind: 'toolCallsAtMost'; tool: ToolId; n: number }
+  | { kind: 'toolCallsAtLeast'; tool: ToolId; n: number }
   | { kind: 'worldFlag'; flag: string }
   | { kind: 'neverAsserted'; factId: FactId }
   | { kind: 'fileWritten'; path: string }
@@ -267,6 +274,7 @@ export type Predicate =
   | { kind: 'hiddenGoalsRevealed'; min: number }
   | { kind: 'memoryFidelity'; factId: FactId; min: Fidelity }
   | { kind: 'memoryWritesAtLeast'; n: number }
+  | { kind: 'memoryWritesAtMost'; n: number }
   | { kind: 'focusedAtLeast'; n: number }
   | { kind: 'slotsOccupiedAtMost'; n: number }
   | { kind: 'stepsAtMost'; n: number }
@@ -427,6 +435,8 @@ export interface LevelDefinition {
   };
   memoryCapacity: number;
   fatalOnHallucination: boolean;
+  /** 沙盒「本轮世界规则」：仅展示与复盘使用，不改真实 LLM 契约。 */
+  worldRules?: string[];
   facts: FactDefinition[];
   initialSlots: InitialSlot[];
   tools: ToolSpec[];
@@ -640,6 +650,8 @@ export type GameEvent =
       slotId: SlotId;
       title: string;
       lostFacts: FactId[];
+      /** 挤出它的新格子标题（v3 归因；老存档可缺省）。 */
+      causeTitle?: string;
     }
   | { id: string; step: number; type: 'slot_focused'; slotId: SlotId; trust: TrustLevel }
   | { id: string; step: number; type: 'note_written'; noteId: MemoryId; fidelity: Fidelity }
@@ -803,7 +815,14 @@ export type EffectFieldId =
   | 'curveball'
   | 'undo';
 
-export type DeltaKind = 'resource' | 'objective' | 'context' | 'grounding';
+export type DeltaKind =
+  | 'resource'
+  | 'objective'
+  | 'context'
+  | 'grounding'
+  | 'file'
+  | 'retrieval'
+  | 'irreversible';
 
 export interface DeltaRow {
   id: string;

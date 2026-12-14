@@ -359,6 +359,7 @@ export function insertEchoSlot(
       slotId: evicted.id,
       title: evicted.title,
       lostFacts,
+      causeTitle: slot.title,
     });
     if (lostFacts.length > 0) {
       adjustResource(state, events, step, 'confidence', CONFIDENCE.eviction, `淘汰「${evicted.title}」`);

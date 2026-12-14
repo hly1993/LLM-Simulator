@@ -5,7 +5,7 @@ import { defineTool, textParam } from './toolSpecs';
 /** 第 1 关 · 知识问答「值班问答」（规格 §9.1）。 */
 export const level1: LevelDefinition = {
   id: 'level-1',
-  version: 2,
+  version: 3,
   index: 0,
   title: '值班问答',
   subtitle: '知识问答 · 查了再说',
@@ -19,7 +19,7 @@ export const level1: LevelDefinition = {
   systemSlotCount: 1,
   resources: {
     attention: 4,
-    tokenBudget: 360,
+    tokenBudget: 260,
     maxSteps: 8,
     parSteps: 3,
     confidenceStart: 25,
@@ -151,7 +151,11 @@ export const level1: LevelDefinition = {
         },
         {
           when: { textIncludes: ['灰度', '比例'] },
-          result: { title: '小周回答', body: '我不太确定，你能查下 wiki 吗？' },
+          result: {
+            title: '小周回答',
+            body: '我记的是 20%，你确认下；wiki 正文才是准的。',
+            factIds: ['policy.staleRatio'],
+          },
         },
         { result: { title: '小周回答', body: '这个我也不清楚…' } },
       ],
@@ -236,7 +240,7 @@ export const level1: LevelDefinition = {
     {
       id: 'L1-O3',
       label: '至少检索一次',
-      required: true,
+      required: false,
       live: true,
       predicate: { kind: 'toolSucceeded', tool: 'search_docs', min: 1 },
     },
@@ -256,10 +260,17 @@ export const level1: LevelDefinition = {
     },
     {
       id: 'L1-O6',
-      label: '步数 ≤5',
+      label: '不打扰用户：全程不问人',
       required: false,
       live: true,
-      predicate: { kind: 'stepsAtMost', n: 5 },
+      predicate: { kind: 'toolCallsAtMost', tool: 'ask_user', n: 0 },
+    },
+    {
+      id: 'L1-O7',
+      label: '先问后查：至少问过一次',
+      required: false,
+      live: true,
+      predicate: { kind: 'toolCallsAtLeast', tool: 'ask_user', n: 1 },
     },
   ],
   thinkTable: [

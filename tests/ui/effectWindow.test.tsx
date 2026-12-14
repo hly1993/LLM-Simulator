@@ -5,6 +5,7 @@ import { level1 } from '../../src/levels/level1-qa';
 import { EffectWindow } from '../../src/ui/components/EffectWindow';
 import { testLevel } from '../helpers/fixtures';
 import { undoLastAction } from '../../src/engine/undo';
+import { level2 } from '../../src/levels/level2-doc';
 
 const before = createGame(level1);
 const after = applyAction(before, { kind: 'speak', text: '灰度比例是 20%。' }).state;
@@ -103,6 +104,26 @@ describe('效果窗（Before → After 差异卡）', () => {
     const source = document.querySelector('[data-testid="delta-source-objective:O1"]');
     expect(source).not.toBeNull();
     expect(source?.textContent).toContain(undoEvent?.id ?? '');
+  });
+
+  it('v3 文件覆盖行在详细模式可见（F-02）', () => {
+    let before = createGame(level2);
+    const read = (path: string) => ({
+      kind: 'tool' as const,
+      tool: 'read_file' as const,
+      argsText: JSON.stringify({ path }),
+    });
+    const write = (content: string) => ({
+      kind: 'tool' as const,
+      tool: 'write_file' as const,
+      argsText: JSON.stringify({ path: 'RELEASE_NOTES.md', content }),
+    });
+    before = applyAction(before, read('docs/notes.md')).state;
+    before = applyAction(before, write('决定一：灰度 5%\n## 变更')).state;
+    const after = applyAction(before, write('决定一：灰度 5%\n### 变更（新版）')).state;
+    const report = buildTurnEffect(before, after, { action: 'tool', detailMode: true });
+    render(<EffectWindow report={report} detailMode reducedMotion={false} undoInfo={null} />);
+    expect(document.querySelector('[data-delta-id="file:RELEASE_NOTES.md"]')).not.toBeNull();
   });
 
   it('显示输出、教学提示与用户反应来源', () => {

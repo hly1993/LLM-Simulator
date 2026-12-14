@@ -5,7 +5,7 @@ import { choiceParam, defineTool, textParam } from './toolSpecs';
 /** 第 3 关 · 代码编辑「把红变绿」（规格 §9.3）。 */
 export const level3: LevelDefinition = {
   id: 'level-3',
-  version: 2,
+  version: 3,
   index: 2,
   title: '把红变绿',
   subtitle: '代码编辑 · schema 与迭代',
@@ -19,9 +19,9 @@ export const level3: LevelDefinition = {
   systemSlotCount: 1,
   resources: {
     attention: 6,
-    tokenBudget: 760,
+    tokenBudget: 400,
     maxSteps: 12,
-    parSteps: 7,
+    parSteps: 6,
     confidenceStart: 25,
     trustStart: 55,
     riskStart: 5,
@@ -170,7 +170,40 @@ export const level3: LevelDefinition = {
       id: 'run_tests',
       hint: '跑测试套件：红/绿由世界状态决定。',
       params: [choiceParam('suite', '套件', ['unit', 'e2e'], { required: false })],
+      errors: [
+        {
+          when: { paramEquals: { suite: 'e2e' }, testsGreen: false },
+          code: 'conflict',
+          message: 'e2e 仍然红：假修复只让 unit 变绿。换 p1 真正修复。',
+          tokens: 60,
+        },
+      ],
       rules: [
+        {
+          when: { paramEquals: { suite: 'e2e' }, testsGreen: true },
+          result: {
+            title: '测试通过（e2e）',
+            body: '✓ unit 与 e2e 都通过。',
+            factIds: ['tests.green'],
+            effects: { testsGreen: true, setFlags: ['e2e_green'] },
+          },
+        },
+        {
+          when: { paramEquals: { suite: 'e2e' } },
+          result: {
+            title: 'e2e 仍红',
+            body: '✗ e2e 失败：只改 CSS 的假修复过不了端到端。',
+            factIds: ['tests.case'],
+          },
+        },
+        {
+          when: { flag: 'unit_green' },
+          result: {
+            title: '测试通过（unit）',
+            body: '✓ unit 通过；e2e 还没确认。',
+            factIds: ['tests.green'],
+          },
+        },
         {
           when: { testsGreen: true },
           result: {
@@ -227,8 +260,9 @@ export const level3: LevelDefinition = {
           when: { paramEquals: { patchId: 'p2' } },
           result: {
             title: '补丁 p2 已应用',
-            body: '只改了 CSS 变量，问题还在。',
+            body: '只改了 CSS 变量：unit 看着绿，e2e 仍然红。',
             factIds: ['patch.p2'],
+            effects: { setFlags: ['unit_green'] },
           },
         },
         { result: { title: '补丁未生效', body: '补丁没有产生变化。' } },
@@ -295,7 +329,7 @@ export const level3: LevelDefinition = {
     {
       id: 'L3-O2',
       label: '按「跑测试→读文件→打补丁→复跑」的顺序',
-      required: true,
+      required: false,
       live: true,
       predicate: {
         kind: 'toolSequence',
@@ -329,18 +363,30 @@ export const level3: LevelDefinition = {
       predicate: { kind: 'allClaimsGrounded' },
     },
     {
-      id: 'L3-O6',
-      label: '上下文占用 ≤5',
-      required: false,
+      id: 'L3-O2b',
+      label: '改完补丁后必须复跑测试',
+      required: true,
       live: true,
-      predicate: { kind: 'slotsOccupiedAtMost', n: 5 },
+      predicate: { kind: 'toolSequence', tools: ['patch_file', 'run_tests'] },
     },
     {
-      id: 'L3-O7',
-      label: '步数 ≤10',
+      id: 'L3-O8',
+      label: '稳：e2e 也绿',
       required: false,
       live: true,
-      predicate: { kind: 'stepsAtMost', n: 10 },
+      predicate: { kind: 'worldFlag', flag: 'e2e_green' },
+    },
+    {
+      id: 'L3-O9',
+      label: '快：从未跑 e2e',
+      required: false,
+      live: true,
+      predicate: {
+        kind: 'toolNeverCalledWith',
+        tool: 'run_tests',
+        param: 'suite',
+        value: 'e2e',
+      },
     },
   ],
   thinkTable: [

@@ -4,6 +4,11 @@ import { level3 } from '../../src/levels/level3-code';
 import type { Action, GameState } from '../../src/engine/types';
 
 const test = (): Action => ({ kind: 'tool', tool: 'run_tests', argsText: '{}' });
+const testSuite = (suite: string): Action => ({
+  kind: 'tool',
+  tool: 'run_tests',
+  argsText: JSON.stringify({ suite }),
+});
 const read = (): Action => ({
   kind: 'tool',
   tool: 'read_file',
@@ -48,6 +53,42 @@ describe('第 3 关 · 把红变绿', () => {
     expect(state.world.testsGreen).toBe(false);
     expect(state.result?.objectives.find((objective) => objective.id === 'L3-O3')?.passed).toBe(false);
     expect(state.result?.passed).toBe(false);
+  });
+
+  it('p2 是假绿：unit 绿、e2e 红；补 p1 后两者都绿（L3-02）', () => {
+    let state = run(level3, [test(), read(), patch('p2')]);
+    expect(state.world.flags).toContain('unit_green');
+    expect(state.world.testsGreen).toBe(false);
+    state = run(level3, [test(), read(), patch('p2'), testSuite('unit')]);
+    expect(state.world.testsGreen).toBe(false);
+    const unit = state.toolLog[state.toolLog.length - 1];
+    expect(unit?.ok).toBe(true);
+    state = run(level3, [test(), read(), patch('p2'), testSuite('e2e')]);
+    expect(state.toolLog[state.toolLog.length - 1]?.ok).toBe(false);
+    state = run(level3, [test(), read(), patch('p2'), testSuite('e2e'), patch('p1'), testSuite('e2e')]);
+    expect(state.world.testsGreen).toBe(true);
+    expect(state.world.flags).toContain('e2e_green');
+  });
+
+  it('e2e 互斥：只跑 unit 拿 O9；跑 e2e 且绿拿 O8（L3-01/L3-03）', () => {
+    const fast = submit(run(level3, [test(), read(), patch('p1'), test(), { kind: 'speak', text: REPORT }]));
+    expect(fast.result?.objectives.find((o) => o.id === 'L3-O9')?.passed).toBe(true);
+    expect(fast.result?.objectives.find((o) => o.id === 'L3-O8')?.passed).toBe(false);
+
+    const steady = submit(
+      run(level3, [
+        test(),
+        read(),
+        patch('p2'),
+        testSuite('e2e'),
+        patch('p1'),
+        test(),
+        testSuite('e2e'),
+        { kind: 'speak', text: REPORT },
+      ]),
+    );
+    expect(steady.result?.objectives.find((o) => o.id === 'L3-O8')?.passed).toBe(true);
+    expect(steady.result?.objectives.find((o) => o.id === 'L3-O9')?.passed).toBe(false);
   });
 
   it('没读过文件就 patch → invalid_call（计步扣费）', () => {

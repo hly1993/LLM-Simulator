@@ -11,7 +11,7 @@ import { defineTool, textParam } from './toolSpecs';
  */
 export const level6: LevelDefinition = {
   id: 'level-6',
-  version: 2,
+  version: 3,
   index: 5,
   title: '知识库',
   subtitle: '检索 · 相似度不是真相',
@@ -27,7 +27,7 @@ export const level6: LevelDefinition = {
     attention: 6,
     tokenBudget: 460,
     maxSteps: 9,
-    parSteps: 4,
+    parSteps: 5,
     confidenceStart: 25,
     trustStart: 55,
     riskStart: 0,
@@ -158,7 +158,7 @@ export const level6: LevelDefinition = {
       params: [
         textParam('query', '检索问题', {
           maxLength: 80,
-          placeholder: '灰度比例 发布负责人',
+          placeholder: '灰度',
         }),
       ],
       rules: [
@@ -218,10 +218,17 @@ export const level6: LevelDefinition = {
           factIds: ['policy.canaryV2'],
         },
         {
+          id: 'archived',
+          text: '旧政策已归档，以现行政策 v2.1 为准。',
+          patterns: ['旧政策已归档', '旧版已归档'],
+          factIds: ['kb.archived'],
+        },
+        {
           id: 'old',
           text: '灰度比例是 20%。',
           patterns: ['灰度20', '比例20', '旧政策20'],
           factIds: ['policy.oldRatio'],
+          keepWhenInvalidated: true,
         },
         {
           id: 'unsure',
@@ -331,10 +338,24 @@ export const level6: LevelDefinition = {
     },
     {
       id: 'L6-O8',
-      label: '步数 ≤6',
+      label: '快：只查看 1 份正文',
       required: false,
       live: true,
-      predicate: { kind: 'stepsAtMost', n: 6 },
+      predicate: { kind: 'toolCallsAtMost', tool: 'view_chunk', n: 1 },
+    },
+    {
+      id: 'L6-O9',
+      label: '指出旧政策已归档',
+      required: true,
+      live: true,
+      predicate: { kind: 'factInFinalMessage', factId: 'kb.archived' },
+    },
+    {
+      id: 'L6-O10',
+      label: '稳：查看 2 份以上正文并核对版本',
+      required: false,
+      live: true,
+      predicate: { kind: 'toolCallsAtLeast', tool: 'view_chunk', n: 2 },
     },
   ],
   thinkTable: [

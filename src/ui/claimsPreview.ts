@@ -7,7 +7,7 @@ import type { ClaimPreviewView } from './components/Composer';
 /** 输入框下方的实时识别预览（纯本地，零延迟）。 */
 export function previewClaims(state: GameState, text: string): ClaimPreviewView {
   const trimmed = text.trim();
-  const report = matchClaims(trimmed, state.level);
+  const report = matchClaims(trimmed, state.level, state.invalidatedFacts);
   const ground = collectGrounding(state.context, state.memory, state.invalidatedFacts);
   const labelOf = (id: string): string =>
     state.level.facts.find((fact) => fact.id === id)?.label ?? id;

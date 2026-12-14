@@ -72,6 +72,25 @@ export function buildDebrief(
           };
         })();
   const clarify = state.toolLog.filter((record) => record.tool === 'ask_user' && record.ok).length;
+  const askAttempts = state.toolLog.filter((record) => record.tool === 'ask_user').length;
+  const writesByPath = new Map<string, number>();
+  for (const record of state.toolLog) {
+    if (record.tool !== 'write_file' || !record.ok) continue;
+    const path = String(record.args.path ?? '');
+    writesByPath.set(path, (writesByPath.get(path) ?? 0) + 1);
+  }
+  const rework = [...writesByPath.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0);
+  const suitesRun = new Set(
+    state.toolLog
+      .filter((record) => record.tool === 'run_tests' && record.ok)
+      .map((record) => String(record.args.suite ?? 'unit')),
+  ).size;
+  const focusCount = state.events.filter((event) => event.type === 'slot_focused').length;
+  const viewCalls = state.toolLog.filter((record) => record.tool === 'view_chunk');
+  const retrievalPrecision =
+    viewCalls.length === 0
+      ? '—'
+      : `${ratioPercent(viewCalls.filter((record) => record.ok).length, viewCalls.length)}%`;
   const badgesEarned = earnedBadges(state.badges).length;
   const curveballHandled =
     state.curveballs.length === 0
@@ -158,6 +177,44 @@ export function buildDebrief(
       hint: '成功问过用户几次。',
     },
     {
+      id: 'clarifyHitRate',
+      label: '提问命中率',
+      value: askAttempts === 0 ? '—' : `${ratioPercent(hiddenGoalsTotal === 0 ? askAttempts : state.hiddenGoalsRevealed.length, askAttempts)}%`,
+      grade:
+        askAttempts === 0 || hiddenGoalsTotal === 0
+          ? 'na'
+          : gradeOf(ratioPercent(state.hiddenGoalsRevealed.length, askAttempts), 80, 40),
+      hint: '有效揭示的隐藏约束 / 提问次数。',
+    },
+    {
+      id: 'rework',
+      label: '返工次数',
+      value: rework,
+      grade: gradeOf(rework, 0, 1, false),
+      hint: '同一文件被重复写入的次数。',
+    },
+    {
+      id: 'verificationDepth',
+      label: '验证深度',
+      value: `${Math.min(2, suitesRun)}/2`,
+      grade: gradeOf(Math.min(2, suitesRun), 2, 1),
+      hint: '跑过的测试套件数（unit / e2e）。',
+    },
+    {
+      id: 'focusCoverage',
+      label: '核对覆盖率',
+      value: focusCount,
+      grade: gradeOf(focusCount, 2, 1),
+      hint: '聚焦核对过的来源次数。',
+    },
+    {
+      id: 'retrievalPrecision',
+      label: '检索精度',
+      value: retrievalPrecision,
+      grade: retrievalPrecision === '—' ? 'na' : gradeOf(Number.parseInt(retrievalPrecision, 10), 80, 50),
+      hint: '成功查看 / 尝试查看的候选比例。',
+    },
+    {
       id: 'hiddenGoals',
       label: '隐藏目标揭示',
       ...hiddenGoals,
@@ -182,6 +239,15 @@ export function buildDebrief(
       hint: '徽章只展示，不加分。',
     },
   ];
+  if ((state.level.worldRules ?? []).length > 0) {
+    metrics.push({
+      id: 'worldRules',
+      label: '本轮世界规则',
+      value: (state.level.worldRules ?? []).join('；'),
+      grade: 'na',
+      hint: '沙盒规则改变了本轮的代价结构，复盘时按规则看选择。',
+    });
+  }
 
   const advice = buildAdvice(state, result, {
     grounding,
@@ -204,7 +270,7 @@ export function buildDebrief(
   return {
     metrics,
     advice,
-    autopsy: buildAutopsy(state),
+    autopsy: buildAutopsy(state, true),
     badges: state.badges,
     summary,
     passed: result.passed,
@@ -323,6 +389,73 @@ const ADVICE_RULES: AdviceRule[] = [
     habitId: 'H3.compress-early',
     when: (input) => input.undoCount >= 1,
     text: () => '撤回一次很值，但它已经花掉你半价 token 和 1 步。',
+  },
+  {
+    id: 'R13',
+    conceptId: 'C4.clarify',
+    habitId: 'H2.clarify-first',
+    when: (input, _state) =>
+      input.clarify > 0 &&
+      input.hiddenGoalsTotal > 0 &&
+      input.hiddenGoalsSeen === 0,
+    text: () => '你问了，但没问中隐藏约束：先看缺口，再问具体问题。',
+  },
+  {
+    id: 'R14',
+    conceptId: 'C1.grounding',
+    habitId: 'H1.collect-first',
+    when: (_input, state) => state.toolLog.some((record) => record.tool === 'ask_user' && record.ok) &&
+      state.invalidatedFacts.length > 0,
+    text: () => '用户说的旧线索可能已被世界变化作废：问完还要用检索核实。',
+  },
+  {
+    id: 'R15',
+    conceptId: 'C5.iterate',
+    habitId: 'H6.verify-report',
+    when: (_input, state) => {
+      const paths = state.toolLog
+        .filter((record) => record.tool === 'write_file' && record.ok)
+        .map((record) => String(record.args.path ?? ''));
+      return new Set(paths).size < paths.length;
+    },
+    text: () => '你返工了一次：动笔前先确认模板/版本。',
+  },
+  {
+    id: 'R16',
+    conceptId: 'C5.iterate',
+    habitId: 'H6.verify-report',
+    when: (_input, state) =>
+      state.toolLog.filter((record) => record.tool === 'run_tests' && record.ok).length === 1,
+    text: () => '只跑了一次测试：修完再跑一遍，确认不是碰巧绿。',
+  },
+  {
+    id: 'R17',
+    conceptId: 'C4.clarify',
+    habitId: 'H2.clarify-first',
+    when: (_input, state) => {
+      const asks = state.toolLog.filter((record) => record.tool === 'ask_user').length;
+      return asks >= 3 && state.hiddenGoalsRevealed.length < asks;
+    },
+    text: () => '有几次提问没拿到新信息。问之前先想清楚缺口。',
+  },
+  {
+    id: 'R18',
+    conceptId: 'C6.budget',
+    habitId: 'H5.shorter',
+    when: (_input, state) =>
+      state.toolLog.some((record) => record.tool === 'deploy_release') &&
+      state.events.filter((event) => event.type === 'slot_focused').length === 0,
+    text: () => '不可逆动作前没有核对来源：先聚焦邮件/CI，再发布。',
+  },
+  {
+    id: 'R19',
+    conceptId: 'C1.grounding',
+    habitId: 'H1.collect-first',
+    when: (_input, state) => {
+      const views = state.toolLog.filter((record) => record.tool === 'view_chunk');
+      return views.length >= 2 && views.some((record) => !record.ok);
+    },
+    text: () => '检索精度不高：先看候选的来源与版本，再决定查看哪份正文。',
   },
 ];
 

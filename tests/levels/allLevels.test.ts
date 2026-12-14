@@ -83,4 +83,34 @@ describe('6 关内容完整性', () => {
     }
     expect(titles.size).toBe(3);
   });
+
+  it('G-05/G-06：required 不写过程；每关恰有成对的互斥 optional', () => {
+    const pairs: Record<string, [string, string]> = {
+      'level-1': ['L1-O6', 'L1-O7'],
+      'level-2': ['L2-O6', 'L2-O8'],
+      'level-3': ['L3-O8', 'L3-O9'],
+      'level-4': ['L4-O10', 'L4-O7'],
+      'level-5': ['L5-O10', 'L5-O11'],
+      'level-6': ['L6-O8', 'L6-O10'],
+    };
+    for (const id of LEVEL_ORDER) {
+      const level = LEVELS[id];
+      for (const objective of level.objectives.filter((item) => item.required)) {
+        if (objective.predicate.kind !== 'toolSequence') continue;
+        expect(
+          objective.predicate.tools.length === 2 &&
+            objective.predicate.tools[0] === 'patch_file' &&
+            objective.predicate.tools[1] === 'run_tests',
+          `${id}/${objective.id}`,
+        ).toBe(true);
+      }
+      const pair = pairs[id];
+      expect(pair, id).toBeDefined();
+      for (const objectiveId of pair ?? []) {
+        const objective = level.objectives.find((item) => item.id === objectiveId);
+        expect(objective, `${id}/${objectiveId}`).toBeDefined();
+        expect(objective?.required).toBe(false);
+      }
+    }
+  });
 });

@@ -3,6 +3,7 @@ import { buildDebrief, debriefAdviceLimit } from '../../src/engine/debrief';
 import { evaluate } from '../../src/engine/evaluate';
 import { habitCandidates, checkHabit, HABITS } from '../../src/levels/habits';
 import { level4 } from '../../src/levels/level4-clarify';
+import { level2 } from '../../src/levels/level2-doc';
 import type { GameState, HabitAdvice } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
 
@@ -64,6 +65,37 @@ describe('复盘指标（规格 §11.1）', () => {
     const undone = { ...state, undo: { used: true, count: 1, snapshot: null } };
     const report = buildDebrief(undone, evaluate(undone));
     expect(report.advice.map((item) => item.ruleId)).toContain('R12');
+  });
+
+  it('v3 复盘指标：返工 / 提问命中 / 验证深度 / 核对覆盖 / 检索精度', () => {
+    let state = createGame(level2);
+    for (const action of [
+      { kind: 'tool' as const, tool: 'read_file' as const, argsText: '{"path":"docs/notes.md"}' },
+      {
+        kind: 'tool' as const,
+        tool: 'write_file' as const,
+        argsText: JSON.stringify({ path: 'RELEASE_NOTES.md', content: '决定一：灰度 5%；## 变更' }),
+      },
+      {
+        kind: 'tool' as const,
+        tool: 'write_file' as const,
+        argsText: JSON.stringify({ path: 'RELEASE_NOTES.md', content: '决定一：灰度 5%；### 变更（新版）' }),
+      },
+    ]) {
+      state = applyAction(state, action).state;
+    }
+    const report = buildDebrief(state, evaluate(state));
+    for (const id of [
+      'clarifyHitRate',
+      'rework',
+      'verificationDepth',
+      'focusCoverage',
+      'retrievalPrecision',
+    ]) {
+      expect(metric(report, id), id).toBeDefined();
+    }
+    expect(metric(report, 'rework')?.value).toBeGreaterThanOrEqual(1);
+    expect(report.advice.map((item) => item.ruleId)).toContain('R15');
   });
 
   it('详细模式建议上限 5 条，紧凑模式 3 条（F-06）', () => {

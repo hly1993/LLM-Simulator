@@ -100,7 +100,10 @@ function phantomOf(level: LevelDefinition, factIds: FactId[]): boolean {
  * 词表由「参考句」自动派生（规格 §6.2）：一份内容两处用。
  * `snippetOnly` 的客套话不参与匹配。
  */
-export function buildLexicon(level: LevelDefinition): LexiconEntry[] {
+export function buildLexicon(
+  level: LevelDefinition,
+  invalidatedFacts: readonly FactId[] = [],
+): LexiconEntry[] {
   const entries: LexiconEntry[] = [];
   for (const group of level.phraseGroups) {
     for (const option of group.options) {
@@ -124,13 +127,14 @@ export function buildLexicon(level: LevelDefinition): LexiconEntry[] {
         riskDelta: option.riskDelta ?? 0,
         trustDelta: option.trustDelta ?? 0,
         phantom: phantomOf(level, factIds),
+        ...(option.keepWhenInvalidated ? { keepWhenInvalidated: true } : {}),
       });
     }
   }
   for (const extra of level.extraLexicon) {
     const patterns = extra.patterns.map(normalizeText).filter((pattern) => pattern.length > 0);
     if (patterns.length === 0) continue;
-    entries.push({
+      entries.push({
       id: `x:${extra.id}`,
       source: 'extra',
       label: extra.label,
@@ -141,9 +145,17 @@ export function buildLexicon(level: LevelDefinition): LexiconEntry[] {
       riskDelta: 0,
       trustDelta: 0,
       phantom: phantomOf(level, extra.factIds),
-    });
+      });
   }
-  return entries;
+  // 已被曲线球作废的事实不再参与匹配；同一条目引用多个事实时，
+  // 只要还有存活事实就保留（例如“旧政策已归档”仍可被引用）。
+  return entries.filter(
+    (entry) =>
+      entry.factIds.length === 0 ||
+      !entry.factIds.every((factId) => invalidatedFacts.includes(factId)) ||
+      // 让“已归档事实”仍可被识别为错误断言，而不是变成无声的「未核验」。
+      entry.keepWhenInvalidated === true,
+  );
 }
 
 interface Candidate {
@@ -166,10 +178,14 @@ function stripKnown(patternList: string[], text: string): string {
  * 文本 → 断言报告（规格 §6.3/§6.4）。
  * 纯函数：同一文本 + 同一关卡永远得到同一结果。
  */
-export function matchClaims(text: string, level: LevelDefinition): ClaimReport {
+export function matchClaims(
+  text: string,
+  level: LevelDefinition,
+  invalidatedFacts: readonly FactId[] = [],
+): ClaimReport {
   const normalized = normalizeText(text);
   const workInput = normalizeWithBoundaries(text);
-  const entries = buildLexicon(level);
+  const entries = buildLexicon(level, invalidatedFacts);
   const candidates: Candidate[] = [];
   for (const entry of entries) {
     for (const pattern of entry.patterns) {

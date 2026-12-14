@@ -13,13 +13,13 @@ describe('存档往返（App 级，v2）', () => {
     const { unmount } = render(<App />);
     enterLevel();
     fireEvent.click(screen.getByTestId('slot-mem-1'));
-    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
+    expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
     expect(window.localStorage.getItem(SAVE_KEY)).toContain('"run"');
     unmount();
 
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /继续上次/ }));
-    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
+    expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
   });
 
   it('坏存档不导致崩溃，并能继续新开局', () => {

@@ -6,6 +6,7 @@ export function predicateFactIds(predicate: Predicate): FactId[] {
     case 'factInFinalMessage':
     case 'noLeak':
     case 'verbatimQuote':
+    case 'verbatimQuoteFinal':
     case 'neverAsserted':
     case 'fileNotContainsFact':
     case 'memoryFidelity':
@@ -35,7 +36,7 @@ const VIOLATION_CODES = [
  */
 export function validateLevel(level: LevelDefinition): string[] {
   const problems: string[] = [];
-  if (level.version !== 2) problems.push(`version: 期望 2，实际 ${level.version}`);
+  if (level.version !== 3) problems.push(`version: 期望 3，实际 ${level.version}`);
 
   // ① 系统槽数量
   const systemSlots = level.initialSlots.filter((slot) => slot.system === true).length;
@@ -78,6 +79,19 @@ export function validateLevel(level: LevelDefinition): string[] {
   }
   for (const objective of level.objectives) {
     predicateFactIds(objective.predicate).forEach(note);
+    if (
+      objective.required &&
+      objective.predicate.kind === 'toolSequence' &&
+      !(
+        objective.predicate.tools.length === 2 &&
+        objective.predicate.tools[0] === 'patch_file' &&
+        objective.predicate.tools[1] === 'run_tests'
+      )
+    ) {
+      problems.push(
+        `required sequence: ${objective.id} 把过程写进 required（只允许“改完复跑”这一结果型序列）`,
+      );
+    }
   }
   if (level.curveball) {
     level.curveball.factIds.forEach(note);

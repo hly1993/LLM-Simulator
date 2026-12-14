@@ -11,7 +11,8 @@ import {
 } from './shared';
 
 /**
- * 聚焦观察：花 1 点注意力、8 token、1 步，揭示该槽全文、来源、信任档位，
+ * 聚焦观察：花 1 点注意力、8 token、**0 步**（检查不占模型调用次数），
+ * 揭示该槽全文、来源、信任档位，
  * 并让其 deferredFacts 接地。首次揭示 deferred 时额外 +2 把握度。
  */
 export function handleFocus(
@@ -26,10 +27,9 @@ export function handleFocus(
     return reject('focus', 'invalid_target', state.step, `槽位 ${action.slotId} 不在上下文里。`);
   }
 
-  const step = state.step + 1;
+  const step = state.step;
   const next = copyState(state);
   const events: GameEvent[] = [];
-  next.step = step;
   next.resources.tokensSpent += COST.focus.tokens;
   adjustResource(next, events, step, 'attention', -COST.focus.attention, '聚焦观察');
 

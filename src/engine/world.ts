@@ -43,6 +43,7 @@ function matchesWhen(
 ): boolean {
   if (when.testsGreen !== undefined && world.testsGreen !== when.testsGreen) return false;
   if (when.flag !== undefined && !world.flags.includes(when.flag)) return false;
+  if (when.flagAbsent !== undefined && world.flags.includes(when.flagAbsent)) return false;
   if (when.paramEquals) {
     for (const [key, value] of Object.entries(when.paramEquals)) {
       if (args[key] !== String(value)) return false;

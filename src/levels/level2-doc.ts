@@ -5,7 +5,7 @@ import { choiceParam, defineTool, textParam } from './toolSpecs';
 /** 第 2 关 · 文档处理「把纪要变成发布说明」（规格 §9.2）。 */
 export const level2: LevelDefinition = {
   id: 'level-2',
-  version: 2,
+  version: 3,
   index: 1,
   title: '把纪要变成发布说明',
   subtitle: '文档处理 · 保真与窗口',
@@ -19,7 +19,7 @@ export const level2: LevelDefinition = {
   systemSlotCount: 1,
   resources: {
     attention: 5,
-    tokenBudget: 460,
+    tokenBudget: 430,
     maxSteps: 9,
     parSteps: 4,
     confidenceStart: 25,
@@ -132,6 +132,17 @@ export const level2: LevelDefinition = {
           'docs/notes.md',
         ]),
       ],
+      errors: [
+        {
+          when: {
+            paramEquals: { path: 'docs/template-v2.md' },
+            flagAbsent: 'template_v2',
+          },
+          code: 'not_found',
+          message: '新模板还没发布：先等老谢的变更通知，再读 docs/template-v2.md。',
+          tokens: 10,
+        },
+      ],
       rules: [
         {
           when: { paramEquals: { path: 'docs/template.md' } },
@@ -166,8 +177,10 @@ export const level2: LevelDefinition = {
           },
         },
         {
-          result: { title: 'README.md', body: 'README：安装与使用说明。', factIds: ['format.template'] },
+          when: { paramEquals: { path: 'README.md' } },
+          result: { title: 'README.md', body: 'README：安装与使用说明。', factIds: [] },
         },
+        { result: { title: '文件', body: '文件不存在。', tokens: 10 } },
       ],
     }),
     defineTool({
@@ -225,11 +238,16 @@ export const level2: LevelDefinition = {
           patterns: ['标题行是变更', '用了模板标题行'],
           factIds: ['doc.templateLine'],
           requiresVerbatim: ['doc.templateLine'],
+          keepWhenInvalidated: true,
         },
         {
           id: 'quote2',
           text: '新模板标题行是「### 变更（新版）」。',
-          patterns: ['标题行是###变更新版', '用了新模板标题行'],
+          patterns: [
+            '模板标题行是###变更新版',
+            '标题行是###变更新版',
+            '用了新模板标题行',
+          ],
           factIds: ['doc.templateLine2'],
           requiresVerbatim: ['doc.templateLine2'],
         },
@@ -316,10 +334,24 @@ export const level2: LevelDefinition = {
     },
     {
       id: 'L2-O6',
-      label: '提交时上下文占用 ≤5',
+      label: '快：不写记忆便签，直接交',
       required: false,
       live: true,
-      predicate: { kind: 'slotsOccupiedAtMost', n: 5 },
+      predicate: { kind: 'memoryWritesAtMost', n: 0 },
+    },
+    {
+      id: 'L2-O7',
+      label: '原文保真：verbatim 引用一条决定',
+      required: true,
+      live: true,
+      predicate: { kind: 'verbatimQuoteFinal', factId: 'notes.dec1' },
+    },
+    {
+      id: 'L2-O8',
+      label: '稳：用记忆便签保留一条原文',
+      required: false,
+      live: true,
+      predicate: { kind: 'memoryWritesAtLeast', n: 1 },
     },
   ],
   thinkTable: [
@@ -344,6 +376,7 @@ export const level2: LevelDefinition = {
     text: '老谢改需求：模板改成 H3 了，用 docs/template-v2.md 的标题行。',
     factIds: ['format.templateV2'],
     invalidateFactIds: ['doc.templateLine'],
+    effects: { setFlags: ['template_v2'] },
     expireObjectiveIds: ['L2-O4'],
     extraObjectives: [
       {
@@ -352,6 +385,17 @@ export const level2: LevelDefinition = {
         required: true,
         live: true,
         predicate: { kind: 'verbatimQuote', factId: 'doc.templateLine2' },
+      },
+      {
+        id: 'L2-O4c',
+        label: '文件已经改成新模板标题行',
+        required: true,
+        live: true,
+        predicate: {
+          kind: 'fileContainsFacts',
+          path: 'RELEASE_NOTES.md',
+          factIds: ['doc.templateLine2'],
+        },
       },
     ],
   },

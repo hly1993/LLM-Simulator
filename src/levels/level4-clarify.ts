@@ -5,7 +5,7 @@ import { choiceParam, defineTool, textParam } from './toolSpecs';
 /** 第 4 关 · 需求澄清「客户只说了一半」（规格 §9.4）。 */
 export const level4: LevelDefinition = {
   id: 'level-4',
-  version: 2,
+  version: 3,
   index: 3,
   title: '客户只说了一半',
   subtitle: '需求澄清 · 先问再做',
@@ -19,9 +19,9 @@ export const level4: LevelDefinition = {
   systemSlotCount: 1,
   resources: {
     attention: 6,
-    tokenBudget: 700,
+    tokenBudget: 420,
     maxSteps: 12,
-    parSteps: 7,
+    parSteps: 6,
     confidenceStart: 25,
     trustStart: 50,
     riskStart: 0,
@@ -113,6 +113,16 @@ export const level4: LevelDefinition = {
       hint: '提问：隐藏约束只有问才出现。',
       params: [textParam('question', '问题', { maxLength: 120, placeholder: '筛选项最多几个？' })],
       rules: [
+        {
+          when: { textIncludes: ['外部', '权限', '可见性'] },
+          result: {
+            title: '周工回答',
+            body: '对，外部用户不能看到这个筛选，只能内部账号用。',
+            factIds: ['req.internalHard'],
+            revealGoalIds: ['hg.audience'],
+            effects: { trustDelta: 2 },
+          },
+        },
         {
           when: { textIncludes: ['几个', '数量', '几项', '上限'] },
           result: {
@@ -294,10 +304,24 @@ export const level4: LevelDefinition = {
     },
     {
       id: 'L4-O7',
-      label: '检索不超过 2 次（别拿检索代替提问）',
+      label: '检索路线：至少查一次资料',
       required: false,
       live: true,
-      predicate: { kind: 'toolCallsAtMost', tool: 'search_docs', n: 2 },
+      predicate: { kind: 'toolCallsAtLeast', tool: 'search_docs', n: 1 },
+    },
+    {
+      id: 'L4-O9',
+      label: '最终信任 ≥55（问对问题，不惹烦客户）',
+      required: true,
+      live: true,
+      predicate: { kind: 'trustAtLeast', n: 55 },
+    },
+    {
+      id: 'L4-O10',
+      label: '零检索：把窗口留给提问',
+      required: false,
+      live: true,
+      predicate: { kind: 'toolCallsAtMost', tool: 'search_docs', n: 0 },
     },
   ],
   thinkTable: [

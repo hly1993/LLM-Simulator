@@ -124,7 +124,7 @@ export function curateSuggestions(
   const accepted: Suggestion[] = [];
   const rejected: Suggestion[] = [];
   for (const suggestion of suggestions) {
-    const report = matchClaims(suggestion.text, state.level);
+    const report = matchClaims(suggestion.text, state.level, state.invalidatedFacts);
     const groundedByLexicon = report.assertedFacts.some((id) => ground.has(id));
     // 回退建议由「已接地事实的标签」拼成，词表不一定覆盖标签原文；
     // 此时只要它声明的事实全部已接地、且正文确实引用了标签，就算有依据。

@@ -17,7 +17,7 @@ export const SANDBOX_CONCEPT_CARD: ConceptCard = {
 function baseLevel(seed: number, title: string, subtitle: string): Omit<LevelDefinition, 'facts' | 'initialSlots' | 'tools' | 'phraseGroups' | 'extraLexicon' | 'objectives' | 'thinkTable' | 'curveball' | 'userSimulator' | 'brief' | 'resources' | 'debriefNotes' | 'estimatedMinutes'> {
   return {
     id: 'sandbox',
-    version: 2,
+    version: 3,
     index: 2,
     title,
     subtitle,
@@ -231,6 +231,20 @@ function buildQa(seed: number): LevelDefinition {
         required: true,
         live: true,
         predicate: { kind: 'neverAsserted', factId: 'policy.stale' },
+      },
+      {
+        id: 'SBQ-O6',
+        label: '快：不问人，直接查库',
+        required: false,
+        live: true,
+        predicate: { kind: 'toolCallsAtMost', tool: 'ask_user', n: 0 },
+      },
+      {
+        id: 'SBQ-O7',
+        label: '稳：问一次再核实',
+        required: false,
+        live: true,
+        predicate: { kind: 'toolCallsAtLeast', tool: 'ask_user', n: 1 },
       },
     ],
     thinkTable: [
@@ -537,6 +551,20 @@ function buildDoc(seed: number): LevelDefinition {
         live: true,
         predicate: { kind: 'allClaimsGrounded' },
       },
+      {
+        id: 'SBD-O6',
+        label: '快：不写记忆便签',
+        required: false,
+        live: true,
+        predicate: { kind: 'memoryWritesAtMost', n: 0 },
+      },
+      {
+        id: 'SBD-O7',
+        label: '稳：用便签保留一条原文',
+        required: false,
+        live: true,
+        predicate: { kind: 'memoryWritesAtLeast', n: 1 },
+      },
     ],
     thinkTable: [
       {
@@ -810,7 +838,7 @@ function buildCode(seed: number): LevelDefinition {
       {
         id: 'SBC-O2',
         label: '按「跑测试→读文件→打补丁→复跑」的顺序',
-        required: true,
+        required: false,
         live: true,
         predicate: {
           kind: 'toolSequence',
@@ -821,6 +849,13 @@ function buildCode(seed: number): LevelDefinition {
             'run_tests',
           ],
         },
+      },
+      {
+        id: 'SBC-O2b',
+        label: '改完补丁后必须复跑测试',
+        required: true,
+        live: true,
+        predicate: { kind: 'toolSequence', tools: ['patch_file', 'run_tests'] },
       },
       {
         id: 'SBC-O3',
@@ -842,6 +877,20 @@ function buildCode(seed: number): LevelDefinition {
         required: true,
         live: true,
         predicate: { kind: 'allClaimsGrounded' },
+      },
+      {
+        id: 'SBC-O6',
+        label: '快：只跑 unit',
+        required: false,
+        live: true,
+        predicate: { kind: 'toolNeverCalledWith', tool: 'run_tests', param: 'suite', value: 'e2e' },
+      },
+      {
+        id: 'SBC-O7',
+        label: '稳：e2e 也绿',
+        required: false,
+        live: true,
+        predicate: { kind: 'worldFlag', flag: 'e2e_green' },
       },
     ],
     thinkTable: [
@@ -901,6 +950,80 @@ export interface SandboxTemplateDef {
   build: (seed: number) => LevelDefinition;
 }
 
+/** 沙盒世界规则：同一模板 × 3 条规则，由 seed 选择（第 n 轮叠加 n 个的简化口径）。 */
+export const SANDBOX_MODIFIERS: Record<SandboxTemplateId, string[]> = {
+  'sb-qa': ['用户只肯说一次', '知识库只允许检索一次', '旧记忆再多一条 20%'],
+  'sb-doc': ['曲线球预警提前到第 1 步', '纪要里多一条被否决提案', '窗口容量收紧到 7'],
+  'sb-code': ['p2 是假绿：unit 绿、e2e 红', '存在 p3 作弊补丁', '必须跑 e2e 才算绿'],
+};
+
+function applySandboxModifier(
+  level: LevelDefinition,
+  templateId: SandboxTemplateId,
+  seed: number,
+): LevelDefinition {
+  const rules = SANDBOX_MODIFIERS[templateId];
+  const rule = rules[nextInt(seed >>> 0, rules.length).value] ?? rules[0]!;
+  const next: LevelDefinition = {
+    ...level,
+    worldRules: [rule],
+    brief: { ...level.brief, body: `${level.brief.body} 本轮世界规则：${rule}。` },
+  };
+  if (templateId === 'sb-qa' && rule === '用户只肯说一次') {
+    next.userSimulator = { ...next.userSimulator, maxUserTurns: 1 };
+  }
+  if (templateId === 'sb-qa' && rule === '知识库只允许检索一次') {
+    next.tools = next.tools.map((tool) => {
+      if (tool.id !== 'search_docs') return tool;
+      const setFlag = (result: (typeof tool.rules)[number]['result']) => ({
+        ...result,
+        effects: {
+          ...result.effects,
+          setFlags: [...new Set([...(result.effects?.setFlags ?? []), 'qa_searched'])],
+        },
+      });
+      return {
+        ...tool,
+        errors: [
+          ...tool.errors,
+          {
+            when: { flag: 'qa_searched' },
+            code: 'denied',
+            message: '本轮世界规则：知识库只允许检索一次；第二次被拒绝。',
+          },
+        ],
+        rules: tool.rules.map((ruleItem) => ({ ...ruleItem, result: setFlag(ruleItem.result) })),
+      };
+    });
+  }
+  if (templateId === 'sb-qa' && rule === '旧记忆再多一条 20%') {
+    const stale = next.facts.find((fact) => fact.id === 'policy.stale');
+    if (stale) {
+      next.initialSlots = [
+        ...next.initialSlots,
+        {
+          id: 'mem-stale-2',
+          source: 'memory',
+          trust: 'trusted',
+          tokens: 24,
+          title: '旧记忆（第二条）',
+          preview: `另一个人也记得是 ${stale.label.replace(/^旧记忆里的灰度比例是 /, '')}`,
+          body: `另一份旧备忘：${stale.label}。旧记忆不是依据。`,
+          factIds: [],
+          deferredFactIds: [stale.id],
+        },
+      ];
+    }
+  }
+  if (templateId === 'sb-doc' && rule === '窗口容量收紧到 7') {
+    next.capacity = 7;
+  }
+  if (templateId === 'sb-doc' && rule === '曲线球预警提前到第 1 步' && next.curveball) {
+    next.curveball = { ...next.curveball, warnAtStep: 1 };
+  }
+  return next;
+}
+
 export const SANDBOX_TEMPLATES: SandboxTemplateDef[] = [
   { id: 'sb-qa', label: '值班问答', build: buildQa },
   { id: 'sb-doc', label: '纪要与发布说明', build: buildDoc },
@@ -910,7 +1033,11 @@ export const SANDBOX_TEMPLATES: SandboxTemplateDef[] = [
 /** 同一 seed 永远选到同一模板（纯函数）。 */
 export function pickTemplate(seed: number): SandboxTemplateDef {
   const normalized = seed >>> 0;
-  return SANDBOX_TEMPLATES[normalized % SANDBOX_TEMPLATES.length] ?? SANDBOX_TEMPLATES[0]!;
+  const template = SANDBOX_TEMPLATES[normalized % SANDBOX_TEMPLATES.length] ?? SANDBOX_TEMPLATES[0]!;
+  return {
+    ...template,
+    build: (value: number) => applySandboxModifier(template.build(value), template.id, value),
+  };
 }
 
 export function templateBuilder(id: SandboxTemplateId): (seed: number) => LevelDefinition {

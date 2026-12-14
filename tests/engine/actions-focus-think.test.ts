@@ -15,13 +15,13 @@ describe('focus', () => {
     expect(result.state.resources.tokensSpent).toBe(0);
   });
 
-  it('扣 1 点注意力、8 token、步数 +1', () => {
+  it('扣 1 点注意力、8 token，但不占步数（v3 检查与动手分离）', () => {
     const state = createGame(testLevel());
     const result = applyAction(state, { kind: 'focus', slotId: 'usr-1' });
     expect(result.ok).toBe(true);
     expect(result.state.resources.attention).toBe(3);
     expect(result.state.resources.tokensSpent).toBe(8);
-    expect(result.state.step).toBe(1);
+    expect(result.state.step).toBe(0);
   });
 
   it('注意力为 0 → insufficient_attention', () => {
@@ -36,7 +36,7 @@ describe('focus', () => {
     const result = applyAction(played, { kind: 'focus', slotId: 'usr-1' });
     expect(result.ok).toBe(false);
     expect(result.rejection).toBe('insufficient_attention');
-    expect(result.state.step).toBe(4);
+    expect(result.state.step).toBe(0);
   });
 
   it('token 不足 → insufficient_tokens', () => {

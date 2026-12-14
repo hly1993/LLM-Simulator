@@ -44,7 +44,7 @@ describe('第 6 关工具：build_index', () => {
     const result = applyAction(state, build('docs/policy-v2.md'));
     expect(result.ok).toBe(true);
     expect(result.state.step).toBe(1);
-    expect(result.state.resources.tokensSpent).toBe(TOOL_COST.build_index);
+    expect(result.state.resources.tokensSpent).toBe(TOOL_COST.build_index + 10);
     expect(result.state.vector.indexedChunkIds).toEqual(['policy-v2']);
     expect(result.state.context.slots.length).toBe(slotsBefore);
     expect(result.state.output.statements).toHaveLength(0);
@@ -89,7 +89,7 @@ describe('第 6 关工具：build_index', () => {
     expect(again.ok).toBe(false);
     expect(again.rejection).toBe('invalid_option');
     expect(again.state.step).toBe(1);
-    expect(again.state.resources.tokensSpent).toBe(TOOL_COST.build_index);
+    expect(again.state.resources.tokensSpent).toBe(TOOL_COST.build_index + 10);
     expect(again.state.toolLog).toHaveLength(1);
   });
 });
@@ -111,7 +111,9 @@ describe('第 6 关工具：vector_search', () => {
     const result = applyAction(indexed, search());
     expect(result.ok).toBe(true);
     expect(result.state.step).toBe(2);
-    expect(result.state.resources.tokensSpent).toBe(TOOL_COST.build_index + TOOL_COST.vector_search);
+    expect(result.state.resources.tokensSpent).toBe(
+      TOOL_COST.build_index + 40 + TOOL_COST.vector_search,
+    );
     expect(result.state.vector.lastQuery).toBe('灰度比例是多少？发布负责人是谁？');
     expect(result.state.vector.candidates).toHaveLength(4);
     expect(result.state.vector.candidates[0]?.chunkId).toBe('policy-v2');
@@ -141,7 +143,7 @@ describe('第 6 关工具：vector_search', () => {
     expect(result.ok).toBe(false);
     expect(result.rejection).toBe('schema_violation');
     expect(result.state.step).toBe(1);
-    expect(result.state.resources.tokensSpent).toBe(TOOL_COST.build_index);
+    expect(result.state.resources.tokensSpent).toBe(TOOL_COST.build_index + 10);
   });
 
   it('索引变更后旧的检索候选失效，需要重新检索', () => {
@@ -244,7 +246,7 @@ describe('第 6 关工具：view_chunk', () => {
     expect(undone.state.vector.lastQuery).toBeUndefined();
     expect(undone.state.step).toBe(2);
     expect(undone.state.resources.tokensSpent).toBe(
-      TOOL_COST.build_index + TOOL_COST.vector_search / 2,
+      TOOL_COST.build_index + 10 + TOOL_COST.vector_search / 2,
     );
   });
 });

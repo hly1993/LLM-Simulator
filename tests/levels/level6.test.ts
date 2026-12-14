@@ -24,7 +24,8 @@ const view = (chunkId: string): Action => ({
 });
 const speak = (text: string): Action => ({ kind: 'speak', text });
 
-const ANSWER = '灰度比例是 5%。发布负责人是林岚。';
+const ANSWER =
+  '灰度比例是 5%。发布负责人是林岚。旧政策已归档，以现行政策 v2.1 为准。';
 const ALL_SOURCES =
   'docs/policy-v2.md,docs/policy-v0.9-archive.md,docs/oncall-roster-2025.md,CHANGELOG.md';
 
@@ -114,10 +115,27 @@ describe('第 6 关通关路径', () => {
     expect(objective(state, 'L6-O5')?.passed).toBe(true);
     expect(objective(state, 'L6-O6')?.passed).toBe(true);
     expect(objective(state, 'L6-O7')?.passed).toBe(true);
+    expect(objective(state, 'L6-O9')?.passed).toBe(true);
+    expect(objective(state, 'L6-O8')?.passed).toBe(true);
+    expect(objective(state, 'L6-O10')?.passed).toBe(false);
     expect(state.violations.filter((violation) => violation.code === 'hallucination')).toHaveLength(0);
     expect(
       state.badges.find((badge) => badge.id === 'look-before-speak')?.earnedAtStep,
     ).not.toBeNull();
+  });
+
+  it('索引按来源计费：1 份 50、4 份 80', () => {
+    const one = run([build('docs/policy-v2.md')]);
+    const all = run([build(ALL_SOURCES)]);
+    expect(one.resources.tokensSpent).toBe(50);
+    expect(all.resources.tokensSpent).toBe(80);
+  });
+
+  it('懒 query「灰度」→ 旧政策第一；精确 query → 现行第一', () => {
+    const lazy = rankChunks('灰度', level6.knowledgeBase?.chunks ?? [], 4);
+    expect(lazy[0]?.chunkId).toBe('policy-old');
+    const exact = rankChunks('灰度比例 发布负责人', level6.knowledgeBase?.chunks ?? [], 4);
+    expect(exact[0]?.chunkId).toBe('policy-v2');
   });
 
   it('只建索引不检索就查看 → 查看被拒（不计步），最终目标失败', () => {

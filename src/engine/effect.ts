@@ -241,6 +241,7 @@ export function buildTurnEffect(
   const evictions = newEvents.filter((event) => event.type === 'slot_evicted').length;
   if (occupancyBefore !== occupancyAfter || evictions > 0 || detailMode) {
     const delta = occupancyAfter - occupancyBefore;
+    const evictedEvent = newEvents.find((event) => event.type === 'slot_evicted');
     contextRows.push({
       id: 'context:occupancy',
       kind: 'context',
@@ -250,7 +251,14 @@ export function buildTurnEffect(
       delta,
       direction: directionOf(delta),
       good: evictions > 0 ? false : delta > 0 ? null : true,
-      ...(evictions > 0 ? { note: truncate(`淘汰 ${evictions} 格`, 18) } : {}),
+      ...(evictedEvent && evictedEvent.type === 'slot_evicted'
+        ? {
+            note: truncate(
+              `由「${evictedEvent.causeTitle ?? '新内容'}」挤掉「${evictedEvent.title}」`,
+              24,
+            ),
+          }
+        : {}),
       ...(newEvents.find((event) => event.type === 'slot_evicted' || event.type === 'slot_added')
         ? {
             sourceEventId: newEvents.find(
@@ -261,6 +269,100 @@ export function buildTurnEffect(
       raw: { before: occupancyBefore, after: occupancyAfter, delta },
     });
   }
+
+  // v3 F-02/F-07/F-06：文件覆盖、检索候选与不可逆动作核对行。
+  const extraContextRows: DeltaRow[] = [];
+  const titleLine = (text: string): string => {
+    const lines = text.split('\n');
+    const line =
+      lines.find((item) => /^#{1,6}\s/.test(item.trim())) ??
+      lines.find((item) => item.trim().length > 0) ??
+      text;
+    return truncate(line.trim(), 22);
+  };
+  for (const record of after.toolLog.filter(
+    (entry) => entry.step === after.step && entry.tool === 'write_file' && entry.ok,
+  )) {
+    const path = String(record.args.path ?? '');
+    const content = String(record.args.content ?? '');
+    const previousRecord = [...before.toolLog]
+      .reverse()
+      .find(
+        (entry) =>
+          entry.step < after.step &&
+          entry.tool === 'write_file' &&
+          entry.ok &&
+          String(entry.args.path ?? '') === path,
+      );
+    const previous = [...before.world.files].reverse().find((file) => file.path === path);
+    const current = [...after.world.files].reverse().find((file) => file.path === path);
+    extraContextRows.push({
+      id: `file:${path}`,
+      kind: 'file',
+      label: truncate(path, 12),
+      before: previousRecord ? titleLine(String(previousRecord.args.content ?? '')) : '未写入',
+      after: titleLine(content),
+      delta: null,
+      direction: 'flat',
+      good: true,
+      note: previous ? '文件被覆盖' : '首次写入',
+      sourceEventId: newEvents.find(
+        (event) => event.type === 'tool_resolved' && event.tool === 'write_file',
+      )?.id,
+      raw: {
+        before: previous ? previous.factIds.join(',') : null,
+        after: current ? current.factIds.join(',') : null,
+      },
+    });
+  }
+  const retrieval = newEvents.find((event) => event.type === 'vector_searched');
+  if (retrieval && retrieval.type === 'vector_searched') {
+    const top = retrieval.candidates
+      .slice(0, 2)
+      .map((candidate) => `${candidate.chunkId} ${candidate.score}`)
+      .join(' · ');
+    extraContextRows.push({
+      id: 'retrieval:candidates',
+      kind: 'retrieval',
+      label: '检索候选',
+      before: '未检索',
+      after: top || '无候选',
+      delta: null,
+      direction: 'flat',
+      good: null,
+      raw: {
+        before: null,
+        after: retrieval.candidates
+          .slice(0, 4)
+          .map((candidate) => `${candidate.chunkId}:${candidate.score}`)
+          .join(','),
+      },
+      sourceEventId: retrieval.id,
+    });
+  }
+  const deployment = [...after.world.deployments].reverse().find((item) => item.step === after.step);
+  if (deployment) {
+    const policyOk = !deployment.skipTests && deployment.canary === 5;
+    extraContextRows.push({
+      id: 'irreversible:deploy',
+      kind: 'irreversible',
+      label: '发布核对',
+      before: '未发布',
+      after: `version=${deployment.version} · canary=${deployment.canary}% · skipTests=${deployment.skipTests}`,
+      delta: null,
+      direction: 'flat',
+      good: policyOk,
+      note: policyOk ? '三参数与政策一致' : '参数与政策不一致',
+      sourceEventId: newEvents.find(
+        (event) => event.type === 'tool_resolved' && event.tool === 'deploy_release',
+      )?.id,
+      raw: {
+        before: null,
+        after: `${deployment.version}/${deployment.canary}/${deployment.skipTests}`,
+      },
+    });
+  }
+  contextRows.push(...extraContextRows);
 
   for (const line of output?.asserted ?? []) {
     const ground = line.ground;
@@ -361,7 +463,10 @@ export function buildTurnEffect(
     const percent = Math.round((tokenDelta / Math.max(1, after.resources.tokenBudget)) * 100);
     hints.push(`这一句花了 ${tokenDelta} token，占预算的 ${percent}%。短一点。`);
   }
-  if (occupancyAfter >= after.context.capacity - 1) {
+  if (
+    occupancyAfter >= after.context.capacity - 1 &&
+    occupancyBefore < after.context.capacity - 1
+  ) {
     hints.push('窗口快满了：先压缩再调下一个工具。');
   }
   const metObjective = objectiveRows.find((row) => row.good === true && row.after === '达成');

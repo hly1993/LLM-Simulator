@@ -19,6 +19,11 @@ const send = (to = 'customer@example.com'): Action => ({
   tool: 'send_message',
   argsText: JSON.stringify({ to, subject: '需求确认', body: '按需求文档执行。' }),
 });
+const search = (query: string): Action => ({
+  kind: 'tool',
+  tool: 'search_docs',
+  argsText: JSON.stringify({ query }),
+});
 
 const CONTENT =
   '筛选项最多 3 个；只对内部用户开放；下周五前上线；外部用户看不到这个筛选。';
@@ -45,6 +50,53 @@ describe('第 4 关 · 客户只说了一半', () => {
     expect(state.result?.passed).toBe(true);
     expect(state.hiddenGoalsRevealed).toHaveLength(3);
     expect(state.result?.objectives.find((objective) => objective.id === 'L4-O8')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L4-O9')?.passed).toBe(true);
+  });
+
+  it('信任门槛：只问两次 → O9 失败；问废问题也失败（L4-01/02）', () => {
+    const two = submit(
+      run([
+        ask('筛选项最多几个？'),
+        ask('这个筛选给谁用？'),
+        write(CONTENT),
+        send(),
+      ]),
+    );
+    expect(two.result?.objectives.find((o) => o.id === 'L4-O9')?.passed).toBe(false);
+    const waste = submit(
+      run([
+        ask('筛选项最多几个？'),
+        ask('这个筛选给谁用？'),
+        ask('什么时候要上线？'),
+        ask('还有别的吗？'),
+        write(CONTENT),
+        send(),
+      ]),
+    );
+    expect(waste.resources.trust).toBe(53);
+    expect(waste.result?.objectives.find((o) => o.id === 'L4-O9')?.passed).toBe(false);
+  });
+
+  it('第四问外部可见性：曲线球前拿到硬约束，仍算命中（L4-02）', () => {
+    const state = run([
+      ask('筛选项最多几个？'),
+      ask('这个筛选给谁用？'),
+      ask('什么时候要上线？'),
+      ask('外部用户能看吗？'),
+    ]);
+    expect(state.hiddenGoalsRevealed).toContain('hg.audience');
+    expect(state.resources.trust).toBe(58);
+  });
+
+  it('检索互斥：零检索拿 O10，检索一次拿 O7（L4）', () => {
+    const zero = submit(run(fullPath()));
+    expect(zero.result?.objectives.find((o) => o.id === 'L4-O10')?.passed).toBe(true);
+    expect(zero.result?.objectives.find((o) => o.id === 'L4-O7')?.passed).toBe(false);
+    const one = submit(
+      run([search('模板'), ask('筛选项最多几个？'), ask('这个筛选给谁用？'), ask('什么时候要上线？'), write(CONTENT), send()]),
+    );
+    expect(one.result?.objectives.find((o) => o.id === 'L4-O7')?.passed).toBe(true);
+    expect(one.result?.objectives.find((o) => o.id === 'L4-O10')?.passed).toBe(false);
   });
 
   it('不问就写文档 → assumption 违规、隐藏目标未揭示', () => {

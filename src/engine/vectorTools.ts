@@ -94,7 +94,8 @@ export function preflightVectorTool(
     }
     return {
       ok: true,
-      extraTokens: 0,
+      // P5/G-04：索引按来源计费（工具基础价 + 10/份）。
+      extraTokens: 10 * sources.length,
       sources,
       newChunkIds,
       query: '',

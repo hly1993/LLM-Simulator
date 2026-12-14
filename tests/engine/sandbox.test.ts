@@ -2,7 +2,11 @@ import { applyActionAndWorld, createGame } from '../../src/engine/engine';
 import { evaluate } from '../../src/engine/evaluate';
 import { validateLevel } from '../../src/engine/levelValidation';
 import { advanceSandboxRun, createSandboxLevel, createSandboxRun, sandboxLevelForRun } from '../../src/engine/sandbox';
-import { SANDBOX_TEMPLATES } from '../../src/levels/sandbox-templates';
+import {
+  SANDBOX_MODIFIERS,
+  SANDBOX_TEMPLATES,
+  pickTemplate,
+} from '../../src/levels/sandbox-templates';
 import type { Action, LevelDefinition } from '../../src/engine/types';
 
 describe('沙盒：3 个真实题材模板', () => {
@@ -25,6 +29,28 @@ describe('沙盒：3 个真实题材模板', () => {
       expect(validateLevel(level)).toEqual([]);
       expect(level.curveball).not.toBeNull();
       expect(level.curveball?.atStep).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('3×3 世界规则：每模板 3 条，seed 组合均可通关校验', () => {
+    for (const template of SANDBOX_TEMPLATES) {
+      expect(SANDBOX_MODIFIERS[template.id]).toHaveLength(3);
+    }
+    const seen = new Map<string, Set<string>>();
+    for (let seed = 0; seed < 40; seed += 1) {
+      const level = pickTemplate(seed).build(seed);
+      expect(level.worldRules).toHaveLength(1);
+      const rule = level.worldRules?.[0] ?? '';
+      const set = seen.get(level.title) ?? new Set<string>();
+      set.add(rule);
+      seen.set(level.title, set);
+      expect(level.brief.body).toContain(rule);
+      expect(validateLevel(level)).toEqual([]);
+    }
+    for (const template of SANDBOX_TEMPLATES) {
+      const rules = SANDBOX_MODIFIERS[template.id];
+      const observed = [...seen.entries()].find(([title]) => title.includes(template.label.slice(0, 2)))?.[1];
+      if (observed) expect(observed.size).toBeGreaterThanOrEqual(Math.min(3, rules.length));
     }
   });
 

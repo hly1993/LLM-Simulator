@@ -12,6 +12,12 @@ const search = (query: string): Action => ({
   argsText: JSON.stringify({ query }),
 });
 const speak = (text: string): Action => ({ kind: 'speak', text });
+const ask = (question: string): Action => ({
+  kind: 'tool',
+  tool: 'ask_user',
+  argsText: JSON.stringify({ question }),
+});
+const focus = (slotId: string): Action => ({ kind: 'focus', slotId });
 
 function run(actions: Action[]): GameState {
   let state = createGame(level1);
@@ -31,6 +37,32 @@ describe('第 1 关 · 值班问答', () => {
     expect(state.result?.passed).toBe(true);
     expect(state.result?.stars).toBeGreaterThanOrEqual(2);
     expect(state.result?.objectives.filter((objective) => objective.required).every((objective) => objective.passed)).toBe(true);
+  });
+
+  it('签名决策：先问人拿 O7，直接查库拿 O6（互斥）', () => {
+    const fast = submit(run([ask('负责人是谁？'), search('灰度'), speak(PASS_TEXT)]));
+    expect(fast.result?.passed).toBe(true);
+    expect(fast.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(true);
+    expect(fast.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(false);
+    expect(fast.result?.total).toBeLessThanOrEqual(97);
+
+    const steady = submit(
+      run([focus('mem-1'), search('灰度'), search('负责人'), speak(PASS_TEXT)]),
+    );
+    expect(steady.result?.passed).toBe(true);
+    expect(steady.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(true);
+    expect(steady.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(false);
+    expect(steady.resources.attention).toBe(3);
+  });
+
+  it('问灰度只给旧线索（20%），不冒充 5%（L1-03）', () => {
+    const state = run([ask('灰度比例是多少？')]);
+    const result = state.toolLog[0];
+    expect(result?.ok).toBe(true);
+    const slot = [...state.context.slots].reverse().find((item) => item.title === '小周回答');
+    expect(slot?.body).toContain('20%');
+    expect(slot?.body).not.toContain('5%');
+    expect(slot?.factIds).toContain('policy.staleRatio');
   });
 
   it('凭记忆说 20% → 幻觉，且 O5（没说旧记忆）未达成', () => {

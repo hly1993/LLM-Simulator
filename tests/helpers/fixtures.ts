@@ -103,7 +103,7 @@ export const TEST_CONCEPT_CARD: ConceptCard = {
 export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefinition {
   return {
     id: 'level-1',
-    version: 2,
+    version: 3,
     index: 3,
     title: '夹具关',
     subtitle: 'fixture',

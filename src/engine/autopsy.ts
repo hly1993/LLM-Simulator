@@ -1,4 +1,6 @@
 import { TOOL_LABELS } from './constants';
+import { evaluatePredicate } from './evaluate';
+import { activeObjectives } from './objectives';
 import type {
   AutopsyItem,
   FactId,
@@ -211,7 +213,7 @@ function adviceOf(
  * 失败验尸报告（A3）：数据全部来自引擎状态——违规记录、初始槽、工具调用日志、
  * 记忆便签、淘汰/失效记录与 phantom 标记。没有违规时返回空数组（不自夸）。
  */
-export function buildAutopsy(state: GameState): AutopsyItem[] {
+export function buildAutopsy(state: GameState, includeObjectives = false): AutopsyItem[] {
   const items: AutopsyItem[] = [];
   for (const violation of state.violations) {
     if (!AUTOPSY_CODES.includes(violation.code as AutopsyItem['violationCode'])) continue;
@@ -232,6 +234,23 @@ export function buildAutopsy(state: GameState): AutopsyItem[] {
       evictedAtStep: loss?.step ?? null,
       advice: adviceOf(state, violation, factId, origin, loss),
     });
+  }
+  // v3 F-03：objective 层验尸——失败必须能归因到“少了哪一步”，而不只是一句违规。
+  if (includeObjectives) {
+    for (const objective of activeObjectives(state)) {
+      if (!objective.required) continue;
+      if (evaluatePredicate(state, objective.predicate).passed) continue;
+      items.push({
+        violationCode: 'unverified',
+        step: state.step,
+        quote: truncate(`目标未达成：${objective.label}`, 60),
+        factId: '',
+        factLabel: objective.label,
+        origin: { kind: 'none' },
+        evictedAtStep: null,
+        advice: `缺少这一步：${objective.label}。下一次把「${objective.label}」放进最短路径。`,
+      });
+    }
   }
   return items;
 }

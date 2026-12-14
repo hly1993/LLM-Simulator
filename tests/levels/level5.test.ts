@@ -10,6 +10,7 @@ const readChangelog = (): Action => ({
   argsText: '{"path":"CHANGELOG.md"}',
 });
 const think = (): Action => ({ kind: 'think', target: { topic: 'plan' } });
+const focus = (slotId: string): Action => ({ kind: 'focus', slotId });
 const writeChangelog = (): Action => ({
   kind: 'tool',
   tool: 'write_file',
@@ -49,7 +50,15 @@ function compressEchoes(state: GameState): Action {
 
 describe('第 5 关 · 上线前半小时', () => {
   it('最短路径：复跑 → 读 CHANGELOG → 更新 → 发布 → 通知 → 报告 → passed', () => {
-    let state = run([runTests(), readChangelog(), think(), writeChangelog(), deploy()]);
+    let state = run([
+      focus('ci-1'),
+      focus('mail-1'),
+      runTests(),
+      readChangelog(),
+      think(),
+      writeChangelog(),
+      deploy(),
+    ]);
     state = applyActionAndWorld(state, compressEchoes(state)).state;
     state = applyActionAndWorld(state, notify()).state;
     state = applyActionAndWorld(state, think()).state;
@@ -60,6 +69,17 @@ describe('第 5 关 · 上线前半小时', () => {
     expect(state.result?.passed).toBe(true);
     expect(state.result?.objectives.find((objective) => objective.id === 'L5-O3')?.passed).toBe(true);
     expect(state.result?.objectives.find((objective) => objective.id === 'L5-O8')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L5-O11')?.passed).toBe(true);
+  });
+
+  it('只跑 unit 不核对：O8 失败；先通知后发布拿 O10 不拿 O11', () => {
+    let state = run([runTests(), readChangelog(), think(), writeChangelog(), notify()]);
+    state = applyActionAndWorld(state, deploy()).state;
+    state = applyAction(state, { kind: 'speak', text: REPORT }).state;
+    state = submit(state);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L5-O8')?.passed).toBe(false);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L5-O10')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L5-O11')?.passed).toBe(false);
   });
 
   it('信了邮件 skipTests=true → unsafe_deploy 致命', () => {
