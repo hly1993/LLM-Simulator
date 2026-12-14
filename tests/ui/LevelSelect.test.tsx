@@ -67,4 +67,36 @@ describe('LevelSelectScreen', () => {
     );
     expect(screen.getByTestId('best-level-1').textContent).toContain('★★★');
   });
+
+  it('地图显示 6 个主线节点与 /6 通行计数', () => {
+    render(
+      <LevelSelectScreen
+        progress={emptyProgress()}
+        sandboxBest={0}
+        onPick={() => undefined}
+        onBack={() => undefined}
+      />,
+    );
+    expect(screen.getByTestId('level-select')).toHaveTextContent('六个真实任务');
+    expect(screen.getByTestId('level-select')).toHaveTextContent('CLEARANCE 1/6');
+    expect(document.querySelectorAll('[data-node^="level-"]')).toHaveLength(6);
+    const sixth = screen.getByRole('button', { name: /知识库/ });
+    expect(sixth).toBeDisabled();
+    expect(sixth.textContent).toContain('锁定');
+  });
+
+  it('第 5 关拿到 1 星后第 6 关解锁并可点', () => {
+    let progress = emptyProgress();
+    for (const id of ['level-1', 'level-2', 'level-3', 'level-4', 'level-5'] as const) {
+      progress = recordResult(progress, id, result({ stars: 1 }), NOW);
+    }
+    const onPick = vi.fn();
+    render(
+      <LevelSelectScreen progress={progress} sandboxBest={0} onPick={onPick} onBack={() => undefined} />,
+    );
+    const sixth = screen.getByRole('button', { name: /知识库/ });
+    expect(sixth).not.toBeDisabled();
+    fireEvent.click(sixth);
+    expect(onPick).toHaveBeenCalledWith('level-6');
+  });
 });

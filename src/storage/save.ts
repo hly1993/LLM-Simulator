@@ -8,6 +8,7 @@ import type {
   ToolId,
 } from '../engine/types';
 import { HABITS } from '../levels/habits';
+import { normalizeVectorState } from '../engine/vector';
 import {
   SAVE_KEY,
   SAVE_MAX_BYTES,
@@ -71,6 +72,7 @@ const STATIC_LEVEL_IDS: StaticLevelId[] = [
   'level-3',
   'level-4',
   'level-5',
+  'level-6',
 ];
 const LEVEL_IDS: LevelId[] = [...STATIC_LEVEL_IDS, 'sandbox'];
 const TOOL_IDS: ToolId[] = [
@@ -82,6 +84,9 @@ const TOOL_IDS: ToolId[] = [
   'patch_file',
   'send_message',
   'deploy_release',
+  'build_index',
+  'vector_search',
+  'view_chunk',
 ];
 const SLOT_SOURCES = ['system', 'user', 'tool', 'memory', 'external'];
 const TRUST_LEVELS = ['trusted', 'unverified', 'untrusted'];
@@ -151,6 +156,9 @@ const EVENT_TYPES = [
   'curveball_fired',
   'curveball_skipped',
   'undo_applied',
+  'vector_indexed',
+  'vector_searched',
+  'chunk_viewed',
   'level_ended',
 ];
 
@@ -439,6 +447,24 @@ function isEventShape(value: unknown): boolean {
       return typeof value.curveballId === 'string' && typeof value.reason === 'string';
     case 'undo_applied':
       return isNumber(value.refundedTokens) && isNumber(value.undoneStep);
+    case 'vector_indexed':
+      return isStringArray(value.chunkIds) && isStringArray(value.sources);
+    case 'vector_searched':
+      return (
+        typeof value.query === 'string' &&
+        Array.isArray(value.candidates) &&
+        value.candidates.every(
+          (candidate) =>
+            isRecord(candidate) &&
+            typeof candidate.chunkId === 'string' &&
+            isNumber(candidate.score),
+        )
+      );
+    case 'chunk_viewed':
+      return (
+        typeof value.chunkId === 'string' &&
+        (value.score === null || isNumber(value.score))
+      );
     case 'level_ended':
       return (
         typeof value.passed === 'boolean' &&
@@ -510,6 +536,22 @@ function isStatsShape(value: unknown): boolean {
     'speakCount',
     'totalChars',
   ].every((key) => isNumber(value[key]));
+}
+
+function isVectorShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    isStringArray(value.indexedChunkIds) &&
+    (value.lastQuery === undefined || typeof value.lastQuery === 'string') &&
+    Array.isArray(value.candidates) &&
+    value.candidates.every(
+      (candidate) =>
+        isRecord(candidate) &&
+        typeof candidate.chunkId === 'string' &&
+        isNumber(candidate.score),
+    ) &&
+    isStringArray(value.viewedChunkIds)
+  );
 }
 
 interface StateCheckOptions {
@@ -596,6 +638,8 @@ function isStateFields(state: Record<string, unknown>, options: StateCheckOption
   }
   if (!Array.isArray(state.badges) || !state.badges.every(isBadgeShape)) return false;
   if (!isStatsShape(state.stats)) return false;
+  // 第 6 关新增字段：老 v2 存档可以缺省（reviveRun 会补默认值）。
+  if (state.vector !== undefined && !isVectorShape(state.vector)) return false;
 
   const undo = state.undo;
   if (options.requireUndo) {
@@ -822,5 +866,5 @@ export function reviveRun(
   const state = snapshot.state;
   if (!isRunStateShape(state)) return null;
   if (state.levelId !== snapshot.levelId || state.levelVersion !== snapshot.levelVersion) return null;
-  return { ...state, level };
+  return { ...state, level, vector: normalizeVectorState(state.vector) };
 }

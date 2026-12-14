@@ -31,7 +31,11 @@ const CHECKS: Record<BadgeId, (state: GameState) => BadgeCheck> = {
     }
     const focusStep = firstStepOf(state, 'slot_focused');
     const readStep = state.toolLog.find(
-      (record) => record.ok && (record.tool === 'search_docs' || record.tool === 'read_file'),
+      (record) =>
+        record.ok &&
+        (record.tool === 'search_docs' ||
+          record.tool === 'read_file' ||
+          record.tool === 'view_chunk'),
     )?.step;
     const candidates = [focusStep, readStep].filter(
       (value): value is number => value !== null && value !== undefined,

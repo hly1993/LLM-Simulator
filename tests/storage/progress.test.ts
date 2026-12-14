@@ -48,6 +48,11 @@ describe('进度与解锁', () => {
     expect(progress.best['level-1']?.total).toBe(95);
   });
 
+  it('第 5 关 ≥1 星解锁第 6 关', () => {
+    const progress = recordResult(emptyProgress(), 'level-5', result(), NOW);
+    expect(unlockedAfter(progress)).toContain('level-6');
+  });
+
   it('沙盒累计最高分与局数', () => {
     const progress = recordSandboxRun(recordSandboxRun(emptyProgress(), 80), 120);
     expect(progress.sandbox).toEqual({ best: 120, runs: 2 });

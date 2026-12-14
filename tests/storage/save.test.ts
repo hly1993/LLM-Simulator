@@ -218,4 +218,32 @@ describe('存档 v2 往返', () => {
     delete run.state.output.statements[0]?.grounding;
     expect(migrateSave(legacy, NOW)).not.toBeNull();
   });
+
+  it('第 6 关 vector 状态随存档往返；老 v2 档缺 vector 安全默认', () => {
+    const state = applyAction(createGame(LEVELS['level-6']), {
+      kind: 'tool',
+      tool: 'build_index',
+      argsText: '{"sources":"docs/policy-v2.md"}',
+    }).state;
+    expect(state.vector.indexedChunkIds).toEqual(['policy-v2']);
+
+    const file: SaveFile = { ...v2Save(), run: serializeRun(state, NOW) };
+    const storage = memoryStorage();
+    saveGame(storage, file);
+    const loaded = loadSave(storage);
+    const revived = reviveRun(loaded!.run!, LEVELS);
+    expect(revived?.vector.indexedChunkIds).toEqual(['policy-v2']);
+
+    const legacy = JSON.parse(JSON.stringify(file)) as Record<string, unknown>;
+    const run = legacy.run as { state: Record<string, unknown> };
+    delete run.state.vector;
+    const migrated = migrateSave(legacy, NOW);
+    expect(migrated).not.toBeNull();
+    const fromLegacy = reviveRun(migrated!.run!, LEVELS);
+    expect(fromLegacy?.vector).toEqual({
+      indexedChunkIds: [],
+      candidates: [],
+      viewedChunkIds: [],
+    });
+  });
 });

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ToolCallRecord, ToolId } from '../../src/engine/types';
 import { level1 } from '../../src/levels/level1-qa';
+import { level6 } from '../../src/levels/level6-knowledge';
 import { ToolJsonEditor, toolExampleText } from '../../src/ui/components/ToolJsonEditor';
 
 const history: ToolCallRecord[] = [
@@ -93,5 +94,26 @@ describe('JSON 工具编辑器', () => {
     expect(params).toHaveTextContent('query');
     expect(params).toHaveTextContent('必填');
     expect(params).toHaveTextContent('text');
+  });
+
+  it('第 6 关：build_index / vector_search / view_chunk 解锁且示例是合法 JSON', () => {
+    const argsText = toolExampleText(level6, 'build_index');
+    render(
+      <ToolJsonEditor
+        level={level6}
+        toolId="build_index"
+        onToolChange={vi.fn()}
+        argsText={argsText}
+        onArgsTextChange={vi.fn()}
+        onExecute={vi.fn()}
+        history={[]}
+        disabled={false}
+      />,
+    );
+    for (const id of ['build_index', 'vector_search', 'view_chunk'] as const) {
+      expect(screen.getByTestId(`tool-tab-${id}`)).toHaveAttribute('data-locked', 'false');
+    }
+    expect(screen.getByTestId('tool-params')).toHaveTextContent('来源');
+    expect(screen.getByTestId('tool-parse-ok')).toHaveTextContent('sources = docs/policy-v2.md');
   });
 });

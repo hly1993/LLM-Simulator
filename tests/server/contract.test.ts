@@ -129,6 +129,7 @@ describe('golden 契约：实现返回的字段名/枚举与 golden 一致', () 
       'level-3',
       'level-4',
       'level-5',
+      'level-6',
       'sandbox',
     ]);
   });

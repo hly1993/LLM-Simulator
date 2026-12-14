@@ -76,4 +76,17 @@ export const CONCEPT_CARDS: Record<StaticLevelId, ConceptCard> = {
     practice: '复跑 → 改 CHANGELOG → 发布 → 通知客户。',
     estimatedMinutes: [9, 12],
   },
+  'level-6': {
+    id: 'cc-level-6',
+    title: '检索：相似度不是真相',
+    concepts: ['C1.grounding', 'C3.toolcall'],
+    points: [
+      '索引只决定搜什么，不决定真假。',
+      '相似度高只说明「像」，不说明「对」。',
+      '看来源与版本，再把正文放进上下文。',
+    ],
+    counterexample: '把相似度最高的 20% 旧政策当成现行答案。',
+    practice: 'build_index → vector_search → 看来源 → view_chunk → 回答 5% / 林岚。',
+    estimatedMinutes: [5, 7],
+  },
 };

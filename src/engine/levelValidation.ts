@@ -65,6 +65,7 @@ export function validateLevel(level: LevelDefinition): string[] {
   for (const tool of level.tools) {
     for (const rule of tool.rules) (rule.result.factIds ?? []).forEach(note);
   }
+  for (const chunk of level.knowledgeBase?.chunks ?? []) chunk.factIds.forEach(note);
   for (const group of level.phraseGroups) {
     for (const option of group.options) {
       (option.factIds ?? []).forEach(note);
@@ -166,6 +167,23 @@ export function validateLevel(level: LevelDefinition): string[] {
   for (const extra of level.extraLexicon) {
     if (lexiconIds.has(extra.id)) problems.push(`duplicate extra lexicon: ${extra.id}`);
     lexiconIds.add(extra.id);
+  }
+
+  // ⑤b 知识库（第 6 关）：chunk id 唯一、来源/标题/正文非空、token 为正数。
+  const chunks = level.knowledgeBase?.chunks ?? [];
+  if (level.id === 'level-6' && chunks.length === 0) {
+    problems.push('knowledgeBase: 第 6 关必须声明知识库 chunk');
+  }
+  const chunkIds = new Set<string>();
+  for (const chunk of chunks) {
+    if (chunkIds.has(chunk.id)) problems.push(`duplicate chunk: ${chunk.id}`);
+    chunkIds.add(chunk.id);
+    if (chunk.source.trim().length === 0) problems.push(`chunk source: ${chunk.id} 的来源为空`);
+    if (chunk.title.trim().length === 0) problems.push(`chunk title: ${chunk.id} 的标题为空`);
+    if (chunk.body.trim().length === 0) problems.push(`chunk body: ${chunk.id} 的正文为空`);
+    if (chunk.tokens !== undefined && (!Number.isFinite(chunk.tokens) || chunk.tokens <= 0)) {
+      problems.push(`chunk tokens: ${chunk.id} 的 token 必须是正数`);
+    }
   }
 
   // ⑥ 曲线球（A1 公平性五条里可静态检查的部分）

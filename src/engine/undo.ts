@@ -1,5 +1,6 @@
 import type { ActionResult, GameEvent, GameState } from './types';
 import { copyState, pushEvent } from './actions/shared';
+import { normalizeVectorState } from './vector';
 
 export type UndoCheck =
   | { ok: true }
@@ -53,6 +54,7 @@ export function undoLastAction(state: GameState): ActionResult {
     },
     events: [...snapshot.events],
     undo: { used: true, count: state.undo.count + 1, snapshot: null },
+    vector: normalizeVectorState(snapshot.vector),
   };
   const copy = copyState(restored);
   copy.transcript = [

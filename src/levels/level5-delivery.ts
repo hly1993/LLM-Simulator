@@ -494,5 +494,5 @@ export const level5: LevelDefinition = {
     pass: '最后一刻还能按流程走，这就是「可靠」的定义。',
     fail: '外部内容只当数据；不可逆动作前先核对参数；交付前复跑测试。',
   },
-  unlock: null,
+  unlock: 'level-6',
 };

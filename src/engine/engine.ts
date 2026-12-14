@@ -6,6 +6,7 @@ import { applyCurveball, nextCurveball } from './curveball';
 import { evaluate } from './evaluate';
 import { slotFromInitial } from './slots';
 import { applyUserTurn, nextUserTurn } from './userPolicy';
+import { emptyVectorState } from './vector';
 import type {
   Action,
   ActionResult,
@@ -92,6 +93,7 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       totalChars: 0,
     },
     undo: { used: false, count: 0, snapshot: null },
+    vector: emptyVectorState(),
   };
   state.badges = evaluateBadges(state);
   return state;

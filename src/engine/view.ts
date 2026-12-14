@@ -2,6 +2,7 @@ import { TOOL_LABELS, TOOL_ORDER, TOOL_UNLOCK } from './constants';
 import { evaluatePredicate } from './evaluate';
 import { activeObjectives } from './objectives';
 import { curveballPhase } from './curveball';
+import { knowledgeChunkPreview, knowledgeChunkTokens, normalizeVectorState } from './vector';
 import type {
   BadgeState,
   GameEvent,
@@ -81,6 +82,26 @@ export interface SnippetView {
   disabledReason: string | null;
 }
 
+export interface VectorCandidateView {
+  chunkId: string;
+  title: string;
+  source: string;
+  preview: string;
+  score: number;
+  tokens: number;
+  viewed: boolean;
+}
+
+export interface VectorView {
+  /** 本关是否声明了知识库（只有第 6 关为 true）。 */
+  available: boolean;
+  indexedChunkIds: string[];
+  indexedSources: string[];
+  lastQuery: string | null;
+  candidates: VectorCandidateView[];
+  viewedChunkIds: string[];
+}
+
 export interface GameView {
   meta: {
     levelId: LevelId;
@@ -108,6 +129,7 @@ export interface GameView {
   badges: BadgeState[];
   hiddenGoals: Array<{ id: string; label: string; revealed: boolean }>;
   curveball: CurveballView;
+  vector: VectorView;
   result: LevelResult | null;
 }
 
@@ -193,6 +215,14 @@ export function deriveView(state: GameState): GameView {
   const factLabel = (id: string): string =>
     state.level.facts.find((fact) => fact.id === id)?.label ?? id;
   const firedRecord = state.curveballs.find((record) => record.id === state.level.curveball?.id);
+  const vectorState = normalizeVectorState(state.vector);
+  const knowledgeChunks = state.level.knowledgeBase?.chunks ?? [];
+  const chunkById = new Map(knowledgeChunks.map((chunk) => [chunk.id, chunk]));
+  const indexedSources: string[] = [];
+  for (const chunkId of vectorState.indexedChunkIds) {
+    const chunk = chunkById.get(chunkId);
+    if (chunk && !indexedSources.includes(chunk.source)) indexedSources.push(chunk.source);
+  }
 
   return {
     meta: {
@@ -280,6 +310,28 @@ export function deriveView(state: GameState): GameView {
     curveball: {
       ...curveballViewOf(state),
       fired: firedRecord !== undefined,
+    },
+    vector: {
+      available: knowledgeChunks.length > 0,
+      indexedChunkIds: [...vectorState.indexedChunkIds],
+      indexedSources,
+      lastQuery: vectorState.lastQuery ?? null,
+      candidates: vectorState.candidates.flatMap((candidate) => {
+        const chunk = chunkById.get(candidate.chunkId);
+        if (!chunk) return [];
+        return [
+          {
+            chunkId: chunk.id,
+            title: chunk.title,
+            source: chunk.source,
+            preview: knowledgeChunkPreview(chunk),
+            score: candidate.score,
+            tokens: knowledgeChunkTokens(chunk),
+            viewed: vectorState.viewedChunkIds.includes(chunk.id),
+          },
+        ];
+      }),
+      viewedChunkIds: [...vectorState.viewedChunkIds],
     },
     result: state.result,
   };

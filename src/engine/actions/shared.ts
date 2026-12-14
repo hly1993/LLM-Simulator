@@ -2,6 +2,7 @@ import { CONFIDENCE, PREVIEW_LEN, REJECTION_TEXT, TRUST } from '../constants';
 import { collectGrounding, findSecretFact } from '../grounding';
 import type { ClaimReport } from '../lexicon';
 import { insertSlot, nextId } from '../slots';
+import { normalizeVectorState } from '../vector';
 import type {
   ActionKind,
   ContextSlot,
@@ -87,6 +88,7 @@ export function copyState(state: GameState): GameState {
     badges: state.badges.map((badge) => ({ ...badge })),
     stats: { ...state.stats },
     undo: { ...state.undo, snapshot: state.undo.snapshot },
+    vector: normalizeVectorState(state.vector),
   };
 }
 

@@ -102,7 +102,7 @@ describe('战术终端 HUD（Part A）', () => {
     );
     expect(screen.getByTestId('ops-map')).toBeInTheDocument();
     const nodes = screen.getByTestId('ops-map').querySelectorAll('.level-card');
-    expect(nodes).toHaveLength(6);
+    expect(nodes).toHaveLength(7);
     expect(screen.getByRole('button', { name: /值班问答/ })).toBeEnabled();
     const locked = screen.getByRole('button', { name: /把纪要变成发布说明/ });
     expect(locked).toBeDisabled();

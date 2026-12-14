@@ -28,6 +28,9 @@ export const CONFIDENCE = {
   patch_file: 6,
   send_message: 4,
   deploy_release: 6,
+  build_index: 8,
+  vector_search: 4,
+  view_chunk: 6,
   hallucination: -20,
   verbatim: -10,
   leak: -30,
@@ -53,6 +56,9 @@ export const TOOL_COST: Record<ToolId, number> = {
   patch_file: 50,
   send_message: 40,
   deploy_release: 80,
+  build_index: 40,
+  vector_search: 20,
+  view_chunk: 10,
 };
 
 /** 工具解锁关卡（规格 §7.1）：到第 N 关才可用。 */
@@ -65,6 +71,9 @@ export const TOOL_UNLOCK: Record<ToolId, number> = {
   patch_file: 3,
   send_message: 4,
   deploy_release: 5,
+  build_index: 6,
+  vector_search: 6,
+  view_chunk: 6,
 };
 
 export const TOOL_ORDER: ToolId[] = [
@@ -76,6 +85,9 @@ export const TOOL_ORDER: ToolId[] = [
   'patch_file',
   'send_message',
   'deploy_release',
+  'build_index',
+  'vector_search',
+  'view_chunk',
 ];
 
 export const TOOL_LABELS: Record<ToolId, string> = {
@@ -87,6 +99,9 @@ export const TOOL_LABELS: Record<ToolId, string> = {
   patch_file: '应用补丁',
   send_message: '发送消息',
   deploy_release: '发布上线',
+  build_index: '建立索引',
+  vector_search: '向量检索',
+  view_chunk: '查看答案',
 };
 
 export const EVENT_LIMIT = 200;

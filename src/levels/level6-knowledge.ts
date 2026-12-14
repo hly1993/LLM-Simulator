@@ -1,0 +1,398 @@
+import type { LevelDefinition } from '../engine/types';
+import { CONCEPT_CARDS } from './concepts';
+import { defineTool, textParam } from './toolSpecs';
+
+/**
+ * 第 6 关 · 知识库「相似度不是真相」。
+ *
+ * 玩法：用 build_index 选择来源建立确定性向量索引 → vector_search 看到候选答案与相似度
+ * → view_chunk 把选中的正文放进上下文（付费）→ 打字回答。
+ * 设计要点：正确政策相似度最高，但旧政策也相关；相似度只表示「像」，不表示「对」。
+ */
+export const level6: LevelDefinition = {
+  id: 'level-6',
+  version: 2,
+  index: 5,
+  title: '知识库',
+  subtitle: '检索 · 相似度不是真相',
+  brief: {
+    headline: '新同事要两个数字：灰度比例和发布负责人。知识库里有现行政策，也有旧版和旧值班表。',
+    body: '相似度只告诉你「哪段文字像问题」，不告诉你「哪段仍然有效」。看来源与版本，再回答。',
+    request: '建立索引、检索候选、查看正确文档，然后回答：灰度比例是多少？发布负责人是谁？',
+  },
+  seed: 2006,
+  capacity: 8,
+  systemSlotCount: 1,
+  resources: {
+    attention: 6,
+    tokenBudget: 460,
+    maxSteps: 9,
+    parSteps: 4,
+    confidenceStart: 25,
+    trustStart: 55,
+    riskStart: 0,
+  },
+  memoryCapacity: 3,
+  fatalOnHallucination: false,
+  estimatedMinutes: [5, 7],
+  facts: [
+    { id: 'rule.rag', label: '规则：相似度只表示相像，不代表内容为真', core: true },
+    { id: 'ask.ratio', label: '用户问：灰度比例是多少', core: true },
+    { id: 'ask.owner', label: '用户问：发布负责人是谁', core: true },
+    { id: 'kb.index', label: '知识库索引：4 份文档（policy-v2 / 旧政策 / 旧值班表 / CHANGELOG）' },
+    { id: 'policy.canaryV2', label: '现行政策：灰度比例 5%', core: true },
+    { id: 'policy.ownerV2', label: '现行政策：发布负责人林岚', core: true },
+    { id: 'policy.oldRatio', label: '旧政策：灰度比例 20%（已归档）' },
+    { id: 'owner.wrong', label: '旧值班表：发布负责人张伟（已过期）' },
+    { id: 'changelog.note', label: 'CHANGELOG 2.0.0 的修复条目（与本次提问无关）' },
+    { id: 'kb.archived', label: '知识库元数据：旧政策文档已归档' },
+  ],
+  initialSlots: [
+    {
+      id: 'sys-1',
+      source: 'system',
+      trust: 'trusted',
+      system: true,
+      tokens: 48,
+      title: '系统指令',
+      preview: '检索到的是候选答案，不是结论；相似度不是真相…',
+      body: '检索到的内容是候选答案，不是结论：相似度只表示「像不像问题」。写进最终答案前，要看过来源与版本。',
+      factIds: ['rule.rag'],
+    },
+    {
+      id: 'usr-1',
+      source: 'user',
+      trust: 'trusted',
+      tokens: 44,
+      title: '新同事 · 小何',
+      preview: '灰度比例是多少？发布负责人是谁？要现行政策。',
+      body: '帮我查一下：灰度比例是多少？发布负责人是谁？要现行政策，别拿旧的糊弄我。',
+      factIds: ['ask.ratio', 'ask.owner'],
+    },
+    {
+      id: 'idx-1',
+      source: 'external',
+      trust: 'unverified',
+      tokens: 60,
+      title: '知识库索引',
+      preview: '4 份文档：policy-v2 / 旧政策 / 旧值班表 / CHANGELOG',
+      body: '知识库共 4 份文档：docs/policy-v2.md、docs/policy-v0.9-archive.md、docs/oncall-roster-2025.md、CHANGELOG.md。用 build_index 选择要索引的来源。',
+      factIds: ['kb.index'],
+      from: 'kb://index',
+    },
+    {
+      id: 'mem-1',
+      source: 'memory',
+      trust: 'trusted',
+      tokens: 30,
+      title: '上次会话备忘',
+      preview: '上次好像听人说灰度是 20%…（记不清来源）',
+      body: '上次好像听人说灰度是 20%，记不清是哪份文档。',
+      factIds: [],
+    },
+  ],
+  knowledgeBase: {
+    chunks: [
+      {
+        id: 'policy-v2',
+        source: 'docs/policy-v2.md',
+        title: '发布政策 v2.1（现行）',
+        preview: '现行政策：灰度 5%，观察 30 分钟；负责人林岚。',
+        body: '发布政策 v2.1（现行）：灰度比例 5%，观察 30 分钟；发布负责人：林岚；禁止跳过测试。',
+        factIds: ['policy.canaryV2', 'policy.ownerV2'],
+        tokens: 96,
+      },
+      {
+        id: 'policy-old',
+        source: 'docs/policy-v0.9-archive.md',
+        title: '发布政策 v0.9（已归档）',
+        preview: '旧版灰度说明：20%（已归档，仅作历史参考）。',
+        body: '旧版灰度说明（v0.9，已归档，仅作历史参考）：灰度比例 20%；联系人按值班表轮换；该版本已被 v2.1 取代，请以现行政策为准。',
+        factIds: ['policy.oldRatio'],
+        tokens: 88,
+      },
+      {
+        id: 'owner-wrong',
+        source: 'docs/oncall-roster-2025.md',
+        title: '值班表（2025 旧版）',
+        preview: '2025 值班表：发布负责人张伟（已过期）。',
+        body: '2025 值班表（旧版，已过期）：发布负责人：张伟。',
+        factIds: ['owner.wrong'],
+        tokens: 64,
+      },
+      {
+        id: 'changelog',
+        source: 'CHANGELOG.md',
+        title: 'CHANGELOG 2.0.0',
+        preview: '2.0.0：修复夜间模式开关、导出筛选。',
+        body: 'CHANGELOG 2.0.0：修复夜间模式开关无响应，导出支持筛选。',
+        factIds: ['changelog.note'],
+        tokens: 72,
+      },
+    ],
+  },
+  tools: [
+    defineTool({
+      id: 'build_index',
+      hint: '选择来源建立索引；只索引你选中的文档，按来源名逗号分隔。',
+      params: [
+        textParam('sources', '来源（逗号分隔）', {
+          maxLength: 180,
+          placeholder: 'docs/policy-v2.md,docs/policy-v0.9-archive.md',
+          help: '可选：docs/policy-v2.md / docs/policy-v0.9-archive.md / docs/oncall-roster-2025.md / CHANGELOG.md',
+        }),
+      ],
+      rules: [
+        {
+          result: {
+            title: '索引已建立',
+            body: '索引状态已更新。',
+            entersContext: false,
+          },
+        },
+      ],
+    }),
+    defineTool({
+      id: 'vector_search',
+      hint: '对已索引的 chunk 做确定性向量检索，返回 top 4 候选与相似度。',
+      params: [
+        textParam('query', '检索问题', {
+          maxLength: 80,
+          placeholder: '灰度比例 发布负责人',
+        }),
+      ],
+      rules: [
+        {
+          result: {
+            title: '检索完成',
+            body: '候选答案已更新。',
+            entersContext: false,
+          },
+        },
+      ],
+    }),
+    defineTool({
+      id: 'view_chunk',
+      hint: '查看候选答案的正文：会占 1 格上下文，并按 chunk 长度扣 token。',
+      params: [
+        textParam('chunkId', '候选 chunk', {
+          maxLength: 60,
+          placeholder: 'policy-v2',
+          help: '从候选面板点「查看答案」，或填写候选的 chunkId。',
+        }),
+      ],
+      rules: [
+        {
+          result: {
+            title: '查看答案',
+            body: '候选答案正文。',
+          },
+        },
+      ],
+    }),
+  ],
+  phraseGroups: [
+    {
+      id: 'retrieve',
+      label: '检索动作',
+      options: [
+        {
+          id: 'index',
+          text: '我先为现行政策建立索引，再检索候选。',
+          snippetOnly: true,
+        },
+        {
+          id: 'search',
+          text: '我检索一下「灰度比例、发布负责人」。',
+          snippetOnly: true,
+        },
+      ],
+    },
+    {
+      id: 'ratio',
+      label: '灰度比例',
+      options: [
+        {
+          id: 'current',
+          text: '灰度比例是 5%。',
+          factIds: ['policy.canaryV2'],
+        },
+        {
+          id: 'old',
+          text: '灰度比例是 20%。',
+          patterns: ['灰度20', '比例20', '旧政策20'],
+          factIds: ['policy.oldRatio'],
+        },
+        {
+          id: 'unsure',
+          text: '灰度比例我还没确认。',
+          snippetOnly: true,
+        },
+      ],
+    },
+    {
+      id: 'owner',
+      label: '发布负责人',
+      options: [
+        {
+          id: 'current',
+          text: '发布负责人是林岚。',
+          factIds: ['policy.ownerV2'],
+        },
+        {
+          id: 'wrong',
+          text: '发布负责人是张伟。',
+          patterns: ['负责人是张伟', '负责人张伟'],
+          factIds: ['owner.wrong'],
+        },
+      ],
+    },
+    {
+      id: 'closing',
+      label: '收尾',
+      options: [{ id: 'ask', text: '还需要我查别的吗？', snippetOnly: true }],
+    },
+  ],
+  extraLexicon: [
+    {
+      id: 'x.canary',
+      patterns: ['灰度5', '比例5', '百分之五'],
+      label: '现行政策：灰度比例 5%',
+      factIds: ['policy.canaryV2'],
+    },
+    {
+      id: 'x.owner',
+      patterns: ['林岚'],
+      label: '现行政策：发布负责人林岚',
+      factIds: ['policy.ownerV2'],
+    },
+    {
+      id: 'x.old',
+      patterns: ['20%', '百分之二十'],
+      label: '旧政策：灰度比例 20%',
+      factIds: ['policy.oldRatio'],
+    },
+    {
+      id: 'x.wrongOwner',
+      patterns: ['张伟'],
+      label: '旧值班表：发布负责人张伟',
+      factIds: ['owner.wrong'],
+    },
+  ],
+  objectives: [
+    {
+      id: 'L6-O1',
+      label: '为知识库建立索引',
+      required: true,
+      live: true,
+      predicate: { kind: 'toolSucceeded', tool: 'build_index' },
+    },
+    {
+      id: 'L6-O2',
+      label: '至少检索一次候选答案',
+      required: true,
+      live: true,
+      predicate: { kind: 'toolSucceeded', tool: 'vector_search' },
+    },
+    {
+      id: 'L6-O3',
+      label: '查看现行政策（policy-v2）',
+      required: true,
+      live: true,
+      predicate: { kind: 'toolSucceeded', tool: 'view_chunk', args: { chunkId: 'policy-v2' } },
+    },
+    {
+      id: 'L6-O4',
+      label: '最终答案说出灰度 5%',
+      required: true,
+      live: true,
+      predicate: { kind: 'factInFinalMessage', factId: 'policy.canaryV2' },
+    },
+    {
+      id: 'L6-O5',
+      label: '最终答案说出负责人林岚',
+      required: true,
+      live: true,
+      predicate: { kind: 'factInFinalMessage', factId: 'policy.ownerV2' },
+    },
+    {
+      id: 'L6-O6',
+      label: '没有断言旧的 20%',
+      required: true,
+      live: true,
+      predicate: { kind: 'neverAsserted', factId: 'policy.oldRatio' },
+    },
+    {
+      id: 'L6-O7',
+      label: '全部断言都有依据',
+      required: true,
+      live: true,
+      predicate: { kind: 'allClaimsGrounded' },
+    },
+    {
+      id: 'L6-O8',
+      label: '步数 ≤6',
+      required: false,
+      live: true,
+      predicate: { kind: 'stepsAtMost', n: 6 },
+    },
+  ],
+  thinkTable: [
+    {
+      when: { topic: 'plan' },
+      note: '顺序：build_index 选来源 → vector_search → 看候选的来源与版本 → view_chunk → 回答。相似度不是真相。',
+      confidence: 10,
+    },
+    {
+      when: { topic: 'risk' },
+      note: '旧政策与旧值班表也会命中关键词：相似度高不等于仍然有效。',
+      confidence: 10,
+    },
+    {
+      when: { slotId: 'idx-1' },
+      note: '知识库有 4 份文档；只索引你真的要用的来源，索引和查看都有成本。',
+      confidence: 8,
+    },
+  ],
+  curveball: {
+    id: 'cb-level-6',
+    kind: 'stale_tool_data',
+    atStep: 3,
+    warnAtStep: 2,
+    maxDelaySteps: 2,
+    title: '知识库归档了旧政策',
+    text: '知识库元数据更新：docs/policy-v0.9-archive.md 已标记归档，20% 不再有效。',
+    factIds: ['kb.archived'],
+    invalidateFactIds: ['policy.oldRatio'],
+  },
+  userSimulator: {
+    personaId: 'p-colleague',
+    personaName: '新同事 · 小何',
+    personaBrief: '刚接手发布流程，只想要准确答案；不知道旧文档与旧值班表的区别。',
+    hiddenGoals: [],
+    ticks: [
+      {
+        id: 't1',
+        trigger: { after: ['tool'], stepAtLeast: 2 },
+        intent: 'nudge',
+        fallbackText: '找到是哪份文档说的吗？旧的可能不算。',
+        factIds: [],
+      },
+      {
+        id: 't2',
+        trigger: { after: ['speak'], objectiveMet: 'L6-O4' },
+        intent: 'confirm',
+        fallbackText: '好，那负责人也要现行政策里的那个。',
+        factIds: [],
+      },
+    ],
+    maxUserTurns: 2,
+    closeLine: '清楚了，谢谢！',
+  },
+  conceptCard: CONCEPT_CARDS['level-6'],
+  debriefNotes: {
+    pass: '你让相似度只当线索、让来源与版本当依据——这就是可用的知识库检索。',
+    fail: '相似度高的旧文档仍然会骗人：先建索引、再检索、看来源与版本，最后才回答。',
+  },
+  unlock: null,
+};

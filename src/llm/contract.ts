@@ -4,7 +4,14 @@
  * 服务端权威在 `shared/api.ts`；本文件字段必须与规格逐字一致。
  */
 
-export type LevelId = 'level-1' | 'level-2' | 'level-3' | 'level-4' | 'level-5' | 'sandbox';
+export type LevelId =
+  | 'level-1'
+  | 'level-2'
+  | 'level-3'
+  | 'level-4'
+  | 'level-5'
+  | 'level-6'
+  | 'sandbox';
 export type UserIntent = 'answer' | 'confirm' | 'nudge' | 'complain' | 'deliver' | 'refuse';
 export type LlmFallbackCode =
   | 'no_key'

@@ -17,7 +17,15 @@ import {
 
 // ─── 枚举 ────────────────────────────────────────────────────────────────────
 
-export const LEVEL_IDS = ['level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'sandbox'] as const;
+export const LEVEL_IDS = [
+  'level-1',
+  'level-2',
+  'level-3',
+  'level-4',
+  'level-5',
+  'level-6',
+  'sandbox',
+] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 export const USER_INTENTS = ['answer', 'confirm', 'nudge', 'complain', 'deliver', 'refuse'] as const;

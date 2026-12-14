@@ -36,7 +36,7 @@ describe('server/validate 请求校验（simulate-user）', () => {
     (extraNested.persona as unknown as Record<string, unknown>).secret = 'x';
     cases.push(extraNested);
 
-    cases.push(sampleSimulateUserRequest({ levelId: 'level-6' as never }));
+    cases.push(sampleSimulateUserRequest({ levelId: 'level-7' as never }));
     cases.push(
       sampleSimulateUserRequest({ plan: { ...sampleSimulateUserRequest().plan, intent: 'shout' as never } }),
     );

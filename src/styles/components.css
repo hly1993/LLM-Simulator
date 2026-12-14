@@ -4241,3 +4241,121 @@ kbd {
     white-space: normal;
   }
 }
+
+/* 第 6 关：候选答案面板（相似度只是线索，来源与版本才是依据）。 */
+.vector-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vector-panel__status {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-text-dim);
+}
+
+.vector-panel__query {
+  opacity: 0.8;
+}
+
+.vector-panel__hint {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--c-line);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--c-text-dim);
+}
+
+.vector-panel__note {
+  margin: 0;
+  font-size: 10px;
+  color: var(--c-text-dim);
+  opacity: 0.85;
+}
+
+.vector-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.vector-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c-panel) 82%, transparent);
+}
+
+.vector-item.is-viewed {
+  opacity: 0.66;
+  border-style: dashed;
+}
+
+.vector-item__head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.vector-item__rank {
+  color: var(--c-text-dim);
+}
+
+.vector-item__title {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vector-item__score {
+  color: var(--c-trust);
+  font-variant-numeric: tabular-nums;
+}
+
+.vector-item__source {
+  color: var(--c-text-dim);
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+.vector-item__preview {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--c-text-dim);
+}
+
+.vector-item__bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+
+.vector-item__bar-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-trust), var(--c-cyan, var(--c-trust)));
+}
+
+.vector-item__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vector-item__cost {
+  color: var(--c-text-dim);
+  font-size: 9px;
+}

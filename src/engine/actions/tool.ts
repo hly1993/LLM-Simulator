@@ -2,6 +2,7 @@ import { CONFIDENCE, TOOL_LABELS, TOOL_UNLOCK } from '../constants';
 import { matchClaims } from '../lexicon';
 import { parseToolCall } from '../toolSchema';
 import { applyEffects, selectErrorRule, selectRule } from '../world';
+import { applyVectorTool, preflightVectorTool } from '../vectorTools';
 import type {
   Action,
   GameEvent,
@@ -60,8 +61,16 @@ export function handleTool(
   }
   const args = parsed.args;
 
-  const errorRule = selectErrorRule(tool, args, state.world);
-  const tokenCost = errorRule?.tokens ?? tool.tokens;
+  // 知识库工具（第 6 关）的运行时前置校验：非法调用在扣费/计步之前拒绝。
+  const vectorPreflight = preflightVectorTool(state, tool.id, args);
+  if (vectorPreflight !== null && !vectorPreflight.ok) {
+    return reject('tool', 'invalid_option', state.step, vectorPreflight.detail);
+  }
+
+  const errorRule = vectorPreflight === null ? selectErrorRule(tool, args, state.world) : null;
+  const tokenCost =
+    (errorRule?.tokens ?? tool.tokens) +
+    (vectorPreflight !== null && vectorPreflight.ok ? vectorPreflight.extraTokens : 0);
   const refusal = checkCommon(state, tokenCost);
   if (refusal) return reject('tool', refusal, state.step);
 
@@ -127,7 +136,10 @@ export function handleTool(
       code: errorRule.code,
     });
   } else {
-    const result = selectRule(tool, args, state.world);
+    const result =
+      vectorPreflight?.ok === true
+        ? applyVectorTool(next, events, step, tool.id, vectorPreflight)
+        : selectRule(tool, args, state.world);
     resultTitle = result.title;
     resultFactIds = [...(result.factIds ?? [])];
     const effects = result.effects;

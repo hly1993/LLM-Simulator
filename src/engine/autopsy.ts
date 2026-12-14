@@ -80,6 +80,9 @@ function producibleTool(state: GameState, factId: FactId): ToolId | null {
   for (const tool of state.level.tools) {
     if (tool.rules.some((rule) => (rule.result.factIds ?? []).includes(factId))) return tool.id;
   }
+  // 第 6 关：知识库 chunk 里的事实要先用 vector_search + view_chunk 才会进上下文。
+  const chunk = state.level.knowledgeBase?.chunks.find((item) => item.factIds.includes(factId));
+  if (chunk) return 'view_chunk';
   return null;
 }
 

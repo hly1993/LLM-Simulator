@@ -4,14 +4,21 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── 基础标识 ──────────────────────────────────────────────────────────────
-export type LevelId = 'level-1' | 'level-2' | 'level-3' | 'level-4' | 'level-5' | 'sandbox';
-/** 只有 5 个主线关卡是静态数据；沙盒由 seed 生成，不入静态表、不落 run。 */
+export type LevelId =
+  | 'level-1'
+  | 'level-2'
+  | 'level-3'
+  | 'level-4'
+  | 'level-5'
+  | 'level-6'
+  | 'sandbox';
+/** 只有 6 个主线关卡是静态数据；沙盒由 seed 生成，不入静态表、不落 run。 */
 export type StaticLevelId = Exclude<LevelId, 'sandbox'>;
 export type FactId = string;
 export type SlotId = string;
 export type MemoryId = string;
 
-/** v2 的 8 个工具（规格 §7.1）。 */
+/** v2 的 8 个工具（规格 §7.1）+ 第 6 关的 3 个知识库工具。 */
 export type ToolId =
   | 'search_docs'
   | 'ask_user'
@@ -20,7 +27,10 @@ export type ToolId =
   | 'run_tests'
   | 'patch_file'
   | 'send_message'
-  | 'deploy_release';
+  | 'deploy_release'
+  | 'build_index'
+  | 'vector_search'
+  | 'view_chunk';
 
 /** JSON 调用的参数值（字符串 / 数字 / 布尔）。 */
 export type ToolArgValue = string | number | boolean;
@@ -221,6 +231,24 @@ export interface ThinkRule {
   riskDelta?: number;
 }
 
+// ── 知识库（第 6 关 RAG 玩法）─────────────────────────────────────────────
+export interface KnowledgeChunk {
+  id: string;
+  /** 文档来源名（player 在 build_index 里用它选择要索引的文档）。 */
+  source: string;
+  title: string;
+  /** 候选面板的摘要；缺省用正文前 40 字。 */
+  preview?: string;
+  body: string;
+  factIds: FactId[];
+  /** 查看该 chunk 的额外 token 成本；缺省 ceil(body.length / 2)。 */
+  tokens?: number;
+}
+
+export interface KnowledgeBase {
+  chunks: KnowledgeChunk[];
+}
+
 export type Predicate =
   | { kind: 'factInFinalMessage'; factId: FactId }
   | { kind: 'allClaimsGrounded' }
@@ -412,6 +440,8 @@ export interface LevelDefinition {
   debriefNotes: { pass: string; fail: string };
   estimatedMinutes: [number, number];
   unlock: LevelId | null;
+  /** 第 6 关：可供玩家建立索引的文档 chunk；其他关卡不声明。 */
+  knowledgeBase?: KnowledgeBase;
 }
 
 // ── 状态 ──────────────────────────────────────────────────────────────────
@@ -577,6 +607,20 @@ export interface UndoState {
   snapshot: Omit<GameState, 'level' | 'undo'> | null;
 }
 
+/** 第 6 关：确定性向量索引 / 检索 / 查看答案的状态。 */
+export interface VectorCandidate {
+  chunkId: string;
+  /** cosine 相似度，四舍五入到 3 位小数。 */
+  score: number;
+}
+
+export interface VectorState {
+  indexedChunkIds: string[];
+  lastQuery?: string;
+  candidates: VectorCandidate[];
+  viewedChunkIds: string[];
+}
+
 export type GameEvent =
   | { id: string; step: number; type: 'game_started'; levelId: LevelId }
   | { id: string; step: number; type: 'action_applied'; action: ActionKind; summary: string }
@@ -646,6 +690,21 @@ export type GameEvent =
     }
   | { id: string; step: number; type: 'curveball_skipped'; curveballId: string; reason: string }
   | { id: string; step: number; type: 'undo_applied'; refundedTokens: number; undoneStep: number }
+  | {
+      id: string;
+      step: number;
+      type: 'vector_indexed';
+      chunkIds: string[];
+      sources: string[];
+    }
+  | {
+      id: string;
+      step: number;
+      type: 'vector_searched';
+      query: string;
+      candidates: VectorCandidate[];
+    }
+  | { id: string; step: number; type: 'chunk_viewed'; chunkId: string; score: number | null }
   | { id: string; step: number; type: 'level_ended'; passed: boolean; stars: 0 | 1 | 2 | 3 };
 
 export interface GameState {
@@ -675,6 +734,7 @@ export interface GameState {
   badges: BadgeState[];
   stats: GameStats;
   undo: UndoState;
+  vector: VectorState;
 }
 
 export interface ActionResult {

@@ -92,7 +92,7 @@ export function TitleScreen({
         <div>
           <dt className="mono-label">已通关</dt>
           <dd>
-            {cleared} / 5
+            {cleared} / 6
           </dd>
         </div>
         <div>

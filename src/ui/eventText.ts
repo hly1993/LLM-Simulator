@@ -114,6 +114,27 @@ export function describeEvent(event: GameEvent): EventText {
         text: `撤回第 ${event.undoneStep} 步，退回 ${event.refundedTokens} token`,
         tone: 'warn',
       };
+    case 'vector_indexed':
+      return {
+        icon: '▦',
+        text: `建立索引：${event.chunkIds.length} 个 chunk（${event.sources.join('、')}）`,
+        tone: 'good',
+      };
+    case 'vector_searched':
+      return {
+        icon: '⌕',
+        text: `向量检索「${event.query}」：${event.candidates.length} 个候选`,
+        tone: 'normal',
+      };
+    case 'chunk_viewed':
+      return {
+        icon: '▤',
+        text:
+          event.score === null
+            ? `查看候选正文 ${event.chunkId}`
+            : `查看候选正文 ${event.chunkId}（相似度 ${event.score.toFixed(3)}）`,
+        tone: 'normal',
+      };
     default:
       return { icon: '·', text: '事件', tone: 'normal' };
   }

@@ -3,7 +3,7 @@ import { LEVELS, LEVEL_ORDER } from '../../src/levels';
 import { CONCEPT_CARDS } from '../../src/levels/concepts';
 import { createSandboxLevel } from '../../src/engine/sandbox';
 
-describe('5 关内容完整性', () => {
+describe('6 关内容完整性', () => {
   it('每一关都通过 validateLevel', () => {
     for (const id of LEVEL_ORDER) {
       expect(validateLevel(LEVELS[id]), id).toEqual([]);
@@ -25,22 +25,33 @@ describe('5 关内容完整性', () => {
     }
   });
 
-  it('工具解锁矩阵：L1=2 / L2=4 / L3=6 / L4=5 / L5=8（L4 不给测试/补丁，见规格 §7.1）', () => {
+  it('工具解锁矩阵：L1=2 / L2=4 / L3=6 / L4=5 / L5=8 / L6=3', () => {
     const counts = LEVEL_ORDER.map((id) => LEVELS[id].tools.length);
-    expect(counts).toEqual([2, 4, 6, 5, 8]);
+    expect(counts).toEqual([2, 4, 6, 5, 8, 3]);
     for (const id of LEVEL_ORDER) {
       const level = LEVELS[id];
       for (const tool of level.tools) {
         expect(tool.unlockLevel, `${id}/${tool.id}`).toBeLessThanOrEqual(level.index + 1);
       }
     }
-    // 解锁集合单调（除 L4 刻意回收测试/补丁）
+    // 解锁集合单调（L4 刻意回收测试/补丁；L6 刻意收窄为知识库三件套）
     const ids = LEVEL_ORDER.map((id) => new Set(LEVELS[id].tools.map((tool) => tool.id)));
     for (let index = 1; index < ids.length; index += 1) {
-      if (LEVEL_ORDER[index] === 'level-4') continue;
+      if (LEVEL_ORDER[index] === 'level-4' || LEVEL_ORDER[index] === 'level-6') continue;
       for (const tool of ids[index - 1] ?? []) {
         expect(ids[index]?.has(tool), `${LEVEL_ORDER[index]} 应该保留 ${tool}`).toBe(true);
       }
+    }
+  });
+
+  it('第 6 关声明知识库：chunk id 唯一、正文非空、来源清楚', () => {
+    const chunks = LEVELS['level-6'].knowledgeBase?.chunks ?? [];
+    expect(chunks.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(chunks.map((chunk) => chunk.id)).size).toBe(chunks.length);
+    for (const chunk of chunks) {
+      expect(chunk.source.length).toBeGreaterThan(0);
+      expect(chunk.body.length).toBeGreaterThan(0);
+      expect(chunk.title.length).toBeGreaterThan(0);
     }
   });
 

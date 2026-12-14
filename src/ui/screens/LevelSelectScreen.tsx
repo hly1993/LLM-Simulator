@@ -17,7 +17,7 @@ function starsOf(count: number): string {
   return '★'.repeat(count) + '☆'.repeat(Math.max(0, 3 - count));
 }
 
-/** 关卡选择：作战地图式任务节点（5 主线 + 无尽沙盒），锁态与最佳成绩一眼可见。 */
+/** 关卡选择：作战地图式任务节点（6 主线 + 无尽沙盒），锁态与最佳成绩一眼可见。 */
 export function LevelSelectScreen({
   progress,
   sandboxBest,
@@ -34,9 +34,9 @@ export function LevelSelectScreen({
       <header className="levels__head">
         <div className="levels__headline">
           <p className="mono-label">OPERATIONS MAP // 关卡选择</p>
-          <h1 className="levels__title">五个真实任务，一条内部管线</h1>
+          <h1 className="levels__title">六个真实任务，一条内部管线</h1>
           <p className="levels__sub mono-label">
-            SELECT NODE · CLEARANCE {unlocked.filter((id) => id !== 'sandbox').length}/5 · SANDBOX{' '}
+            SELECT NODE · CLEARANCE {unlocked.filter((id) => id !== 'sandbox').length}/6 · SANDBOX{' '}
             {sandboxLocked ? 'LOCKED' : 'READY'}
           </p>
         </div>

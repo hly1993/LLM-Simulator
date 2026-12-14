@@ -35,13 +35,15 @@ describe('deriveView（v2）', () => {
     expect(view.slots).toHaveLength(state.context.slots.length);
   });
 
-  it('工具目录：8 个工具 + 锁定态', () => {
+  it('工具目录：11 个工具 + 锁定态', () => {
     const view = deriveView(createGame(testLevel()));
-    expect(view.toolCatalog).toHaveLength(8);
+    expect(view.toolCatalog).toHaveLength(11);
     const locked = view.toolCatalog.find((tool) => tool.id === 'deploy_release');
     expect(locked?.locked).toBe(true);
     expect(locked?.unlockLevel).toBe(5);
     expect(view.toolCatalog.find((tool) => tool.id === 'read_file')?.locked).toBe(false);
+    expect(view.toolCatalog.find((tool) => tool.id === 'build_index')?.unlockLevel).toBe(6);
+    expect(view.toolCatalog.find((tool) => tool.id === 'build_index')?.locked).toBe(true);
   });
 
   it('曲线球预警 / 触发 / 失效列表', () => {

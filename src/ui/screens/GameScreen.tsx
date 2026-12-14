@@ -34,6 +34,7 @@ import { ShortcutHelp } from '../components/ShortcutHelp';
 import { SlotGrid } from '../components/SlotGrid';
 import { ToolJsonEditor, toolExampleText } from '../components/ToolJsonEditor';
 import { UndoButton } from '../components/UndoButton';
+import { VectorCandidates } from '../components/VectorCandidates';
 import { useGame } from '../hooks/useGame';
 import { useKeyboard } from '../hooks/useKeyboard';
 import { useSuggestions } from '../hooks/useSuggestions';
@@ -216,6 +217,15 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const executeTool = (): void => {
     if (!toolDraft.tool || ended) return;
     game.act({ kind: 'tool', tool: toolDraft.tool, argsText: toolDraft.argsText });
+  };
+
+  const viewVectorChunk = (chunkId: string): void => {
+    if (ended) return;
+    game.act({
+      kind: 'tool',
+      tool: 'view_chunk',
+      argsText: JSON.stringify({ chunkId }),
+    });
   };
 
   const executeSelected = (): void => {
@@ -597,6 +607,13 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
 
       <aside className="col-brief">
         <BriefPanel brief={view.brief} objectives={view.objectives} />
+        {view.vector.available ? (
+          <VectorCandidates
+            vector={view.vector}
+            disabled={ended}
+            onView={viewVectorChunk}
+          />
+        ) : null}
         <EffectWindow
           report={game.lastEffect}
           detailMode={detailMode}

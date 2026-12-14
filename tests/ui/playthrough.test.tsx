@@ -9,7 +9,7 @@ function endedLevel(level: LevelDefinition) {
   return applyAction(createGame(level), { kind: 'submit' }).state;
 }
 
-describe('全流程 playthrough（5 关 + 沙盒）', () => {
+describe('全流程 playthrough（6 关 + 沙盒）', () => {
   it.each(LEVEL_ORDER)('%s：结算弹层 + 复盘渲染无异常', async (id) => {
     const level = LEVELS[id];
     renderGame({ level, initialState: endedLevel(level) });
