@@ -23,3 +23,6 @@ pnpm-debug.log*
 
 # 团队协作运行时状态（非交付物；过程报告在 .superpowers/sdd/ 下，会提交）
 .agent-teams/
+
+# local cloud deploy staging (may contain .env)
+.deploy/

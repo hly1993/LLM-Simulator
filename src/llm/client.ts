@@ -12,6 +12,12 @@ import {
   parseSuggestReplyResponse,
 } from './contract';
 
+/**
+ * 同源 API 基址：根部署是 `/api`，子路径部署（Vite base=/agent-internals/）是
+ * `/agent-internals/api`。Nginx 在反代时剥掉 `/agent-internals` 前缀。
+ */
+const API_BASE = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/api`;
+
 export interface LlmClientOptions {
   fetchImpl?: typeof fetch;
   baseUrl?: string;
@@ -145,7 +151,12 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
     if (!enabled || !fetchImpl) return { enabled: false, mode: 'fallback' };
     if (!healthCache) {
       healthCache = (async (): Promise<LlmHealth> => {
-        const result = await attempt('/api/health', { method: 'GET' }, HEALTH_TIMEOUT_MS, fetchImpl);
+        const result = await attempt(
+          `${API_BASE}/health`,
+          { method: 'GET' },
+          HEALTH_TIMEOUT_MS,
+          fetchImpl,
+        );
         if (!result || result.status !== 200) return { enabled: false, mode: 'fallback' };
         const parsed = parseHealthResponse(result.body);
         if (!parsed) return { enabled: false, mode: 'fallback' };
@@ -162,7 +173,7 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
     const fallback = clip(req.plan.fallbackText, 400);
     const status = await health();
     if (!status.enabled) return { text: fallback, source: 'script', code: 'no_key' };
-    const result = await postJson('/api/simulate-user', req);
+    const result = await postJson(`${API_BASE}/simulate-user`, req);
     if (!result) return { text: fallback, source: 'script', code: 'timeout' };
     const parsed = parseSimulateUserResponse(result.body);
     if (!parsed) return { text: fallback, source: 'script', code: 'invalid_output' };
@@ -173,7 +184,7 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
   async function suggestReply(req: SuggestReplyRequest): Promise<SuggestedReplies> {
     const status = await health();
     if (!status.enabled) return { suggestions: localSuggestions(req), source: 'script' };
-    const result = await postJson('/api/suggest-reply', req);
+    const result = await postJson(`${API_BASE}/suggest-reply`, req);
     if (!result) return { suggestions: localSuggestions(req), source: 'script' };
     const parsed = parseSuggestReplyResponse(result.body);
     if (!parsed) return { suggestions: localSuggestions(req), source: 'script' };

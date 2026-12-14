@@ -95,6 +95,8 @@ export function IntroSequence({
   forceFull = false,
   onFinish,
 }: IntroSequenceProps): JSX.Element {
+  // 支持根部署与子路径部署（Vite base=/agent-internals/）；Base URL 始终带尾斜杠。
+  const introSrc = `${import.meta.env.BASE_URL}intro/first-person.mp4`;
   const prefersReduced = usePrefersReducedMotion();
   // 产品要求首次与重看都优先视频；forceFull 覆盖系统/存档的 reduced-motion 降级。
   const reduced = forceFull ? false : reducedMotion || prefersReduced;
@@ -132,7 +134,7 @@ export function IntroSequence({
   useEffect(() => {
     if (reduced || import.meta.env.MODE === 'test') return undefined;
     let cancelled = false;
-    fetch('/intro/first-person.mp4', { method: 'HEAD' })
+    fetch(introSrc, { method: 'HEAD' })
       .then((response) => {
         const type = response.headers.get('content-type') ?? '';
         if (!cancelled && response.ok && type.startsWith('video/')) setVideoReady(true);
@@ -200,7 +202,7 @@ export function IntroSequence({
               <video
                 className="intro__video"
                 data-testid="intro-video"
-                src="/intro/first-person.mp4"
+                src={introSrc}
                 autoPlay
                 muted
                 playsInline
