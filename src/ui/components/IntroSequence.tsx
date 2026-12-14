@@ -20,6 +20,8 @@ export const INTRO_REDUCED_MS = 1200;
 
 export interface IntroSequenceProps {
   reducedMotion: boolean;
+  /** 用户主动重看时强制完整时间轴（视频 + 全部分镜），即使系统/存档开启 reduced-motion。 */
+  forceFull?: boolean;
   /** 完成或跳过都只调用一次。 */
   onFinish: () => void;
 }
@@ -86,9 +88,14 @@ function usePrefersReducedMotion(): boolean {
  * 若 public/intro/first-person.mp4 存在（HEAD 探测成功），用全屏视频；
  * 缺失或 onError 时回退到全屏 SVG/CSS。视频只做底片，不烧 UI/文字。
  */
-export function IntroSequence({ reducedMotion, onFinish }: IntroSequenceProps): JSX.Element {
+export function IntroSequence({
+  reducedMotion,
+  forceFull = false,
+  onFinish,
+}: IntroSequenceProps): JSX.Element {
   const prefersReduced = usePrefersReducedMotion();
-  const reduced = reducedMotion || prefersReduced;
+  // 首次自动播开放尊重 reduced-motion；用户主动点「重看开场」时 forceFull 覆盖降级。
+  const reduced = forceFull ? false : reducedMotion || prefersReduced;
   const [phase, setPhase] = useState<IntroPhase>(reduced ? 'static' : 'boot');
   const [videoReady, setVideoReady] = useState(false);
   const finished = useRef(false);

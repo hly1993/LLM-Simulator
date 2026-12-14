@@ -171,4 +171,61 @@ describe('首次启动第一人称开场 v2（全屏 / 18–24s / 无常驻 USER
       window.matchMedia = original;
     }
   });
+
+  it('forceFull 覆盖 OS reduced-motion：重看仍走完整时间轴，不再走静态短开场', () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    try {
+      vi.useFakeTimers();
+      const onFinish = vi.fn();
+      render(<IntroSequence reducedMotion={false} forceFull onFinish={onFinish} />);
+      expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-reduced', 'false');
+      expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-phase', 'boot');
+      expect(screen.queryByTestId('intro-reduced-note')).toBeNull();
+
+      act(() => vi.advanceTimersByTime(2000));
+      expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-phase', 'seat');
+
+      act(() => vi.advanceTimersByTime(INTRO_TOTAL_MS));
+      expect(onFinish).toHaveBeenCalledTimes(1);
+    } finally {
+      window.matchMedia = original;
+      vi.useRealTimers();
+    }
+  });
+
+  it('标题页「重看开场」在 OS reduced-motion 下仍强制完整开场', () => {
+    window.localStorage.setItem(INTRO_SEEN_KEY, '1');
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    try {
+      render(<App />);
+      expect(screen.queryByTestId('intro-sequence')).toBeNull();
+      fireEvent.click(screen.getByTestId('replay-intro'));
+      expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-reduced', 'false');
+      expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-phase', 'boot');
+    } finally {
+      window.matchMedia = original;
+    }
+  });
 });

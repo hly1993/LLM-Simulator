@@ -87,10 +87,13 @@ export function App(): JSX.Element {
     initial.save.progress.habit,
   );
   const [introPlaying, setIntroPlaying] = useState<boolean>(() => !hasSeenIntro());
+  /** 用户主动「重看开场」时强制完整时间轴（含视频），不因系统 reduced-motion 降级。 */
+  const [introForceFull, setIntroForceFull] = useState(false);
 
   const finishIntro = useCallback((): void => {
     markIntroSeen();
     setIntroPlaying(false);
+    setIntroForceFull(false);
   }, []);
 
   const updatePrefs = (patch: Partial<Prefs>): void => {
@@ -253,7 +256,10 @@ export function App(): JSX.Element {
         }}
         onContinue={continueRun}
         onReset={resetSave}
-        onReplayIntro={() => setIntroPlaying(true)}
+        onReplayIntro={() => {
+          setIntroForceFull(true);
+          setIntroPlaying(true);
+        }}
         onToggleLlmAssist={() => updatePrefs({ llmAssist: !save.prefs.llmAssist })}
         onToggleDetail={() => updatePrefs({ detailMode: !save.prefs.detailMode })}
       />
@@ -333,6 +339,7 @@ export function App(): JSX.Element {
       {introPlaying ? (
         <IntroSequence
           key="intro"
+          forceFull={introForceFull}
           reducedMotion={save.prefs.reduceMotion}
           onFinish={finishIntro}
         />
