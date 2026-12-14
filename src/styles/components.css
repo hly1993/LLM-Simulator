@@ -4022,6 +4022,12 @@ kbd {
 
 .intro--reveal {
   background: transparent;
+  /* F-18-01：20–23s 主界面已可见，透明层不再拦截标题/按钮点击。 */
+  pointer-events: none;
+}
+
+.intro--reveal .intro__skip {
+  pointer-events: auto;
 }
 
 .intro--reveal .intro__scene {

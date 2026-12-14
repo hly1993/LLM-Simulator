@@ -197,6 +197,14 @@ export function buildTurnEffect(
   }
 
   const objectives = activeObjectives(after);
+  // F-10 口径：objective 变化没有独立事件；用本回合 action_applied 作为源事件，
+  // 回退到 claim_emitted / resource_changed；详细模式因此每行仍可追溯。
+  const actionSource = newEvents.find(
+    (event) =>
+      event.type === 'action_applied' ||
+      event.type === 'claim_emitted' ||
+      event.type === 'resource_changed',
+  );
   for (const objective of objectives) {
     const live = objective.live === true;
     const passedBefore = live ? evaluatePredicate(before, objective.predicate).passed : null;
@@ -219,6 +227,7 @@ export function buildTurnEffect(
               ? 'up'
               : 'down',
       good: passedAfter === null ? null : changed ? passedAfter : null,
+      ...(actionSource ? { sourceEventId: actionSource.id } : {}),
       raw: { before: passedBefore, after: passedAfter },
     });
   }

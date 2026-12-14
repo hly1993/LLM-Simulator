@@ -221,6 +221,22 @@ describe('server/validate 输出校验（suggest-reply）', () => {
     }
   });
 
+  it('混合合法/未提供 factId → 整条丢弃（F-01 差分）', () => {
+    const text = '我按模板整理成发布说明了。';
+    const raw = {
+      suggestions: [
+        { id: 's1', text, factIds: ['format.template'] },
+        { id: 's2', text, factIds: ['format.template', 'not.provided'] },
+      ],
+    };
+    const result = validateSuggestionOutput(raw, sampleSuggestReplyRequest());
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.suggestions.map((s) => s.id)).toEqual(['s1']);
+      expect(JSON.stringify(result.suggestions)).not.toContain('not.provided');
+    }
+  });
+
   it('没有 label 子串 / id 重复 / 文本过短 / 文本含 URL / factIds 为空 → 丢弃', () => {
     const raw = {
       suggestions: [

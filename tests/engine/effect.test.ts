@@ -83,6 +83,7 @@ describe('差异卡：delta 必须等于前后状态差', () => {
     expect(objective?.after).toBe('达成');
     expect(objective?.direction).toBe('up');
     expect(objective?.good).toBe(true);
+    expect(objective?.sourceEventId).toBeDefined();
   });
 
   it('紧凑模式 rows ≤ 6；详细模式 sections 保留全部行', () => {

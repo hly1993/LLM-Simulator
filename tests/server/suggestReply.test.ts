@@ -78,6 +78,28 @@ describe('POST /api/suggest-reply', () => {
     expect(body.suggestions.map((s) => s.id)).toEqual(['s1', 's2', 's3']);
   });
 
+  it('混合合法/未提供 factId：端点整条丢弃且响应不含未提供 id（F-01）', async () => {
+    const { app } = await makeApp({
+      env: { llmKey: 'sk-test-123' },
+      fetchSpecs: [
+        suggestionsReply([
+          { id: 's1', text: '我按模板整理成发布说明了。', factIds: ['format.template'] },
+          {
+            id: 's2',
+            text: '我按模板整理成发布说明了。',
+            factIds: ['format.template', 'not.provided'],
+          },
+        ]),
+      ],
+    });
+    const res = await postJson(app, '/api/suggest-reply', sampleSuggestReplyRequest());
+    expect(res.status).toBe(200);
+    const body = res.body as { ok: boolean; suggestions: Array<{ id: string; factIds: string[] }> };
+    expect(body.ok).toBe(true);
+    expect(body.suggestions.map((s) => s.id)).toEqual(['s1']);
+    expect(JSON.stringify(res.body)).not.toContain('not.provided');
+  });
+
   it('全部条目被丢 → invalid_output 回退（仍有合法建议）', async () => {
     const { app } = await makeApp({
       env: { llmKey: 'sk-test-123' },

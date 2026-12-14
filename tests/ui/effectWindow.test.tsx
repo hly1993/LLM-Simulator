@@ -3,6 +3,7 @@ import { applyAction, createGame } from '../../src/engine/engine';
 import { buildTurnEffect } from '../../src/engine/effect';
 import { level1 } from '../../src/levels/level1-qa';
 import { EffectWindow } from '../../src/ui/components/EffectWindow';
+import { testLevel } from '../helpers/fixtures';
 
 const before = createGame(level1);
 const after = applyAction(before, { kind: 'speak', text: '灰度比例是 20%。' }).state;
@@ -67,6 +68,20 @@ describe('效果窗（Before → After 差异卡）', () => {
     expect(source).not.toBeNull();
     expect(source?.textContent).toContain('evt-');
     expect(source?.textContent).toContain('raw=');
+  });
+
+  it('objective 行在详细模式也有 sourceEventId（F-10）', () => {
+    const before = createGame(testLevel());
+    const after = applyAction(before, { kind: 'speak', text: '核心事实成立。' }).state;
+    const report = buildTurnEffect(before, after, { action: 'speak', detailMode: true });
+    const objective = report.rows.find((row) => row.id === 'objective:O1');
+    expect(objective?.sourceEventId).toBeDefined();
+    render(
+      <EffectWindow report={report} detailMode reducedMotion={false} undoInfo={null} />,
+    );
+    const source = document.querySelector('[data-testid="delta-source-objective:O1"]');
+    expect(source).not.toBeNull();
+    expect(source?.textContent).toContain('evt-');
   });
 
   it('显示输出、教学提示与用户反应来源', () => {

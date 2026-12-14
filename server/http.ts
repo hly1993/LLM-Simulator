@@ -13,7 +13,7 @@ import {
 } from 'node:http';
 import path from 'node:path';
 import { MAX_BODY_BYTES } from '../shared/limits';
-import { resolveEnv, type AppEnv } from './env';
+import { hasKey, resolveEnv, type AppEnv } from './env';
 import { createLogger, type Logger } from './log';
 import { createProvider, type Provider } from './provider';
 import { createRateLimiter, type RateLimiter } from './limits';
@@ -90,6 +90,11 @@ function textResult(status: number, body: string): RouteResult {
 }
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/** 启动日志与 health/provider 共用同一套 key 判定（占位符视为 fallback）。 */
+export function startupMode(env: Pick<AppEnv, 'llmKey'>): 'live' | 'fallback' {
+  return hasKey(env) ? 'live' : 'fallback';
+}
 
 export function createApp(options: AppOptions = {}): App {
   const env = resolveEnv(options.env);
@@ -202,11 +207,17 @@ export function createApp(options: AppOptions = {}): App {
     } catch {
       return errorResult(400, 'bad_request');
     }
-    const result = await route(pathname, method, init);
-    return { status: result.status, headers: result.headers, body: result.body };
+    try {
+      const result = await route(pathname, method, init);
+      return { status: result.status, headers: result.headers, body: result.body };
+    } catch {
+      // 内部异常只回固定信封；不打印堆栈/key/prompt，服务进程继续监听。
+      logger('error', 'http.internal_error', { code: 'internal_error' });
+      return errorResult(500, 'internal_error');
+    }
   }
 
-  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const method = (req.method ?? 'GET').toUpperCase();
     const url = req.url ?? '/';
     const chunks: Buffer[] = [];
@@ -252,6 +263,22 @@ export function createApp(options: AppOptions = {}): App {
     }
     res.setHeader('content-type', 'application/json; charset=utf-8');
     res.end(JSON.stringify(result.body));
+  }
+
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    try {
+      await handleRequest(req, res);
+    } catch {
+      logger('error', 'http.internal_error', { code: 'internal_error' });
+      if (res.headersSent) {
+        res.end();
+        return;
+      }
+      const fallback = errorResult(500, 'internal_error');
+      res.statusCode = fallback.status;
+      for (const [key, value] of Object.entries(fallback.headers)) res.setHeader(key, value);
+      res.end(JSON.stringify(fallback.body));
+    }
   }
 
   return { env, fetch: fetchApp, handle };

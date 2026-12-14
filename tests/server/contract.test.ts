@@ -65,6 +65,12 @@ describe('golden 契约：schema 能吃下规格 §12.3–§12.5 的示例 JSON'
 
   it('schema 的 .strict() 会拒绝多余字段', () => {
     expect(
+      SimulateUserResponseSchema.safeParse({ ...API_GOLDEN.simulateUserSuccess, extra: 1 }).success,
+    ).toBe(false);
+    expect(
+      SuggestReplyResponseSchema.safeParse({ ...API_GOLDEN.suggestReplySuccess, extra: 1 }).success,
+    ).toBe(false);
+    expect(
       SimulateUserResponseSchema.safeParse({ ...API_GOLDEN.simulateUserFallback, extra: 1 }).success,
     ).toBe(false);
     expect(

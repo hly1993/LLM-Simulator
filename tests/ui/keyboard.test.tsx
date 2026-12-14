@@ -114,6 +114,19 @@ describe('键盘（v2）', () => {
     expect(screen.getByTestId('suggestions')).toBeInTheDocument();
   });
 
+  it('summary 的 Enter/Space 不被全局键盘拦截（schema 卡可键盘展开）', async () => {
+    renderGame();
+    fireEvent.keyDown(document, { key: '2', altKey: true });
+    const summary = screen.getByText(/schema（只读）/).closest('summary');
+    expect(summary).not.toBeNull();
+    if (!summary) return;
+    summary.focus();
+    expect(fireEvent.keyDown(summary, { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(summary, { key: ' ' })).toBe(true);
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText(/schema（只读）/)).toBeInTheDocument();
+  });
+
   it('输入框内 Enter 仍发送（保留原行为）', async () => {
     renderGame();
     const textarea = screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement;

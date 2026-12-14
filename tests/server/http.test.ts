@@ -2,8 +2,15 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
-import { makeApp, postJson, sampleSimulateUserRequest, sampleSuggestReplyRequest } from './fixtures';
+import {
+  makeApp,
+  makeEnv,
+  postJson,
+  sampleSimulateUserRequest,
+  sampleSuggestReplyRequest,
+} from './fixtures';
 import { API_ERROR_CODES } from '../../shared/api';
+import { startupMode } from '../../server/http';
 
 function tempRoot(withDist: boolean): string {
   const root = mkdtempSync(path.join(tmpdir(), 'agent-internals-http-'));
@@ -19,6 +26,17 @@ function tempRoot(withDist: boolean): string {
 }
 
 describe('server/http 路由与错误信封', () => {
+  it('启动日志 mode 与 hasKey/health 一致（占位符 key → fallback）', async () => {
+    expect(startupMode(makeEnv({ llmKey: '<your-key>' }))).toBe('fallback');
+    expect(startupMode(makeEnv({ llmKey: 'sk-xxx-placeholder' }))).toBe('fallback');
+    expect(startupMode(makeEnv({ llmKey: 'sk-test-123' }))).toBe('live');
+    const { app } = await makeApp({ env: { llmKey: '<your-key>' } });
+    const health = await app.fetch('/api/health');
+    const body = health.body as { llm: { mode: string; enabled: boolean } };
+    expect(body.llm.mode).toBe('fallback');
+    expect(body.llm.enabled).toBe(false);
+  });
+
   it('GET /api/health 返回契约形状 + JSON content-type', async () => {
     const { app } = await makeApp({ env: { llmKey: '' } });
     const res = await app.fetch('/api/health');

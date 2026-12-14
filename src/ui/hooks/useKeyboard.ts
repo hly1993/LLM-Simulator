@@ -40,7 +40,7 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!el || typeof el.closest !== 'function') return false;
   return Boolean(
     el.closest(
-      'button, a, input, textarea, select, dialog, [role="button"], [role="tab"], [contenteditable=""], [contenteditable="true"], [role="dialog"]',
+      'button, a, input, textarea, select, summary, dialog, [role="button"], [role="tab"], [role="link"], [role="checkbox"], [role="switch"], [role="radio"], [role="menuitem"], [role="option"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="treeitem"], [contenteditable=""], [contenteditable="true"], [role="dialog"]',
     ),
   );
 }

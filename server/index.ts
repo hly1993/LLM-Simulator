@@ -3,13 +3,13 @@
  * 默认只监听 `127.0.0.1`（部署与鉴权后置，规格 §3.3）；日志绝不打印 key。
  */
 import { readEnv } from './env';
-import { createHttpServer } from './http';
+import { createHttpServer, startupMode } from './http';
 
 const env = readEnv();
 const { server } = createHttpServer({ env });
 
 server.listen(env.port, env.host, () => {
-  const mode = env.llmKey.trim() ? 'live' : 'fallback';
+  const mode = startupMode(env);
   console.log(
     `[llm] agent-internals-llm 已启动 http://${env.host}:${env.port} (mode=${mode}, model=${env.llmModel})`,
   );
