@@ -26,3 +26,6 @@ pnpm-debug.log*
 
 # local cloud deploy staging (may contain .env)
 .deploy/
+
+# 团队过程证据与截图不进入公开仓库（保留本地）
+.superpowers/
