@@ -25,7 +25,7 @@ export function SlotGrid({ slots, capacity, onFocus, evicted = [] }: SlotGridPro
   };
 
   return (
-    <section className="panel slot-grid">
+    <section className="panel slot-grid" data-testid="slot-bay">
       <header className="panel__head">
         <span className="mono-label">上下文窗口</span>
         <span className="panel__count" data-testid="slot-count">
@@ -46,9 +46,9 @@ export function SlotGrid({ slots, capacity, onFocus, evicted = [] }: SlotGridPro
           }
         }}
       >
-        {slots.map((slot) => (
+        {slots.map((slot, index) => (
           <div className="slot-grid__item" role="listitem" key={slot.id}>
-            <SlotCard slot={slot} onFocus={onFocus} />
+            <SlotCard slot={slot} index={index + 1} onFocus={onFocus} />
           </div>
         ))}
         {evicted.map((slot) => (

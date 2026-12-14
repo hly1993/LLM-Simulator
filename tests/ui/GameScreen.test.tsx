@@ -1,75 +1,57 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { GameScreen } from '../../src/ui/screens/GameScreen';
-import { level1 } from '../../src/levels/level1-wake';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { applyAction, createGame } from '../../src/engine/engine';
+import { level1 } from '../../src/levels/level1-qa';
+import { renderGame } from './helpers';
 
-function renderGame() {
-  const onExit = vi.fn();
-  const onResult = vi.fn();
-  const utils = render(<GameScreen level={level1} onExit={onExit} onResult={onResult} />);
-  return { ...utils, onExit, onResult };
-}
-
-describe('GameScreen', () => {
-  it('渲染三列与底部四个区域', () => {
+describe('GameScreen（v2）', () => {
+  it('三列骨架 + 聊天 + 输入 + 效果窗占位齐备', () => {
     renderGame();
     expect(screen.getByTestId('pipeline-rail')).toBeInTheDocument();
     expect(screen.getByTestId('console')).toBeInTheDocument();
     expect(screen.getByTestId('brief')).toBeInTheDocument();
+    expect(screen.getByTestId('chat')).toBeInTheDocument();
+    expect(screen.getByTestId('effect-window')).toHaveTextContent('之前 → 之后');
     expect(screen.getByTestId('footer')).toBeInTheDocument();
-    expect(screen.getByTestId('viewport-warning')).toBeInTheDocument();
-  });
-
-  it('顶栏显示关卡名与步骤 n/max', () => {
-    renderGame();
-    expect(screen.getByText('唤醒')).toBeInTheDocument();
     expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /提交/ })).toBeInTheDocument();
   });
 
-  it('1024px 断点类名由 matchMedia 控制', () => {
-    const original = window.matchMedia;
-    window.matchMedia = ((query: string) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
-    const { container } = renderGame();
-    expect(container.querySelector('.game-layout')?.className).toContain('game-layout--compact');
-    window.matchMedia = original;
+  it('概念卡首次强制出现，点「开始」后关闭并记录', async () => {
+    const { props } = renderGame({ forcedConcept: true });
+    const dialog = screen.getByRole('dialog', { name: /接地/ });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByRole('button', { name: '开始' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: '开始' }));
+    expect(screen.queryByTestId('concept-card')).toBeNull();
+    expect(props.onConceptSeen).toHaveBeenCalled();
   });
 
-  it('槽卡片 aria-pressed 反映聚焦态，资源变化有 aria-live', () => {
-    renderGame();
-    const slot = screen.getByTestId('slot-mem-1');
-    expect(slot).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(slot);
-    expect(screen.getByTestId('slot-mem-1')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('resource-bar')).toHaveAttribute('aria-live', 'polite');
-  });
-
-  it('执行动作后步骤与时间线更新', () => {
-    renderGame();
-    fireEvent.click(screen.getByRole('tab', { name: /思考/ }));
-    fireEvent.click(screen.getByRole('button', { name: /执行/ }));
-    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
-    expect(screen.getByTestId('timeline').textContent).toContain('步骤 1');
-  });
-
-  it('提交后弹出结算弹层并回调 onResult', () => {
+  it('提交需二次确认，结算弹层打开并回调 onResult', async () => {
     const { onResult } = renderGame();
-    fireEvent.click(screen.getByRole('button', { name: /提交/ }));
-    fireEvent.click(screen.getByRole('button', { name: /确认提交/ }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(onResult).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole('button', { name: /提交 ▸/ }));
+    expect(screen.getByTestId('submit-hint')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '确认提交' }));
+    expect(await screen.findByRole('dialog', { name: /交付/ })).toBeInTheDocument();
+    expect(onResult).toHaveBeenCalled();
   });
 
-  it('提供教学目标提示', () => {
-    renderGame();
-    expect(screen.getByTestId('tutorial-hint').textContent).toContain('聚焦');
+  it('能从存档状态继续（初始 state 生效）', () => {
+    const state = applyAction(createGame(level1), {
+      kind: 'think',
+      target: { topic: 'plan' },
+    }).state;
+    renderGame({ initialState: state });
+    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
+  });
+
+  it('沙盒信息条与「无尽夜班」轮次', () => {
+    renderGame({ sandbox: { round: 0, runScore: 0, best: 88, status: 'active' } });
+    expect(screen.getByTestId('sandbox-note')).toHaveTextContent(/第 1 轮/);
+  });
+
+  it('没有 LLM 客户端时输入建议仍可用（确定性本地候选）', async () => {
+    renderGame({ client: null, llmAssist: false });
+    const suggestions = await screen.findByTestId('suggestions');
+    expect(suggestions.textContent).toContain('本地候选');
   });
 });

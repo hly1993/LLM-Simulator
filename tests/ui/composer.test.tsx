@@ -1,0 +1,68 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderGame } from './helpers';
+
+function input(): HTMLTextAreaElement {
+  return screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement;
+}
+
+describe('聊天式输入（Composer）', () => {
+  it('实时显示识别到的断言与接地状态', async () => {
+    renderGame();
+    await userEvent.type(input(), '灰度比例是 5%。');
+    expect(screen.getByTestId('claim-preview')).toHaveTextContent('识别为');
+    const claim = screen.getByTestId('claim-policy.canary');
+    expect(claim).toHaveTextContent('灰度比例是 5%');
+    expect(claim).toHaveAttribute('data-ground', 'none');
+  });
+
+  it('未匹配文本显示「未核验」而不是断言', async () => {
+    renderGame();
+    await userEvent.type(input(), '大概是 30% 左右吧');
+    expect(screen.getByTestId('claim-unverified')).toHaveTextContent('未核验');
+  });
+
+  it('Enter 发送、Shift+Enter 换行、空输入不可发送', async () => {
+    renderGame();
+    expect(screen.getByRole('button', { name: /说出口/ })).toBeDisabled();
+    await userEvent.type(input(), '我来查一下{Shift>}{Enter}{/Shift}还有');
+    expect(input().value).toContain('\n');
+    await userEvent.type(input(), '{Enter}');
+    expect(screen.getByTestId('chat-player')).toHaveTextContent('我来查一下');
+    expect(input().value).toBe('');
+    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
+  });
+
+  it('点参考句插入到光标处（不覆盖已有内容）', async () => {
+    renderGame();
+    await userEvent.type(input(), '先说一句。');
+    const palette = screen.getByLabelText('参考句');
+    const chip = within(palette).getByRole('button', { name: /插入参考句：灰度比例是 5%/ });
+    await userEvent.click(chip);
+    expect(input().value).toBe('先说一句。灰度比例是 5%。');
+  });
+
+  it('建议可采纳 / 编辑 / 忽略（离线本地候选）', async () => {
+    renderGame({ llmAssist: false });
+    const suggestions = await screen.findByTestId('suggestions');
+    const acceptButtons = await within(suggestions).findAllByRole('button', { name: '采纳' });
+    await userEvent.click(acceptButtons[0]!);
+    expect(input().value.length).toBeGreaterThan(0);
+
+    const editButtons = await screen.findAllByRole('button', { name: '编辑' });
+    await userEvent.click(editButtons[0]!);
+    expect(input().value.length).toBeGreaterThan(0);
+
+    const dismissBefore = within(suggestions).getAllByRole('button', { name: /忽略建议/ });
+    const countBefore = dismissBefore.length;
+    await userEvent.click(dismissBefore[0]!);
+    expect(within(suggestions).getAllByRole('button', { name: /忽略建议/ })).toHaveLength(
+      countBefore - 1,
+    );
+  });
+
+  it('输入框有 400 字上限', () => {
+    renderGame();
+    expect(input()).toHaveAttribute('maxlength', '400');
+  });
+});

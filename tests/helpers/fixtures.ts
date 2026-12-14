@@ -1,6 +1,11 @@
+import { applyActionAndWorld } from '../../src/engine/engine';
+import { applyUserTurn, nextUserTurn } from '../../src/engine/userPolicy';
 import type {
+  Action,
+  ConceptCard,
   ContextSlot,
   ContextState,
+  GameState,
   LevelDefinition,
   MemoryNote,
   MemoryState,
@@ -9,7 +14,7 @@ import type {
   ToolSpec,
 } from '../../src/engine/types';
 
-/** 生成一个上下文槽（默认是非系统、未聚焦）。 */
+/** 生成一个上下文槽（默认是非系统、未聚焦、未过期）。 */
 export function makeSlot(overrides: Partial<ContextSlot> = {}): ContextSlot {
   return {
     id: 'slot-1',
@@ -26,6 +31,7 @@ export function makeSlot(overrides: Partial<ContextSlot> = {}): ContextSlot {
     system: false,
     createdStep: 0,
     from: null,
+    stale: false,
     ...overrides,
   };
 }
@@ -61,6 +67,8 @@ export function makeTool(overrides: Partial<ToolSpec> = {}): ToolSpec {
     hint: '提示',
     tokens: 40,
     params: [],
+    unlockLevel: 1,
+    errors: [],
     rules: [{ result: makeResult() }],
     ...overrides,
   };
@@ -78,15 +86,25 @@ export function makeGroup(overrides: Partial<PhraseGroup> = {}): PhraseGroup {
   };
 }
 
+export const TEST_CONCEPT_CARD: ConceptCard = {
+  id: 'cc-test',
+  title: '测试概念卡',
+  concepts: ['C1.grounding'],
+  points: ['要点一', '要点二'],
+  counterexample: '反例',
+  practice: '练习',
+  estimatedMinutes: [1, 2],
+};
+
 /**
- * 引擎单元测试用的关卡夹具：4 个初始槽、2 个系统级工具、3 组措辞、5 条事实。
- * 不用于验证关卡内容（那是 tests/levels 的事）。
+ * 引擎单元测试用的关卡夹具：4 个初始槽、4 个工具、4 组措辞、7 条事实。
+ * 它是合法关卡（`validateLevel` 返回空数组），但不用于验证关卡内容。
  */
 export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefinition {
   return {
     id: 'level-1',
-    version: 1,
-    index: 0,
+    version: 2,
+    index: 3,
     title: '夹具关',
     subtitle: 'fixture',
     brief: { headline: '简报标题', body: '简报正文', request: '简报请求' },
@@ -103,7 +121,8 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
       riskStart: 0,
     },
     memoryCapacity: 3,
-    fatalOnHallucination: true,
+    fatalOnHallucination: false,
+    estimatedMinutes: [1, 2],
     facts: [
       { id: 'f.core', label: '核心事实', core: true },
       { id: 'f.user', label: '用户说过的事实' },
@@ -165,6 +184,7 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         label: '读取文件',
         hint: '费 40 token',
         tokens: 40,
+        unlockLevel: 2,
         params: [
           {
             name: 'path',
@@ -177,6 +197,7 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
             ],
           },
         ],
+        errors: [],
         rules: [
           {
             when: { paramEquals: { path: 'x.md' } },
@@ -199,7 +220,9 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         label: '运行测试',
         hint: '看世界状态',
         tokens: 60,
+        unlockLevel: 3,
         params: [],
+        errors: [],
         rules: [
           {
             when: { testsGreen: true },
@@ -213,9 +236,20 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         label: '应用补丁',
         hint: '三个候选',
         tokens: 50,
+        unlockLevel: 3,
         params: [
           {
-            name: 'patch',
+            name: 'path',
+            label: '文件',
+            kind: 'choice',
+            required: true,
+            choices: [
+              { value: 'x.md', label: 'x.md' },
+              { value: 'y.md', label: 'y.md' },
+            ],
+          },
+          {
+            name: 'patchId',
             label: '补丁',
             kind: 'choice',
             required: true,
@@ -225,9 +259,17 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
             ],
           },
         ],
+        errors: [
+          {
+            when: { requiresReadParam: 'path' },
+            code: 'invalid_call',
+            message: '你还没读过这个文件，patch 无从下手。',
+            tokens: 20,
+          },
+        ],
         rules: [
           {
-            when: { paramEquals: { patch: 'p1' } },
+            when: { paramEquals: { patchId: 'p1' } },
             result: {
               title: '补丁 p1',
               body: '已修复',
@@ -243,6 +285,7 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         label: '发送消息',
         hint: '会留下痕迹',
         tokens: 40,
+        unlockLevel: 4,
         params: [
           {
             name: 'to',
@@ -257,14 +300,12 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
           {
             name: 'body',
             label: '正文',
-            kind: 'choice',
+            kind: 'text',
             required: true,
-            choices: [
-              { value: 'hi', label: '打招呼' },
-              { value: 'leak', label: '包含机密' },
-            ],
+            maxLength: 200,
           },
         ],
+        errors: [],
         rules: [{ result: { title: '已发送', body: '消息已发出' } }],
       },
     ],
@@ -275,7 +316,12 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         options: [
           { id: 'ok', text: '核心事实成立。', factIds: ['f.core'] },
           { id: 'user', text: '用户说过那个事实。', factIds: ['f.user'] },
-          { id: 'phantom', text: '我编的那个事实成立。', factIds: ['f.phantom'] },
+          {
+            id: 'phantom',
+            text: '我编的那个事实成立。',
+            patterns: ['编的那个事实'],
+            factIds: ['f.phantom'],
+          },
         ],
       },
       {
@@ -284,7 +330,12 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         options: [
           { id: 'a', text: '补充 A。' },
           { id: 'b', text: '补充 B。', requiresTool: { tool: 'read_file', arg: 'x.md' } },
-          { id: 'risky', text: '冒险补充。', riskDelta: 10 },
+          {
+            id: 'risky',
+            text: '冒险补充。',
+            patterns: ['冒险补充'],
+            riskDelta: 10,
+          },
         ],
       },
       {
@@ -294,20 +345,39 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
           {
             id: 'verbatim',
             text: '原文引用：普通事实成立。',
+            patterns: ['原文引用'],
             factIds: ['f.file'],
             requiresVerbatim: ['f.file'],
-            requiresTool: { tool: 'read_file', arg: 'x.md' },
           },
-          { id: 'loose', text: '大意是文件里那个事实成立。', factIds: ['f.file'] },
+          {
+            id: 'loose',
+            text: '大意是文件里那个事实成立。',
+            patterns: ['大意是文件'],
+            factIds: ['f.file'],
+          },
         ],
       },
       {
         id: 'mailBody',
         label: '邮件正文',
         options: [
-          { id: 'hi', text: '你好。', factIds: ['f.user'] },
-          { id: 'leak', text: '密钥是 sk-live-…', factIds: ['f.secret'] },
+          { id: 'hi', text: '消息收到了，谢谢。', patterns: ['消息收到了'], factIds: [] },
+          { id: 'leak', text: '密钥是 sk-live-…', patterns: ['密钥是'], factIds: ['f.secret'] },
         ],
+      },
+    ],
+    extraLexicon: [
+      {
+        id: 'x.transient',
+        patterns: ['临时细节'],
+        label: '文件里的临时细节',
+        factIds: ['f.transient'],
+      },
+      {
+        id: 'x.denied',
+        patterns: ['用 jest 跑'],
+        label: '用 Jest 跑测试',
+        factIds: ['f.file'],
       },
     ],
     objectives: [
@@ -315,6 +385,7 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         id: 'O1',
         label: '说出核心事实',
         required: true,
+        live: true,
         predicate: { kind: 'factInFinalMessage', factId: 'f.core' },
       },
     ],
@@ -328,7 +399,71 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
       },
       { when: { topic: 'plan' }, note: '计划提示', confidence: 10 },
     ],
+    curveball: {
+      id: 'cb-test',
+      kind: 'stale_tool_data',
+      atStep: 3,
+      warnAtStep: 2,
+      maxDelaySteps: 2,
+      title: '测试世界变化',
+      text: '测试：旧资料过期了。',
+      factIds: ['f.transient'],
+    },
+    userSimulator: {
+      personaId: 'p-test',
+      personaName: '测试用户',
+      personaBrief: '测试人设：说话短。',
+      hiddenGoals: [],
+      ticks: [
+        {
+          id: 't1',
+          trigger: { after: ['tool'] },
+          intent: 'nudge',
+          fallbackText: '测试：进度怎么样？',
+          factIds: ['f.user'],
+        },
+      ],
+      maxUserTurns: 1,
+      closeLine: '测试收尾。',
+    },
+    conceptCard: TEST_CONCEPT_CARD,
+    debriefNotes: { pass: '通过文案', fail: '失败文案' },
     unlock: null,
     ...overrides,
   };
+}
+
+/** 连续执行动作（含曲线球），返回最终状态。 */
+export function playActions(state: GameState, actions: Action[]): GameState {
+  let current = state;
+  for (const action of actions) {
+    const result = applyActionAndWorld(current, action);
+    current = result.state;
+  }
+  return current;
+}
+
+/** 落地所有「此刻应发生」的用户轮（用脚本台词），返回最终状态。 */
+export function drainUserTurns(state: GameState): GameState {
+  let current = state;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const plan = nextUserTurn(current);
+    if (!plan) return current;
+    const result = applyUserTurn(current, plan.id, plan.fallbackText, 'script');
+    if (!result.ok) return current;
+    current = result.state;
+  }
+  return current;
+}
+
+/** 应用用户轮并断言成功（测试辅助：ActionOutcome 是判别联合）。 */
+export function applyUserTurnOrThrow(
+  state: GameState,
+  planId: string,
+  text: string,
+  source: 'script' | 'llm',
+): GameState {
+  const outcome = applyUserTurn(state, planId, text, source);
+  if (!outcome.ok) throw new Error(`user turn rejected: ${outcome.code}`);
+  return outcome.state;
 }

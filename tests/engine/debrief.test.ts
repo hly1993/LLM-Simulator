@@ -1,0 +1,136 @@
+import { applyAction, createGame } from '../../src/engine/engine';
+import { buildDebrief, debriefAdviceLimit } from '../../src/engine/debrief';
+import { evaluate } from '../../src/engine/evaluate';
+import { habitCandidates, checkHabit, HABITS } from '../../src/levels/habits';
+import { level4 } from '../../src/levels/level4-clarify';
+import type { GameState, HabitAdvice } from '../../src/engine/types';
+import { testLevel } from '../helpers/fixtures';
+
+function submitted(state: GameState): GameState {
+  return applyAction(state, { kind: 'submit' }).state;
+}
+
+function metric(report: ReturnType<typeof buildDebrief>, id: string): ReturnType<typeof buildDebrief>['metrics'][number] | undefined {
+  return report.metrics.find((item) => item.id === id);
+}
+
+describe('复盘指标（规格 §11.1）', () => {
+  it('干净通过局：接地率 100%、工具正确率 100%、无幻觉', () => {
+    let state = applyAction(createGame(testLevel()), {
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: '{"path":"x.md"}',
+    }).state;
+    state = applyAction(state, { kind: 'speak', text: '核心事实成立。' }).state;
+    state = submitted(state);
+    const result = state.result!;
+    const report = buildDebrief(state, result);
+    expect(metric(report, 'grounding')?.value).toBe('100%');
+    expect(metric(report, 'hallucination')?.value).toBe(0);
+    expect(metric(report, 'toolAccuracy')?.value).toBe('100%');
+    expect(metric(report, 'schemaErrors')?.grade).toBe('good');
+    expect(metric(report, 'contextPressure')?.grade).toBe('good');
+    expect(report.summary.length).toBeGreaterThan(0);
+    expect(report.autopsy).toEqual([]);
+  });
+
+  it('失败局：幻觉计数、验尸与 R1 建议', () => {
+    let state = applyAction(createGame(testLevel()), {
+      kind: 'speak',
+      text: '我编的那个事实成立。',
+    }).state;
+    state = submitted(state);
+    const result = state.result!;
+    expect(result.passed).toBe(false);
+    const report = buildDebrief(state, result);
+    expect(metric(report, 'hallucination')?.value).toBe(1);
+    expect(metric(report, 'hallucination')?.grade).toBe('ok');
+    expect(metric(report, 'grounding')?.grade).toBe('bad');
+    expect(report.autopsy.length).toBeGreaterThan(0);
+    expect(report.advice[0]?.ruleId).toBe('R1');
+    expect(report.advice.length).toBeLessThanOrEqual(3);
+    expect(report.summary.length).toBeGreaterThan(0);
+  });
+
+  it('隐藏目标与澄清建议（L4）', () => {
+    const state = createGame(level4);
+    const report = buildDebrief(state, evaluate(state));
+    expect(metric(report, 'hiddenGoals')?.value).toBe('0/3');
+    expect(report.advice.map((item) => item.ruleId)).toEqual(expect.arrayContaining(['R9']));
+  });
+
+  it('R12：出现过撤回时给一条建议', () => {
+    const state = createGame(testLevel());
+    const undone = { ...state, undo: { used: true, count: 1, snapshot: null } };
+    const report = buildDebrief(undone, evaluate(undone));
+    expect(report.advice.map((item) => item.ruleId)).toContain('R12');
+  });
+
+  it('详细模式建议上限 5 条，紧凑模式 3 条（F-06）', () => {
+    let state = applyAction(createGame(testLevel()), {
+      kind: 'speak',
+      text: '我编的那个事实成立。',
+    }).state;
+    state = {
+      ...state,
+      stats: {
+        ...state.stats,
+        schemaErrors: 1,
+        evictions: 1,
+        toolCalls: 2,
+      },
+      undo: { used: true, count: 1, snapshot: null },
+    };
+    const result = evaluate(state);
+    const compact = buildDebrief(state, result);
+    const detail = buildDebrief(state, result, { detailMode: true });
+    expect(compact.advice).toHaveLength(3);
+    expect(detail.advice).toHaveLength(5);
+    expect(detail.advice).toHaveLength(debriefAdviceLimit(true));
+    expect(detail.advice.map((item) => item.ruleId)).not.toEqual(
+      compact.advice.map((item) => item.ruleId),
+    );
+  });
+});
+
+describe('习惯承诺（A6）', () => {
+  it('七条习惯都有 check；做到 / 没做到各一组', () => {
+    expect(HABITS).toHaveLength(7);
+    const level = testLevel();
+    let readFirst = applyAction(createGame(level), {
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: '{"path":"x.md"}',
+    }).state;
+    readFirst = applyAction(readFirst, { kind: 'speak', text: '核心事实成立。' }).state;
+    expect(checkHabit('H1.collect-first', readFirst, evaluate(readFirst))).toBe(true);
+
+    const chatFirst = applyAction(createGame(level), {
+      kind: 'speak',
+      text: '核心事实成立。',
+    }).state;
+    expect(checkHabit('H1.collect-first', chatFirst, evaluate(chatFirst))).toBe(false);
+
+    const dirty = applyAction(createGame(level), {
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: '{',
+    }).state;
+    expect(checkHabit('H4.read-schema', dirty, evaluate(dirty))).toBe(false);
+  });
+
+  it('habitCandidates 从建议映射出 2–3 个候选', () => {
+    const advice: HabitAdvice[] = [
+      {
+        ruleId: 'R9',
+        text: '问',
+        conceptId: 'C4.clarify',
+        habitId: 'H2.clarify-first',
+      },
+    ];
+    const candidates = habitCandidates(advice);
+    expect(candidates.length).toBeGreaterThanOrEqual(2);
+    expect(candidates.length).toBeLessThanOrEqual(3);
+    expect(candidates[0]?.id).toBe('H2.clarify-first');
+  });
+});

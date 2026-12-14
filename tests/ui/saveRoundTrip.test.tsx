@@ -1,11 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/App';
-import { SAVE_KEY, SAVE_REJECTED_KEY } from '../../src/storage/keys';
+import { SAVE_KEY, SAVE_REJECTED_KEY, SAVE_V1_BACKUP_KEY } from '../../src/storage/keys';
 
-describe('存档往返（App 级）', () => {
+function enterLevel(): void {
+  fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+  const start = screen.queryByRole('button', { name: '开始' });
+  if (start) fireEvent.click(start);
+}
+
+describe('存档往返（App 级，v2）', () => {
   it('进入关卡后写存档；刷新后可点「继续上次」回到同一状态', () => {
     const { unmount } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    enterLevel();
     fireEvent.click(screen.getByTestId('slot-mem-1'));
     expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
     expect(window.localStorage.getItem(SAVE_KEY)).toContain('"run"');
@@ -21,38 +27,35 @@ describe('存档往返（App 级）', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AGENT INTERNALS');
     expect(window.localStorage.getItem(SAVE_REJECTED_KEY)).toBe('{{{ broken');
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    enterLevel();
     expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
   });
 
-  it('结构不完整但合法 JSON 的存档 → 安全提示、不崩溃、可继续新开局', () => {
-    window.localStorage.setItem(
-      SAVE_KEY,
-      JSON.stringify({
-        version: 1,
-        savedAt: '2026-12-14T00:00:00.000Z',
-        progress: { unlocked: ['level-1'], best: {}, sandbox: { best: 0, runs: 0 }, seenIntro: false },
-        prefs: { sound: false, reduceMotion: false },
-        run: {
-          runId: 'x',
-          levelId: 'level-1',
-          levelVersion: 1,
-          savedAt: '2026-12-14T00:00:00.000Z',
-          state: { schemaVersion: 1 },
-        },
-      }),
-    );
+  it('v1 存档 → 首页迁移提示 + 旧档备份 + 进度重置', () => {
+    const rawV1 = JSON.stringify({
+      version: 1,
+      savedAt: '2026-12-14T00:00:00.000Z',
+      progress: {
+        unlocked: ['level-1', 'level-2'],
+        best: {},
+        sandbox: { best: 9, runs: 1 },
+        seenIntro: false,
+      },
+      prefs: { sound: false, reduceMotion: false },
+      run: null,
+    });
+    window.localStorage.setItem(SAVE_KEY, rawV1);
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AGENT INTERNALS');
-    expect(screen.getByText(/存档结构无法识别/)).toBeInTheDocument();
+    expect(screen.getByText(/2.0 关卡已重做/)).toBeInTheDocument();
+    expect(window.localStorage.getItem(SAVE_V1_BACKUP_KEY)).toBe(rawV1);
     expect(screen.getByRole('button', { name: /继续上次/ })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    enterLevel();
     expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
   });
 
   it('重置存档回到全锁定状态', () => {
     const { unmount } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    enterLevel();
     fireEvent.click(screen.getByTestId('slot-mem-1'));
     unmount();
 

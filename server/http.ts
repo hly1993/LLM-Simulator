@@ -1,0 +1,256 @@
+/**
+ * HTTP 层（规格 §12.1）：`node:http` + 手写路由，不引入 web 框架。
+ * - `createApp()` 返回可直接断言的 `app.fetch(path, init)`（不发端口，测试友好）；
+ * - `createHttpServer()` 额外返回真实 `node:http` server（index.ts / 集成测试用）；
+ * - 统一错误信封 `{ ok:false, code, message }`，静态托管 `dist/`（存在时）。
+ */
+import { readFile, stat } from 'node:fs/promises';
+import {
+  createServer as createNodeServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
+import path from 'node:path';
+import { MAX_BODY_BYTES } from '../shared/limits';
+import { resolveEnv, type AppEnv } from './env';
+import { createLogger, type Logger } from './log';
+import { createProvider, type Provider } from './provider';
+import { createRateLimiter, type RateLimiter } from './limits';
+import {
+  errorResult,
+  handleDebrief,
+  handleHealth,
+  handleSimulateUser,
+  handleSuggestReply,
+  jsonResult,
+  type RouteContext,
+  type RouteResult,
+} from './routes';
+
+export interface AppRequestInit {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+  remoteAddress?: string;
+}
+
+export interface AppResponse {
+  status: number;
+  headers: Record<string, string>;
+  body: unknown;
+}
+
+export interface AppOptions {
+  env?: Partial<AppEnv>;
+  fetchImpl?: typeof fetch;
+  /** 显式注入 provider（测试用）；`null`/缺省时按 env + fetchImpl 自建。 */
+  provider?: Provider | null;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  /** 静态资源根目录（默认 process.cwd()，从 `<root>/dist` 托管）。 */
+  rootDir?: string;
+  /** 日志注入（测试可收集行，验证不含 key）。 */
+  logSink?: (level: 'error' | 'warn' | 'info' | 'debug', line: string) => void;
+}
+
+export interface App {
+  readonly env: AppEnv;
+  fetch(input: string, init?: AppRequestInit): Promise<AppResponse>;
+  handle(req: IncomingMessage, res: ServerResponse): Promise<void>;
+}
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+};
+
+function contentTypeOf(filePath: string): string {
+  return CONTENT_TYPES[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
+}
+
+function textResult(status: number, body: string): RouteResult {
+  return { status, headers: { 'content-type': 'text/plain; charset=utf-8' }, body };
+}
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+export function createApp(options: AppOptions = {}): App {
+  const env = resolveEnv(options.env);
+  const rootDir = path.resolve(options.rootDir ?? process.cwd());
+  const defaultFetch: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init);
+  const fetchImpl = options.fetchImpl ?? defaultFetch;
+  const provider =
+    options.provider ??
+    createProvider({
+      fetchImpl,
+      env,
+      ...(options.now ? { now: options.now } : {}),
+      ...(options.sleep ? { sleep: options.sleep } : {}),
+    });
+  const logger: Logger = createLogger(
+    options.logSink ? { level: env.logLevel, sink: options.logSink } : { level: env.logLevel },
+  );
+  const rateLimiter: RateLimiter = createRateLimiter({
+    windowMs: env.rateLimitWindowMs,
+    max: env.rateLimitMax,
+    ...(options.now ? { now: options.now } : {}),
+  });
+  const ctx: RouteContext = { env, provider, logger, rateLimiter };
+
+  async function serveStatic(pathname: string): Promise<AppResponse> {
+    const distDir = path.resolve(rootDir, 'dist');
+    const cleanPath = pathname === '/' ? '/index.html' : pathname;
+    const resolved = path.resolve(distDir, `.${cleanPath}`);
+    if (resolved !== distDir && !resolved.startsWith(distDir + path.sep)) {
+      return errorResult(404, 'not_found');
+    }
+    try {
+      const info = await stat(resolved);
+      if (!info.isFile()) return textResult(404, 'Not Found');
+      const data = await readFile(resolved);
+      return {
+        status: 200,
+        headers: {
+          'content-type': contentTypeOf(resolved),
+          'content-length': String(data.byteLength),
+        },
+        body: data.toString('utf8'),
+      };
+    } catch {
+      return textResult(404, 'Not Found');
+    }
+  }
+
+  function methodNotAllowed(allowed: string[]): AppResponse {
+    return {
+      ...errorResult(405, 'method_not_allowed'),
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        Allow: allowed.join(', '),
+      },
+    };
+  }
+
+  async function route(
+    pathname: string,
+    method: string,
+    init: AppRequestInit,
+  ): Promise<RouteResult | AppResponse> {
+    if (pathname === '/api/health') {
+      if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed(['GET']);
+      return handleHealth(ctx);
+    }
+
+    const isPostEndpoint =
+      pathname === '/api/simulate-user' ||
+      pathname === '/api/suggest-reply' ||
+      pathname === '/api/debrief';
+
+    if (isPostEndpoint) {
+      if (method !== 'POST') return methodNotAllowed(['POST']);
+
+      const bodyText = init.body ?? '';
+      if (Buffer.byteLength(bodyText, 'utf8') > MAX_BODY_BYTES) {
+        return errorResult(413, 'payload_too_large');
+      }
+      let raw: unknown;
+      try {
+        raw = JSON.parse(bodyText);
+      } catch {
+        return errorResult(400, 'bad_request');
+      }
+      if (pathname === '/api/simulate-user') {
+        return handleSimulateUser(ctx, raw, init.remoteAddress);
+      }
+      if (pathname === '/api/suggest-reply') {
+        return handleSuggestReply(ctx, raw, init.remoteAddress);
+      }
+      return handleDebrief();
+    }
+
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      return errorResult(404, 'not_found');
+    }
+    if (method !== 'GET' && method !== 'HEAD') return textResult(404, 'Not Found');
+    return serveStatic(pathname);
+  }
+
+  async function fetchApp(input: string, init: AppRequestInit = {}): Promise<AppResponse> {
+    const method = (init.method ?? 'GET').toUpperCase();
+    let pathname: string;
+    try {
+      const parsed = new URL(input || '/', 'http://local.invalid');
+      pathname = decodeURIComponent(parsed.pathname);
+    } catch {
+      return errorResult(400, 'bad_request');
+    }
+    const result = await route(pathname, method, init);
+    return { status: result.status, headers: result.headers, body: result.body };
+  }
+
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const method = (req.method ?? 'GET').toUpperCase();
+    const url = req.url ?? '/';
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let tooLarge = false;
+
+    await new Promise<void>((resolve) => {
+      req.on('data', (chunk: Buffer) => {
+        if (tooLarge) return;
+        size += chunk.length;
+        if (size > MAX_BODY_BYTES) {
+          tooLarge = true;
+          chunks.length = 0;
+          return;
+        }
+        chunks.push(chunk);
+      });
+      req.on('end', () => resolve());
+      req.on('error', () => resolve());
+    });
+
+    const result = tooLarge
+      ? errorResult(413, 'payload_too_large')
+      : await fetchApp(url, {
+          method,
+          remoteAddress: req.socket.remoteAddress ?? undefined,
+          body: SAFE_METHODS.has(method) ? undefined : Buffer.concat(chunks).toString('utf8'),
+        });
+
+    res.statusCode = result.status;
+    for (const [key, value] of Object.entries(result.headers)) res.setHeader(key, value);
+    if (typeof result.body === 'string') {
+      res.end(result.body);
+      return;
+    }
+    res.setHeader('content-type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify(result.body));
+  }
+
+  return { env, fetch: fetchApp, handle };
+}
+
+export function createHttpServer(options: AppOptions = {}): { app: App; server: Server } {
+  const app = createApp(options);
+  const server = createNodeServer((req, res) => {
+    void app.handle(req, res);
+  });
+  return { app, server };
+}
+
+export { jsonResult };

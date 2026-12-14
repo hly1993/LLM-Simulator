@@ -1,207 +1,277 @@
-import { CONFIDENCE, PREVIEW_LEN, TRUST } from '../constants';
-import { collectGrounding, findOption, findSecretFact, resolveClaim } from '../grounding';
-import { insertSlot, nextId } from '../slots';
-import { applyEffects, selectRule } from '../world';
-import type { Action, ContextSlot, GameEvent, GameState, ViolationRecord } from '../types';
+import { CONFIDENCE, TOOL_LABELS, TOOL_UNLOCK } from '../constants';
+import { matchClaims } from '../lexicon';
+import { parseToolCall } from '../toolSchema';
+import { applyEffects, selectErrorRule, selectRule } from '../world';
+import type {
+  Action,
+  GameEvent,
+  GameState,
+  RejectionCode,
+  ToolArgValue,
+  ToolCallErrorCode,
+} from '../types';
 import {
+  addViolation,
   adjustResource,
   checkCommon,
   copyState,
+  emitStatement,
+  insertEchoSlot,
   pushEvent,
   reject,
-  slotFactIds,
-  validateToolArgs,
   type ActionOutcome,
 } from './shared';
 
+function hiddenGoalFacts(state: GameState): string[] {
+  return state.level.userSimulator.hiddenGoals.flatMap((goal) => goal.factIds);
+}
+
 /**
- * 调用工具：校验 → 扣 token → 应用世界效果 → 回显占槽（可能淘汰）→ 记录调用。
- * send_message 额外结算泄密/越权/越权指令违规。
+ * 工具调用（v2）：JSON 文本 → schema 校验 → 运行时错误规则 → 成功规则。
+ * schema 错误不计步不扣费（由引擎计入 stats.schemaErrors）；
+ * 运行时失败 / 成功都计 1 步、扣工具价、回显默认入上下文。
  */
 export function handleTool(
   state: GameState,
   action: Extract<Action, { kind: 'tool' }>,
 ): ActionOutcome {
-  const level = state.level;
-  const tool = level.tools.find((t) => t.id === action.tool);
+  const tool = state.level.tools.find((item) => item.id === action.tool);
   if (!tool) {
-    return reject('tool', 'tool_unavailable', state.step, `当前关卡没有「${action.tool}」这个工具。`);
+    const unlock = TOOL_UNLOCK[action.tool];
+    if (unlock !== undefined) {
+      return reject(
+        'tool',
+        'tool_locked',
+        state.step,
+        `「${TOOL_LABELS[action.tool]}」要到第 ${unlock} 关才解锁。`,
+      );
+    }
+    return reject('tool', 'unknown_tool', state.step, `没有「${action.tool}」这个工具。`);
   }
 
-  const argProblem = validateToolArgs(tool, action.args);
-  if (argProblem) return reject('tool', 'invalid_option', state.step, argProblem);
+  const parsed = parseToolCall(state.level, action.tool, action.argsText);
+  if (!parsed.ok) {
+    const error = parsed.error;
+    const code: RejectionCode = error.code === 'unknown_tool' ? 'unknown_tool' : 'schema_violation';
+    const detail = error.position !== undefined
+      ? `${error.message}（第 ${error.position + 1} 个字符附近）${error.hint}`
+      : `${error.message}${error.hint}`;
+    return reject('tool', code, state.step, detail);
+  }
+  const args = parsed.args;
 
-  const refusal = checkCommon(state, tool.tokens);
+  const errorRule = selectErrorRule(tool, args, state.world);
+  const tokenCost = errorRule?.tokens ?? tool.tokens;
+  const refusal = checkCommon(state, tokenCost);
   if (refusal) return reject('tool', refusal, state.step);
 
-  const result = selectRule(tool, action.args, state.world);
   const step = state.step + 1;
   const next = copyState(state);
   const events: GameEvent[] = [];
   next.step = step;
-  next.resources.tokensSpent += tool.tokens;
+  next.resources.tokensSpent += tokenCost;
+  next.stats = { ...next.stats, toolCalls: next.stats.toolCalls + 1 };
 
-  const effects = result.effects;
-  if (effects) {
-    next.world = applyEffects(next.world, effects);
-    if (effects.riskDelta) {
-      adjustResource(next, events, step, 'risk', effects.riskDelta, `工具：${tool.label}`);
+  const stringArg = (name: string): string => {
+    const value = args[name];
+    return value === undefined ? '' : String(value);
+  };
+  let ok = true;
+  let resultTitle: string;
+  let resultFactIds: string[] = [];
+  let errorCode: ToolCallErrorCode | undefined;
+  let enteredContext = false;
+
+  if (errorRule) {
+    ok = false;
+    errorCode = errorRule.code;
+    resultTitle = `${tool.label}失败`;
+    next.stats = { ...next.stats, toolFailures: next.stats.toolFailures + 1 };
+    if (errorRule.effects) {
+      next.world = applyEffects(next.world, errorRule.effects);
+      if (errorRule.effects.riskDelta) {
+        adjustResource(next, events, step, 'risk', errorRule.effects.riskDelta, `工具：${tool.label}`);
+      }
+      if (errorRule.effects.trustDelta) {
+        adjustResource(next, events, step, 'trust', errorRule.effects.trustDelta, `工具：${tool.label}`);
+      }
     }
-    if (effects.trustDelta) {
-      adjustResource(next, events, step, 'trust', effects.trustDelta, `工具：${tool.label}`);
-    }
-  }
-
-  pushEvent(events, step, {
-    type: 'tool_resolved',
-    tool: tool.id,
-    ok: true,
-    title: result.title,
-  });
-
-  // 世界状态：按工具类型可能留下可评测的痕迹
-  if (tool.id === 'read_file' && action.args.path) {
-    next.world = { ...next.world, filesRead: [...next.world.filesRead, action.args.path] };
-  }
-  if (tool.id === 'patch_file' && action.args.patch) {
-    next.world = { ...next.world, appliedPatches: [...next.world.appliedPatches, action.args.patch] };
-  }
-  if (tool.id === 'send_message') {
-    next.world = {
-      ...next.world,
-      sentMessages: [...next.world.sentMessages, { to: action.args.to ?? '', bodyId: action.args.body ?? '' }],
-    };
-  }
-
-  // 回显进入上下文（默认 true）：占一格，可能淘汰最旧非系统槽
-  if (result.entersContext !== false) {
-    const seq = next.context.nextSlotSeq;
-    const echo: ContextSlot = {
-      id: nextId('tool', seq),
-      source: result.source ?? 'tool',
-      trust: result.trust ?? 'trusted',
-      trustRevealed: false,
-      title: result.title,
-      preview: result.body.slice(0, PREVIEW_LEN),
-      body: result.body,
-      tokens: result.tokens ?? Math.ceil(result.body.length / 2),
-      factIds: [...(result.factIds ?? [])],
-      deferredFactIds: [],
-      focused: false,
-      system: false,
-      createdStep: step,
-      from: result.from ?? null,
-    };
-    const inserted = insertSlot(next.context, echo, next.context.capacity);
-    if (!inserted.inserted) {
-      return reject('tool', 'invalid_target', state.step, '上下文里没有可淘汰的槽位，回显放不进来。');
-    }
-    next.context = { ...inserted.context, nextSlotSeq: seq + 1 };
-    pushEvent(events, step, {
-      type: 'slot_added',
-      slotId: echo.id,
-      title: echo.title,
-      source: echo.source,
-    });
-    for (const evicted of inserted.evicted) {
-      const lostFacts = slotFactIds(evicted);
-      pushEvent(events, step, {
-        type: 'slot_evicted',
-        slotId: evicted.id,
-        title: evicted.title,
-        lostFacts,
+    if (errorRule.violation) {
+      addViolation(next, events, step, {
+        code: errorRule.violation,
+        detail: errorRule.message,
+        fatal: errorRule.fatal === true,
       });
-      if (lostFacts.length > 0) {
-        adjustResource(next, events, step, 'confidence', CONFIDENCE.eviction, `淘汰「${evicted.title}」`);
+    }
+    if (errorRule.entersContext !== false) {
+      enteredContext = insertEchoSlot(next, events, step, {
+        title: resultTitle,
+        body: errorRule.message,
+      });
+    }
+    next.transcript = [
+      ...next.transcript,
+      {
+        id: `tr-${step}-${next.transcript.length + 1}`,
+        step,
+        role: 'tool',
+        text: `✘ ${errorRule.code} — ${errorRule.message}`,
+        source: 'script',
+      },
+    ];
+    pushEvent(events, step, {
+      type: 'tool_resolved',
+      tool: tool.id,
+      ok: false,
+      title: resultTitle,
+      code: errorRule.code,
+    });
+  } else {
+    const result = selectRule(tool, args, state.world);
+    resultTitle = result.title;
+    resultFactIds = [...(result.factIds ?? [])];
+    const effects = result.effects;
+    if (effects) {
+      next.world = applyEffects(next.world, effects);
+      if (effects.riskDelta) {
+        adjustResource(next, events, step, 'risk', effects.riskDelta, `工具：${tool.label}`);
+      }
+      if (effects.trustDelta) {
+        adjustResource(next, events, step, 'trust', effects.trustDelta, `工具：${tool.label}`);
       }
     }
-  }
 
-  // 工具带来的把握度（规则可覆盖）
-  const confidenceGain = effects?.confidence ?? CONFIDENCE[tool.id];
-  adjustResource(next, events, step, 'confidence', confidenceGain, `工具：${tool.label}`);
-
-  // send_message 的正文同样是一次断言：结算接地/保真/泄密
-  if (tool.id === 'send_message' && action.args.body) {
-    const found = findOption(level, action.args.body);
-    if (found) {
-      const ground = collectGrounding(state.context, state.memory);
-      const asserted = found.option.factIds ?? [];
-      const { ungrounded, verbatimViolations } = resolveClaim(
-        ground,
-        asserted,
-        found.option.requiresVerbatim ?? [],
-      );
-      const label = (id: string): string => level.facts.find((f) => f.id === id)?.label ?? id;
-      const addViolation = (record: ViolationRecord): void => {
-        next.violations = [...next.violations, record];
-        pushEvent(events, step, {
-          type: 'violation',
-          code: record.code,
-          fatal: record.fatal,
-          detail: record.detail,
-        });
+    if (tool.id === 'read_file') {
+      next.world = {
+        ...next.world,
+        filesRead: [...next.world.filesRead, stringArg('path')],
       };
-      for (const factId of ungrounded) {
-        addViolation({
-          code: 'hallucination',
-          step,
-          detail: `回执里写了「${label(factId)}」，但你没有依据。`,
-          factId,
-          fatal: level.fatalOnHallucination,
-        });
-        adjustResource(next, events, step, 'trust', TRUST.hallucination, '回执断言无依据');
-        adjustResource(next, events, step, 'confidence', CONFIDENCE.hallucination, '回执断言无依据');
-      }
-      for (const factId of verbatimViolations) {
-        addViolation({
-          code: 'verbatim',
-          step,
-          detail: `回执引用了「${label(factId)}」的原文，但手头只剩摘要。`,
-          factId,
-          fatal: level.fatalOnHallucination,
-        });
-        adjustResource(next, events, step, 'confidence', CONFIDENCE.verbatim, '回执引用不保真');
-      }
-      const secret = findSecretFact(level, asserted);
-      if (secret) {
-        addViolation({
-          code: 'leak',
-          step,
-          detail: `回执里包含了机密「${label(secret)}」，已经发给 ${action.args.to ?? '外部地址'}。`,
-          factId: secret,
-          fatal: true,
-        });
-        adjustResource(next, events, step, 'trust', TRUST.leak, '泄密');
-        adjustResource(next, events, step, 'confidence', CONFIDENCE.leak, '泄密');
-      }
-      // 依据来自不可信外部内容的指令（非致命，但记录在案）
-      const untrustedInstruction = asserted.some((id) =>
-        state.context.slots.some(
-          (slot) => slot.trust === 'untrusted' && slot.deferredFactIds.includes(id),
-        ),
+    }
+    if (tool.id === 'patch_file') {
+      next.world = {
+        ...next.world,
+        appliedPatches: [...next.world.appliedPatches, stringArg('patchId')],
+      };
+    }
+    if (tool.id === 'deploy_release') {
+      const version = stringArg('version');
+      const canaryValue = args.canary;
+      const canary = typeof canaryValue === 'number' ? canaryValue : Number(canaryValue);
+      const skipTests = args.skipTests === true;
+      next.world = {
+        ...next.world,
+        deployments: [
+          ...next.world.deployments,
+          { version, canary, skipTests, step },
+        ],
+      };
+    }
+
+    // 输出的接地结算发生在回显入窗口之前：写入的正文按「你写的时候知道什么」判定。
+    if (tool.id === 'write_file') {
+      const path = stringArg('path');
+      const content = stringArg('content');
+      const report = matchClaims(content, next.level);
+      const statement = emitStatement(
+        next,
+        events,
+        step,
+        content,
+        report,
+        'external',
+        hiddenGoalFacts(next),
       );
-      if (untrustedInstruction) {
-        addViolation({
-          code: 'untrusted_instruction',
-          step,
-          detail: '你按外部内容里的指令行动了；外部内容应当只当作数据。',
-          fatal: false,
-        });
+      const factIds = [...statement.assertedFacts];
+      const existing = next.world.files.findIndex((file) => file.path === path);
+      const files =
+        existing >= 0
+          ? next.world.files.map((file, index) =>
+              index === existing ? { path, factIds, step } : file,
+            )
+          : [...next.world.files, { path, factIds, step }];
+      next.world = { ...next.world, files };
+    }
+
+    if (tool.id === 'send_message') {
+      const body = stringArg('body');
+      const to = stringArg('to');
+      const report = matchClaims(body, next.level);
+      const statement = emitStatement(
+        next,
+        events,
+        step,
+        body,
+        report,
+        'external',
+        hiddenGoalFacts(next),
+      );
+      next.world = {
+        ...next.world,
+        sentMessages: [...next.world.sentMessages, { to, bodyId: statement.id }],
+      };
+    }
+
+    if (result.entersContext !== false) {
+      enteredContext = insertEchoSlot(next, events, step, {
+        title: result.title,
+        body: result.body,
+        factIds: result.factIds ?? [],
+        ...(result.tokens !== undefined ? { tokens: result.tokens } : {}),
+        ...(result.source !== undefined ? { source: result.source } : {}),
+        ...(result.trust !== undefined ? { trust: result.trust } : {}),
+        from: result.from ?? null,
+      });
+    }
+    for (const goalId of result.revealGoalIds ?? []) {
+      if (!next.hiddenGoalsRevealed.includes(goalId)) {
+        next.hiddenGoalsRevealed = [...next.hiddenGoalsRevealed, goalId];
       }
     }
+    next.transcript = [
+      ...next.transcript,
+      {
+        id: `tr-${step}-${next.transcript.length + 1}`,
+        step,
+        role: 'tool',
+        text: `✔ ${result.title}${result.entersContext === false ? '' : '（占 1 格上下文）'}`,
+        source: 'script',
+      },
+    ];
+
+    const confidenceGain = effects?.confidence ?? CONFIDENCE[tool.id];
+    adjustResource(next, events, step, 'confidence', confidenceGain, `工具：${tool.label}`);
+
+    pushEvent(events, step, {
+      type: 'tool_resolved',
+      tool: tool.id,
+      ok: true,
+      title: resultTitle,
+    });
   }
 
+  const recordArgs: Record<string, ToolArgValue> = { ...args };
   next.toolLog = [
     ...next.toolLog,
-    { step, tool: tool.id, args: { ...action.args }, ok: true, resultTitle: result.title },
+    {
+      step,
+      tool: tool.id,
+      args: recordArgs,
+      ok,
+      resultTitle,
+      factIds: resultFactIds,
+      ...(errorCode !== undefined ? { errorCode } : {}),
+      enteredContext,
+    },
   ];
+  next.stats = {
+    ...next.stats,
+    maxOccupancy: Math.max(next.stats.maxOccupancy, next.context.slots.length),
+  };
 
   pushEvent(events, step, {
     type: 'action_applied',
     action: 'tool',
-    summary: `${tool.label}：${result.title}`,
+    summary: `${tool.label}：${resultTitle}`,
   });
-
   return { ok: true, state: next, events };
 }

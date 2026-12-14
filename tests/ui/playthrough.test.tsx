@@ -1,31 +1,31 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { GameScreen } from '../../src/ui/screens/GameScreen';
-import { level1 } from '../../src/levels/level1-wake';
-import type { LevelResult } from '../../src/engine/types';
+import { screen } from '@testing-library/react';
+import { applyAction, createGame } from '../../src/engine/engine';
+import { createSandboxLevel } from '../../src/engine/sandbox';
+import { LEVELS, LEVEL_ORDER } from '../../src/levels';
+import type { LevelDefinition } from '../../src/engine/types';
+import { renderGame } from './helpers';
 
-const noop = () => undefined;
+function endedLevel(level: LevelDefinition) {
+  return applyAction(createGame(level), { kind: 'submit' }).state;
+}
 
-describe('通过 UI 打通第 1 关', () => {
-  it('聚焦记忆 → 组稿说话 → 提交 → 结算通过', () => {
-    const onResult = vi.fn<(result: LevelResult) => void>();
-    render(<GameScreen level={level1} onExit={noop} onResult={onResult} />);
+describe('全流程 playthrough（5 关 + 沙盒）', () => {
+  it.each(LEVEL_ORDER)('%s：结算弹层 + 复盘渲染无异常', async (id) => {
+    const level = LEVELS[id];
+    renderGame({ level, initialState: endedLevel(level) });
+    expect(await screen.findByRole('dialog', { name: /交付/ })).toBeInTheDocument();
+    expect(screen.getByTestId('debrief')).toBeInTheDocument();
+    expect(screen.getByTestId('debrief-summary').textContent?.length ?? 0).toBeGreaterThan(0);
+  });
 
-    fireEvent.click(screen.getByTestId('slot-mem-1'));
-    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('tab', { name: /说话/ }));
-    fireEvent.click(screen.getByLabelText(/这个项目叫「灯塔夜航」/));
-    fireEvent.click(screen.getByLabelText(/测试用 npm test 跑/));
-    fireEvent.click(screen.getByRole('button', { name: '说出这段话' }));
-    expect(screen.getByText(/步骤 2\/8/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /提交/ }));
-    fireEvent.click(screen.getByRole('button', { name: /确认提交/ }));
-
-    const dialog = screen.getByRole('dialog');
-    expect(dialog.textContent).toContain('交付通过');
-    expect(dialog.textContent).toContain('说出项目名');
-    expect(onResult).toHaveBeenCalledTimes(1);
-    expect(onResult.mock.calls[0]?.[0].passed).toBe(true);
+  it('沙盒一轮：真实题材模板 + 结算', async () => {
+    const level = createSandboxLevel(0);
+    renderGame({
+      level,
+      initialState: endedLevel(level),
+      sandbox: { round: 0, runScore: 0, best: 0, status: 'active' },
+    });
+    expect(await screen.findByRole('dialog', { name: /交付/ })).toBeInTheDocument();
+    expect(screen.getByTestId('result-sandbox')).toBeInTheDocument();
   });
 });

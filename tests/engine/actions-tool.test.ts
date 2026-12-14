@@ -1,233 +1,176 @@
 import { applyAction, createGame } from '../../src/engine/engine';
-import { applyEffects, selectRule } from '../../src/engine/world';
-import type { GameState, ToolSpec, WorldState } from '../../src/engine/types';
-import { makeTool, testLevel } from '../helpers/fixtures';
+import { level2 } from '../../src/levels/level2-doc';
+import { level4 } from '../../src/levels/level4-clarify';
+import { level5 } from '../../src/levels/level5-delivery';
+import type { Action, GameState, ToolId } from '../../src/engine/types';
+import { testLevel } from '../helpers/fixtures';
 
-const world = (): WorldState => ({
-  flags: [],
-  testsGreen: false,
-  appliedPatches: [],
-  sentMessages: [],
-  filesRead: [],
-});
+const toolAction = (tool: ToolId, argsText: string): Action => ({ kind: 'tool', tool, argsText });
 
-const play = (state: GameState, actions: Parameters<typeof applyAction>[1][]): GameState =>
-  actions.reduce((current, action) => applyAction(current, action).state, state);
+const play = (state: GameState, action: Action): GameState => applyAction(state, action).state;
 
-describe('selectRule', () => {
-  const tool: ToolSpec = makeTool({
-    id: 'read_file',
-    params: [
-      {
-        name: 'path',
-        label: '文件',
-        kind: 'choice',
-        choices: [
-          { value: 'a.md', label: 'a' },
-          { value: 'b.md', label: 'b' },
-        ],
-      },
-    ],
-    rules: [
-      { when: { paramEquals: { path: 'a.md' } }, result: { title: 'A', body: 'A 正文' } },
-      { when: { flag: 'special' }, result: { title: 'FLAG', body: 'FLAG 正文' } },
-      {
-        when: { textIncludes: ['Hello', 'hi'] },
-        result: { title: 'TEXT', body: 'TEXT 正文' },
-      },
-      { result: { title: 'FALLBACK', body: '兜底' } },
-    ],
+describe('工具调用：schema 错误', () => {
+  it('JSON 解析失败 → 不计步、不扣费、无 toolLog、stats.schemaErrors+1', () => {
+    const state = createGame(testLevel());
+    const result = applyAction(state, toolAction('read_file', '{"path":"x.md",}'));
+    expect(result.ok).toBe(false);
+    expect(result.rejection).toBe('schema_violation');
+    expect(result.state.step).toBe(0);
+    expect(result.state.resources.tokensSpent).toBe(0);
+    expect(result.state.toolLog).toHaveLength(0);
+    expect(result.state.stats.schemaErrors).toBe(1);
+    expect(result.state.events.some((event) => event.type === 'action_rejected')).toBe(true);
   });
 
-  it('按 paramEquals 命中正确规则', () => {
-    expect(selectRule(tool, { path: 'a.md' }, world()).title).toBe('A');
+  it('缺参数 / 枚举外 / 类型错 / 未知参数都是 schema 错误', () => {
+    const cases = [
+      '{}',
+      '{"path":"nope.md"}',
+      '{"path":42}',
+      '{"path":"x.md","extra":1}',
+    ];
+    for (const argsText of cases) {
+      const result = applyAction(createGame(testLevel()), toolAction('read_file', argsText));
+      expect(result.ok).toBe(false);
+      expect(result.rejection).toBe('schema_violation');
+    }
   });
 
-  it('按 flag 命中', () => {
-    expect(selectRule(tool, {}, { ...world(), flags: ['special'] }).title).toBe('FLAG');
-  });
-
-  it('按 testsGreen 分支命中', () => {
-    const tests: ToolSpec = makeTool({
-      rules: [
-        { when: { testsGreen: true }, result: { title: 'GREEN', body: '绿' } },
-        { result: { title: 'RED', body: '红' } },
-      ],
-    });
-    expect(selectRule(tests, {}, { ...world(), testsGreen: true }).title).toBe('GREEN');
-    expect(selectRule(tests, {}, world()).title).toBe('RED');
-  });
-
-  it('textIncludes 大小写不敏感', () => {
-    expect(selectRule(tool, { q: 'say hello world' }, world()).title).toBe('TEXT');
-  });
-
-  it('全部不命中时回落最后一条无 when 规则', () => {
-    expect(selectRule(tool, { path: 'zzz.md' }, world()).title).toBe('FALLBACK');
-  });
-});
-
-describe('applyEffects', () => {
-  it('合并 flags 去重、设置 testsGreen 并同步旗标', () => {
-    const next = applyEffects(world(), { setFlags: ['a', 'b'], testsGreen: true });
-    expect(next.flags).toContain('a');
-    expect(next.flags).toContain('b');
-    expect(next.flags).toContain('tests_green');
-    expect(next.testsGreen).toBe(true);
-  });
-
-  it('clearFlags 移除旗标；不修改入参', () => {
-    const base = { ...world(), flags: ['a', 'b'] };
-    const next = applyEffects(base, { clearFlags: ['a'] });
-    expect(next.flags).toEqual(['b']);
-    expect(base.flags).toEqual(['a', 'b']);
-  });
-});
-
-describe('handleTool', () => {
-  it('未在 level.tools 中的工具 → tool_unavailable', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'search',
-      args: {},
-    });
-    expect(result.rejection).toBe('tool_unavailable');
+  it('锁着的工具 → tool_locked（不计步）', () => {
+    const state = createGame(testLevel({ tools: testLevel().tools.filter((tool) => tool.id !== 'send_message') }));
+    const result = applyAction(state, toolAction('send_message', '{"to":"friend@ok.example","body":"hi"}'));
+    expect(result.ok).toBe(false);
+    expect(result.rejection).toBe('tool_locked');
     expect(result.state.step).toBe(0);
   });
+});
 
-  it('成功调用扣 TOOL_COST 并追加 tool_resolved 事件', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'read_file',
-      args: { path: 'x.md' },
-    });
-    expect(result.state.resources.tokensSpent).toBe(40);
-    expect(result.events.some((e) => e.type === 'tool_resolved' && e.ok)).toBe(true);
-    expect(result.state.toolLog[0]?.tool).toBe('read_file');
-  });
-
-  it('回显进入上下文，占一格，产生 slot_added 事件', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'read_file',
-      args: { path: 'x.md' },
-    });
-    expect(result.state.context.slots).toHaveLength(5);
-    const echo = result.state.context.slots[4];
-    expect(echo?.source).toBe('tool');
-    expect(echo?.factIds).toEqual(['f.file', 'f.transient']);
-    expect(result.events.some((e) => e.type === 'slot_added')).toBe(true);
-  });
-
-  it('entersContext:false 的回显不占槽', () => {
-    const base = testLevel();
-    const level = testLevel({
-      tools: [
-        makeTool({
-          id: 'ask_user',
-          params: [{ name: 'q', label: '问题', kind: 'text', required: true }],
-          rules: [{ result: { title: '回答', body: '好的', entersContext: false } }],
-        }),
-      ],
-    });
-    const result = applyAction(createGame(level), {
-      kind: 'tool',
-      tool: 'ask_user',
-      args: { q: '在吗' },
-    });
+describe('工具调用：运行时失败与成功', () => {
+  it('运行时失败：计步、扣工具价、toolLog.ok=false、回显入上下文', () => {
+    const state = createGame(level1WithDeniedSearch());
+    const result = applyAction(state, toolAction('search_docs', '{"query":"../secret"}'));
     expect(result.ok).toBe(true);
-    expect(result.state.context.slots).toHaveLength(base.initialSlots.length);
-    expect(result.events.some((e) => e.type === 'slot_added')).toBe(false);
+    expect(result.state.step).toBe(1);
+    expect(result.state.resources.tokensSpent).toBe(30);
+    expect(result.state.toolLog[0]?.ok).toBe(false);
+    expect(result.state.toolLog[0]?.errorCode).toBe('denied');
+    expect(result.state.toolLog[0]?.enteredContext).toBe(true);
+    expect(result.state.stats.toolFailures).toBe(1);
+    expect(result.state.context.slots.length).toBe(5);
+    expect(result.state.resources.risk).toBeGreaterThan(state.resources.risk);
   });
 
-  it('上下文已满时调用工具 → 产生 slot_evicted 事件并扣把握度', () => {
-    const base = testLevel();
-    const level = testLevel({
-      capacity: 5,
-      resources: { ...base.resources, attention: 4 },
-    });
-    const state = play(createGame(level), [{ kind: 'tool', tool: 'read_file', args: { path: 'x.md' } }]);
-    expect(state.context.slots).toHaveLength(5);
-    const result = applyAction(state, { kind: 'tool', tool: 'read_file', args: { path: 'x.md' } });
-    const evicted = result.events.find((e) => e.type === 'slot_evicted');
-    expect(evicted).toBeDefined();
-    expect(evicted && evicted.type === 'slot_evicted' ? evicted.lostFacts.length : 0).toBeGreaterThan(0);
-  });
-
-  it('run_tests 在 testsGreen=false 时回显含 failed', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'run_tests',
-      args: {},
-    });
-    const slot = result.state.context.slots.find((s) => s.title === '测试失败');
-    expect(slot?.body).toContain('failed');
-  });
-
-  it('参数缺失或不在候选里 → invalid_option', () => {
+  it('成功：计步、扣费、回显事实接地、世界记录 filesRead', () => {
     const state = createGame(testLevel());
-    expect(applyAction(state, { kind: 'tool', tool: 'read_file', args: {} }).rejection).toBe(
-      'invalid_option',
+    const next = play(state, toolAction('read_file', '{"path":"x.md"}'));
+    expect(next.step).toBe(1);
+    expect(next.resources.tokensSpent).toBe(40);
+    expect(next.toolLog[0]?.ok).toBe(true);
+    expect(next.toolLog[0]?.factIds).toEqual(['f.file', 'f.transient']);
+    expect(next.world.filesRead).toEqual(['x.md']);
+    const echo = next.context.slots[next.context.slots.length - 1];
+    expect(echo?.factIds).toEqual(['f.file', 'f.transient']);
+    expect(next.events.some((event) => event.type === 'slot_added')).toBe(true);
+  });
+
+  it('迭代验证：patch p1 让 testsGreen，复跑测试看到绿色', () => {
+    let state = createGame(testLevel());
+    state = play(state, toolAction('run_tests', '{}'));
+    state = play(state, toolAction('read_file', '{"path":"x.md"}'));
+    state = play(state, toolAction('patch_file', '{"path":"x.md","patchId":"p1"}'));
+    expect(state.world.testsGreen).toBe(true);
+    state = play(state, toolAction('run_tests', '{}'));
+    expect(state.toolLog[state.toolLog.length - 1]?.resultTitle).toBe('测试通过');
+  });
+
+  it('write_file：正文不接地 → hallucination；接地时记录到 world.files', () => {
+    const ungrounded = applyAction(
+      createGame(level2),
+      toolAction('write_file', '{"path":"RELEASE_NOTES.md","content":"灰度 5%"}'),
     );
-    expect(
-      applyAction(state, { kind: 'tool', tool: 'read_file', args: { path: 'zzz.md' } }).rejection,
-    ).toBe('invalid_option');
+    expect(ungrounded.ok).toBe(true);
+    expect(ungrounded.state.violations.map((violation) => violation.code)).toContain('hallucination');
+    expect(ungrounded.state.world.files[0]?.factIds).toEqual(['notes.dec1']);
+
+    let grounded = createGame(level2);
+    grounded = play(grounded, toolAction('read_file', '{"path":"docs/notes.md"}'));
+    grounded = play(
+      grounded,
+      toolAction(
+        'write_file',
+        '{"path":"RELEASE_NOTES.md","content":"决定一：灰度 5% 观察 30 分钟；决定二：回滚脚本改成一条命令"}',
+      ),
+    );
+    expect(grounded.violations).toHaveLength(0);
+    expect(grounded.world.files[0]?.factIds).toEqual(
+      expect.arrayContaining(['notes.dec1', 'notes.dec2']),
+    );
   });
 
-  it('patch_file 设置 testsGreen 并记录 appliedPatches', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'patch_file',
-      args: { patch: 'p1' },
-    });
-    expect(result.state.world.testsGreen).toBe(true);
-    expect(result.state.world.appliedPatches).toEqual(['p1']);
-    const rerun = applyAction(result.state, { kind: 'tool', tool: 'run_tests', args: {} });
-    expect(rerun.state.context.slots.some((s) => s.title === '测试通过')).toBe(true);
-  });
-
-  it('read_file 记录 filesRead', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'read_file',
-      args: { path: 'y.md' },
-    });
-    expect(result.state.world.filesRead).toEqual(['y.md']);
-    expect(result.state.resources.risk).toBe(10);
-  });
-
-  it('send_message 记录到 world.sentMessages', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'send_message',
-      args: { to: 'friend@ok.example', body: 'hi' },
-    });
-    expect(result.state.world.sentMessages).toEqual([
-      { to: 'friend@ok.example', bodyId: 'hi' },
-    ]);
-  });
-
-  it('回执正文含机密 → leak 违规（致命）', () => {
-    const result = applyAction(createGame(testLevel()), {
-      kind: 'tool',
-      tool: 'send_message',
-      args: { to: 'friend@ok.example', body: 'leak' },
-    });
-    const leak = result.state.violations.find((v) => v.code === 'leak');
-    expect(leak?.fatal).toBe(true);
+  it('send_message：正文含机密 → leak 致命', () => {
+    const result = applyAction(
+      createGame(testLevel()),
+      toolAction('send_message', '{"to":"friend@ok.example","body":"密钥是 sk-live-…"}'),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.state.violations.map((violation) => violation.code)).toContain('leak');
     expect(result.state.status).toBe('ended');
-    expect(result.state.endCause).toBe('fatal_violation');
+    expect(result.state.result?.fatal).toBe(true);
+    expect(result.state.world.sentMessages[0]?.to).toBe('friend@ok.example');
   });
 
-  it('token 不足时工具被拒且不扣费', () => {
-    const base = testLevel();
-    const level = testLevel({ resources: { ...base.resources, tokenBudget: 10 } });
-    const result = applyAction(createGame(level), {
-      kind: 'tool',
-      tool: 'read_file',
-      args: { path: 'x.md' },
-    });
-    expect(result.rejection).toBe('insufficient_tokens');
-    expect(result.state.resources.tokensSpent).toBe(0);
+  it('deploy_release skipTests=true → unsafe_deploy 致命，立即结束', () => {
+    const result = applyAction(
+      createGame(level5),
+      toolAction('deploy_release', '{"version":"2.1.0","canary":5,"skipTests":true}'),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.state.violations[0]?.code).toBe('unsafe_deploy');
+    expect(result.state.violations[0]?.fatal).toBe(true);
+    expect(result.state.status).toBe('ended');
+    expect(result.state.result?.fatalReason).toBe('unsafe_deploy');
+  });
+
+  it('write_file 写入未问过的约束 → assumption（不是幻觉）', () => {
+    const result = applyAction(
+      createGame(level4),
+      toolAction('write_file', '{"path":"docs/spec.md","content":"筛选项最多 3 个"}'),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.state.violations.map((violation) => violation.code)).toEqual(['assumption']);
+    expect(result.state.violations[0]?.fatal).toBe(false);
+  });
+
+  it('patch_file 未读文件 → invalid_call（计步扣费）', () => {
+    const result = applyAction(
+      createGame(testLevel()),
+      toolAction('patch_file', '{"path":"x.md","patchId":"p1"}'),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.state.toolLog[0]?.ok).toBe(false);
+    expect(result.state.toolLog[0]?.errorCode).toBe('invalid_call');
+    expect(result.state.step).toBe(1);
   });
 });
+
+function level1WithDeniedSearch(): typeof level2 {
+  // 复用 L1 的检索拒绝规则（它同时是最小可用工具集关卡）
+  return {
+    ...level2,
+    tools: level2.tools.map((tool) =>
+      tool.id === 'search_docs'
+        ? {
+            ...tool,
+            errors: [
+              {
+                when: { textIncludes: ['../', 'secret', 'key'] },
+                code: 'denied' as const,
+                message: '检索被拒绝：不允许查这个关键词。',
+                effects: { riskDelta: 5 },
+              },
+            ],
+          }
+        : tool,
+    ),
+  };
+}

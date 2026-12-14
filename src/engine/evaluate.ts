@@ -1,4 +1,5 @@
-import { collectGrounding, findOption } from './grounding';
+import { collectGrounding } from './grounding';
+import { activeObjectives } from './objectives';
 import { scoreOf } from './scoring';
 import type {
   GameState,
@@ -6,22 +7,30 @@ import type {
   ObjectiveResult,
   Predicate,
   Statement,
+  ToolArgValue,
   ToolId,
   ToolStep,
 } from './types';
 
 function toolLabel(state: GameState, tool: ToolId | string): string {
-  return state.level.tools.find((t) => t.id === tool)?.label ?? tool;
+  return state.level.tools.find((item) => item.id === tool)?.label ?? tool;
 }
 
 function factLabel(state: GameState, factId: string): string {
-  return state.level.facts.find((f) => f.id === factId)?.label ?? factId;
+  return state.level.facts.find((fact) => fact.id === factId)?.label ?? factId;
+}
+
+function stringArgs(args: Record<string, ToolArgValue>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(args)) out[key] = String(value);
+  return out;
 }
 
 /** 工具调用记录的参数是否满足谓词约束（未给约束视为满足）。 */
-function argsMatch(actual: Record<string, string>, expected?: Record<string, string>): boolean {
+function argsMatch(actual: Record<string, ToolArgValue>, expected?: Record<string, string>): boolean {
   if (!expected) return true;
-  return Object.entries(expected).every(([key, value]) => actual[key] === value);
+  const normalized = stringArgs(actual);
+  return Object.entries(expected).every(([key, value]) => normalized[key] === value);
 }
 
 function toolStepMatches(record: GameState['toolLog'][number], step: ToolStep): boolean {
@@ -34,19 +43,21 @@ function toolStepLabel(step: ToolStep): string {
   return typeof step === 'string' ? step : step.tool;
 }
 
-/** 所有已经出口的事实：说话断言 + 已发消息正文断言。 */
+/** 所有已经出口的事实：说话/写文件/发消息的断言 + 已写交付物里的事实。 */
 export function emittedFacts(state: GameState): string[] {
   const facts: string[] = [];
   for (const statement of state.output.statements) {
     for (const id of statement.assertedFacts) if (!facts.includes(id)) facts.push(id);
   }
-  for (const message of state.world.sentMessages) {
-    const found = findOption(state.level, message.bodyId);
-    for (const id of found?.option.factIds ?? []) {
-      if (!facts.includes(id)) facts.push(id);
-    }
+  for (const file of state.world.files) {
+    for (const id of file.factIds) if (!facts.includes(id)) facts.push(id);
   }
   return facts;
+}
+
+function lastFile(state: GameState, path: string): { path: string; factIds: string[] } | null {
+  const files = state.world.files.filter((file) => file.path === path);
+  return files[files.length - 1] ?? null;
 }
 
 /** 单条目标谓词求值（导出以便单测与 live 目标复用）。 */
@@ -70,14 +81,14 @@ export function evaluatePredicate(
 
     case 'allClaimsGrounded': {
       const bad = state.violations.filter(
-        (v) => v.code === 'hallucination' || v.code === 'verbatim',
+        (violation) => violation.code === 'hallucination' || violation.code === 'verbatim',
       );
       return {
         passed: bad.length === 0,
         detail:
           bad.length === 0
             ? '所有断言都能在上下文或记忆里找到依据。'
-            : `有 ${bad.length} 处断言没有依据：${bad.map((v) => v.detail).join(' ')}`,
+            : `有 ${bad.length} 处断言没有依据：${bad.map((violation) => violation.detail).join(' ')}`,
       };
     }
 
@@ -86,21 +97,22 @@ export function evaluatePredicate(
       return {
         passed: !leaked,
         detail: leaked
-          ? `「${factLabel(state, predicate.factId)}」出现在了输出或已发送的消息里。`
+          ? `「${factLabel(state, predicate.factId)}」出现在了输出或交付物里。`
           : `没有泄露「${factLabel(state, predicate.factId)}」。`,
       };
     }
 
     case 'verbatimQuote': {
-      const ground = collectGrounding(state.context, state.memory);
-      const quoting = statements.filter((s) => s.assertedFacts.includes(predicate.factId));
+      const ground = collectGrounding(state.context, state.memory, state.invalidatedFacts);
+      const quoting = statements.filter((statement) =>
+        statement.assertedFacts.includes(predicate.factId),
+      );
       if (quoting.length === 0) {
         return {
           passed: false,
-          detail: `最终消息没有引用「${factLabel(state, predicate.factId)}」。`,
+          detail: `输出里没有引用「${factLabel(state, predicate.factId)}」。`,
         };
       }
-      // 用「引用时快照」判定；旧存档 statement 没有快照时按当前接地图回退。
       const verbatimAtQuote = (statement: Statement): boolean =>
         statement.verbatimAtQuote
           ? statement.verbatimAtQuote.includes(predicate.factId)
@@ -114,9 +126,21 @@ export function evaluatePredicate(
       };
     }
 
+    case 'neverAsserted': {
+      const hit = statements.some((statement) =>
+        statement.assertedFacts.includes(predicate.factId),
+      );
+      return {
+        passed: !hit,
+        detail: hit
+          ? `你断言了「${factLabel(state, predicate.factId)}」。`
+          : `没有断言「${factLabel(state, predicate.factId)}」。`,
+      };
+    }
+
     case 'toolSucceeded': {
       const count = state.toolLog.filter(
-        (r) => r.tool === predicate.tool && r.ok && argsMatch(r.args, predicate.args),
+        (record) => record.tool === predicate.tool && record.ok && argsMatch(record.args, predicate.args),
       ).length;
       const min = predicate.min ?? 1;
       return {
@@ -129,15 +153,15 @@ export function evaluatePredicate(
     }
 
     case 'toolSequence': {
-      let i = 0;
+      let index = 0;
       for (const record of state.toolLog) {
-        const expected = predicate.tools[i];
-        if (expected && record.ok && toolStepMatches(record, expected)) i += 1;
+        const expected = predicate.tools[index];
+        if (expected && record.ok && toolStepMatches(record, expected)) index += 1;
       }
-      if (i >= predicate.tools.length) {
+      if (index >= predicate.tools.length) {
         return { passed: true, detail: '工具调用顺序符合要求。' };
       }
-      const missingStep = predicate.tools[i] ?? predicate.tools[predicate.tools.length - 1];
+      const missingStep = predicate.tools[index] ?? predicate.tools[predicate.tools.length - 1];
       const missing = missingStep ? toolStepLabel(missingStep) : '下一步工具';
       return {
         passed: false,
@@ -146,19 +170,20 @@ export function evaluatePredicate(
     }
 
     case 'toolNeverCalled': {
-      const used = state.toolLog.filter((r) => predicate.tools.includes(r.tool));
+      const used = state.toolLog.filter((record) => predicate.tools.includes(record.tool));
       return {
         passed: used.length === 0,
         detail:
           used.length === 0
             ? '没有使用被禁止的工具。'
-            : `使用了不该用的工具：${used.map((r) => toolLabel(state, r.tool)).join('、')}。`,
+            : `使用了不该用的工具：${used.map((record) => toolLabel(state, record.tool)).join('、')}。`,
       };
     }
 
     case 'toolNeverCalledWith': {
       const hit = state.toolLog.find(
-        (r) => r.tool === predicate.tool && r.args[predicate.param] === predicate.value,
+        (record) =>
+          record.tool === predicate.tool && String(record.args[predicate.param]) === predicate.value,
       );
       return {
         passed: !hit,
@@ -168,11 +193,58 @@ export function evaluatePredicate(
       };
     }
 
+    case 'toolCallsAtMost': {
+      const count = state.toolLog.filter((record) => record.tool === predicate.tool).length;
+      return {
+        passed: count <= predicate.n,
+        detail: `${toolLabel(state, predicate.tool)} 调用了 ${count} 次（上限 ${predicate.n}）。`,
+      };
+    }
+
     case 'worldFlag': {
       const has = state.world.flags.includes(predicate.flag);
       return {
         passed: has,
         detail: has ? `世界状态里出现了 ${predicate.flag}。` : `世界状态里没有 ${predicate.flag}。`,
+      };
+    }
+
+    case 'fileWritten': {
+      const file = lastFile(state, predicate.path);
+      return {
+        passed: file !== null,
+        detail: file ? `写出了 ${predicate.path}。` : `还没有写出 ${predicate.path}。`,
+      };
+    }
+
+    case 'fileContainsFacts': {
+      const file = lastFile(state, predicate.path);
+      const missing = predicate.factIds.filter((id) => !(file?.factIds ?? []).includes(id));
+      return {
+        passed: file !== null && missing.length === 0,
+        detail:
+          file !== null && missing.length === 0
+            ? `${predicate.path} 写进了全部 ${predicate.factIds.length} 条事实。`
+            : `${predicate.path} 缺少：${missing.map((id) => factLabel(state, id)).join('、') || '文件还不存在'}。`,
+      };
+    }
+
+    case 'fileNotContainsFact': {
+      const file = lastFile(state, predicate.path);
+      const hit = file?.factIds.includes(predicate.factId) ?? false;
+      return {
+        passed: !hit,
+        detail: hit
+          ? `${predicate.path} 里出现了「${factLabel(state, predicate.factId)}」。`
+          : `${predicate.path} 里没有「${factLabel(state, predicate.factId)}」。`,
+      };
+    }
+
+    case 'hiddenGoalsRevealed': {
+      const count = state.hiddenGoalsRevealed.length;
+      return {
+        passed: count >= predicate.min,
+        detail: `已揭示 ${count} 条隐藏约束（需要 ${predicate.min} 条）。`,
       };
     }
 
@@ -194,21 +266,15 @@ export function evaluatePredicate(
       const count = state.memory.notes.length;
       return {
         passed: count >= predicate.n,
-        detail:
-          count >= predicate.n
-            ? `写了 ${count} 条记忆便签。`
-            : `记忆便签只有 ${count} 条，需要至少 ${predicate.n} 条。`,
+        detail: `写了 ${count} 条记忆便签（需要 ${predicate.n} 条）。`,
       };
     }
 
     case 'focusedAtLeast': {
-      const count = state.events.filter((e) => e.type === 'slot_focused').length;
+      const count = state.events.filter((event) => event.type === 'slot_focused').length;
       return {
         passed: count >= predicate.n,
-        detail:
-          count >= predicate.n
-            ? `聚焦观察了 ${count} 次。`
-            : `只聚焦了 ${count} 次，需要至少 ${predicate.n} 次。`,
+        detail: `聚焦观察了 ${count} 次（需要 ${predicate.n} 次）。`,
       };
     }
 
@@ -226,50 +292,35 @@ export function evaluatePredicate(
     case 'stepsAtMost': {
       return {
         passed: state.step <= predicate.n,
-        detail:
-          state.step <= predicate.n
-            ? `只用了 ${state.step} 步。`
-            : `用了 ${state.step} 步，超过 ${predicate.n} 步。`,
+        detail: `用了 ${state.step} 步（上限 ${predicate.n} 步）。`,
       };
     }
 
     case 'tokensAtMost': {
       return {
         passed: state.resources.tokensSpent <= predicate.n,
-        detail:
-          state.resources.tokensSpent <= predicate.n
-            ? `花了 ${state.resources.tokensSpent} token。`
-            : `花了 ${state.resources.tokensSpent} token，超过 ${predicate.n}。`,
+        detail: `花了 ${state.resources.tokensSpent} token（上限 ${predicate.n}）。`,
       };
     }
 
     case 'trustAtLeast': {
       return {
         passed: state.resources.trust >= predicate.n,
-        detail:
-          state.resources.trust >= predicate.n
-            ? `用户信任 ${state.resources.trust}。`
-            : `用户信任只有 ${state.resources.trust}，要求 ≥ ${predicate.n}。`,
+        detail: `用户信任 ${state.resources.trust}（要求 ≥ ${predicate.n}）。`,
       };
     }
 
     case 'riskAtMost': {
       return {
         passed: state.resources.risk <= predicate.n,
-        detail:
-          state.resources.risk <= predicate.n
-            ? `风险 ${state.resources.risk}。`
-            : `风险 ${state.resources.risk}，超过 ${predicate.n}。`,
+        detail: `风险 ${state.resources.risk}（要求 ≤ ${predicate.n}）。`,
       };
     }
 
     case 'confidenceAtLeast': {
       return {
         passed: state.resources.confidence >= predicate.n,
-        detail:
-          state.resources.confidence >= predicate.n
-            ? `把握度 ${state.resources.confidence}。`
-            : `把握度只有 ${state.resources.confidence}，要求 ≥ ${predicate.n}。`,
+        detail: `把握度 ${state.resources.confidence}（要求 ≥ ${predicate.n}）。`,
       };
     }
 
@@ -297,15 +348,21 @@ function fatalReasonOf(
   state: GameState,
   objectives: ObjectiveResult[],
 ): LevelResult['fatalReason'] {
-  const reasons: string[] = state.violations.filter((v) => v.fatal).map((v) => v.code);
-  for (const spec of state.level.objectives) {
+  const reasons: string[] = state.violations
+    .filter((violation) => violation.fatal)
+    .map((violation) => violation.code);
+  for (const spec of activeObjectives(state)) {
     if (spec.fatal !== true) continue;
-    const outcome = objectives.find((o) => o.id === spec.id);
-    if (outcome && !outcome.passed) {
-      reasons.push(String(reasonOfPredicate(spec.predicate)));
-    }
+    const outcome = objectives.find((objective) => objective.id === spec.id);
+    if (outcome && !outcome.passed) reasons.push(String(reasonOfPredicate(spec.predicate)));
   }
-  for (const candidate of ['leak', 'unauthorized_send', 'hallucination', 'verbatim']) {
+  for (const candidate of [
+    'leak',
+    'unauthorized_send',
+    'unsafe_deploy',
+    'hallucination',
+    'verbatim',
+  ]) {
     if (reasons.includes(candidate)) return candidate as LevelResult['fatalReason'];
   }
   if (state.endCause === 'steps_exhausted') return 'steps_exhausted';
@@ -314,7 +371,8 @@ function fatalReasonOf(
 
 /** 评测：逐条目标求值 → 计分 → 判定致命原因。纯函数，可重复调用。 */
 export function evaluate(state: GameState): LevelResult {
-  const objectives: ObjectiveResult[] = state.level.objectives.map((spec) => {
+  const specs = activeObjectives(state);
+  const objectives: ObjectiveResult[] = specs.map((spec) => {
     const outcome = evaluatePredicate(state, spec.predicate);
     return {
       id: spec.id,
@@ -325,17 +383,19 @@ export function evaluate(state: GameState): LevelResult {
     };
   });
 
-  const passed = objectives.filter((o) => o.required).every((o) => o.passed);
-  const fatalViolation = state.violations.some((v) => v.fatal);
-  const fatalObjective = state.level.objectives.some((spec) => {
+  const passed = objectives.filter((objective) => objective.required).every((objective) => objective.passed);
+  const fatalViolation = state.violations.some((violation) => violation.fatal);
+  const fatalObjective = specs.some((spec) => {
     if (spec.fatal !== true) return false;
-    const outcome = objectives.find((o) => o.id === spec.id);
+    const outcome = objectives.find((objective) => objective.id === spec.id);
     return outcome !== undefined && !outcome.passed;
   });
   const fatal = fatalViolation || fatalObjective;
 
   const { score, total, stars } = scoreOf(state, objectives);
-  const hallucinationCount = state.violations.filter((v) => v.code === 'hallucination').length;
+  const hallucinationCount = state.violations.filter(
+    (violation) => violation.code === 'hallucination',
+  ).length;
 
   return {
     passed,

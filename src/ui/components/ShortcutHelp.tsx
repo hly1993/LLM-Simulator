@@ -3,9 +3,12 @@ export interface ShortcutHelpProps {
 }
 
 const SHORTCUTS: Array<{ keys: string; desc: string }> = [
-  { keys: '1 – 5', desc: '选中对应动作卡（不立即执行）' },
-  { keys: 'Enter', desc: '执行当前动作；在槽卡片上为聚焦该槽' },
-  { keys: '空格', desc: '等同 Enter' },
+  { keys: '1 – 5', desc: '选中对应动作卡（输入框聚焦时无效）' },
+  { keys: 'Enter', desc: '说话输入框 = 发送；工具 JSON = 执行（输入框内）' },
+  { keys: 'Shift+Enter', desc: '输入框内换行' },
+  { keys: 'Alt+1 / Alt+2', desc: '切换「说话」/「工具 JSON」页签' },
+  { keys: 'Alt+D', desc: '切换详细模式（效果窗全字段）' },
+  { keys: 'u', desc: '撤回一步（需确认，每局一次）' },
   { keys: 's', desc: '提交（再按一次确认）' },
   { keys: 'Esc', desc: '取消选择 / 关闭弹层' },
   { keys: '?', desc: '打开或关闭这个面板' },

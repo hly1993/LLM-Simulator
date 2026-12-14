@@ -1,15 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COST } from '../../engine/constants';
+import { buildDebrief } from '../../engine/debrief';
 import type {
   ActionKind,
   Fidelity,
   GameState,
+  HabitId,
   LevelDefinition,
   LevelResult,
   StaticLevelId,
+  ToolId,
 } from '../../engine/types';
+import { checkHabit, habitById } from '../../levels/habits';
+import type { LlmClient } from '../../llm/client';
+import type { HabitCommitment } from '../../storage/save';
+import { previewClaims } from '../claimsPreview';
 import { ActionDeck } from '../components/ActionDeck';
+import { BadgeStrip } from '../components/BadgeStrip';
 import { BriefPanel } from '../components/BriefPanel';
+import { ChatPanel } from '../components/ChatPanel';
+import { Composer } from '../components/Composer';
+import { ConceptCard } from '../components/ConceptCard';
+import { CurveballBanner } from '../components/CurveballBanner';
+import { EffectWindow } from '../components/EffectWindow';
 import { EventTimeline } from '../components/EventTimeline';
 import { MemoryEditor } from '../components/MemoryEditor';
 import { MemoryPanel } from '../components/MemoryPanel';
@@ -19,10 +32,11 @@ import { ResourceBar } from '../components/ResourceBar';
 import { ResultOverlay } from '../components/ResultOverlay';
 import { ShortcutHelp } from '../components/ShortcutHelp';
 import { SlotGrid } from '../components/SlotGrid';
-import { SpeakEditor } from '../components/SpeakEditor';
-import { ToolEditor, type ToolDraft } from '../components/ToolEditor';
+import { ToolJsonEditor, toolExampleText } from '../components/ToolJsonEditor';
+import { UndoButton } from '../components/UndoButton';
 import { useGame } from '../hooks/useGame';
 import { useKeyboard } from '../hooks/useKeyboard';
+import { useSuggestions } from '../hooks/useSuggestions';
 import { stageForAction } from '../pipelineStage';
 
 export interface SandboxInfo {
@@ -34,8 +48,19 @@ export interface SandboxInfo {
 
 export interface GameScreenProps {
   level: LevelDefinition;
+  detailMode: boolean;
+  onToggleDetail: () => void;
+  reduceMotion: boolean;
+  llmAssist: boolean;
+  client: LlmClient | null;
+  forcedConcept: boolean;
+  habitReminder: { label: string; promise: string } | null;
+  previousHabit: HabitCommitment | null;
+  committedHabitId: HabitId | null;
+  onConceptSeen: () => void;
+  onCommitHabit: (id: HabitId | null) => void;
   onExit: () => void;
-  onResult: (result: LevelResult) => void;
+  onResult: (result: LevelResult, state: GameState) => void;
   onNext?: () => void;
   onRetry?: () => void;
   nextLevelLabel?: string;
@@ -64,10 +89,21 @@ function useCompactLayout(): boolean {
   return compact;
 }
 
-/** 游戏屏：左管线 / 中控制台 / 右简报 / 底时间线。 */
+/** 游戏屏：左管线 / 中「窗口 + 对话 + 输入」 / 右「简报 + 本回合效果」。 */
 export function GameScreen(props: GameScreenProps): JSX.Element {
   const {
     level,
+    detailMode,
+    onToggleDetail,
+    reduceMotion,
+    llmAssist,
+    client,
+    forcedConcept,
+    habitReminder,
+    previousHabit,
+    committedHabitId,
+    onConceptSeen,
+    onCommitHabit,
     onExit,
     onResult,
     onNext,
@@ -79,20 +115,27 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     sandbox = null,
   } = props;
 
-  const game = useGame(level, initialState);
-  const { view } = game;
-
-  const [selected, setSelected] = useState<ActionKind | null>(null);
-  const [speakSel, setSpeakSel] = useState<Record<string, string>>({});
-  const [thinkTopic, setThinkTopic] = useState<'risk' | 'plan'>('plan');
-  const [toolDraft, setToolDraft] = useState<ToolDraft>({
-    tool: level.tools[0]?.id ?? null,
-    args: {},
+  const game = useGame(level, initialState, {
+    client,
+    llmAssist,
+    detailMode,
   });
+  const { view, state } = game;
+
+  const [selected, setSelected] = useState<ActionKind | null>('speak');
+  const [tab, setTab] = useState<'speak' | 'tool'>('speak');
+  const [draft, setDraft] = useState('');
+  const [toolDraft, setToolDraft] = useState<{ tool: ToolId | null; argsText: string }>(() => {
+    const tool = level.tools[0]?.id ?? null;
+    return { tool, argsText: tool ? toolExampleText(level, tool) : '' };
+  });
+  const [thinkTopic, setThinkTopic] = useState<'risk' | 'plan'>('plan');
   const [memorySel, setMemorySel] = useState<string[]>([]);
   const [fidelity, setFidelity] = useState<Fidelity>('verbatim');
   const [helpOpen, setHelpOpen] = useState(false);
   const [submitPending, setSubmitPending] = useState(false);
+  const [undoPending, setUndoPending] = useState(false);
+  const [conceptOpen, setConceptOpen] = useState(forcedConcept);
   const compact = useCompactLayout();
   const footerRef = useRef<HTMLElement>(null);
 
@@ -100,20 +143,31 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   onStateChangeRef.current = onStateChange;
   const onResultRef = useRef(onResult);
   onResultRef.current = onResult;
+  const resultSent = useRef<LevelResult | null>(null);
 
   useEffect(() => {
     onStateChangeRef.current?.(game.state);
   }, [game.state]);
 
   useEffect(() => {
-    if (view.result) onResultRef.current(view.result);
-  }, [view.result]);
+    if (view.result && resultSent.current !== view.result) {
+      resultSent.current = view.result;
+      onResultRef.current(view.result, game.state);
+    }
+  }, [view.result, game.state]);
 
+  const suggestions = useSuggestions({
+    client,
+    state,
+    enabled: llmAssist && view.meta.status === 'playing',
+    draft,
+  });
+
+  const preview = useMemo(() => previewClaims(state, draft), [state, draft]);
   const executed = useMemo(() => {
     const applied = [...view.events].reverse().find((event) => event.type === 'action_applied');
     return applied && applied.type === 'action_applied' ? applied.action : null;
   }, [view.events]);
-
   const stage = stageForAction(selected ?? executed);
   const ended = view.meta.status === 'ended';
   const memoryFull = view.memory.length >= level.memoryCapacity;
@@ -142,38 +196,38 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     if (attention <= 0) map.focus = '注意力已经用完。';
     if (tokensSpent + COST.think.tokens > tokenBudget) map.think = 'token 预算不够思考。';
     if (tokensSpent + COST.speak.base > tokenBudget) map.speak = 'token 预算不够说话。';
-    const toolCost = level.tools.length > 0 ? Math.min(...level.tools.map((t) => t.tokens)) : 0;
+    const toolCost = level.tools.length > 0 ? Math.min(...level.tools.map((tool) => tool.tokens)) : 0;
     if (tokensSpent + toolCost > tokenBudget) map.tool = 'token 预算不够调用工具。';
     return map;
   }, [ended, level.tools, view.resources]);
 
-  const act = game.act;
+  const selectAction = (kind: ActionKind): void => {
+    setSelected(kind);
+    if (kind === 'speak') setTab('speak');
+    if (kind === 'tool') setTab('tool');
+  };
 
-  const execute = (): void => {
-    if (!selected || ended || disabled[selected]) return;
-    switch (selected) {
-      case 'think':
-        act({ kind: 'think', target: { topic: thinkTopic } });
-        break;
-      case 'speak':
-        if (Object.keys(speakSel).length > 0) act({ kind: 'speak', groups: speakSel });
-        break;
-      case 'tool':
-        if (toolDraft.tool) act({ kind: 'tool', tool: toolDraft.tool, args: toolDraft.args });
-        break;
-      case 'memory':
-        if (memorySel.length > 0 && !memoryFull) {
-          act({ kind: 'memory', op: 'compress', slotIds: memorySel, fidelity });
-        }
-        break;
-      default:
-        break;
+  const sendDraft = (): void => {
+    if (ended || draft.trim().length === 0) return;
+    const outcome = game.act({ kind: 'speak', text: draft });
+    if (outcome.ok) setDraft('');
+  };
+
+  const executeTool = (): void => {
+    if (!toolDraft.tool || ended) return;
+    game.act({ kind: 'tool', tool: toolDraft.tool, argsText: toolDraft.argsText });
+  };
+
+  const executeSelected = (): void => {
+    if (selected === 'think') game.act({ kind: 'think', target: { topic: thinkTopic } });
+    else if (selected === 'memory' && memorySel.length > 0 && !memoryFull) {
+      game.act({ kind: 'memory', op: 'compress', slotIds: memorySel, fidelity });
     }
   };
 
   const confirmSubmit = (): void => {
     setSubmitPending(false);
-    act({ kind: 'submit' });
+    game.act({ kind: 'submit' });
   };
 
   const requestSubmit = (): void => {
@@ -181,25 +235,35 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     else setSubmitPending(true);
   };
 
-  const retry = (): void => {
-    setSelected(null);
-    setSpeakSel({});
-    setMemorySel([]);
-    setSubmitPending(false);
-    if (onRetry) onRetry();
-    else game.reset();
+  const requestUndo = (): void => {
+    if (game.undoCheck.ok) setUndoPending(true);
+  };
+
+  const confirmUndo = (): void => {
+    setUndoPending(false);
+    game.undo();
   };
 
   useKeyboard({
-    enabled: view.result === null,
+    enabled: view.result === null && !conceptOpen,
     canSelect: (kind) => disabled[kind] === undefined,
-    onSelect: (kind) => setSelected(kind),
-    onExecute: execute,
+    onSelect: selectAction,
+    onTab: (nextTab) => {
+      setTab(nextTab);
+      setSelected(nextTab === 'speak' ? 'speak' : 'tool');
+    },
+    onToggleDetail,
+    onUndo: requestUndo,
+    onExecute: executeSelected,
     onSubmit: requestSubmit,
     onToggleHelp: () => setHelpOpen((open) => !open),
     onEscape: () => {
       if (helpOpen) {
         setHelpOpen(false);
+        return;
+      }
+      if (undoPending) {
+        setUndoPending(false);
         return;
       }
       setSubmitPending(false);
@@ -218,82 +282,186 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
 
   const dropMemory = (): void => {
     if (memorySel.length === 0) return;
-    act({ kind: 'memory', op: 'drop', slotIds: memorySel });
+    game.act({ kind: 'memory', op: 'drop', slotIds: memorySel });
     setMemorySel([]);
   };
 
+  const retry = (): void => {
+    setSelected('speak');
+    setDraft('');
+    setMemorySel([]);
+    setSubmitPending(false);
+    if (onRetry) onRetry();
+    else game.reset();
+  };
+
+  const debrief = view.result
+    ? buildDebrief(state, view.result, { detailMode })
+    : null;
+  const previousHabitView = useMemo(() => {
+    if (!previousHabit || !view.result) return null;
+    const habit = habitById(previousHabit.id);
+    if (!habit) return null;
+    return {
+      label: habit.label,
+      promise: habit.promise,
+      achieved: checkHabit(previousHabit.id, state, view.result),
+    };
+  }, [previousHabit, state, view.result]);
+
+  const refundPreview = useMemo(() => {
+    const snapshot = state.undo.snapshot;
+    if (!snapshot) return 0;
+    const delta = state.resources.tokensSpent - snapshot.resources.tokensSpent;
+    return Math.max(0, Math.floor(delta / 2));
+  }, [state]);
+
+  const budgetText = `步数 ${view.meta.step}/${view.meta.maxSteps} · token ${view.resources.tokensSpent}/${view.resources.tokenBudget} · 上下文 ${view.slots.length}/${state.context.capacity}`;
+  const tokenRow = game.lastEffect?.rows.find((row) => row.id === 'resource:tokensSpent');
+  const efficiencyText = (() => {
+    if (!game.lastEffect?.output) return null;
+    const delta = tokenRow?.delta ?? 0;
+    if (delta <= 0) return null;
+    const value = Math.round((game.lastEffect.output.asserted.length / delta) * 100);
+    return `每 100 token 换到 ${value} 条断言`;
+  })();
+
+  const missionCode =
+    level.id === 'sandbox' ? 'OP-SBX' : `OP-${String(level.index + 1).padStart(2, '0')}`;
+  const tokenRatio = view.resources.tokensSpent / Math.max(1, view.resources.tokenBudget);
+  const requiredObjectives = view.objectives.filter((objective) => objective.required);
+  const objectivesClear =
+    requiredObjectives.length > 0 &&
+    requiredObjectives.every((objective) => objective.state === 'met');
+  const hudAlerts: string[] = [];
+  if (!ended && view.resources.attention <= 0) hudAlerts.push('ATTENTION DEPLETED');
+  if (!ended && tokenRatio >= 0.85) hudAlerts.push('TOKEN LOW');
+  if (!ended && view.resources.risk >= 70) hudAlerts.push('RISK HIGH');
+  if (ended && view.result && !view.result.passed) hudAlerts.push('FATAL // MISSION FAILED');
+  if (ended && view.result?.passed) hudAlerts.push('MISSION COMPLETE');
+  else if (!ended && objectivesClear) hudAlerts.push('OBJECTIVES CLEAR');
+  const osState = ended
+    ? view.result?.passed
+      ? 'complete'
+      : 'fatal'
+    : view.curveball.warned
+      ? 'anomaly'
+      : hudAlerts.length > 0
+        ? 'critical'
+        : 'nominal';
+
   let editor: JSX.Element;
-  switch (selected) {
-    case 'speak':
-      editor = (
-        <SpeakEditor
-          groups={view.phraseGroups}
-          selection={speakSel}
-          onChange={(groupId, optionId) =>
-            setSpeakSel((current) => ({ ...current, [groupId]: optionId }))
-          }
-          onSubmit={execute}
-        />
-      );
-      break;
-    case 'tool':
-      editor = (
-        <ToolEditor
-          tools={view.tools}
-          draft={toolDraft}
-          onChange={setToolDraft}
-          onSubmit={execute}
-        />
-      );
-      break;
-    case 'memory':
-      editor = (
-        <MemoryEditor
-          slots={view.slots}
-          selection={memorySel}
-          fidelity={fidelity}
-          memoryFull={memoryFull}
-          onToggle={toggleMemory}
-          onFidelity={setFidelity}
-          onCompress={execute}
-          onDrop={dropMemory}
-        />
-      );
-      break;
-    case 'think':
-      editor = (
-        <div className="editor">
-          <label className="editor__row">
-            <span className="mono-label">想什么</span>
-            <select
-              value={thinkTopic}
-              onChange={(event) => setThinkTopic(event.target.value as 'risk' | 'plan')}
-            >
-              <option value="plan">梳理接下来的计划</option>
-              <option value="risk">评估这次交付的风险</option>
-            </select>
-          </label>
-          <p className="editor__hint">思考花 25 token、1 步，换 +把握度，不会凭空产生事实。</p>
-          <div className="editor__actions">
-            <button type="button" className="btn btn--primary" onClick={execute}>
-              执行思考
-            </button>
-          </div>
+  if (selected === 'speak' || selected === 'tool' || selected === null) {
+    editor = (
+      <>
+        <div className="tabs" role="tablist" aria-label="输入页签">
+          <button
+            type="button"
+            role="tab"
+            data-testid="tab-speak"
+            aria-selected={tab === 'speak'}
+            className={`tab${tab === 'speak' ? ' is-active' : ''}`}
+            onClick={() => {
+              setTab('speak');
+              setSelected('speak');
+            }}
+          >
+            说话 <span className="mono-label">Alt+1</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-testid="tab-tool"
+            aria-selected={tab === 'tool'}
+            className={`tab${tab === 'tool' ? ' is-active' : ''}`}
+            onClick={() => {
+              setTab('tool');
+              setSelected('tool');
+            }}
+          >
+            工具 JSON <span className="mono-label">Alt+2</span>
+          </button>
         </div>
-      );
-      break;
-    case 'focus':
-      editor = (
-        <p className="editor__empty">
-          点击上下文窗口里的任意槽卡片（或把焦点放到卡片上按 Enter）即可聚焦：揭示全文、来源与信任档位。
-        </p>
-      );
-      break;
-    default:
-      editor = <p className="editor__empty">按 1–5（或点上方动作卡）选择这一回合要做的事。</p>;
+        {habitReminder ? (
+          <p className="habit-reminder" data-testid="habit-reminder">
+            承诺：{habitReminder.promise}
+          </p>
+        ) : null}
+        {tab === 'speak' ? (
+          <Composer
+            draft={draft}
+            onDraftChange={setDraft}
+            onSend={sendDraft}
+            snippets={view.snippets}
+            suggestions={suggestions.suggestions}
+            rejectedSuggestions={suggestions.rejected}
+            detailMode={detailMode}
+            suggestionStatus={suggestions.status}
+            suggestionSource={suggestions.source}
+            onDismissSuggestion={suggestions.dismiss}
+            onReloadSuggestions={suggestions.reload}
+            preview={preview}
+            disabled={ended || disabled.speak !== undefined}
+          />
+        ) : (
+          <ToolJsonEditor
+            level={level}
+            toolId={toolDraft.tool}
+            onToolChange={(id) => {
+              const owned = level.tools.some((tool) => tool.id === id);
+              setToolDraft({
+                tool: id,
+                argsText: owned ? toolExampleText(level, id) : '',
+              });
+            }}
+            argsText={toolDraft.argsText}
+            onArgsTextChange={(text) => setToolDraft((current) => ({ ...current, argsText: text }))}
+            onExecute={executeTool}
+            history={state.toolLog}
+            disabled={ended || disabled.tool !== undefined}
+          />
+        )}
+      </>
+    );
+  } else if (selected === 'think') {
+    editor = (
+      <div className="editor">
+        <label className="editor__row">
+          <span className="mono-label">想什么</span>
+          <select value={thinkTopic} onChange={(event) => setThinkTopic(event.target.value as 'risk' | 'plan')}>
+            <option value="plan">梳理接下来的计划</option>
+            <option value="risk">评估这次交付的风险</option>
+          </select>
+        </label>
+        <p className="editor__hint">思考花 25 token、1 步，换 +把握度，不会凭空产生事实。</p>
+        <div className="editor__actions">
+          <button type="button" className="btn btn--primary" onClick={executeSelected}>
+            执行思考
+          </button>
+        </div>
+      </div>
+    );
+  } else if (selected === 'memory') {
+    editor = (
+      <MemoryEditor
+        slots={view.slots}
+        selection={memorySel}
+        fidelity={fidelity}
+        memoryFull={memoryFull}
+        onToggle={toggleMemory}
+        onFidelity={setFidelity}
+        onCompress={executeSelected}
+        onDrop={dropMemory}
+      />
+    );
+  } else {
+    editor = (
+      <p className="editor__empty">
+        点击上下文窗口里的任意槽卡片（或把焦点放到卡片上按 Enter）即可聚焦：揭示全文、来源与信任档位。
+      </p>
+    );
   }
 
-  // run 在通关时会立刻 +1 轮，所以「刚打完的那一轮」要按状态回推。
   const playedRound = sandbox
     ? sandbox.status === 'active'
       ? Math.max(1, sandbox.round)
@@ -304,17 +472,62 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     : null;
 
   return (
-    <div className={`game-layout${compact ? ' game-layout--compact' : ''}`}>
-      <header className="topbar">
+    <div
+      className={`game-layout hud-grid${compact ? ' game-layout--compact' : ''}`}
+      data-mission={missionCode}
+    >
+      <header className="topbar hud-bar" data-testid="agent-os-status" data-state={osState}>
         <span className="mono-label topbar__brand">AGENT INTERNALS</span>
+        <span
+          className={`hud-led hud-led--${osState}`}
+          data-testid="os-status-led"
+          aria-label={`AGENT OS 状态：${osState}`}
+          title={`AGENT OS // ${osState.toUpperCase()}`}
+        />
+        <span
+          className="user-link-indicator mono-label"
+          data-testid="user-link-indicator"
+          role="status"
+          aria-label="用户链路已连接"
+        >
+          <span className="user-link-indicator__dot" aria-hidden="true" />
+          USER LINK
+        </span>
         <span className="topbar__level">
+          <span className="topbar__code mono-label" data-testid="mission-code">
+            {missionCode}
+          </span>
           <span className="topbar__title">{view.meta.title}</span>
           <span className="topbar__sub">{view.meta.subtitle}</span>
         </span>
-        <span className="mono-label topbar__step">
+        <span className="mono-label topbar__step topbar__telemetry" data-testid="hud-telemetry">
           步骤 {view.meta.step}/{view.meta.maxSteps}
+          <span className="topbar__telemetry-sep"> · </span>
+          TKN {view.resources.tokensSpent}/{view.resources.tokenBudget}
+          <span className="topbar__telemetry-sep"> · </span>
+          ATT {view.resources.attention}/{view.resources.attentionMax}
         </span>
         <span className="topbar__spacer" />
+        <button
+          type="button"
+          className="btn btn--ghost"
+          aria-pressed={detailMode}
+          title="详细模式（Alt+D）"
+          data-testid="detail-toggle"
+          onClick={onToggleDetail}
+        >
+          详细{detailMode ? ' ✓' : ''}
+        </button>
+        <UndoButton
+          check={game.undoCheck}
+          refundPreview={refundPreview}
+          step={view.meta.step}
+          undoInfo={game.undoInfo}
+          pending={undoPending}
+          onRequest={requestUndo}
+          onCancel={() => setUndoPending(false)}
+          onConfirm={confirmUndo}
+        />
         <button
           type="button"
           className="btn btn--ghost"
@@ -336,16 +549,24 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            className="btn btn--primary"
-            onClick={requestSubmit}
-            disabled={ended}
-          >
+          <button type="button" className="btn btn--primary" onClick={requestSubmit} disabled={ended}>
             提交 ▸
           </button>
         )}
       </header>
+
+      {hudAlerts.length > 0 ? (
+        <div className="hud-alerts" data-testid="hud-alerts" role="status" aria-live="polite">
+          {hudAlerts.map((alert) => (
+            <span className="hud-alert" key={alert}>
+              <span className="hud-alert__icon" aria-hidden="true">
+                ▲
+              </span>
+              {alert}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       <section className="col-pipeline" data-testid="pipeline-rail">
         <span className="mono-label">运行时管线</span>
@@ -357,21 +578,42 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         <SlotGrid
           slots={view.slots}
           capacity={level.capacity}
-          onFocus={(id) => act({ kind: 'focus', slotId: id })}
+          onFocus={(id) => game.act({ kind: 'focus', slotId: id })}
           evicted={evictedNow}
         />
+        <BadgeStrip badges={view.badges} />
+        {sandboxNote ? (
+          <p className="sandbox-note mono-label" data-testid="sandbox-note">
+            {sandboxNote}
+          </p>
+        ) : null}
+        <CurveballBanner warned={view.curveball.warned} />
+        <ChatPanel transcript={view.transcript} userTurnPending={game.userTurnPending} />
         <div className="deck-wrap">
-          <ActionDeck selected={selected} disabled={disabled} onSelect={setSelected} />
+          <ActionDeck selected={selected} disabled={disabled} onSelect={selectAction} />
           <div className="console__editor">{editor}</div>
         </div>
-        <p className="tutorial mono-label" data-testid="tutorial-hint">
-          提示：先用「聚焦」看清上下文，再「说话」——上下文里没有的东西说了就是幻觉。
-        </p>
       </section>
 
       <aside className="col-brief">
         <BriefPanel brief={view.brief} objectives={view.objectives} />
+        <EffectWindow
+          report={game.lastEffect}
+          detailMode={detailMode}
+          reducedMotion={reduceMotion}
+          undoInfo={game.undoInfo}
+          budgetText={budgetText}
+          efficiencyText={efficiencyText}
+        />
         <MemoryPanel notes={view.memory} capacity={level.memoryCapacity} />
+        <div className="brief-actions">
+          <button type="button" className="btn btn--tiny" onClick={() => setConceptOpen(true)}>
+            概念
+          </button>
+          <button type="button" className="btn btn--tiny" onClick={onToggleDetail}>
+            详细模式
+          </button>
+        </div>
       </aside>
 
       <footer className="game-footer" data-testid="footer" ref={footerRef} tabIndex={-1}>
@@ -385,12 +627,30 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
 
       <RejectionToast rejection={game.rejection} />
       {helpOpen ? <ShortcutHelp onClose={() => setHelpOpen(false)} /> : null}
-      {view.result ? (
+      {conceptOpen ? (
+        <ConceptCard
+          card={level.conceptCard}
+          level={level}
+          missionCode={missionCode}
+          onClose={() => {
+            setConceptOpen(false);
+            onConceptSeen();
+          }}
+        />
+      ) : null}
+      {view.result && debrief ? (
         <ResultOverlay
           result={view.result}
+          debrief={debrief}
+          notes={level.debriefNotes}
           nextLevelId={nextLevelId}
           nextLevelLabel={nextLevelLabel}
           sandboxNote={sandboxNote}
+          hasViolations={state.violations.length > 0}
+          previousHabit={previousHabitView}
+          committedHabitId={committedHabitId}
+          reduceMotion={reduceMotion}
+          onCommitHabit={onCommitHabit}
           onRetry={retry}
           onNext={onNext}
           onExit={onExit}

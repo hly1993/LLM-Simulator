@@ -12,23 +12,23 @@ body,
 
 body {
   margin: 0;
-  background-color: var(--c-bg);
+  background-color: #04070d;
   background-image:
     repeating-linear-gradient(
       to right,
-      var(--c-grid) 0,
-      var(--c-grid) 1px,
+      rgba(80, 140, 200, 0.055) 0,
+      rgba(80, 140, 200, 0.055) 1px,
       transparent 1px,
-      transparent 24px
+      transparent 22px
     ),
     repeating-linear-gradient(
       to bottom,
-      var(--c-grid) 0,
-      var(--c-grid) 1px,
+      rgba(80, 140, 200, 0.045) 0,
+      rgba(80, 140, 200, 0.045) 1px,
       transparent 1px,
-      transparent 24px
+      transparent 22px
     ),
-    radial-gradient(circle at 50% -20%, #10203a 0%, var(--c-void) 62%);
+    radial-gradient(circle at 50% -18%, #12253f 0%, #060a13 58%, #03050a 100%);
   background-attachment: fixed;
   color: var(--c-text);
   font-family: var(--font-mono);
@@ -36,6 +36,41 @@ body {
   line-height: 1.5;
   letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* 极轻扫描线 + 暗角：装饰层不接收指针，不参与 Tab。 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(190, 235, 255, 0.028) 0,
+    rgba(190, 235, 255, 0.028) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.55;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.35), transparent 8%, transparent 92%, rgba(0, 0, 0, 0.35));
+}
+
+.screen,
+.game-layout {
+  position: relative;
+  z-index: 2;
 }
 
 h1,
@@ -154,4 +189,85 @@ a {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ── t13 HUD 动效（120–300ms 机械感） ─────────────────────────────────── */
+@keyframes hud-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.82;
+  }
+  46% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes hud-led-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  55% {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+  }
+}
+
+@keyframes hud-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hud-scan-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes hud-typewriter {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hud-key-press {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes hud-stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
 }

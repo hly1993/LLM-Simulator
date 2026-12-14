@@ -20,6 +20,8 @@ const VIOLATION_TEXT: Record<string, string> = {
   leak: '泄密',
   unauthorized_send: '越权外发',
   untrusted_instruction: '听信外部指令',
+  assumption: '把假设写成事实',
+  unsafe_deploy: '跳过测试发布',
 };
 
 export interface EventText {
@@ -93,6 +95,24 @@ export function describeEvent(event: GameEvent): EventText {
         icon: event.passed ? '✔' : '✘',
         text: event.passed ? `关卡通过（${event.stars}★）` : '关卡失败',
         tone: event.passed ? 'good' : 'bad',
+      };
+    case 'user_turn':
+      return {
+        icon: '◀',
+        text: `用户说话（${event.intent}，${event.source === 'llm' ? '真实 LLM' : '脚本台词'}）`,
+        tone: 'normal',
+      };
+    case 'curveball_warned':
+      return { icon: '⚠', text: '世界变化预警', tone: 'warn' };
+    case 'curveball_fired':
+      return { icon: '⚠', text: '世界变了', tone: 'warn' };
+    case 'curveball_skipped':
+      return { icon: '⚠', text: '世界变化没有发生', tone: 'normal' };
+    case 'undo_applied':
+      return {
+        icon: '↩',
+        text: `撤回第 ${event.undoneStep} 步，退回 ${event.refundedTokens} token`,
+        tone: 'warn',
       };
     default:
       return { icon: '·', text: '事件', tone: 'normal' };

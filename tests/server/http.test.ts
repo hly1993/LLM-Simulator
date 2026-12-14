@@ -1,0 +1,191 @@
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import type { AddressInfo } from 'node:net';
+import { makeApp, postJson, sampleSimulateUserRequest, sampleSuggestReplyRequest } from './fixtures';
+import { API_ERROR_CODES } from '../../shared/api';
+
+function tempRoot(withDist: boolean): string {
+  const root = mkdtempSync(path.join(tmpdir(), 'agent-internals-http-'));
+  if (withDist) {
+    mkdirSync(path.join(root, 'dist', 'assets'), { recursive: true });
+    writeFileSync(path.join(root, 'dist', 'index.html'), '<!doctype html><title>ok</title>', 'utf8');
+    writeFileSync(path.join(root, 'dist', 'assets', 'app.js'), 'console.log("asset")', 'utf8');
+    writeFileSync(path.join(root, 'secret.txt'), 'TOP-SECRET', 'utf8');
+  }
+  return root;
+}
+
+describe('server/http 路由与错误信封', () => {
+  it('GET /api/health 返回契约形状 + JSON content-type', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const res = await app.fetch('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('application/json');
+    expect(Object.keys(res.body as object).sort()).toEqual([
+      'capabilities',
+      'limits',
+      'llm',
+      'ok',
+      'service',
+      'version',
+    ]);
+    const body = res.body as { llm: { mode: string; enabled: boolean } };
+    expect(body.llm.mode).toBe('fallback');
+    expect(body.llm.enabled).toBe(false);
+  });
+
+  it('未知 /api 路由 → 404 信封；/api 前缀之外按静态资源处理', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' }, rootDir: tempRoot(false) });
+    const res = await app.fetch('/api/nope');
+    expect(res.status).toBe(404);
+    expect(res.body).toMatchObject({ ok: false, code: 'not_found' });
+    expect(API_ERROR_CODES).toContain((res.body as { code: string }).code);
+    const root = await app.fetch('/');
+    expect(root.status).toBe(404);
+  });
+
+  it('方法不匹配 → 405；不带 Allow 的未知方法也一样', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const healthPost = await app.fetch('/api/health', { method: 'POST' });
+    expect(healthPost.status).toBe(405);
+    expect(healthPost.body).toMatchObject({ ok: false, code: 'method_not_allowed' });
+    const simulateGet = await app.fetch('/api/simulate-user');
+    expect(simulateGet.status).toBe(405);
+    const suggestGet = await app.fetch('/api/suggest-reply', { method: 'GET' });
+    expect(suggestGet.status).toBe(405);
+  });
+
+  it('JSON 解析失败 → 400 bad_request（中文文案、无堆栈）', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    for (const path of ['/api/simulate-user', '/api/suggest-reply', '/api/debrief']) {
+      const res = await postJson(app, path, '{ not json');
+      expect(res.status).toBe(400);
+      const body = res.body as { ok: boolean; code: string; message: string };
+      expect(body).toMatchObject({ ok: false, code: 'bad_request' });
+      expect(body.message).toMatch(/[\u4e00-\u9fa5]/);
+      expect(body.message).not.toMatch(/SyntaxError|at JSON|stack/i);
+    }
+  });
+
+  it('请求体 > 32KB → 413 payload_too_large（先于 schema 校验）', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const request = sampleSimulateUserRequest();
+    const withPadding = JSON.stringify({ ...request, padding: 'x'.repeat(40_000) });
+    const res = await postJson(app, '/api/simulate-user', withPadding);
+    expect(res.status).toBe(413);
+    expect(res.body).toMatchObject({ ok: false, code: 'payload_too_large' });
+  });
+
+  it('字段超长 / 缺字段 → 400 bad_request', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const request = sampleSimulateUserRequest();
+    const tooLong = await postJson(app, '/api/simulate-user', {
+      ...request,
+      plan: { ...request.plan, fallbackText: '字'.repeat(500) },
+    });
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body).toMatchObject({ ok: false, code: 'bad_request' });
+
+    const missing = await postJson(app, '/api/suggest-reply', { sessionId: 'run-1' });
+    expect(missing.status).toBe(400);
+    expect(missing.body).toMatchObject({ ok: false, code: 'bad_request' });
+  });
+
+  it('/api/debrief 未启用 → 501 not_implemented，且 capabilities.debrief=false', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const res = await postJson(app, '/api/debrief', {
+      sessionId: 'run-1',
+      levelId: 'level-1',
+      passed: true,
+      metrics: [],
+    });
+    expect(res.status).toBe(501);
+    expect(res.body).toMatchObject({ ok: false, code: 'not_implemented' });
+    const health = await app.fetch('/api/health');
+    expect((health.body as { capabilities: { debrief: boolean } }).capabilities.debrief).toBe(false);
+  });
+});
+
+describe('server/http 静态托管', () => {
+  it('dist 存在时 / 返回 index.html，资源返回对应 content-type', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' }, rootDir: tempRoot(true) });
+    const index = await app.fetch('/');
+    expect(index.status).toBe(200);
+    expect(index.headers['content-type']).toContain('text/html');
+    expect(String(index.body)).toContain('<title>ok</title>');
+    const asset = await app.fetch('/assets/app.js');
+    expect(asset.status).toBe(200);
+    expect(asset.headers['content-type']).toContain('javascript');
+  });
+
+  it('路径穿越 / 不存在文件 → 404，绝不读到 dist 之外', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' }, rootDir: tempRoot(true) });
+    const traversal = await app.fetch('/%2e%2e%2fsecret.txt');
+    expect(traversal.status).toBe(404);
+    expect(String(traversal.body)).not.toContain('TOP-SECRET');
+    const missing = await app.fetch('/nope.html');
+    expect(missing.status).toBe(404);
+    const postStatic = await postJson(app, '/not-api', {});
+    expect(postStatic.status).toBe(404);
+  });
+
+  it('静态路径同样不暴露 /api 前缀（/api/health 是 JSON）', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' }, rootDir: tempRoot(true) });
+    const health = await app.fetch('/api/health');
+    expect(health.headers['content-type']).toContain('application/json');
+  });
+});
+
+describe('server/http 真实 node:http 服务（listen 127.0.0.1:0）', () => {
+  it('起服务后 health 与 simulate-user 可用（无 key 直接回退）', async () => {
+    const { createHttpServer } = await import('../../server/http');
+    const { server } = createHttpServer({
+      env: { llmKey: '', host: '127.0.0.1' },
+      rootDir: tempRoot(false),
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const address = server.address() as AddressInfo;
+    const base = `http://127.0.0.1:${address.port}`;
+    try {
+      const health = await fetch(`${base}/api/health`);
+      expect(health.status).toBe(200);
+      const healthBody = (await health.json()) as { service: string; llm: { mode: string } };
+      expect(healthBody.service).toBe('agent-internals-llm');
+      expect(healthBody.llm.mode).toBe('fallback');
+
+      const request = sampleSimulateUserRequest();
+      const simulated = await fetch(`${base}/api/simulate-user`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+      });
+      expect(simulated.status).toBe(200);
+      const simulatedBody = (await simulated.json()) as {
+        source: string;
+        code: string;
+        text: string;
+      };
+      expect(simulatedBody).toMatchObject({
+        ok: false,
+        source: 'fallback',
+        code: 'no_key',
+        text: request.plan.fallbackText,
+      });
+
+      const suggested = await fetch(`${base}/api/suggest-reply`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(sampleSuggestReplyRequest()),
+      });
+      expect(suggested.status).toBe(200);
+      const suggestedBody = (await suggested.json()) as { suggestions: unknown[] };
+      expect(suggestedBody.suggestions.length).toBeGreaterThanOrEqual(1);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+});

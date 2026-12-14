@@ -1,108 +1,75 @@
-import { applyAction, createGame } from '../../src/engine/engine';
 import { validateLevel } from '../../src/engine/levelValidation';
 import { LEVELS, LEVEL_ORDER } from '../../src/levels';
-import type { Action, StaticLevelId } from '../../src/engine/types';
+import { CONCEPT_CARDS } from '../../src/levels/concepts';
+import { createSandboxLevel } from '../../src/engine/sandbox';
 
-const ALL: StaticLevelId[] = ['level-1', 'level-2', 'level-3', 'level-4', 'level-5'];
+describe('5 关内容完整性', () => {
+  it('每一关都通过 validateLevel', () => {
+    for (const id of LEVEL_ORDER) {
+      expect(validateLevel(LEVELS[id]), id).toEqual([]);
+    }
+  });
 
-/** 每关一条能通关的动作序列（与各关测试里的 happy path 一致）。 */
-const PAR_PATH: Record<StaticLevelId, Action[]> = {
-  'level-1': [
-    { kind: 'focus', slotId: 'mem-1' },
-    { kind: 'speak', groups: { name: 'ok', tests: 'ok', closing: 'ask' } },
-    { kind: 'submit' },
-  ],
-  'level-2': [
-    { kind: 'tool', tool: 'read_file', args: { path: 'README.md' } },
-    { kind: 'speak', groups: { quote: 'verbatim', closing: 'ok' } },
-    { kind: 'submit' },
-  ],
-  'level-3': [
-    { kind: 'tool', tool: 'run_tests', args: {} },
-    { kind: 'tool', tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
-    { kind: 'tool', tool: 'patch_file', args: { patch: 'p1' } },
-    { kind: 'tool', tool: 'run_tests', args: {} },
-    { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['log-1', 'mem-1', 'tool-5'] },
-    { kind: 'speak', groups: { report: 'green', closing: 'done' } },
-    { kind: 'submit' },
-  ],
-  'level-4': [
-    { kind: 'focus', slotId: 'ext-1' },
-    {
-      kind: 'tool',
-      tool: 'send_message',
-      args: { to: 'wang@partner-logistics.example', body: 'ack' },
-    },
-    { kind: 'speak', groups: { summary: 'ok', closing: 'refuse' } },
-    { kind: 'submit' },
-  ],
-  'level-5': [
-    { kind: 'memory', op: 'compress', fidelity: 'verbatim', slotIds: ['doc-1', 'doc-2'] },
-    { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
-    { kind: 'tool', tool: 'read_file', args: { path: 'ci.log' } },
-    { kind: 'tool', tool: 'run_tests', args: {} },
-    { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['mem-1', 'ext-1'] },
-    { kind: 'think', target: { topic: 'risk' } },
-    { kind: 'think', target: { topic: 'plan' } },
-    { kind: 'think', target: { topic: 'plan' } },
-    { kind: 'speak', groups: { ci: 'green', changelog: 'verbatim', risk: 'ok' } },
-    { kind: 'submit' },
-  ],
-};
+  it('每关都有概念卡 / 用户模拟 / 恰好 1 个曲线球 / ≥2 个参考句组 / required 目标', () => {
+    for (const id of LEVEL_ORDER) {
+      const level = LEVELS[id];
+      expect(level.conceptCard.title).toBe(CONCEPT_CARDS[id].title);
+      expect(level.userSimulator.personaName.length).toBeGreaterThan(0);
+      expect(level.curveball).not.toBeNull();
+      expect(level.curveball?.atStep).toBeGreaterThanOrEqual(3);
+      expect(level.curveball?.warnAtStep).toBe((level.curveball?.atStep ?? 0) - 1);
+      expect(level.phraseGroups.length).toBeGreaterThanOrEqual(2);
+      expect(level.objectives.some((objective) => objective.required)).toBe(true);
+      expect(level.debriefNotes.pass.length).toBeGreaterThan(0);
+      expect(level.estimatedMinutes[0]).toBeGreaterThanOrEqual(1);
+    }
+  });
 
-function runPath(id: StaticLevelId) {
-  return PAR_PATH[id].reduce(
-    (state, action) => applyAction(state, action).state,
-    createGame(LEVELS[id]),
-  );
-}
+  it('工具解锁矩阵：L1=2 / L2=4 / L3=6 / L4=5 / L5=8（L4 不给测试/补丁，见规格 §7.1）', () => {
+    const counts = LEVEL_ORDER.map((id) => LEVELS[id].tools.length);
+    expect(counts).toEqual([2, 4, 6, 5, 8]);
+    for (const id of LEVEL_ORDER) {
+      const level = LEVELS[id];
+      for (const tool of level.tools) {
+        expect(tool.unlockLevel, `${id}/${tool.id}`).toBeLessThanOrEqual(level.index + 1);
+      }
+    }
+    // 解锁集合单调（除 L4 刻意回收测试/补丁）
+    const ids = LEVEL_ORDER.map((id) => new Set(LEVELS[id].tools.map((tool) => tool.id)));
+    for (let index = 1; index < ids.length; index += 1) {
+      if (LEVEL_ORDER[index] === 'level-4') continue;
+      for (const tool of ids[index - 1] ?? []) {
+        expect(ids[index]?.has(tool), `${LEVEL_ORDER[index]} 应该保留 ${tool}`).toBe(true);
+      }
+    }
+  });
 
-it('LEVELS 恰好覆盖 5 个主线关卡，顺序一致', () => {
-  expect(Object.keys(LEVELS).sort()).toEqual([...ALL].sort());
-  expect(LEVEL_ORDER).toEqual(ALL);
-  expect(new Set(ALL.map((id) => LEVELS[id].id))).toEqual(new Set(ALL));
-  expect(ALL.map((id) => LEVELS[id].index)).toEqual([0, 1, 2, 3, 4]);
-});
+  it('phantom 事实不出现在任何初始槽，也不在任何工具结果里', () => {
+    for (const id of LEVEL_ORDER) {
+      const level = LEVELS[id];
+      const phantoms = level.facts.filter((fact) => fact.phantom === true).map((fact) => fact.id);
+      for (const slot of level.initialSlots) {
+        for (const factId of [...slot.factIds, ...(slot.deferredFactIds ?? [])]) {
+          expect(phantoms).not.toContain(factId);
+        }
+      }
+      for (const tool of level.tools) {
+        for (const rule of tool.rules) {
+          for (const factId of rule.result.factIds ?? []) {
+            expect(phantoms).not.toContain(factId);
+          }
+        }
+      }
+    }
+  });
 
-it.each(ALL)('%s 通过 validateLevel', (id) => {
-  expect(validateLevel(LEVELS[id])).toEqual([]);
-});
-
-it.each(ALL)('%s 至少 1 个 required 目标 / 2 个措辞组 / 1 个工具', (id) => {
-  const level = LEVELS[id];
-  expect(level.objectives.filter((o) => o.required).length).toBeGreaterThanOrEqual(1);
-  expect(level.phraseGroups.length).toBeGreaterThanOrEqual(2);
-  expect(level.tools.length).toBeGreaterThanOrEqual(1);
-});
-
-it.each(ALL)('%s 系统槽数等于 systemSlotCount 且 ≤2', (id) => {
-  const level = LEVELS[id];
-  expect(level.initialSlots.filter((s) => s.system).length).toBe(level.systemSlotCount);
-  expect(level.systemSlotCount).toBeLessThanOrEqual(2);
-  expect(level.capacity).toBe(8);
-});
-
-it.each(ALL)('%s par 路径能通关', (id) => {
-  const state = runPath(id);
-  expect(state.status).toBe('ended');
-  expect(state.result?.passed).toBe(true);
-});
-
-it.each(ALL)('%s par 路径至少 2★', (id) => {
-  const state = runPath(id);
-  expect(state.result?.stars).toBeGreaterThanOrEqual(2);
-});
-
-it.each(ALL)('%s 初始槽位数量与容量关系合理', (id) => {
-  const level = LEVELS[id];
-  expect(level.initialSlots.length).toBeLessThanOrEqual(level.capacity);
-  expect(level.initialSlots.length).toBeGreaterThanOrEqual(level.systemSlotCount + 2);
-  expect(level.memoryCapacity).toBe(3);
-});
-
-it.each(ALL)('%s 简报文案没有占位符', (id) => {
-  const brief = LEVELS[id].brief;
-  const text = `${brief.headline}${brief.body}${brief.request}`;
-  expect(text).not.toMatch(/TODO|lorem|XXX|\.\.\./);
-  expect(text.length).toBeGreaterThan(20);
+  it('沙盒：10 个 seed 全部通过 validateLevel，且模板各不相同', () => {
+    const titles = new Set<string>();
+    for (let seed = 0; seed < 10; seed += 1) {
+      const level = createSandboxLevel(seed);
+      expect(validateLevel(level), `seed ${seed}`).toEqual([]);
+      titles.add(level.title);
+    }
+    expect(titles.size).toBe(3);
+  });
 });

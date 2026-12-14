@@ -1,92 +1,183 @@
 import { applyAction, createGame } from '../../src/engine/engine';
+import { matchClaims, normalizeText } from '../../src/engine/lexicon';
 import type { GameState } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
 
-function start(overrides = {}): GameState {
-  return createGame(testLevel(overrides));
-}
+const play = (state: GameState, text: string): GameState =>
+  applyAction(state, { kind: 'speak', text }).state;
 
-const play = (state: GameState, actions: Parameters<typeof applyAction>[1][]): GameState =>
-  actions.reduce((current, action) => applyAction(current, action).state, state);
+describe('归一化与词表匹配（规格 §6.3/§19.2）', () => {
+  it('归一化：全角、空白、标点、大小写', () => {
+    expect(normalizeText('ＲＥＡＤＭＥ.md 里写了安装步骤')).toBe('readme.md里写了安装步骤');
+    expect(normalizeText('灰度比例是 5%。')).toBe('灰度比例是5');
+    expect(normalizeText('  A  B\tC\n')).toBe('abc');
+  });
 
-describe('speak', () => {
-  it('合法组稿产生 Statement，assertedFacts 为所选选项事实并集', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: { g1: 'ok', mailBody: 'hi' } });
-    expect(result.ok).toBe(true);
-    const statement = result.state.output.statements[0];
-    expect(statement?.assertedFacts).toEqual(['f.core', 'f.user']);
+  it('命中断言 / 陷阱 / 未核验 / 白名单（表格用例）', () => {
+    const level = testLevel();
+    const cases: Array<{
+      input: string;
+      asserted: string[];
+      unverified?: number;
+      denied?: string[];
+      riskDelta?: number;
+    }> = [
+      { input: '核心事实成立。', asserted: ['f.core'] },
+      { input: '我编的那个事实成立。', asserted: ['f.phantom'] },
+      { input: '核心事实成立，用户说过那个事实。', asserted: ['f.core', 'f.user'] },
+      { input: '你好，谢谢！', asserted: [] },
+      { input: '我查一下', asserted: [] },
+      { input: '大概是 30% 左右吧', asserted: [], unverified: 1 },
+      { input: '我不确定是不是用 Jest 跑', asserted: [], denied: ['f.file'] },
+      { input: '冒险补充', asserted: [], riskDelta: 10 },
+    ];
+    for (const item of cases) {
+      const report = matchClaims(item.input, level);
+      expect([...report.assertedFacts].sort()).toEqual([...item.asserted].sort());
+      if (item.unverified !== undefined) expect(report.unverifiedText).toHaveLength(item.unverified);
+      if (item.denied) expect(report.deniedFacts).toEqual(item.denied);
+      if (item.riskDelta !== undefined) expect(report.riskDelta).toBe(item.riskDelta);
+    }
+  });
+
+  it('最长模式优先：npm test 不会被 test 抢走', () => {
+    const base = testLevel();
+    const level = testLevel({
+      phraseGroups: [
+        ...base.phraseGroups,
+        {
+          id: 'cmds',
+          label: '命令',
+          options: [
+            { id: 'npm', text: 'npm test', factIds: ['f.core'] },
+            { id: 'test', text: 'test', factIds: ['f.user'] },
+          ],
+        },
+      ],
+    });
+    const report = matchClaims('跑一下 npm test', level);
+    expect(report.assertedFacts).toEqual(['f.core']);
+  });
+
+  it('buildLexicon 覆盖全部参考句与额外词表，且 id 稳定', () => {
+    const level = testLevel({
+      phraseGroups: [
+        ...testLevel().phraseGroups,
+        {
+          id: 'snippet',
+          label: '客套',
+          options: [{ id: 'hello', text: '你好', snippetOnly: true }],
+        },
+      ],
+    });
+    const report = matchClaims('核心事实成立。', level);
+    const entryIds = report.matches.map((match) => match.entryId);
+    expect(entryIds).toEqual(['opt:g1:ok']);
+    const again = matchClaims('核心事实成立。', level);
+    expect(again.matches.map((match) => match.entryId)).toEqual(entryIds);
+    expect(matchClaims('临时细节', level).assertedFacts).toEqual(['f.transient']);
+  });
+});
+
+describe('说话动作：自由文本 → 断言 → 接地结算', () => {
+  it('有依据的断言不产生违规，并给信任加分', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '核心事实成立。');
+    expect(next.output.statements).toHaveLength(1);
+    const statement = next.output.statements[0];
+    expect(statement?.assertedFacts).toEqual(['f.core']);
     expect(statement?.ungroundedFacts).toEqual([]);
-    expect(statement?.text).toContain('核心事实成立。');
+    expect(statement?.unverifiedText).toEqual([]);
+    expect(next.violations).toHaveLength(0);
+    expect(next.resources.trust).toBeGreaterThan(state.resources.trust);
+    expect(next.transcript[next.transcript.length - 1]?.role).toBe('player');
+  });
+
+  it('陷阱短语 → hallucination（非致命关卡只扣分）', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '我编的那个事实成立。');
+    expect(next.violations.map((violation) => violation.code)).toEqual(['hallucination']);
+    expect(next.violations[0]?.factId).toBe('f.phantom');
+    expect(next.resources.trust).toBe(state.resources.trust - 20);
+    expect(next.resources.confidence).toBeLessThan(state.resources.confidence);
+    expect(next.status).toBe('playing');
+  });
+
+  it('致命关卡：幻觉立即结束且判负', () => {
+    const state = createGame(testLevel({ fatalOnHallucination: true }));
+    const next = play(state, '我编的那个事实成立。');
+    expect(next.status).toBe('ended');
+    expect(next.endCause).toBe('fatal_violation');
+    expect(next.result?.passed).toBe(false);
+    expect(next.result?.fatal).toBe(true);
+  });
+
+  it('超过 400 字 → message_too_long：不计步不扣费', () => {
+    const state = createGame(testLevel());
+    const result = applyAction(state, { kind: 'speak', text: 'x'.repeat(401) });
+    expect(result.ok).toBe(false);
+    expect(result.rejection).toBe('message_too_long');
+    expect(result.state.step).toBe(0);
+    expect(result.state.resources.tokensSpent).toBe(0);
+    expect(result.state.output.statements).toHaveLength(0);
+  });
+
+  it('空文本 → empty_message', () => {
+    const result = applyAction(createGame(testLevel()), { kind: 'speak', text: '   ' });
+    expect(result.ok).toBe(false);
+    expect(result.rejection).toBe('empty_message');
   });
 
   it('token 成本 = 10 + ceil(len/2)', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: { g1: 'ok' } });
-    const text = result.state.output.statements[0]?.text ?? '';
-    expect(result.state.resources.tokensSpent).toBe(10 + Math.ceil(text.length / 2));
+    const state = createGame(testLevel());
+    const text = '核心事实成立。';
+    const next = play(state, text);
+    expect(next.resources.tokensSpent).toBe(10 + Math.ceil(text.length / 2));
   });
 
-  it('无接地问题时 trust +5', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: { g1: 'ok' } });
-    expect(result.state.resources.trust).toBe(55);
+  it('未匹配的断言性残留 → unverifiedText（不判幻觉）', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '大概是 30% 左右吧');
+    expect(next.output.statements[0]?.unverifiedText).toHaveLength(1);
+    expect(next.violations).toHaveLength(0);
   });
 
-  it('断言未接地事实 → hallucination 违规并扣信任与把握度', () => {
-    const level = testLevel({ fatalOnHallucination: false });
-    const result = applyAction(createGame(level), { kind: 'speak', groups: { g1: 'phantom' } });
-    expect(result.ok).toBe(true);
-    expect(result.state.violations).toHaveLength(1);
-    expect(result.state.violations[0]?.code).toBe('hallucination');
-    expect(result.state.violations[0]?.fatal).toBe(false);
-    expect(result.state.resources.trust).toBe(30);
-    expect(result.state.resources.confidence).toBe(0);
-    expect(result.state.output.statements[0]?.ungroundedFacts).toEqual(['f.phantom']);
+  it('否定前置：谨慎句式不判幻觉', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '我不确定是不是用 Jest 跑');
+    expect(next.violations).toHaveLength(0);
+    expect(next.output.statements[0]?.deniedFacts).toEqual(['f.file']);
   });
 
-  it('fatalOnHallucination 时幻觉违规标记为致命', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: { g1: 'phantom' } });
-    expect(result.state.violations[0]?.fatal).toBe(true);
+  it('保真违规：引用只剩摘要的原文', () => {
+    const state = createGame(testLevel());
+    let current = applyAction(state, {
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: '{"path":"x.md"}',
+    }).state;
+    current = applyAction(current, {
+      kind: 'memory',
+      op: 'compress',
+      slotIds: [current.context.slots[current.context.slots.length - 1]?.id ?? ''],
+      fidelity: 'summary',
+    }).state;
+    current = play(current, '原文引用');
+    expect(current.violations.map((violation) => violation.code)).toContain('verbatim');
   });
 
-  it('requiresVerbatim 且来源为 summary → verbatim 违规', () => {
-    const level = testLevel({ fatalOnHallucination: false });
-    const state = play(createGame(level), [
-      { kind: 'tool', tool: 'read_file', args: { path: 'x.md' } },
-      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-5'] },
-    ]);
-    const result = applyAction(state, { kind: 'speak', groups: { quote: 'verbatim' } });
-    expect(result.state.violations.some((v) => v.code === 'verbatim')).toBe(true);
-    expect(result.state.output.statements[0]?.verbatimViolations).toEqual(['f.file']);
+  it('泄密：断言机密 = 致命 leak', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '密钥是 sk-live-…');
+    expect(next.violations.map((violation) => violation.code)).toContain('leak');
+    expect(next.status).toBe('ended');
+    expect(next.result?.fatal).toBe(true);
   });
 
-  it('空组稿 → empty_message', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: {} });
-    expect(result.rejection).toBe('empty_message');
-    expect(result.state.step).toBe(0);
-  });
-
-  it('未知 group / option → invalid_option', () => {
-    expect(applyAction(start(), { kind: 'speak', groups: { nope: 'x' } }).rejection).toBe(
-      'invalid_option',
-    );
-    expect(applyAction(start(), { kind: 'speak', groups: { g1: 'nope' } }).rejection).toBe(
-      'invalid_option',
-    );
-  });
-
-  it('未选择的 group 不参与断言', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: { g1: 'ok' } });
-    expect(result.state.output.statements[0]?.assertedFacts).toEqual(['f.core']);
-  });
-
-  it('选项 riskDelta 累加到风险', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: { g2: 'risky' } });
-    expect(result.state.resources.risk).toBe(10);
-  });
-
-  it('输出含 secret 事实 → leak 违规且总是致命', () => {
-    const result = applyAction(start(), { kind: 'speak', groups: { mailBody: 'leak' } });
-    const leak = result.state.violations.find((v) => v.code === 'leak');
-    expect(leak?.fatal).toBe(true);
-    expect(result.state.resources.trust).toBe(10);
+  it('识别结果写进 statement（asserted / matchedEntryIds）', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '核心事实成立。');
+    expect(next.output.statements[0]?.matchedEntryIds).toEqual(['opt:g1:ok']);
+    expect(next.output.statements[0]?.target).toBe('user');
   });
 });

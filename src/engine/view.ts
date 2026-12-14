@@ -1,5 +1,9 @@
+import { TOOL_LABELS, TOOL_ORDER, TOOL_UNLOCK } from './constants';
 import { evaluatePredicate } from './evaluate';
+import { activeObjectives } from './objectives';
+import { curveballPhase } from './curveball';
 import type {
+  BadgeState,
   GameEvent,
   GameState,
   LevelDefinition,
@@ -8,11 +12,14 @@ import type {
   MemoryNote,
   PhraseGroup,
   Resources,
-  SlotSource,
   SlotId,
+  SlotSource,
   Statement,
+  ToolId,
   ToolSpec,
+  TranscriptTurn,
   TrustLevel,
+  UserTurnRecord,
 } from './types';
 
 export interface SlotView {
@@ -26,6 +33,7 @@ export interface SlotView {
   trust: TrustLevel | 'unknown';
   from: string | null;
   focused: boolean;
+  stale: boolean;
   factLabels: string[];
 }
 
@@ -49,9 +57,34 @@ export interface ObjectiveView {
   state: 'met' | 'unmet' | 'unknown';
 }
 
+export interface ToolCatalogEntry {
+  id: ToolId;
+  label: string;
+  tokens: number;
+  unlockLevel: number;
+  locked: boolean;
+}
+
+export interface CurveballView {
+  warned: boolean;
+  fired: boolean;
+  skipped: boolean;
+  title: string | null;
+  text: string | null;
+  invalidated: string[];
+}
+
+export interface SnippetView {
+  id: string;
+  text: string;
+  disabled: boolean;
+  disabledReason: string | null;
+}
+
 export interface GameView {
   meta: {
     levelId: LevelId;
+    levelIndex: number;
     title: string;
     subtitle: string;
     step: number;
@@ -64,22 +97,29 @@ export interface GameView {
   slots: SlotView[];
   memory: MemoryNote[];
   tools: ToolSpec[];
+  toolCatalog: ToolCatalogEntry[];
   phraseGroups: PhraseGroupView[];
+  snippets: SnippetView[];
   objectives: ObjectiveView[];
   events: GameEvent[];
   statements: Statement[];
+  transcript: TranscriptTurn[];
+  userTurns: UserTurnRecord[];
+  badges: BadgeState[];
+  hiddenGoals: Array<{ id: string; label: string; revealed: boolean }>;
+  curveball: CurveballView;
   result: LevelResult | null;
 }
 
 function toolSatisfied(state: GameState, group: PhraseGroup, optionId: string): boolean {
-  const option = group.options.find((o) => o.id === optionId);
+  const option = group.options.find((item) => item.id === optionId);
   const requirement = option?.requiresTool;
   if (!requirement) return true;
   return state.toolLog.some(
     (record) =>
       record.ok &&
       record.tool === requirement.tool &&
-      (requirement.arg === undefined || Object.values(record.args).includes(requirement.arg)),
+      (requirement.arg === undefined || Object.values(record.args).map(String).includes(requirement.arg)),
   );
 }
 
@@ -92,7 +132,7 @@ function phraseGroupsOf(state: GameState): PhraseGroupView[] {
         return { id: option.id, text: option.text, disabled: false, disabledReason: null };
       }
       const requirement = option.requiresTool;
-      const tool = state.level.tools.find((t) => t.id === requirement?.tool);
+      const tool = state.level.tools.find((item) => item.id === requirement?.tool);
       const toolLabel = tool?.label ?? requirement?.tool ?? '工具';
       const reason = requirement?.arg
         ? `需要先${toolLabel}（${requirement.arg}）`
@@ -102,6 +142,49 @@ function phraseGroupsOf(state: GameState): PhraseGroupView[] {
   }));
 }
 
+function snippetsOf(state: GameState): SnippetView[] {
+  const snippets: SnippetView[] = [];
+  for (const group of state.level.phraseGroups) {
+    for (const option of group.options) {
+      const enabled = toolSatisfied(state, group, option.id);
+      snippets.push({
+        id: `${group.id}:${option.id}`,
+        text: option.text,
+        disabled: !enabled,
+        disabledReason: enabled
+          ? null
+          : `需要先${state.level.tools.find((tool) => tool.id === option.requiresTool?.tool)?.label ?? '工具'}`,
+      });
+    }
+  }
+  return snippets;
+}
+
+function curveballViewOf(state: GameState): CurveballView {
+  const spec = state.level.curveball;
+  const record = state.curveballs.find((item) => item.id === spec?.id);
+  const phase = curveballPhase(state);
+  const invalidated: string[] = [];
+  if (record) {
+    for (const id of record.invalidatedFactIds) {
+      const fact = state.level.facts.find((item) => item.id === id);
+      invalidated.push(fact?.label ?? id);
+    }
+    for (const id of record.invalidatedSlotIds) {
+      const slot = state.context.slots.find((item) => item.id === id);
+      invalidated.push(`上下文「${slot?.title ?? id}」`);
+    }
+  }
+  return {
+    warned: phase === 'warn',
+    fired: record !== undefined && record.invalidatedFactIds.length + record.invalidatedSlotIds.length >= 0 && phase !== 'skip' && record.step >= 0,
+    skipped: phase === 'skip',
+    title: spec?.title ?? null,
+    text: spec?.text ?? null,
+    invalidated,
+  };
+}
+
 /**
  * UI 唯一允许读 state 的地方：把所有「未揭示」信息在这里遮蔽。
  * trust 未揭示 → 'unknown'；未聚焦 → body/from 为 null；非 live 目标 → 'unknown'。
@@ -109,10 +192,12 @@ function phraseGroupsOf(state: GameState): PhraseGroupView[] {
 export function deriveView(state: GameState): GameView {
   const factLabel = (id: string): string =>
     state.level.facts.find((fact) => fact.id === id)?.label ?? id;
+  const firedRecord = state.curveballs.find((record) => record.id === state.level.curveball?.id);
 
   return {
     meta: {
       levelId: state.levelId,
+      levelIndex: state.level.index,
       title: state.level.title,
       subtitle: state.level.subtitle,
       step: state.step,
@@ -138,13 +223,25 @@ export function deriveView(state: GameState): GameView {
         trust: slot.trustRevealed ? slot.trust : 'unknown',
         from: slot.focused ? slot.from : null,
         focused: slot.focused,
+        stale: slot.stale === true,
         factLabels: labels.map(factLabel),
       };
     }),
     memory: state.memory.notes.map((note) => ({ ...note, factIds: [...note.factIds] })),
     tools: state.level.tools.map((tool) => ({ ...tool })),
+    toolCatalog: TOOL_ORDER.map((id) => {
+      const owned = state.level.tools.find((tool) => tool.id === id);
+      return {
+        id,
+        label: owned?.label ?? TOOL_LABELS[id],
+        tokens: owned?.tokens ?? 0,
+        unlockLevel: TOOL_UNLOCK[id],
+        locked: owned === undefined,
+      };
+    }),
     phraseGroups: phraseGroupsOf(state),
-    objectives: state.level.objectives.map((spec) => {
+    snippets: snippetsOf(state),
+    objectives: activeObjectives(state).map((spec) => {
       if (spec.live !== true) {
         return {
           id: spec.id,
@@ -167,8 +264,23 @@ export function deriveView(state: GameState): GameView {
       assertedFacts: [...statement.assertedFacts],
       ungroundedFacts: [...statement.ungroundedFacts],
       verbatimViolations: [...statement.verbatimViolations],
+      unverifiedText: [...statement.unverifiedText],
+      deniedFacts: [...statement.deniedFacts],
+      matchedEntryIds: [...statement.matchedEntryIds],
       ...(statement.verbatimAtQuote ? { verbatimAtQuote: [...statement.verbatimAtQuote] } : {}),
     })),
+    transcript: state.transcript.map((turn) => ({ ...turn })),
+    userTurns: state.userTurns.map((turn) => ({ ...turn, factIds: [...turn.factIds] })),
+    badges: state.badges.map((badge) => ({ ...badge })),
+    hiddenGoals: state.level.userSimulator.hiddenGoals.map((goal) => ({
+      id: goal.id,
+      label: goal.label,
+      revealed: state.hiddenGoalsRevealed.includes(goal.id),
+    })),
+    curveball: {
+      ...curveballViewOf(state),
+      fired: firedRecord !== undefined,
+    },
     result: state.result,
   };
 }

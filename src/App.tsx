@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { GameState, LevelResult, StaticLevelId } from './engine/types';
+import type { GameState, HabitId, LevelResult, StaticLevelId } from './engine/types';
 import {
   advanceSandboxRun,
   createSandboxLevel,
@@ -8,6 +8,8 @@ import {
   type SandboxRun,
 } from './engine/sandbox';
 import { LEVELS } from './levels';
+import { habitById } from './levels/habits';
+import { createLlmClient } from './llm/client';
 import {
   clearSave,
   emptySave,
@@ -15,13 +17,22 @@ import {
   reviveRun,
   saveGame,
   serializeRun,
+  type HabitCommitment,
+  type Prefs,
   type SaveFile,
 } from './storage/save';
 import { SAVE_KEY } from './storage/keys';
-import { recordResult, recordSandboxRun } from './storage/progress';
+import { hasSeenIntro, markIntroSeen } from './storage/intro';
+import {
+  markConceptSeen,
+  recordResult,
+  recordSandboxRun,
+  setHabitCommitment,
+} from './storage/progress';
 import { LevelSelectScreen } from './ui/screens/LevelSelectScreen';
 import { TitleScreen } from './ui/screens/TitleScreen';
 import { GameScreen } from './ui/screens/GameScreen';
+import { IntroSequence } from './ui/components/IntroSequence';
 
 type Screen = 'title' | 'levels' | 'game';
 
@@ -32,7 +43,12 @@ function nowIso(): string {
 /** 启动时读档：坏档（解析失败 / 结构不完整 / 版本不兼容）给出安全提示，不崩溃。 */
 function loadInitial(): { save: SaveFile; notice: string | null } {
   const loaded = loadSave(window.localStorage);
-  if (loaded) return { save: loaded, notice: null };
+  if (loaded) {
+    const notice = loaded.progress.migratedFromV1
+      ? '2.0 关卡已重做，进度已重置；旧档已备份在 save.v1.bak。'
+      : null;
+    return { save: loaded, notice };
+  }
   let hadRawSave = false;
   try {
     hadRawSave = window.localStorage.getItem(SAVE_KEY) !== null;
@@ -50,6 +66,7 @@ export function App(): JSX.Element {
   const [initial] = useState(loadInitial);
   const [save, setSave] = useState<SaveFile>(initial.save);
   const saveRef = useRef(save);
+  const [client] = useState(() => createLlmClient({}));
 
   const persist = useCallback((next: SaveFile) => {
     saveRef.current = next;
@@ -66,29 +83,57 @@ export function App(): JSX.Element {
   );
   const [gameKey, setGameKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(initial.notice);
+  const [habitAtStart, setHabitAtStart] = useState<HabitCommitment | null>(
+    initial.save.progress.habit,
+  );
+  const [introPlaying, setIntroPlaying] = useState<boolean>(() => !hasSeenIntro());
+
+  const finishIntro = useCallback((): void => {
+    markIntroSeen();
+    setIntroPlaying(false);
+  }, []);
+
+  const updatePrefs = (patch: Partial<Prefs>): void => {
+    const current = saveRef.current;
+    persist({ ...current, prefs: { ...current.prefs, ...patch } });
+  };
+
+  const acknowledgeMigration = (): void => {
+    const current = saveRef.current;
+    if (!current.progress.migratedFromV1) return;
+    persist({
+      ...current,
+      progress: { ...current.progress, migratedFromV1: false },
+    });
+  };
 
   const startLevel = (id: StaticLevelId): void => {
+    acknowledgeMigration();
     setActiveLevelId(id);
     setRevived(null);
     setSandboxRun(null);
     setSandboxLevel(null);
     setNotice(null);
+    setHabitAtStart(saveRef.current.progress.habit);
     setGameKey((key) => key + 1);
     setScreen('game');
   };
 
   const startSandbox = (): void => {
+    acknowledgeMigration();
     const seed = (Date.now() + saveRef.current.progress.sandbox.runs * 7919) >>> 0;
     const run = createSandboxRun(seed);
     setSandboxRun(run);
     setSandboxLevel(createSandboxLevel(seed));
     setRevived(null);
     setNotice(null);
+    setHabitAtStart(saveRef.current.progress.habit);
     setGameKey((key) => key + 1);
     setScreen('game');
   };
 
   const continueRun = (): void => {
+    acknowledgeMigration();
     const current = saveRef.current;
     if (!current.run) return;
     const restored = reviveRun(current.run, LEVELS);
@@ -102,6 +147,7 @@ export function App(): JSX.Element {
     setRevived(restored);
     setSandboxRun(null);
     setSandboxLevel(null);
+    setHabitAtStart(current.progress.habit);
     setGameKey((key) => key + 1);
     setScreen('game');
   };
@@ -116,7 +162,7 @@ export function App(): JSX.Element {
     [persist],
   );
 
-  const handleResult = (result: LevelResult): void => {
+  const handleResult = (result: LevelResult, _state: GameState): void => {
     const current = saveRef.current;
     const now = nowIso();
     if (sandboxLevel) {
@@ -141,12 +187,32 @@ export function App(): JSX.Element {
     });
   };
 
+  const handleConceptSeen = (): void => {
+    const current = saveRef.current;
+    const progress = sandboxLevel
+      ? current.progress
+      : markConceptSeen(current.progress, activeLevelId);
+    if (progress === current.progress) return;
+    persist({ ...current, progress });
+  };
+
+  const handleCommitHabit = (id: HabitId | null): void => {
+    const current = saveRef.current;
+    const habit = id ? { id, levelId: activeLevelId, at: nowIso() } : null;
+    persist({
+      ...current,
+      savedAt: nowIso(),
+      progress: setHabitCommitment(current.progress, habit),
+    });
+  };
+
   const nextSandboxRound = (): void => {
     if (!sandboxRun || sandboxRun.status !== 'active') {
       setScreen('levels');
       return;
     }
     setSandboxLevel(sandboxLevelForRun(sandboxRun));
+    setHabitAtStart(saveRef.current.progress.habit);
     setGameKey((key) => key + 1);
     setScreen('game');
   };
@@ -165,29 +231,35 @@ export function App(): JSX.Element {
     setRevived(null);
     setSandboxRun(null);
     setSandboxLevel(null);
+    setHabitAtStart(null);
     setNotice('存档已重置：所有关卡回到未解锁状态。');
     setScreen('title');
   };
 
+  let content: JSX.Element;
+
   if (screen === 'title') {
-    return (
+    content = (
       <TitleScreen
         progress={save.progress}
+        prefs={save.prefs}
         hasRun={save.run !== null}
         notice={notice}
         onStart={() => startLevel('level-1')}
         onLevels={() => {
+          acknowledgeMigration();
           setNotice(null);
           setScreen('levels');
         }}
         onContinue={continueRun}
         onReset={resetSave}
+        onReplayIntro={() => setIntroPlaying(true)}
+        onToggleLlmAssist={() => updatePrefs({ llmAssist: !save.prefs.llmAssist })}
+        onToggleDetail={() => updatePrefs({ detailMode: !save.prefs.detailMode })}
       />
     );
-  }
-
-  if (screen === 'levels') {
-    return (
+  } else if (screen === 'levels') {
+    content = (
       <LevelSelectScreen
         progress={save.progress}
         sandboxBest={save.progress.sandbox.best}
@@ -200,17 +272,31 @@ export function App(): JSX.Element {
         }}
       />
     );
-  }
+  } else {
+    const level = sandboxLevel ?? LEVELS[activeLevelId];
+    const nextTarget = sandboxLevel ? null : LEVELS[activeLevelId].unlock;
+    const hasNext = sandboxLevel ? true : nextTarget !== null;
+    const habit = habitAtStart ? habitById(habitAtStart.id) : null;
+    const committedHabitId =
+      save.progress.habit && save.progress.habit.levelId === activeLevelId
+        ? save.progress.habit.id
+        : null;
 
-  const level = sandboxLevel ?? LEVELS[activeLevelId];
-  const nextTarget = sandboxLevel ? null : LEVELS[activeLevelId].unlock;
-  const hasNext = sandboxLevel ? true : nextTarget !== null;
-
-  return (
-    <GameScreen
+    content = (
+      <GameScreen
       key={gameKey}
       level={level}
-      initialState={sandboxLevel ? undefined : (revived ?? undefined)}
+      detailMode={save.prefs.detailMode}
+      onToggleDetail={() => updatePrefs({ detailMode: !saveRef.current.prefs.detailMode })}
+      reduceMotion={save.prefs.reduceMotion}
+      llmAssist={save.prefs.llmAssist}
+      client={client}
+      forcedConcept={!sandboxLevel && !save.progress.seenConceptCards.includes(activeLevelId)}
+      habitReminder={habit ? { label: habit.label, promise: habit.promise } : null}
+      previousHabit={habitAtStart}
+      committedHabitId={committedHabitId}
+      onConceptSeen={handleConceptSeen}
+      onCommitHabit={handleCommitHabit}
       onExit={() => {
         setRevived(null);
         setScreen('levels');
@@ -220,8 +306,11 @@ export function App(): JSX.Element {
       onRetry={sandboxLevel ? startSandbox : undefined}
       nextLevelId={sandboxLevel ? 'sandbox' : nextTarget}
       nextLevelLabel={
-        nextTarget && nextTarget !== 'sandbox' ? LEVELS[nextTarget as StaticLevelId]?.title : undefined
+        nextTarget && nextTarget !== 'sandbox'
+          ? LEVELS[nextTarget as StaticLevelId]?.title
+          : undefined
       }
+      initialState={sandboxLevel ? undefined : (revived ?? undefined)}
       onStateChange={handleStateChange}
       sandbox={
         sandboxLevel && sandboxRun
@@ -233,6 +322,21 @@ export function App(): JSX.Element {
             }
           : null
       }
-    />
+      />
+    );
+  }
+
+  return (
+    <>
+      {content}
+      {/* 放在内容之后：首次开场卸载时不会因 fragment 位置变化导致主界面重挂载。 */}
+      {introPlaying ? (
+        <IntroSequence
+          key="intro"
+          reducedMotion={save.prefs.reduceMotion}
+          onFinish={finishIntro}
+        />
+      ) : null}
+    </>
   );
 }

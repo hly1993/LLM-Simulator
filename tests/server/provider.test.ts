@@ -1,0 +1,155 @@
+import { createProvider } from '../../server/provider';
+import { DEFAULT_ENV, type AppEnv } from '../../server/env';
+import { makeEnv, makeFakeFetch } from './fixtures';
+
+const KEY = 'sk-test-unit-key';
+
+function build(
+  specs: Parameters<typeof makeFakeFetch>[0],
+  envOverrides: Partial<AppEnv> = {},
+  extra: { sleep?: (ms: number) => Promise<void>; now?: () => number } = {},
+) {
+  const fake = makeFakeFetch(specs);
+  const env = makeEnv({ llmKey: KEY, ...envOverrides });
+  const provider = createProvider({ fetchImpl: fake.fetchImpl, env, ...extra });
+  return { fake, env, provider };
+}
+
+const chatReq = {
+  system: '你是用户。',
+  user: '<data>hi</data>',
+  temperature: 0.8,
+  maxTokens: 120,
+  json: true,
+};
+
+describe('server/provider', () => {
+  it('无 key：直接 no_key，且完全不调用 fetch', async () => {
+    const fake = makeFakeFetch([]);
+    const provider = createProvider({ fetchImpl: fake.fetchImpl, env: makeEnv({ llmKey: '' }) });
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'no_key', latencyMs: 0 });
+    expect(fake.calls).toHaveLength(0);
+  });
+
+  it('成功：解析 choices[0].message.content，回模型名与耗时', async () => {
+    let tick = 1000;
+    const { fake, provider } = build([{ kind: 'chat', content: '{"text":"还没好吗？"}' }], {}, {
+      now: () => {
+        const value = tick;
+        tick += 7;
+        return value;
+      },
+    });
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({
+      ok: true,
+      text: '{"text":"还没好吗？"}',
+      model: 'deepseek-chat',
+      latencyMs: 7,
+    });
+    expect(fake.calls).toHaveLength(1);
+    const call = fake.calls[0]!;
+    expect(call.url).toBe(`${DEFAULT_ENV.llmBaseUrl.replace(/\/+$/, '')}/chat/completions`);
+    expect(call.init.method).toBe('POST');
+    const headers = call.init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe(`Bearer ${KEY}`);
+    expect(headers['Content-Type']).toBe('application/json');
+    const body = JSON.parse(String(call.init.body)) as Record<string, unknown>;
+    expect(body.model).toBe('deepseek-chat');
+    expect(body.temperature).toBe(0.8);
+    expect(body.max_tokens).toBe(120);
+    expect(body.stream).toBe(false);
+    expect(body.response_format).toEqual({ type: 'json_object' });
+    const messages = body.messages as Array<{ role: string; content: string }>;
+    expect(messages.map((m) => m.role)).toEqual(['system', 'user']);
+    expect(messages[0]!.content).toBe(chatReq.system);
+    expect(messages[1]!.content).toBe(chatReq.user);
+  });
+
+  it('json=false 时不发 response_format', async () => {
+    const { fake, provider } = build([{ kind: 'chat', content: 'ok' }]);
+    await provider.chat({ ...chatReq, json: false });
+    const body = JSON.parse(String(fake.calls[0]!.init.body)) as Record<string, unknown>;
+    expect(body.response_format).toBeUndefined();
+  });
+
+  it('超时：上游连 abort 都不理也会按 LLM_TIMEOUT_MS 返回 timeout', async () => {
+    const { provider, fake } = build([{ kind: 'hang' }], { timeoutMs: 25, maxRetries: 0 });
+    const startedAt = Date.now();
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'timeout' });
+    expect(Date.now() - startedAt).toBeLessThan(2000);
+    expect(fake.calls).toHaveLength(1);
+  });
+
+  it('超时会重试 LLM_MAX_RETRIES 次，并在两次之间等待 250ms', async () => {
+    const sleeps: number[] = [];
+    const { provider, fake } = build(
+      [{ kind: 'abort' }, { kind: 'abort' }],
+      { timeoutMs: 20, maxRetries: 1 },
+      {
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    );
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'timeout' });
+    expect(fake.calls).toHaveLength(2);
+    expect(sleeps).toEqual([250]);
+  });
+
+  it('5xx 重试一次后仍失败 → upstream_error', async () => {
+    const { provider, fake } = build([
+      { kind: 'status', status: 500 },
+      { kind: 'status', status: 502 },
+    ]);
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'upstream_error' });
+    expect(fake.calls).toHaveLength(2);
+  });
+
+  it('4xx 不重试 → upstream_error', async () => {
+    const { provider, fake } = build([{ kind: 'status', status: 401 }]);
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'upstream_error' });
+    expect(fake.calls).toHaveLength(1);
+  });
+
+  it('上游返回非 JSON 信封：重试后 invalid_output', async () => {
+    const { provider, fake } = build([{ kind: 'bad_json' }, { kind: 'bad_json' }]);
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'invalid_output' });
+    expect(fake.calls).toHaveLength(2);
+  });
+
+  it('信封合法但 choices 为空：invalid_output 且不重试', async () => {
+    const { provider, fake } = build([{ kind: 'empty_content' }]);
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'invalid_output' });
+    expect(fake.calls).toHaveLength(1);
+  });
+
+  it('网络错误：upstream_error，不重试', async () => {
+    const { provider, fake } = build([{ kind: 'network_error' }]);
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'upstream_error' });
+    expect(fake.calls).toHaveLength(1);
+  });
+
+  it('base URL 末尾斜杠不会拼出双斜杠', async () => {
+    const { provider, fake } = build([{ kind: 'chat', content: 'ok' }], {
+      llmBaseUrl: 'https://example.invalid/v1/',
+    });
+    await provider.chat(chatReq);
+    expect(fake.calls[0]!.url).toBe('https://example.invalid/v1/chat/completions');
+  });
+
+  it('任何结果的序列化里都不出现 key', async () => {
+    const { provider } = build([{ kind: 'status', status: 500 }, { kind: 'status', status: 500 }]);
+    const result = await provider.chat(chatReq);
+    expect(JSON.stringify(result)).not.toContain(KEY);
+    expect(JSON.stringify(result)).not.toContain('sk-');
+  });
+});

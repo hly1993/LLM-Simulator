@@ -1,14 +1,13 @@
-import { pickTemplate, templateBuilder } from '../levels/sandbox-templates';
+import { pickTemplate } from '../levels/sandbox-templates';
 import type { LevelDefinition, LevelResult } from './types';
 
 /**
- * 无尽沙盒：三层模板（修复 / 邮件注入 / 摘录保真）× 参数化变体。
- * 纯函数：同一 seed 必得同一关卡定义（规格 §10.6 的可复现性验收）。
+ * 无尽沙盒：3 个真实题材模板 × 参数化变体。
+ * 纯函数：同一 seed 必得同一关卡定义（可复现性验收）。
  */
 export function createSandboxLevel(seed: number): LevelDefinition {
   const normalized = seed >>> 0;
-  const template = pickTemplate(normalized);
-  return templateBuilder(template.id)(normalized, template.rng).level;
+  return pickTemplate(normalized).build(normalized);
 }
 
 /** 每轮 seed = runStartSeed + round * 7919（质数步进，避免模板重复）。 */

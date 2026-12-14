@@ -1,0 +1,91 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { applyAction, createGame } from '../../src/engine/engine';
+import { buildTurnEffect } from '../../src/engine/effect';
+import { level1 } from '../../src/levels/level1-qa';
+import { EffectWindow } from '../../src/ui/components/EffectWindow';
+
+const before = createGame(level1);
+const after = applyAction(before, { kind: 'speak', text: '灰度比例是 20%。' }).state;
+const detailReport = buildTurnEffect(before, after, { action: 'speak', detailMode: true });
+const compactReport = buildTurnEffect(before, after, { action: 'speak', detailMode: false });
+
+describe('效果窗（Before → After 差异卡）', () => {
+  it('渲染「信任 50 → 30 (−20) ↓」这样的差异文案', () => {
+    render(
+      <EffectWindow report={detailReport} detailMode reducedMotion={false} undoInfo={null} />,
+    );
+    const row = document.querySelector('[data-delta-id="resource:trust"]') as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.textContent).toContain('信任');
+    expect(row.textContent).toContain('55');
+    expect(row.textContent).toContain('→');
+    expect(row.textContent).toContain('15');
+    expect(row.textContent).toContain('(−40)');
+    expect(row.textContent).toContain('↓');
+    expect(row.getAttribute('data-good')).toBe('false');
+    expect(row.className).toContain('delta--bad');
+  });
+
+  it('整卡 aria-label 与 aria-live 摘要（不看颜色也能懂）', () => {
+    render(
+      <EffectWindow report={detailReport} detailMode={false} reducedMotion={false} undoInfo={null} />,
+    );
+    expect(screen.getByLabelText('本回合效果')).toBeInTheDocument();
+    expect(screen.getByTestId('effect-window')).toHaveAttribute('data-holo', 'true');
+    const live = screen.getByTestId('effect-live-summary');
+    expect(live).toHaveTextContent('信任');
+    expect(live).toHaveTextContent('降到');
+  });
+
+  it('紧凑模式最多 6 行，展开后更多', () => {
+    const { container } = render(
+      <EffectWindow report={detailReport} detailMode={false} reducedMotion={false} undoInfo={null} />,
+    );
+    expect(container.querySelectorAll('[data-delta-id]').length).toBeLessThanOrEqual(6);
+    fireEvent.click(screen.getByRole('button', { name: /展开详细/ }));
+    expect(container.querySelectorAll('[data-delta-id]').length).toBeGreaterThan(6);
+  });
+
+  it('reduced-motion 下不加动画 class', () => {
+    const { container, unmount } = render(
+      <EffectWindow report={detailReport} detailMode reducedMotion={false} undoInfo={null} />,
+    );
+    expect(container.querySelector('.delta--animate')).not.toBeNull();
+    unmount();
+    const reduced = render(
+      <EffectWindow report={detailReport} detailMode reducedMotion undoInfo={null} />,
+    );
+    expect(reduced.container.querySelector('.delta--animate')).toBeNull();
+    expect(reduced.container.querySelector('.is-static')).not.toBeNull();
+  });
+
+  it('详细模式渲染源事件 id 与原始值（F-07）', () => {
+    render(
+      <EffectWindow report={detailReport} detailMode reducedMotion={false} undoInfo={null} />,
+    );
+    const source = document.querySelector('[data-testid="delta-source-resource:trust"]');
+    expect(source).not.toBeNull();
+    expect(source?.textContent).toContain('evt-');
+    expect(source?.textContent).toContain('raw=');
+  });
+
+  it('显示输出、教学提示与用户反应来源', () => {
+    render(
+      <EffectWindow
+        report={detailReport}
+        detailMode
+        reducedMotion
+        undoInfo={{ step: 3, refundedTokens: 12 }}
+      />,
+    );
+    expect(screen.getByTestId('effect-output')).toHaveTextContent('灰度比例是 20%');
+    expect(screen.getByTestId('effect-window').textContent).toContain('不在你的窗口里');
+    expect(screen.getByTestId('effect-undo')).toHaveTextContent('退回 12 token');
+  });
+
+  it('空报告给出占位说明', () => {
+    render(<EffectWindow report={null} detailMode={false} reducedMotion={false} undoInfo={null} />);
+    expect(screen.getByTestId('effect-window')).toHaveTextContent('之前 → 之后');
+    expect(compactReport.rows.length).toBeLessThanOrEqual(6);
+  });
+});

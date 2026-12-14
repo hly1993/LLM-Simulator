@@ -1,0 +1,56 @@
+import { TOOL_COST, TOOL_LABELS, TOOL_UNLOCK } from '../engine/constants';
+import type { ParamSpec, ToolErrorRule, ToolResultRule, ToolId, ToolSpec } from '../engine/types';
+
+export interface ToolInput {
+  id: ToolId;
+  hint: string;
+  params: ParamSpec[];
+  rules: ToolResultRule[];
+  errors?: ToolErrorRule[];
+}
+
+/** 8 个工具的价格与解锁关卡是全局常量（规格 §7.1）；关卡只写参数与结果。 */
+export function defineTool(input: ToolInput): ToolSpec {
+  return {
+    id: input.id,
+    label: TOOL_LABELS[input.id],
+    hint: input.hint,
+    tokens: TOOL_COST[input.id],
+    params: input.params,
+    unlockLevel: TOOL_UNLOCK[input.id],
+    errors: input.errors ?? [],
+    rules: input.rules,
+  };
+}
+
+export function textParam(
+  name: string,
+  label: string,
+  options: { maxLength: number; placeholder?: string; help?: string; required?: boolean },
+): ParamSpec {
+  return {
+    name,
+    label,
+    kind: 'text',
+    maxLength: options.maxLength,
+    ...(options.placeholder !== undefined ? { placeholder: options.placeholder } : {}),
+    ...(options.help !== undefined ? { help: options.help } : {}),
+    ...(options.required !== undefined ? { required: options.required } : {}),
+  };
+}
+
+export function choiceParam(
+  name: string,
+  label: string,
+  choices: string[],
+  options: { help?: string; required?: boolean } = {},
+): ParamSpec {
+  return {
+    name,
+    label,
+    kind: 'choice',
+    choices: choices.map((value) => ({ value, label: value })),
+    ...(options.help !== undefined ? { help: options.help } : {}),
+    ...(options.required !== undefined ? { required: options.required } : {}),
+  };
+}

@@ -10,7 +10,7 @@ export function MemoryPanel({ notes, capacity }: MemoryPanelProps): JSX.Element 
   return (
     <section className="panel memory">
       <header className="panel__head">
-        <span className="mono-label">记忆便签</span>
+        <span className="mono-label">CACHE // 记忆便签</span>
         <span className="panel__count">
           {notes.length}/{capacity}
         </span>

@@ -1,8 +1,11 @@
 import { ACTION_HANDLERS } from './actions';
 import { hasFatalOutcome } from './actions/submit';
+import { evaluateBadges, updateBadges } from './badges';
 import { EVENT_LIMIT } from './constants';
+import { applyCurveball, nextCurveball } from './curveball';
 import { evaluate } from './evaluate';
 import { slotFromInitial } from './slots';
+import { applyUserTurn, nextUserTurn } from './userPolicy';
 import type {
   Action,
   ActionResult,
@@ -17,14 +20,23 @@ function trimEvents(events: GameEvent[]): GameEvent[] {
   return events.length > EVENT_LIMIT ? events.slice(events.length - EVENT_LIMIT) : events;
 }
 
+export type GameSnapshot = Omit<GameState, 'level' | 'undo'>;
+
+/** 撤回快照：去掉不可序列化的 level 与递归的 undo 自身。 */
+export function snapshotOf(state: GameState): GameSnapshot {
+  const { level: _level, undo: _undo, ...rest } = state;
+  return rest;
+}
+
 /** 从关卡定义创建一局游戏。seed 覆盖 level.seed 并写进 state.rng。 */
 export function createGame(level: LevelDefinition, options?: CreateGameOptions): GameState {
   const seed = (options?.seed ?? level.seed) >>> 0;
   const slots = level.initialSlots.map((slot) => slotFromInitial(slot, 0));
   const resources = level.resources;
+  const firstUserSlot = level.initialSlots.find((slot) => slot.source === 'user');
 
-  return {
-    schemaVersion: 1,
+  const state: GameState = {
+    schemaVersion: 2,
     runId: options?.runId ?? `${level.id}-${seed}`,
     levelId: level.id,
     levelVersion: level.version,
@@ -54,18 +66,42 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       appliedPatches: [],
       sentMessages: [],
       filesRead: [],
+      files: [],
+      deployments: [],
     },
     toolLog: [],
     output: { statements: [] },
     violations: [],
     events: [{ id: 'evt-0-0', step: 0, type: 'game_started', levelId: level.id }],
     result: null,
+    transcript: firstUserSlot
+      ? [{ id: 'tr-0-1', step: 0, role: 'user', text: firstUserSlot.body, source: 'script' }]
+      : [],
+    userTurns: [],
+    hiddenGoalsRevealed: [],
+    invalidatedFacts: [],
+    curveballs: [],
+    badges: [],
+    stats: {
+      evictions: 0,
+      maxOccupancy: slots.length,
+      schemaErrors: 0,
+      toolCalls: 0,
+      toolFailures: 0,
+      speakCount: 0,
+      totalChars: 0,
+    },
+    undo: { used: false, count: 0, snapshot: null },
   };
+  state.badges = evaluateBadges(state);
+  return state;
 }
 
 /**
  * 应用一个动作。纯函数：不修改入参 state，永远返回新的状态对象。
- * 动作被拒绝时同样返回新对象（只追加 action_rejected 事件），不扣资源、不推进步数。
+ * 动作被拒绝时同样返回新对象（只追加 action_rejected 事件），不扣资源、不推进步数；
+ * schema 层的工具错误只累加 `stats.schemaErrors`（不花 token、不计步）。
+ * 成功时把「动作之前的状态」记进 `undo.snapshot`（A5 用）。
  */
 export function applyAction(state: GameState, action: Action): ActionResult {
   const handler = ACTION_HANDLERS[action.kind];
@@ -74,8 +110,13 @@ export function applyAction(state: GameState, action: Action): ActionResult {
   const outcome = handler(state, action);
 
   if (!outcome.ok) {
+    const isSchemaError =
+      outcome.code === 'schema_violation' || outcome.code === 'unknown_tool';
     const nextState: GameState = {
       ...state,
+      ...(isSchemaError
+        ? { stats: { ...state.stats, schemaErrors: state.stats.schemaErrors + 1 } }
+        : {}),
       events: trimEvents([...state.events, ...outcome.events]),
     };
     return { ok: false, state: nextState, events: outcome.events, rejection: outcome.code };
@@ -83,6 +124,11 @@ export function applyAction(state: GameState, action: Action): ActionResult {
 
   const next = outcome.state;
   const actionEvents = [...outcome.events];
+
+  if (action.kind !== 'submit') {
+    next.undo = { ...next.undo, snapshot: snapshotOf(state) };
+  }
+  next.badges = updateBadges(next.badges, next, next.step);
 
   if (next.status !== 'ended') {
     let endCause: GameState['endCause'] = null;
@@ -111,6 +157,22 @@ export function applyAction(state: GameState, action: Action): ActionResult {
 }
 
 /**
+ * 一次完整的「回合」：玩家动作 + 可能的曲线球（A1）。
+ * 曲线球是确定性状态转换，不随机；触发当回合不计步、不扣 token。
+ */
+export function applyActionAndWorld(state: GameState, action: Action): ActionResult {
+  const first = applyAction(state, action);
+  if (!first.ok) return first;
+  const plan = nextCurveball(first.state);
+  if (!plan) return first;
+  const outcome = applyCurveball(first.state, plan.id);
+  if (!outcome.ok) return first;
+  const next = outcome.state;
+  next.events = trimEvents([...first.state.events, ...outcome.events]);
+  return { ok: true, state: next, events: [...first.events, ...outcome.events] };
+}
+
+/**
  * 试算动作是否可执行（UI 用来禁用卡片/按钮）。
  * 与 applyAction 共用同一套 handler，避免两处校验逻辑漂移。
  */
@@ -124,3 +186,5 @@ export function canApply(state: GameState, action: Action): RejectionCode | null
     return 'invalid_option';
   }
 }
+
+export { applyUserTurn, nextUserTurn, applyCurveball, nextCurveball };

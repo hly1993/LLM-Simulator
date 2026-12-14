@@ -32,6 +32,7 @@ export function slotFromInitial(init: InitialSlot, step: number): ContextSlot {
     system: init.system === true,
     createdStep: step,
     from: init.from ?? null,
+    stale: false,
   };
 }
 

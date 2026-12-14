@@ -1,0 +1,140 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { applyAction, createGame } from '../../src/engine/engine';
+import { undoLastAction } from '../../src/engine/undo';
+import type { Suggestion } from '../../src/llm/contract';
+import { level1 } from '../../src/levels/level1-qa';
+import type { LlmClient } from '../../src/llm/client';
+import { localSuggestions } from '../../src/llm/client';
+import { useSuggestions } from '../../src/ui/hooks/useSuggestions';
+import { fakeClient } from './helpers';
+
+const state = createGame(level1);
+
+function hook(client: LlmClient | null, enabled = true) {
+  return renderHook(() => useSuggestions({ client, state, enabled, draft: '' }));
+}
+
+describe('useSuggestions', () => {
+  it('loading → 成功（真实 LLM 建议）', async () => {
+    let resolve: (value: { suggestions: Suggestion[]; source: 'llm' }) => void = () => undefined;
+    const client = fakeClient({
+      suggestReply: () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    });
+    const view = hook(client);
+    expect(view.result.current.status).toBe('loading');
+    resolve({
+      source: 'llm',
+      suggestions: [
+        { id: 's1', text: '我注意到「用户问了灰度比例」，先查资料再回答。', factIds: ['ask.ratio'] },
+      ],
+    });
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    expect(view.result.current.suggestions.map((item) => item.id)).toEqual(['s1']);
+    expect(view.result.current.source).toBe('llm');
+  });
+
+  it('无依据建议被过滤，并退回本地候选', async () => {
+    const client = fakeClient({
+      suggestReply: async () => ({
+        source: 'llm',
+        suggestions: [{ id: 'bad', text: '我编的那个事实成立。', factIds: ['owner.other'] }],
+      }),
+    });
+    const view = hook(client);
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    expect(view.result.current.suggestions.map((item) => item.id)).not.toContain('bad');
+    expect(view.result.current.rejected.map((item) => item.id)).toContain('bad');
+    expect(view.result.current.suggestions.length).toBeGreaterThan(0);
+    expect(view.result.current.source).toBe('script');
+  });
+
+  it('客户端抛错 → 本地确定性候选，不抛给 UI', async () => {
+    const client = fakeClient({
+      suggestReply: () => Promise.reject(new Error('network down')),
+    });
+    const view = hook(client);
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    expect(view.result.current.source).toBe('script');
+    expect(view.result.current.suggestions.length).toBeGreaterThan(0);
+  });
+
+  it('enabled=false → 不发请求，直接用本地候选', async () => {
+    const suggestReply = vi.fn();
+    const client = fakeClient({ suggestReply });
+    const view = hook(client, false);
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    expect(suggestReply).not.toHaveBeenCalled();
+    expect(view.result.current.source).toBe('script');
+  });
+
+  it('client=null（无 LLM）→ 本地候选', async () => {
+    const view = hook(null);
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    expect(view.result.current.suggestions.length).toBeGreaterThan(0);
+  });
+
+  it('新回合会清空 dismissed：同 id 的建议不会跨回合被永久隐藏', async () => {
+    const initial = createGame(level1);
+    const view = renderHook(
+      (props: { state: typeof initial }) =>
+        useSuggestions({ client: null, state: props.state, enabled: true, draft: '' }),
+      { initialProps: { state: initial } },
+    );
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    const first = view.result.current.suggestions[0];
+    expect(first).toBeDefined();
+    if (!first) return;
+    act(() => view.result.current.dismiss(first.id));
+    expect(view.result.current.suggestions.map((item) => item.id)).not.toContain(first.id);
+
+    const next = applyAction(initial, {
+      kind: 'think',
+      target: { topic: 'plan' },
+    }).state;
+    view.rerender({ state: next });
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    expect(view.result.current.suggestions.map((item) => item.id)).toContain(first.id);
+  });
+
+  it('撤回改变上下文后建议会重新请求（requestKey 纳入 undo/上下文版本）', async () => {
+    const start = createGame(level1);
+    const searched = applyAction(start, {
+      kind: 'tool',
+      tool: 'search_docs',
+      argsText: '{"query":"灰度"}',
+    });
+    expect(searched.ok).toBe(true);
+    if (!searched.ok) return;
+    const undone = undoLastAction(searched.state);
+    expect(undone.ok).toBe(true);
+    if (!undone.ok) return;
+
+    let calls = 0;
+    const client: LlmClient = {
+      health: async () => ({ enabled: false, mode: 'fallback' }),
+      simulateUser: async (request) => ({
+        text: request.plan.fallbackText,
+        source: 'script',
+        code: 'no_key',
+      }),
+      suggestReply: async (request) => {
+        calls += 1;
+        return { suggestions: localSuggestions(request), source: 'script' };
+      },
+    };
+    const view = renderHook(
+      (props: { state: typeof start }) =>
+        useSuggestions({ client, state: props.state, enabled: true, draft: '' }),
+      { initialProps: { state: searched.state } },
+    );
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    const callsAfterSearch = calls;
+    expect(callsAfterSearch).toBeGreaterThan(0);
+
+    view.rerender({ state: undone.state });
+    await waitFor(() => expect(calls).toBeGreaterThan(callsAfterSearch));
+  });
+});

@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
+import { INTRO_SEEN_KEY } from '../src/storage/intro';
 
 /**
  * Node 26 自带一个「需要 --localstorage-file 才可用」的全局 localStorage，
@@ -59,4 +60,9 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
 // 规格 §12.6 规则 7：每个用例后清空 localStorage，保证存档测试互不污染。
 afterEach(() => {
   window.localStorage.clear();
+});
+
+// 首次启动开场默认标记为已看过；开场相关测试自行移除该键来复现「首次」。
+beforeEach(() => {
+  window.localStorage.setItem(INTRO_SEEN_KEY, '1');
 });

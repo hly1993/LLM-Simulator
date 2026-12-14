@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node", "vitest/globals"],
+    "jsx": "preserve",
+    "noEmit": true
+  },
+  "include": ["server", "shared", "tests/server"],
+  "exclude": ["dist", "node_modules"]
+}

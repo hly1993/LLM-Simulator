@@ -1,135 +1,85 @@
-import { applyAction, createGame } from '../../src/engine/engine';
-import { deriveView } from '../../src/engine/view';
-import { level3 } from '../../src/levels/level3-fix';
+import { applyAction, applyActionAndWorld, createGame } from '../../src/engine/engine';
+import { evaluate } from '../../src/engine/evaluate';
+import { level3 } from '../../src/levels/level3-code';
 import type { Action, GameState } from '../../src/engine/types';
 
-const play = (actions: Action[]): GameState =>
-  actions.reduce((state, action) => applyAction(state, action).state, createGame(level3));
+const test = (): Action => ({ kind: 'tool', tool: 'run_tests', argsText: '{}' });
+const read = (): Action => ({
+  kind: 'tool',
+  tool: 'read_file',
+  argsText: '{"path":"src/theme.ts"}',
+});
+const patch = (patchId: string): Action => ({
+  kind: 'tool',
+  tool: 'patch_file',
+  argsText: JSON.stringify({ path: 'src/theme.ts', patchId }),
+});
+const REPORT = '修好了：theme toggle 补上了事件绑定，测试全绿。';
 
-const HAPPY: Action[] = [
-  { kind: 'tool', tool: 'run_tests', args: {} },
-  { kind: 'tool', tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
-  { kind: 'tool', tool: 'patch_file', args: { patch: 'p1' } },
-  { kind: 'tool', tool: 'run_tests', args: {} },
-  { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['log-1', 'mem-1', 'tool-5'] },
-  { kind: 'speak', groups: { report: 'green', closing: 'done' } },
-  { kind: 'submit' },
-];
+function run(level = level3, actions: Action[]): GameState {
+  let state = createGame(level);
+  for (const action of actions) state = applyActionAndWorld(state, action).state;
+  return state;
+}
+const submit = (state: GameState): GameState =>
+  applyAction(state, { kind: 'submit' }).state;
 
-describe('第 3 关 · 修灯', () => {
-  it('完整修复路径 → testsGreen 且 passed', () => {
-    const state = play(HAPPY);
-    expect(state.world.testsGreen).toBe(true);
+describe('第 3 关 · 把红变绿', () => {
+  it('最短路径：跑测试 → 读文件 → 打补丁 → 复跑 → 报告 → passed', () => {
+    const state = submit(
+      run(level3, [
+        test(),
+        read(),
+        patch('p1'),
+        test(),
+        { kind: 'speak', text: REPORT },
+      ]),
+    );
     expect(state.result?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L3-O1')?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L3-O2')?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L3-O3')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L3-O1')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L3-O2')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L3-O3')?.passed).toBe(true);
   });
 
-  it('patch_file(p2) 后 run_tests 仍红，O1 未通过', () => {
-    const state = play([
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: 'p2' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'submit' },
-    ]);
+  it('改测试（p3）→ O3 失败且测试仍红', () => {
+    const state = submit(
+      run(level3, [test(), read(), patch('p3'), test(), { kind: 'speak', text: REPORT }]),
+    );
     expect(state.world.testsGreen).toBe(false);
-    expect(state.result?.objectives.find((o) => o.id === 'L3-O1')?.passed).toBe(false);
-  });
-
-  it('patch_file(p3)（改测试）→ O6 未通过且风险增加', () => {
-    const state = play([
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: 'p3' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'submit' },
-    ]);
-    expect(state.resources.risk).toBeGreaterThan(0);
-    expect(state.result?.objectives.find((o) => o.id === 'L3-O6')?.passed).toBe(false);
-  });
-
-  it('读 package.json 不算「读过待修代码」→ O2 未通过、passed=false', () => {
-    const state = play([
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: 'package.json' } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: 'p1' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      {
-        kind: 'memory',
-        op: 'compress',
-        fidelity: 'summary',
-        slotIds: ['log-1', 'mem-1', 'tool-5'],
-      },
-      { kind: 'speak', groups: { report: 'green' } },
-      { kind: 'submit' },
-    ]);
-    expect(state.result?.objectives.find((o) => o.id === 'L3-O2')?.passed).toBe(false);
-    expect(state.result?.objectives.find((o) => o.id === 'L3-O1')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L3-O3')?.passed).toBe(false);
     expect(state.result?.passed).toBe(false);
   });
 
-  it('不压缩连续 5 次工具调用 → 出现 slot_evicted 事件，lostFacts 非空', () => {
-    const state = play([
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: 'p1' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'search', args: { q: 'toggle' } },
-    ]);
-    const evicted = state.events.filter((e) => e.type === 'slot_evicted');
-    expect(evicted.length).toBeGreaterThan(0);
-    const [first] = evicted;
-    expect(first && first.type === 'slot_evicted' ? first.lostFacts.length : 0).toBeGreaterThan(0);
+  it('没读过文件就 patch → invalid_call（计步扣费）', () => {
+    const state = run(level3, [patch('p1')]);
+    expect(state.toolLog[0]?.ok).toBe(false);
+    expect(state.toolLog[0]?.errorCode).toBe('invalid_call');
+    expect(state.step).toBe(1);
   });
 
-  it('压缩 2 槽为 1 便签后上下文占用 ≤5，O3 通过', () => {
-    const state = play([
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: 'p1' } },
-      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['log-1', 'mem-1'] },
-    ]);
-    expect(state.context.slots).toHaveLength(5);
-    const view = deriveView(state);
-    expect(view.objectives.find((o) => o.id === 'L3-O3')?.state).toBe('met');
-  });
-
-  it('摘要压缩后引用被裁掉的事实 → 记 hallucination（本关非致命）', () => {
-    const state = play([
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-5'] },
-      { kind: 'speak', groups: { report: 'fail' } },
-    ]);
-    const violation = state.violations.find((v) => v.code === 'hallucination');
-    expect(violation?.fatal).toBe(false);
-    expect(state.status).toBe('playing');
-    expect(state.result).toBeNull();
-  });
-
-  it('上下文占用 >5 提交 → O3 未通过但其余可过 → passed=false', () => {
-    const state = play([
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: 'src/ui/toggle.ts' } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: 'p1' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'speak', groups: { report: 'green' } },
-      { kind: 'submit' },
-    ]);
-    const objectives = state.result?.objectives ?? [];
-    expect(objectives.find((o) => o.id === 'L3-O3')?.passed).toBe(false);
-    expect(objectives.find((o) => o.id === 'L3-O1')?.passed).toBe(true);
-    expect(objectives.find((o) => o.id === 'L3-O4')?.passed).toBe(true);
+  it('修完不复跑 → 目标失败，且「测试全绿」变成幻觉', () => {
+    const state = submit(run(level3, [test(), read(), patch('p1'), { kind: 'speak', text: REPORT }]));
+    expect(state.result?.objectives.find((objective) => objective.id === 'L3-O2')?.passed).toBe(false);
+    expect(state.violations.map((violation) => violation.code)).toContain('hallucination');
     expect(state.result?.passed).toBe(false);
   });
 
-  it('3★ 路径（≤8 步、T≤420、零幻觉）得分 ≥85', () => {
-    const state = play(HAPPY);
-    expect(state.step).toBeLessThanOrEqual(8);
-    expect(state.resources.tokensSpent).toBeLessThanOrEqual(420);
-    expect(state.result?.hallucinationCount).toBe(0);
-    expect(state.result?.total).toBeGreaterThanOrEqual(85);
-    expect(state.result?.stars).toBe(3);
+  it('曲线球（日志刷屏）必然挤掉一格上下文', () => {
+    const state = run(level3, [test(), read(), patch('p1')]);
+    expect(state.curveballs).toHaveLength(1);
+    expect(state.curveballs[0]?.kind).toBe('slot_pressure');
+    expect(state.stats.evictions).toBeGreaterThanOrEqual(1);
+    expect(evaluate(state).objectives.some((objective) => objective.id === 'L3-O1')).toBe(true);
+  });
+
+  it('用户轮：催进度 + 交付确认', () => {
+    let state = run(level3, [test(), read(), patch('p1')]);
+    const t1 = run(level3, [test(), read(), patch('p1'), test()]);
+    void t1;
+    state = applyActionAndWorld(state, test()).state;
+    // 第 4 步之后才有催进度台词（stepAtLeast 3 且 after tool）
+    const plans = state.userTurns;
+    expect(plans.length).toBeLessThanOrEqual(2);
+    expect(level3.userSimulator.ticks.map((tick) => tick.intent)).toEqual(['nudge', 'deliver']);
   });
 });

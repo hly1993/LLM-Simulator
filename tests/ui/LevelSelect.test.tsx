@@ -31,7 +31,7 @@ describe('LevelSelectScreen', () => {
         onBack={() => undefined}
       />,
     );
-    const locked = screen.getByRole('button', { name: /读档/ });
+    const locked = screen.getByRole('button', { name: /把纪要变成发布说明/ });
     expect(locked).toBeDisabled();
     expect(locked.textContent).toContain('锁');
     fireEvent.click(locked);
@@ -44,7 +44,7 @@ describe('LevelSelectScreen', () => {
     render(
       <LevelSelectScreen progress={progress} sandboxBest={0} onPick={onPick} onBack={() => undefined} />,
     );
-    const next = screen.getByRole('button', { name: /读档/ });
+    const next = screen.getByRole('button', { name: /把纪要变成发布说明/ });
     expect(next).not.toBeDisabled();
     fireEvent.click(next);
     expect(onPick).toHaveBeenCalledWith('level-2');

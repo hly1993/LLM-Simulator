@@ -8,7 +8,7 @@ const play = (state: GameState, actions: Parameters<typeof applyAction>[1][]): G
 
 function readThenCompress(fidelity: 'summary' | 'verbatim'): GameState {
   return play(createGame(testLevel()), [
-    { kind: 'tool', tool: 'read_file', args: { path: 'x.md' } },
+    { kind: 'tool', tool: 'read_file', argsText: '{"path":"x.md"}' },
     { kind: 'memory', op: 'compress', fidelity, slotIds: ['tool-5'] },
   ]);
 }
@@ -23,8 +23,8 @@ describe('memory', () => {
 
   it('compress 超过 3 个目标 → invalid_target', () => {
     const state = play(createGame(testLevel()), [
-      { kind: 'tool', tool: 'read_file', args: { path: 'x.md' } },
-      { kind: 'tool', tool: 'read_file', args: { path: 'y.md' } },
+      { kind: 'tool', tool: 'read_file', argsText: '{"path":"x.md"}' },
+      { kind: 'tool', tool: 'read_file', argsText: '{"path":"y.md"}' },
     ]);
     const result = applyAction(state, {
       kind: 'memory',
@@ -48,7 +48,11 @@ describe('memory', () => {
   it('记忆已满（3 条）→ memory_full', () => {
     let state = createGame(testLevel());
     for (const path of ['x.md', 'y.md', 'x.md']) {
-      state = applyAction(state, { kind: 'tool', tool: 'read_file', args: { path } }).state;
+      state = applyAction(state, {
+        kind: 'tool',
+        tool: 'read_file',
+        argsText: JSON.stringify({ path }),
+      }).state;
       const echo = state.context.slots.filter((s) => s.source === 'tool').pop();
       if (!echo) throw new Error('missing echo');
       state = applyAction(state, {

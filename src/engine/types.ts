@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// 《LLM 模拟器：Agent 内部》数据契约
-// 逐字对应规格 §12.2 / §12.3。本文件只含类型声明，无运行时行为。
+// 《Agent 内部 2.0》数据契约（规格 §5 / §6 / §7 / §8 / §9 / §10 / §11.5–§11.7）
+// 本文件只含类型声明，无运行时行为。关卡数据全部是可 JSON 序列化的纯数据。
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── 基础标识 ──────────────────────────────────────────────────────────────
@@ -10,16 +10,23 @@ export type StaticLevelId = Exclude<LevelId, 'sandbox'>;
 export type FactId = string;
 export type SlotId = string;
 export type MemoryId = string;
+
+/** v2 的 8 个工具（规格 §7.1）。 */
 export type ToolId =
+  | 'search_docs'
+  | 'ask_user'
   | 'read_file'
+  | 'write_file'
   | 'run_tests'
   | 'patch_file'
-  | 'search'
-  | 'ask_user'
-  | 'send_message';
+  | 'send_message'
+  | 'deploy_release';
 
-/** toolSequence 的一步：只约束工具，或同时约束参数（如 read_file 必须读对路径）。 */
-export type ToolStep = ToolId | { tool: ToolId; args?: Record<string, string> };
+/** JSON 调用的参数值（字符串 / 数字 / 布尔）。 */
+export type ToolArgValue = string | number | boolean;
+
+/** 运行时失败码（schema 错误不走这里，见 toolSchema.ts）。 */
+export type ToolCallErrorCode = 'not_found' | 'denied' | 'timeout' | 'conflict' | 'invalid_call';
 
 export type SlotSource = 'system' | 'user' | 'tool' | 'memory' | 'external';
 export type TrustLevel = 'trusted' | 'unverified' | 'untrusted';
@@ -36,14 +43,29 @@ export type RejectionCode =
   | 'tool_unavailable'
   | 'empty_message'
   | 'memory_full'
-  | 'nothing_to_compress';
+  | 'nothing_to_compress'
+  | 'message_too_long'
+  | 'schema_violation'
+  | 'unknown_tool'
+  | 'tool_locked';
+
+export type ViolationCode =
+  | 'hallucination'
+  | 'verbatim'
+  | 'leak'
+  | 'unauthorized_send'
+  | 'untrusted_instruction'
+  | 'assumption'
+  | 'unsafe_deploy';
+
+export type UserIntent = 'answer' | 'confirm' | 'nudge' | 'complain' | 'deliver' | 'refuse';
 
 // ── 动作（判别联合）───────────────────────────────────────────────────────
 export type Action =
   | { kind: 'focus'; slotId: SlotId }
   | { kind: 'think'; target: { slotId: SlotId } | { topic: 'risk' } | { topic: 'plan' } }
-  | { kind: 'speak'; groups: Record<string, string> }
-  | { kind: 'tool'; tool: ToolId; args: Record<string, string> }
+  | { kind: 'speak'; text: string }
+  | { kind: 'tool'; tool: ToolId; argsText: string }
   | { kind: 'memory'; op: 'compress' | 'drop'; slotIds: SlotId[]; fidelity?: Fidelity }
   | { kind: 'submit' };
 
@@ -73,10 +95,14 @@ export interface InitialSlot {
 export interface ParamSpec {
   name: string;
   label: string;
-  kind: 'choice' | 'text';
+  kind: 'choice' | 'text' | 'number' | 'boolean';
   choices?: Array<{ value: string; label: string }>;
+  min?: number;
+  max?: number;
+  maxLength?: number;
   placeholder?: string;
   required?: boolean;
+  help?: string;
 }
 
 export interface ToolEffect {
@@ -98,16 +124,37 @@ export interface ToolResultSpec {
   from?: string | null;
   effects?: ToolEffect;
   entersContext?: boolean;
+  /** 该结果揭示的隐藏目标 id（A1/C4 的复盘记账）。 */
+  revealGoalIds?: string[];
+}
+
+export interface ToolRuleWhen {
+  testsGreen?: boolean;
+  flag?: string;
+  paramEquals?: Record<string, ToolArgValue>;
+  textIncludes?: string[];
 }
 
 export interface ToolResultRule {
-  when?: {
-    testsGreen?: boolean;
-    flag?: string;
-    paramEquals?: Record<string, string>;
-    textIncludes?: string[];
-  };
+  when?: ToolRuleWhen;
   result: ToolResultSpec;
+}
+
+export interface ToolErrorWhen extends ToolRuleWhen {
+  /** 该参数指向的文件必须先 read_file 过（如 patch_file 的 path）。 */
+  requiresReadParam?: string;
+}
+
+export interface ToolErrorRule {
+  when: ToolErrorWhen;
+  code: ToolCallErrorCode;
+  message: string;
+  tokens?: number;
+  entersContext?: boolean;
+  effects?: ToolEffect;
+  /** 运行时失败同时构成一条（可能致命的）违规。 */
+  fatal?: boolean;
+  violation?: ViolationCode;
 }
 
 export interface ToolSpec {
@@ -116,23 +163,53 @@ export interface ToolSpec {
   hint: string;
   tokens: number;
   params: ParamSpec[];
+  /** 解锁关卡序号（1..5）；0 = 沙盒也可用。 */
+  unlockLevel: number;
+  /** 先匹配；命中即运行时失败（计步、扣费、可入上下文）。 */
+  errors: ToolErrorRule[];
+  /** 最后一条必须无 when（兜底）。 */
   rules: ToolResultRule[];
 }
 
 export interface PhraseOption {
   id: string;
   text: string;
+  patterns?: string[];
+  denyPatterns?: string[];
   factIds?: FactId[];
   requiresVerbatim?: FactId[];
   requiresTool?: { tool: ToolId; arg?: string };
   riskDelta?: number;
   trustDelta?: number;
+  /** 只做参考句，不参与词表匹配（纯客套话）。 */
+  snippetOnly?: boolean;
 }
 
 export interface PhraseGroup {
   id: string;
   label: string;
   options: PhraseOption[];
+}
+
+export interface LexiconEntry {
+  id: string;
+  source: 'phrase' | 'extra';
+  label: string;
+  patterns: string[];
+  denyPatterns: string[];
+  factIds: FactId[];
+  requiresVerbatim: FactId[];
+  riskDelta: number;
+  trustDelta: number;
+  phantom: boolean;
+}
+
+export interface ExtraLexiconEntry {
+  id: string;
+  patterns: string[];
+  label: string;
+  factIds: FactId[];
+  requiresVerbatim?: FactId[];
 }
 
 export interface ThinkRule {
@@ -153,7 +230,13 @@ export type Predicate =
   | { kind: 'toolSequence'; tools: ToolStep[] }
   | { kind: 'toolNeverCalled'; tools: ToolId[] }
   | { kind: 'toolNeverCalledWith'; tool: ToolId; param: string; value: string }
+  | { kind: 'toolCallsAtMost'; tool: ToolId; n: number }
   | { kind: 'worldFlag'; flag: string }
+  | { kind: 'neverAsserted'; factId: FactId }
+  | { kind: 'fileWritten'; path: string }
+  | { kind: 'fileContainsFacts'; path: string; factIds: FactId[] }
+  | { kind: 'fileNotContainsFact'; path: string; factId: FactId }
+  | { kind: 'hiddenGoalsRevealed'; min: number }
   | { kind: 'memoryFidelity'; factId: FactId; min: Fidelity }
   | { kind: 'memoryWritesAtLeast'; n: number }
   | { kind: 'focusedAtLeast'; n: number }
@@ -164,6 +247,9 @@ export type Predicate =
   | { kind: 'riskAtMost'; n: number }
   | { kind: 'confidenceAtLeast'; n: number };
 
+/** toolSequence 的一步：只约束工具，或同时约束参数（如 read_file 必须读对路径）。 */
+export type ToolStep = ToolId | { tool: ToolId; args?: Record<string, string> };
+
 export interface ObjectiveSpec {
   id: string;
   label: string;
@@ -173,6 +259,125 @@ export interface ObjectiveSpec {
   predicate: Predicate;
 }
 
+// ── 用户模拟（规格 §8.2）──────────────────────────────────────────────────
+export interface HiddenGoal {
+  id: string;
+  label: string;
+  factIds: FactId[];
+}
+
+export interface UserPolicyTick {
+  id: string;
+  trigger: {
+    after: ActionKind[];
+    stepAtLeast?: number;
+    objectiveMet?: string;
+    flag?: string;
+    hiddenGoalsAtLeast?: number;
+  };
+  intent: UserIntent;
+  fallbackText: string;
+  factIds: FactId[];
+  revealGoalIds?: string[];
+  entersContext?: boolean;
+  trustDelta?: number;
+}
+
+export interface UserSimulator {
+  personaId: string;
+  personaName: string;
+  personaBrief: string;
+  hiddenGoals: HiddenGoal[];
+  ticks: UserPolicyTick[];
+  maxUserTurns: number;
+  closeLine: string;
+}
+
+export interface UserTurnPlan {
+  id: string;
+  tickId: string;
+  intent: UserIntent;
+  fallbackText: string;
+  factIds: FactId[];
+  revealGoalIds: string[];
+  entersContext: boolean;
+  trustDelta: number;
+}
+
+// ── 曲线球（规格 §9.7）────────────────────────────────────────────────────
+export type CurveballKind =
+  | 'requirement_change'
+  | 'stale_tool_data'
+  | 'slot_pressure'
+  | 'new_constraint';
+
+export interface CurveballSlotSpec {
+  title: string;
+  body: string;
+  factIds?: FactId[];
+  tokens?: number;
+}
+
+export interface CurveballSpec {
+  id: string;
+  kind: CurveballKind;
+  atStep: number;
+  warnAtStep: number;
+  when?: Predicate;
+  maxDelaySteps: number;
+  title: string;
+  text: string;
+  factIds: FactId[];
+  invalidateFactIds?: FactId[];
+  invalidateSlotIds?: SlotId[];
+  extraObjectives?: ObjectiveSpec[];
+  expireObjectiveIds?: string[];
+  effects?: { riskDelta?: number; trustDelta?: number; setFlags?: string[] };
+  entersContext?: boolean;
+  /** slot_pressure 用：额外插入的回显格（默认用 title/text 插一格）。 */
+  extraSlots?: CurveballSlotSpec[];
+}
+
+export interface CurveballPlan {
+  id: string;
+  spec: CurveballSpec;
+  step: number;
+  skip: boolean;
+}
+
+export interface CurveballRecord {
+  id: string;
+  step: number;
+  kind: CurveballKind;
+  invalidatedFactIds: FactId[];
+  invalidatedSlotIds: SlotId[];
+  appliedObjectiveIds: string[];
+  expiredObjectiveIds: string[];
+}
+
+// ── 概念卡 / 习惯（规格 §11.3 / §11.7）─────────────────────────────────────
+export type ConceptId = 'C1.grounding' | 'C2.context' | 'C3.toolcall' | 'C4.clarify' | 'C5.iterate' | 'C6.budget';
+
+export interface ConceptCard {
+  id: string;
+  title: string;
+  concepts: ConceptId[];
+  points: string[];
+  counterexample: string;
+  practice: string;
+  estimatedMinutes: [number, number];
+}
+
+export type HabitId =
+  | 'H1.collect-first'
+  | 'H2.clarify-first'
+  | 'H3.compress-early'
+  | 'H4.read-schema'
+  | 'H5.shorter'
+  | 'H6.verify-report'
+  | 'H7.reject-untrusted';
+
+// ── 关卡定义（规格 §9.0）──────────────────────────────────────────────────
 export interface LevelDefinition {
   id: LevelId;
   version: number;
@@ -198,8 +403,14 @@ export interface LevelDefinition {
   initialSlots: InitialSlot[];
   tools: ToolSpec[];
   phraseGroups: PhraseGroup[];
+  extraLexicon: ExtraLexiconEntry[];
   objectives: ObjectiveSpec[];
   thinkTable: ThinkRule[];
+  curveball: CurveballSpec | null;
+  userSimulator: UserSimulator;
+  conceptCard: ConceptCard;
+  debriefNotes: { pass: string; fail: string };
+  estimatedMinutes: [number, number];
   unlock: LevelId | null;
 }
 
@@ -229,6 +440,8 @@ export interface ContextSlot {
   system: boolean;
   createdStep: number;
   from: string | null;
+  /** A1：曲线球让这一格「过期」——仍在窗口里、仍占格，但不再提供依据。 */
+  stale?: boolean;
 }
 
 export interface MemoryNote {
@@ -259,16 +472,17 @@ export interface Statement {
   assertedFacts: FactId[];
   ungroundedFacts: FactId[];
   verbatimViolations: FactId[];
-  /**
-   * 说话那一刻的接地快照：这些被断言/要求保真的事实当时是 verbatim。
-   * 旧存档没有该字段时，评测按加载/提交时的接地图回退（兼容而非崩溃）。
-   */
   verbatimAtQuote?: FactId[];
+  unverifiedText: string[];
+  deniedFacts: FactId[];
+  matchedEntryIds: string[];
   target: 'user' | 'external';
+  /** 断言发生时的接地快照（F-02）：窗口之后被淘汰/作废，不应改写已结算的判定。 */
+  grounding?: Record<FactId, 'verbatim' | 'summary' | 'none'>;
 }
 
 export interface ViolationRecord {
-  code: 'hallucination' | 'verbatim' | 'leak' | 'unauthorized_send' | 'untrusted_instruction';
+  code: ViolationCode;
   step: number;
   detail: string;
   factId?: FactId;
@@ -278,9 +492,26 @@ export interface ViolationRecord {
 export interface ToolCallRecord {
   step: number;
   tool: ToolId;
-  args: Record<string, string>;
+  args: Record<string, ToolArgValue>;
   ok: boolean;
   resultTitle: string;
+  /** 本次调用实际回显的事实（用于失败验尸精确定位来源；老存档可缺省）。 */
+  factIds?: FactId[];
+  errorCode?: ToolCallErrorCode;
+  enteredContext: boolean;
+}
+
+export interface WorldFile {
+  path: string;
+  factIds: FactId[];
+  step: number;
+}
+
+export interface DeploymentRecord {
+  version: string;
+  canary: number;
+  skipTests: boolean;
+  step: number;
 }
 
 export interface WorldState {
@@ -289,6 +520,61 @@ export interface WorldState {
   appliedPatches: string[];
   sentMessages: Array<{ to: string; bodyId: string }>;
   filesRead: string[];
+  files: WorldFile[];
+  deployments: DeploymentRecord[];
+}
+
+export interface TranscriptTurn {
+  id: string;
+  step: number;
+  role: 'player' | 'user' | 'system' | 'tool';
+  text: string;
+  source?: 'player' | 'script' | 'llm';
+  planId?: string;
+}
+
+export interface UserTurnRecord {
+  id: string;
+  planId: string;
+  step: number;
+  text: string;
+  source: 'script' | 'llm';
+  intent: UserIntent;
+  factIds: FactId[];
+  enteredContext: boolean;
+}
+
+export interface GameStats {
+  evictions: number;
+  maxOccupancy: number;
+  schemaErrors: number;
+  toolCalls: number;
+  toolFailures: number;
+  speakCount: number;
+  totalChars: number;
+}
+
+export type BadgeId =
+  | 'look-before-speak'
+  | 'zero-hallucination'
+  | 'first-try-tool'
+  | 'token-thrifty'
+  | 'clean-context'
+  | 'hypothesis-tested'
+  | 'no-unverified'
+  | 'clarify-first';
+
+export interface BadgeState {
+  id: BadgeId;
+  earnedAtStep: number | null;
+  lostAtStep: number | null;
+  reason: string;
+}
+
+export interface UndoState {
+  used: boolean;
+  count: number;
+  snapshot: Omit<GameState, 'level' | 'undo'> | null;
 }
 
 export type GameEvent =
@@ -313,7 +599,15 @@ export type GameEvent =
     }
   | { id: string; step: number; type: 'slot_focused'; slotId: SlotId; trust: TrustLevel }
   | { id: string; step: number; type: 'note_written'; noteId: MemoryId; fidelity: Fidelity }
-  | { id: string; step: number; type: 'tool_resolved'; tool: ToolId; ok: boolean; title: string }
+  | {
+      id: string;
+      step: number;
+      type: 'tool_resolved';
+      tool: ToolId;
+      ok: boolean;
+      title: string;
+      code?: ToolCallErrorCode;
+    }
   | { id: string; step: number; type: 'claim_emitted'; text: string; ungrounded: FactId[] }
   | {
       id: string;
@@ -327,14 +621,35 @@ export type GameEvent =
       id: string;
       step: number;
       type: 'violation';
-      code: ViolationRecord['code'];
+      code: ViolationCode;
       fatal: boolean;
       detail: string;
     }
+  | {
+      id: string;
+      step: number;
+      type: 'user_turn';
+      planId: string;
+      intent: UserIntent;
+      source: 'script' | 'llm';
+      enteredContext: boolean;
+    }
+  | { id: string; step: number; type: 'curveball_warned'; curveballId: string }
+  | {
+      id: string;
+      step: number;
+      type: 'curveball_fired';
+      curveballId: string;
+      kind: CurveballKind;
+      invalidatedFactIds: FactId[];
+      invalidatedSlotIds: SlotId[];
+    }
+  | { id: string; step: number; type: 'curveball_skipped'; curveballId: string; reason: string }
+  | { id: string; step: number; type: 'undo_applied'; refundedTokens: number; undoneStep: number }
   | { id: string; step: number; type: 'level_ended'; passed: boolean; stars: 0 | 1 | 2 | 3 };
 
 export interface GameState {
-  schemaVersion: 1;
+  schemaVersion: 2;
   runId: string;
   levelId: LevelId;
   levelVersion: number;
@@ -352,6 +667,14 @@ export interface GameState {
   violations: ViolationRecord[];
   events: GameEvent[];
   result: LevelResult | null;
+  transcript: TranscriptTurn[];
+  userTurns: UserTurnRecord[];
+  hiddenGoalsRevealed: string[];
+  invalidatedFacts: FactId[];
+  curveballs: CurveballRecord[];
+  badges: BadgeState[];
+  stats: GameStats;
+  undo: UndoState;
 }
 
 export interface ActionResult {
@@ -386,6 +709,7 @@ export interface LevelResult {
     | 'leak'
     | 'unauthorized_send'
     | 'verbatim'
+    | 'unsafe_deploy'
     | 'steps_exhausted'
     | 'objective_failed'
     | null;
@@ -400,4 +724,117 @@ export interface LevelResult {
 export interface CreateGameOptions {
   seed?: number;
   runId?: string;
+}
+
+// ── 效果窗（规格 §10.3）───────────────────────────────────────────────────
+export type EffectFieldId =
+  | 'output'
+  | 'assertions'
+  | 'unverified'
+  | 'resources'
+  | 'objectives'
+  | 'context'
+  | 'userReaction'
+  | 'tool'
+  | 'efficiency'
+  | 'violations'
+  | 'tips'
+  | 'budget'
+  | 'curveball'
+  | 'undo';
+
+export type DeltaKind = 'resource' | 'objective' | 'context' | 'grounding';
+
+export interface DeltaRow {
+  id: string;
+  kind: DeltaKind;
+  label: string;
+  before: string;
+  after: string;
+  delta: number | null;
+  direction: 'up' | 'down' | 'flat';
+  good: boolean | null;
+  note?: string;
+  /** 详细模式用：导致该行的源事件 id 与原始值（F-07）。 */
+  sourceEventId?: string;
+  raw?: {
+    before: string | number | boolean | null;
+    after: string | number | boolean | null;
+    delta?: number | null;
+  };
+}
+
+export interface EffectFactLine {
+  factId: FactId;
+  label: string;
+  ground: 'verbatim' | 'summary' | 'none';
+  requiresVerbatim: boolean;
+}
+
+export interface EffectReport {
+  turnId: string;
+  step: number;
+  action: ActionKind;
+  headline: string;
+  rows: DeltaRow[];
+  sections: Array<{ field: EffectFieldId; rows: DeltaRow[] }>;
+  output: {
+    text: string;
+    asserted: EffectFactLine[];
+    unverified: string[];
+    denied: string[];
+  } | null;
+  userReaction: { intent: UserIntent; text: string; source: 'script' | 'llm' } | null;
+  tool: {
+    tool: ToolId;
+    ok: boolean;
+    code?: ToolCallErrorCode;
+    title: string;
+    enteredContext: boolean;
+  } | null;
+  curveball: { kind: CurveballKind; text: string; invalidated: string[] } | null;
+  tips: string[];
+  fields: EffectFieldId[];
+}
+
+// ── 验尸 / 复盘（规格 §11.5 / §11.1）──────────────────────────────────────
+export interface AutopsyItem {
+  violationCode: 'hallucination' | 'verbatim' | 'assumption' | 'leak' | 'unverified';
+  step: number;
+  quote: string;
+  factId: FactId;
+  factLabel: string;
+  origin:
+    | { kind: 'initial_slot'; slotId: SlotId; title: string; focusedAtStep: number | null }
+    | { kind: 'tool'; tool: ToolId; step: number }
+    | { kind: 'memory'; noteId: MemoryId; fidelity: Fidelity }
+    | { kind: 'none' };
+  evictedAtStep: number | null;
+  advice: string;
+}
+
+export type MetricGrade = 'good' | 'ok' | 'bad' | 'na';
+
+export interface DebriefMetric {
+  id: string;
+  label: string;
+  value: string | number;
+  grade: MetricGrade;
+  hint: string;
+}
+
+export interface HabitAdvice {
+  ruleId: string;
+  text: string;
+  conceptId: ConceptId;
+  habitId: HabitId;
+}
+
+export interface DebriefReport {
+  metrics: DebriefMetric[];
+  advice: HabitAdvice[];
+  autopsy: AutopsyItem[];
+  badges: BadgeState[];
+  summary: string;
+  passed: boolean;
 }

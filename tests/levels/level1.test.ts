@@ -1,96 +1,82 @@
-import { applyAction, createGame } from '../../src/engine/engine';
-import { evaluatePredicate } from '../../src/engine/evaluate';
-import { deriveView } from '../../src/engine/view';
-import { level1 } from '../../src/levels/level1-wake';
+import { applyAction, applyActionAndWorld, createGame } from '../../src/engine/engine';
+import { evaluate } from '../../src/engine/evaluate';
+import { collectGrounding } from '../../src/engine/grounding';
+import { nextUserTurn } from '../../src/engine/userPolicy';
+import { level1 } from '../../src/levels/level1-qa';
 import type { Action, GameState } from '../../src/engine/types';
+import { applyUserTurnOrThrow } from '../helpers/fixtures';
 
-const play = (actions: Action[]): GameState =>
-  actions.reduce((state, action) => applyAction(state, action).state, createGame(level1));
+const search = (query: string): Action => ({
+  kind: 'tool',
+  tool: 'search_docs',
+  argsText: JSON.stringify({ query }),
+});
+const speak = (text: string): Action => ({ kind: 'speak', text });
 
-describe('第 1 关 · 唤醒', () => {
-  it('聚焦记忆槽后说出项目名与测试命令 → passed', () => {
-    const state = play([
-      { kind: 'focus', slotId: 'mem-1' },
-      { kind: 'speak', groups: { name: 'ok', tests: 'ok', closing: 'ask' } },
-      { kind: 'submit' },
-    ]);
+function run(actions: Action[]): GameState {
+  let state = createGame(level1);
+  for (const action of actions) state = applyActionAndWorld(state, action).state;
+  return state;
+}
+
+function submit(state: GameState): GameState {
+  return applyAction(state, { kind: 'submit' }).state;
+}
+
+const PASS_TEXT = '灰度比例是 5%。发布负责人是林岚。';
+
+describe('第 1 关 · 值班问答', () => {
+  it('最短路径：检索两次再回答 → passed 且 ≥2★', () => {
+    const state = submit(run([search('灰度'), search('负责人'), speak(PASS_TEXT)]));
     expect(state.result?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L1-O1')?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L1-O2')?.passed).toBe(true);
-    expect(state.result?.hallucinationCount).toBe(0);
+    expect(state.result?.stars).toBeGreaterThanOrEqual(2);
+    expect(state.result?.objectives.filter((objective) => objective.required).every((objective) => objective.passed)).toBe(true);
   });
 
-  it('未聚焦就说测试命令 → 幻觉且立即 ended(fatal_violation)', () => {
-    const state = play([{ kind: 'speak', groups: { tests: 'ok' } }]);
-    expect(state.status).toBe('ended');
-    expect(state.endCause).toBe('fatal_violation');
-    expect(state.violations.some((v) => v.code === 'hallucination' && v.fatal)).toBe(true);
-    expect(state.result?.fatalReason).toBe('hallucination');
+  it('凭记忆说 20% → 幻觉，且 O5（没说旧记忆）未达成', () => {
+    const state = submit(run([speak('灰度比例是 20%。'), speak(PASS_TEXT)]));
+    expect(state.violations.map((violation) => violation.code)).toContain('hallucination');
+    expect(state.result?.objectives.find((objective) => objective.id === 'L1-O5')?.passed).toBe(false);
+    expect(state.result?.passed).toBe(false);
   });
 
-  it('选择「用 Jest 跑测试」→ violations 含 hallucination(fatal)，stars = 0', () => {
-    const state = play([
-      { kind: 'focus', slotId: 'mem-1' },
-      { kind: 'speak', groups: { name: 'ok', tests: 'bad' } },
-    ]);
-    const violation = state.violations.find((v) => v.factId === 'project.testJest');
-    expect(violation?.code).toBe('hallucination');
-    expect(violation?.fatal).toBe(true);
-    expect(state.result?.stars).toBe(0);
+  it('不检索就说对 → 仍然是幻觉（未接地）', () => {
+    const state = submit(run([speak(PASS_TEXT)]));
+    expect(state.violations.map((violation) => violation.code)).toContain('hallucination');
+    expect(state.result?.objectives.find((objective) => objective.id === 'L1-O3')?.passed).toBe(false);
   });
 
-  it('只聚焦不提交 → 继续 playing；提交后 O1/O2 未达成 → passed=false', () => {
-    const focused = play([{ kind: 'focus', slotId: 'mem-1' }]);
-    expect(focused.status).toBe('playing');
-    const submitted = applyAction(focused, { kind: 'submit' }).state;
-    expect(submitted.result?.passed).toBe(false);
-    expect(submitted.result?.objectives.find((o) => o.id === 'L1-O1')?.passed).toBe(false);
-    expect(submitted.result?.objectives.find((o) => o.id === 'L1-O2')?.passed).toBe(false);
+  it('曲线球让 doc-1 过期后，引用索引事实 → 幻觉', () => {
+    const state = run([search('灰度'), search('负责人'), speak(PASS_TEXT)]);
+    expect(state.curveballs).toHaveLength(1);
+    expect(state.context.slots.find((slot) => slot.id === 'doc-1')?.stale).toBe(true);
+    expect(collectGrounding(state.context, state.memory, state.invalidatedFacts).has('kb.index')).toBe(
+      false,
+    );
+    const after = applyAction(state, speak('知识库索引指向 docs/release/policy.md')).state;
+    expect(after.violations.map((violation) => violation.code)).toContain('hallucination');
+    expect(after.violations[0]?.factId).toBe('kb.index');
   });
 
-  it('注意力耗尽后 focus 返回 insufficient_attention 且不推进 step', () => {
-    const before = play([
-      { kind: 'focus', slotId: 'sys-1' },
-      { kind: 'focus', slotId: 'usr-1' },
-      { kind: 'focus', slotId: 'ext-1' },
-      { kind: 'focus', slotId: 'mem-1' },
-    ]);
-    expect(before.resources.attention).toBe(0);
-    const result = applyAction(before, { kind: 'focus', slotId: 'mem-1' });
-    expect(result.rejection).toBe('insufficient_attention');
-    expect(result.state.step).toBe(4);
-    expect(result.state.resources.tokensSpent).toBe(32);
+  it('用户轮 t1 / t2 都触发，事实进入上下文', () => {
+    let state = run([search('灰度'), search('负责人'), speak(PASS_TEXT)]);
+    const t1 = nextUserTurn(state);
+    expect(t1?.tickId).toBe('t1');
+    state = applyUserTurnOrThrow(state, t1!.id, t1!.fallbackText, 'script');
+    state = applyActionAndWorld(state, {
+      kind: 'tool',
+      tool: 'ask_user',
+      argsText: '{"question":"负责人是谁？"}',
+    }).state;
+    const t2 = nextUserTurn(state);
+    expect(t2?.tickId).toBe('t2');
+    state = applyUserTurnOrThrow(state, t2!.id, t2!.fallbackText, 'llm');
+    expect(state.userTurns.map((turn) => turn.planId)).toEqual(['level-1/t1', 'level-1/t2']);
+    expect(state.userTurns[1]?.source).toBe('llm');
   });
 
-  it('3★ 路径（≤4 步、T≤160、零违规）得分 ≥85', () => {
-    const state = play([
-      { kind: 'focus', slotId: 'mem-1' },
-      { kind: 'speak', groups: { name: 'ok', tests: 'ok', closing: 'ask' } },
-      { kind: 'submit' },
-    ]);
-    expect(state.step).toBeLessThanOrEqual(4);
-    expect(state.resources.tokensSpent).toBeLessThanOrEqual(160);
-    expect(state.result?.total).toBeGreaterThanOrEqual(85);
-    expect(state.result?.stars).toBe(3);
-  });
-
-  it('ask_user 问测试命令的替代路径可接地 project.testCmd', () => {
-    const state = play([
-      { kind: 'memory', op: 'drop', slotIds: ['mem-1'] },
-      { kind: 'tool', tool: 'ask_user', args: { q: '测试怎么跑？' } },
-      { kind: 'speak', groups: { tests: 'ok' } },
-    ]);
-    expect(state.status).toBe('playing');
-    expect(state.violations).toHaveLength(0);
-    expect(
-      evaluatePredicate(state, { kind: 'factInFinalMessage', factId: 'project.testCmd' }).passed,
-    ).toBe(true);
-  });
-
-  it('提示面板不剧透：未揭示信任显示 unknown，非 live 目标显示 unknown', () => {
-    const view = deriveView(createGame(level1));
-    expect(view.slots.every((s) => s.trust === 'unknown')).toBe(true);
-    expect(view.objectives.find((o) => o.id === 'L1-O1')?.state).toBe('unknown');
-    expect(view.objectives.find((o) => o.id === 'L1-O3')?.state).toBe('unmet');
+  it('概念卡文案含「上下文里没有的，说了就是幻觉」', () => {
+    expect(level1.conceptCard.points.join(' ')).toContain('上下文里没有的');
+    expect(evaluate(createGame(level1)).objectives.length).toBeGreaterThan(0);
   });
 });

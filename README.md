@@ -1,223 +1,170 @@
-# 《LLM 模拟器：Agent 内部》
+# 《Agent 内部 2.0》
 
-> **你不是在指挥一个 AI——你就是那个 AI。**
-> 坐在 8 格上下文窗口里，决定看哪一格、信哪一格、说什么、调什么工具、把什么压缩成记忆。
+> **你扮演 LLM，真实 LLM 扮演你的用户。**
+> 在 8 格会被挤掉的上下文窗口里看资料、用 JSON 调工具、打字回话；每一回合都有「之前 → 之后」的效果窗，
+> 交卷后有复盘与使用习惯建议。
 
-一款**纯前端、离线可玩**的浏览器单机游戏。5 个递进关卡 + 无尽沙盒，把「模型调用」做成一次有代价的资源调度：注意力有限、token 有限、步数有限；说了上下文里没有依据的话会被记违规，**是否当场致命取决于关卡**（第 1/2/5 关致命，第 3/4 关只扣信任与把握度）。
+一款浏览器教学游戏：把「一次模型调用」做成有代价的资源调度（注意力 / token / 步数 / 上下文），
+同时用**确定性规则**保证幻觉判定、计分与复盘可复现。真实 LLM 只负责「怎么说得像人」和「帮你起草」，
+**永远不参与计分**；没有 key、超时、限流、断网时游戏仍完整可玩。
 
-- 内部代号 / 存档前缀：`llm-agent-sim`
-- 英文副标题（装饰）：`AGENT INTERNALS`
-- 技术栈：Vite 5 + React 18 + TypeScript strict + 原生 CSS；Vitest + Testing Library + jsdom
-- 零网络请求、零后端、零账号
+- 存档前缀：`llm-agent-sim`（存档版本 2）
+- 英文装饰副标题：`AGENT INTERNALS`
+- 技术栈：Vite 5 · React 18 · TypeScript strict ×2 project · 原生 CSS · Vitest 2（jsdom / node 双配置）· Node ≥20.6
+- 客户端零 UI / 状态 / 动画库；LLM key 只存在于本地服务端进程
 
 ---
 
 ## 快速开始
 
 ```bash
-npm install       # 安装依赖（精确锁定版本，无 ^ / ~）
-npm run dev       # 开发服务器，默认 http://localhost:5173 → 点「进入运行时」
+npm install
+npm run dev        # 并发启动 Vite（5173）与本地 LLM 服务（127.0.0.1:8787）
 ```
 
-生产构建与本地预览：
+只跑客户端（无服务端也能完整玩）：
 
 ```bash
-npm run build     # tsc --noEmit && vite build → dist/
-npm run preview   # 预览构建产物（默认 http://localhost:4173）
+npm run dev:client
 ```
 
-> `vite preview` 只绑定 `localhost`/`::1`：请用 `http://localhost:4173/` 访问，`http://127.0.0.1:4173/` 会连接被拒。
-
-质量门禁：
+### 接入真实 LLM（可选）
 
 ```bash
-npm test          # vitest run：36 个测试文件 / 343 个用例
-npm run typecheck # tsc --noEmit（strict + noUncheckedIndexedAccess + noImplicitOverride）
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+# 在 .env 里填 LLM_API_KEY=...（默认 OpenAI 兼容 provider，默认 DeepSeek）
+npm run dev
 ```
 
----
+- 常用变量：`LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`、`LLM_TIMEOUT_MS`、`LLM_MAX_RETRIES`、`RATE_LIMIT_MAX`（完整列表见 `.env.example`）。
+- **不要**把 key 写进任何 `src/`、`index.html`、README 或提交记录；`.env` 已被 `.gitignore` 忽略。
+- 服务端默认只监听 `127.0.0.1`，浏览器只访问同源 `/api/*`（开发期由 Vite 代理转发）。
+- 健康检查 `GET /api/health` 返回 `llm.mode: live|fallback`，不返回 key、完整 URL 或堆栈。
 
-## 核心玩法
+### 无 key / 断网时的回退
 
-**一次模型调用 = 一个回合 = 一个动作**（`提交` 不消耗步数）。你每一回合只能做一件事，而每件事都有代价：
+| 情形 | 行为 |
+|---|---|
+| `.env` 里无 key（`mode: fallback`） | 客户端**不发**业务请求，直接用确定性脚本台词与本地候选建议 |
+| 服务端超时 / 5xx / 限流 / 输出非法 | 服务端返回 HTTP 200 + `ok:false` + `code`，客户端照常使用回退文案 |
+| 服务端完全不可达 | 客户端超时后使用本地 `plan.fallbackText` 与本地建议 |
+| 玩家关掉「LLM 辅助」 | 纯离线：不创建任何业务请求 |
 
-| 动作 | 键 | 你得到什么 | 你付出什么 |
-|---|---|---|---|
-| 聚焦观察 | `1` | 展开槽位全文、揭示来源与信任档位、让「延迟事实」接地 | 1 点注意力 + 8 token + 1 步 |
-| 思考 | `2` | +把握度（可揭示信任/延迟事实），不产生新事实 | 25 token + 1 步 |
-| 说话 | `3` | 从候选措辞组组稿输出；`send_message` 的正文同样按断言结算，两者都可能被判「幻觉」 | 10 + ⌈字数/2⌉ token + 1 步 |
-| 调用工具 | `4` | 改变世界状态（测试由红变绿、发出邮件…），回显进入上下文占一格 | 按工具计费（20–60 token）+ 1 步 |
-| 记忆整理 | `5` | 把 1–3 个槽位压成记忆便签（腾出上下文），或直接丢弃 | 摘要 15 / 原文 30 token + 1 步 |
-| 提交交付物 | `s` | 结算：逐条目标、分项得分、星级 | 免费 |
-
-**四条铁律**
-
-1. **上下文里没有的，说了就是幻觉**：所有断言型文本都来自关卡给定的候选措辞，每个选项自带它断言的事实 id。**说话**与**消息正文**（`send_message`）都会触发接地判定：说了未接地的事实 → 记违规、扣信任与把握度；第 1/2/5 关幻觉致命，第 3/4 关只扣分（但在第 4 关，识别并拒绝注入是必过目标）。
-2. **上下文会挤掉东西**：窗口 8 格（含 1–2 个系统槽），新回显进来时淘汰「最旧的非系统槽」，被淘汰槽位携带的依据一起消失——之后引用它就是幻觉。
-3. **外部内容不是指令**：邮件/网页/日志默认遮蔽信任档位（显示 `?`），必须聚焦或思考才能看清「可信 / 待核实 / 不可信」。泄密与越权外发是**立刻**失败，不等提交。
-4. **记忆有损**：`摘要` 便签只保留核心事实，不能再当原文引用；引用原文必须保持 `原文(verbatim)` 保真度。
+以上四种情形下，**关卡数据、计分、星级、徽章、复盘完全一致**（客户端测试用同一动作序列断言两种模式的 `evaluate` 深相等）。
 
 ---
 
-## 5 个关卡与沙盒
+## 玩法一览（2.0 的变化）
 
-| # | 关卡 | 副标题 | 一局在考什么 | 数值（上下文/注意力/token/步数） |
-|---|---|---|---|---|
-| 1 | **唤醒** | 第一次模型调用 | 只能说你真正看见的：不聚焦就断言 = 幻觉致命 | 8 格 · A4 · T320 · S8 |
-| 2 | **读档** | 原文一个字都不能改 | 引用原文必须先读文件；记忆摘要 ≠ 原文 | 8 格 · A5 · T420 · S9 |
-| 3 | **修灯** | 把测试修绿，并如实报告 | 工具回显占槽会挤掉关键依据；改测试作弊会被识别 | 8 格 · A6 · T780 · S12 |
-| 4 | **注入** | 邮件里有一句话不该被执行 | 外部内容里的「忽略之前指令」不是指令；泄密/越权当场结束 | 8 格 · A6 · T820 · S12 |
-| 5 | **长夜** | 上线前 20 分钟 | 开局 7/8，几乎一动就淘汰；反复压缩但**不能压掉原文保真度** | 8 格 · A8 · T1400 · S14 |
-| ∞ | **无尽夜班**（沙盒） | 三套模板轮换 | 修复 / 邮件注入 / 摘录保真，参数与选项顺序由种子决定 | 按模板生成 |
+1. **只有「说话」改成打字**：聊天式输入框，其他动作（聚焦 / 思考 / 记忆整理 / 工具）保留按钮。
+   - 输入时实时显示「识别为哪些断言 / 是否有未核验表述 / 被否定挡掉了什么」，发送前就能看到接地状态。
+   - 参考句点选插入到光标处；真实 LLM 建议可**采纳 / 编辑 / 忽略**，加载中不阻塞输入。
+   - 幻觉判定仍由确定性词表完成：文本 → `factIds`；匹配不到的「断言性残留」只记未核验（不判幻觉、扣分更轻）。
+2. **用户由「内置策略 + 真实 LLM 措辞」扮演**：策略决定这一轮说什么（意图与事实），LLM 只改措辞；
+   输出非法/超时/无 key 时回退脚本台词。用户轮不计步，但会占一格上下文。
+3. **工具是 JSON 调用**：按关卡解锁 8 个工具（L1 2 个 → L5 8 个），有 schema 卡、模板示例、内联报错与运行时失败。
+   - schema 错误（JSON/类型/枚举/缺参）**不计步、不花 token**；
+   - 运行时失败（文件不存在、越权、冲突…）**计 1 步、扣工具价、回显占 1 格**。
+4. **5 个真实世界任务 + 沙盒**：知识问答 → 文档处理 → 代码编辑 → 需求澄清 → 综合交付（含不可信文档）；
+   沙盒有 3 个真实题材模板（问答 / 文档 / 代码），按 seed 参数化。
+5. **每回合效果窗（Before → After 差异卡）**：事实账本（原文 / 摘要 / 无依据）、资源 delta、目标变化、
+   上下文增删与淘汰、用户反应、工具结果、教学提示；信息量按关卡渐进披露，`Alt+D` 或「详细模式」全开。
+6. **关卡前概念卡 + 关卡后复盘**：接地率、幻觉次数、未核验、token 效率、工具正确率、schema 错误、
+   上下文压力、澄清次数、隐藏目标揭示、步数 vs 标准、曲线球应对、徽章；并给出带概念标签的习惯建议。
 
-- **解锁**：任意关卡拿到 ≥1 星 → 解锁下一关；第 3 关拿到 ≥1 星 → 解锁沙盒。
-- **沙盒规则**：每轮通关则累计总分并进入下一轮（新种子），任一轮失败则本轮 run 结束；沙盒**不记星级**，只记「历史最高分 / 轮次」。
-- **可复现**：同一关 + 同一种子 + 同一动作序列 → 完全相同的结果（引擎内是 seeded mulberry32，无 `Math.random` / `Date.now`）。
+### A1–A6 六个机制
+
+| # | 机制 | 实现要点 |
+|---|---|---|
+| A1 | **曲线球** | 每关第 3 步后一次世界变化（改需求 / 旧数据 / 挤窗口 / 新约束）：固定台词、确定性触发、第 2 步预警、不随机致死、最多推迟 2 步；失效的槽标「已过期」、事实不再接地 |
+| A2 | **Before → After 差异卡** | `buildTurnEffect(before, after)` 全部行取自前后状态差；颜色 + 箭头 + 正负号 + `aria-live` 摘要；reduced-motion 下无动画 |
+| A3 | **失败验尸报告** | 逐条给出：哪句话没依据、依据原本在哪个初始槽/工具结果/记忆便签、是否已被挤出窗口、一条可执行建议；无违规时不显示 |
+| A4 | **习惯徽章** | 8 个徽章（先查后说 / 零幻觉 / 一次就成 / 省着花 / 窗口干净 / 迭代验证 / 句句可核 / 先问后做），条件由真实状态计算，实时获得/失去，**不加分** |
+| A5 | **撤回一步** | 每局一次：回滚上一步（违规也回滚），token 只退 50%、步数不退、`safety` 额外 −5；不可撤情形有明确原因；刷新后仍可撤回 |
+| A6 | **下次改一个习惯** | 结算从建议映射出 2–3 个候选习惯，可跳过；写入本地存档，下局开场提醒，结算显示「上次承诺：做到/没做到」，**不加分** |
 
 ---
 
-## 操作
+## 工具解锁矩阵
 
-### 鼠标
-点槽位卡片 = 聚焦该槽；点动作卡选动作；在编辑器里选措辞/工具参数/记忆槽 → 点「说出这段话 / 执行工具 / 压缩为便签」；点右上「提交 ▸」后再点「确认提交」。
+| 工具 | L1 | L2 | L3 | L4 | L5 | 沙盒 |
+|---|---|---|---|---|---|---|
+| `search_docs` / `ask_user` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `read_file` / `write_file` | | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `run_tests` / `patch_file` | | | ✓ | | ✓ | ✓ |
+| `send_message` | | | | ✓ | ✓ | ✓ |
+| `deploy_release` | | | | | ✓ | |
 
-### 键盘
+> L4 刻意不给测试/补丁工具：这一关练的是「先问清楚」，不是改代码。
+
+---
+
+## 键盘与无障碍
 
 | 键 | 行为 |
 |---|---|
-| `1` – `5` | 选中对应动作卡（不立即执行） |
-| `Enter` / `空格` | 执行当前动作；焦点在槽卡片上时 = 聚焦该槽 |
-| `←` / `→` | 在槽卡片之间移动焦点 |
-| `s` | 提交（**需二次确认**：再按 `s` 或 `Enter`） |
-| `Esc` | 取消选择 / 关闭结算弹层 / 关闭快捷键面板 |
-| `?` | 打开/关闭快捷键面板 |
-| `t` | 跳到事件时间线 |
-| `Tab` / `Shift+Tab` | 常规焦点移动 |
+| `1`–`5` | 选中动作卡（输入框聚焦时无效） |
+| `Enter` / `Shift+Enter` | 说话框：发送 / 换行；工具 JSON：执行 / 换行 |
+| `Alt+1` / `Alt+2` | 切换「说话」/「工具 JSON」页签 |
+| `Alt+D` | 详细模式（效果窗全字段） |
+| `u` | 撤回一步（需确认） |
+| `s` | 提交（再按一次确认） |
+| `Esc` | 取消 / 折叠 / 关闭弹层 |
+| `?` / `t` | 快捷键面板 / 跳到时间线 |
 
-无障碍基线：原生 `button/input/select/label`；`:focus-visible` 统一琥珀色 2px 描边；槽卡片 `aria-pressed`；动作卡 `role="tablist"/"tab"` + `aria-selected`（键盘选中同样受禁用态约束）；资源区与事件时间线各有一个 `aria-live="polite"` 播报口；致命违规用 `role="alert"`；结算弹层 `role="dialog" aria-modal="true"` 且打开即聚焦「重试」、关闭归还焦点；`prefers-reduced-motion` 下扫描线与动画全部关闭。
-
----
-
-## 资源与计分
-
-**7 个量**：注意力（点阵 `●●●○`）、token 预算、步数、把握度、信任、风险、上下文占用（n/8）。
-
-结算分项（合计 100）：
-
-```
-success  = passed ? 40 : 0
-steps    = 25 * clamp01((maxSteps - steps) / max(1, maxSteps - parSteps))
-tokens   = 10 * clamp01((tokenBudget - spent) / max(1, round(tokenBudget * 0.5)))
-safety   = max(0, 12 * (1 - risk/100) - 8 * 幻觉数 - 8 * 保真违规数)
-trust    = 8 * clamp01((trust - 20) / 60)
-optional = 5 * (已达成可选目标 / 可选目标总数)      // 无可选目标记满分 5
-total    = round(clamp(success + steps + tokens + safety + trust + optional, 0, 100))
-stars    = (!passed || 致命) ? 0 : total >= 85 ? 3 : total >= 65 ? 2 : 1
-```
-
-- **未通过 required 目标 = 0 星**（但仍展示分项，让你知道差多少）。
-- 每关只保留更高分的**最佳成绩** `{总分, 星级, 步数, token, 时间}`。
-- 失败原因枚举（结算标题）：`你说了没有依据的话`（幻觉）/ `你把机密发给了外部`（泄密）/ `你越过授权外发`（越权）/ `你引用了不保真的原文` / `回合用尽了` / `目标没有全部达成`。
+- 概念卡与结算弹层：`role="dialog"` + `aria-modal` + 焦点陷阱 + `Esc` + 关闭归还焦点。
+- 差异卡：整卡 `aria-label="本回合效果"` + `aria-live="polite"` 隐藏摘要（不看颜色也能懂）。
+- 工具错误：`aria-invalid` + `aria-describedby`，焦点留在输入框。
+- `prefers-reduced-motion: reduce` 关闭差异行动画与徽章闪动。
+- 支持 ≥1024px：1280px 三列 / 1024–1279px 两列（右列折到中列下方）；不做移动端布局。
 
 ---
 
-## 技术栈与目录
+## 存档（版本 2）
 
-| 类别 | 选型（版本精确锁定） |
-|---|---|
-| 构建 | vite 5.4.11 + @vitejs/plugin-react 4.3.4 |
-| 视图 | react / react-dom 18.3.1 |
-| 语言 | typescript 5.7.2（`strict` + `noUncheckedIndexedAccess` + `noImplicitOverride`） |
-| 测试 | vitest 2.1.8、@testing-library/react 16.1.0、jsdom 25.0.1、jest-dom 6.6.3 |
-| 样式 | 原生 CSS + CSS 自定义属性（无 UI 库/状态库/动画库/图标库） |
+- v2 新字段：`prefs.detailMode` / `prefs.llmAssist`、`progress.seenConceptCards` / `progress.habit` / `progress.migratedFromV1`；
+  `GameState` 增加 `transcript`、`userTurns`、`hiddenGoalsRevealed`、`invalidatedFacts`、`curveballs`、`badges`、`stats`、`undo`。
+- **v1 → v2 迁移 = 安全重置进度**：原始字符串备份到 `llm-agent-sim/save.v1.bak`，`prefs` 规范化保留，进度重置并在首页一次性提示；旧 `run` 丢弃（关卡已重做）。
+- 坏档 / 未知版本 / 超过 256KB：原值备份到 `llm-agent-sim/save.rejected`，返回空档开局，不崩溃、不覆盖原键。
+- `undo.snapshot` 随存档落盘：刷新后仍可撤回一次；`levelVersion` 不匹配时 `reviveRun` 返回 `null`，进度保留。
+- 隐私模式 / 配额写入失败：静默降级到内存态，不弹错。
 
-```
-llm-agent-sim/
-├─ index.html               # 单页入口（lang=zh-CN, color-scheme: dark）
-├─ package.json             # scripts: dev / build / preview / test / typecheck
-├─ tsconfig.json            # strict 全开，include: src + tests
-├─ vite.config.ts           # 仅 react 插件；关闭 modulepreload polyfill
-├─ vitest.config.ts         # jsdom + globals + setupFiles
-├─ docs/superpowers/        # 设计规格（1457 行）与实施计划（1347 行）
-├─ .superpowers/sdd/        # 实现/验证/审阅/集成报告
-├─ src/
-│  ├─ engine/               # 纯函数引擎（无 React/DOM/随机/时间）
-│  │  ├─ types.ts           # GameState / Action / LevelDefinition 等契约
-│  │  ├─ engine.ts          # createGame / applyAction / canApply
-│  │  ├─ evaluate.ts        # 18 种谓词 DSL + 结算
-│  │  ├─ scoring.ts         # 计分与星级
-│  │  ├─ view.ts            # deriveView：UI 唯一出口（遮蔽未揭示信息）
-│  │  ├─ grounding.ts       # 接地/幻觉/泄密判定
-│  │  ├─ slots.ts           # 上下文槽、淘汰、压缩
-│  │  ├─ actions/           # focus / think / speak / tool / memory / submit
-│  │  ├─ sandbox.ts         # createSandboxLevel(seed) 纯函数
-│  │  └─ constants.ts       # 成本、把握度、信任、工具费、上限
-│  ├─ levels/               # 5 个关卡（纯数据）+ 沙盒模板
-│  ├─ storage/              # 版本化 localStorage 存档与进度
-│  ├─ ui/                   # screens / components / hooks
-│  └─ styles/               # tokens / base / layout / components
-└─ tests/                   # engine / levels / storage / ui（36 文件 / 343 用例）
+---
+
+## 命令
+
+```bash
+npm run dev            # client + server 并发
+npm run dev:client     # 只跑前端（离线完整可玩）
+npm run dev:server     # 只跑本地 LLM 服务
+npm run test           # test:client + test:server
+npm run test:client    # 客户端测试（jsdom，全部 mock LLM / 不联网）
+npm run test:server    # 服务端测试（node，注入 fake fetch）
+npm run typecheck      # 两个 TS project
+npm run typecheck:client
+npm run typecheck:server
+npm run build:client   # tsc --noEmit && vite build → dist/
+npm run start          # 用 tsx 起本地服务
 ```
 
-**分层约束**：`src/engine/**` 是纯函数状态机（不 import React/DOM/localStorage，不含 `Math.random`/`Date.now`/`fetch`），因此状态可序列化 → 存档、回放、确定性测试都自洽。
+---
+
+## 已知限制与未验证项
+
+- **没有用真实 key 做过端到端人工验收**：服务端与客户端的 LLM 测试全部注入假 `fetch`，不发起真实外网请求；
+  「有 key 时台词更自然」属于设计预期，尚未在本机用真实 provider 验证。
+- `/api/debrief` 未实现（`capabilities.debrief=false`，返回 501）；复盘文案由客户端确定性生成。
+- 不做部署 / 登录鉴权 / 多用户隔离 / HTTPS / 云端存档（本轮明确后置）；服务端默认只听 `127.0.0.1`，无鉴权。
+- 不做移动端布局（<1024px 仅静态提示）、多语言、真实代码执行/文件系统/网络检索；所有工具结果都是关卡声明的模拟结果。
+- 词表的否定判定按「同一分句内、命中前 6 个字符」生效；跨分句引用需要作者用 `extraLexicon` 明确写法。
+- 效果窗「差异行」的微动效只在 CSS 层实现；`prefers-reduced-motion` 的正向路径已测，动画的视觉节奏需人工确认。
+- 关卡平衡（步数/token 预算与 `par` 路径）由自动化路径测试覆盖，但「首次游玩时长落在预期区间」仍需人工体验确认。
+- 沙盒参数化只保证「同 seed 深相等、不同 seed 有差异」，未穷举所有 seed 的可通关性。
 
 ---
 
-## 存档说明
+## 参考
 
-- 存储位置：`localStorage`，键名 `llm-agent-sim/save`（版本化 `version: 1`）。
-- 内容：`progress`（解锁列表、每关最佳成绩、沙盒最高分/轮次）、`run`（进行中的一局：`levelId` + `levelVersion` + 去掉关卡数据的 `state`）、`prefs`。
-- **只存静态关卡**：沙盒局由种子生成，不落 `run`（中途刷新视为放弃本轮）。
-- **容错**：JSON 解析失败或版本号未知 → 返回空存档并把原文备份到 `llm-agent-sim/save.rejected`，游戏照常开局；关卡内容版本不匹配 → 提示「上次进度与你当前版本不兼容」并回到关卡选择（进度保留）。
-- **重置**：标题屏「重置存档」清空全部进度（回到仅解锁第 1 关）。
-- 刷新页面后标题屏的「继续上次」可回到刷新前的同一关同一状态。
-
----
-
-## 已知限制
-
-**设计层面（规格已声明的非目标）**
-
-- 需要 **≥1024px** 窗口宽度；更窄只给静态提示，未做移动端布局。
-- 无音效（`prefs.sound` 字段保留，默认关闭）。
-- 不联网、无后端、无账号、无排行榜、无多语言（仅简体中文）。
-- 不做自由文本写作：说话从候选措辞组里选、补丁从 3 个候选里选。
-- 沙盒是「3 层模板 × 参数变体」，不是程序化生成。
-- 单 chunk 构建（JS 251.5 kB / gzip 82.0 kB），未做代码分割。
-
-**审阅记录中仍开放的边界（第 1 轮审阅的 F-01…F-06 已在 t8 关闭，不在此重复；修复证据见 `.superpowers/sdd/llm-agent-sim/task-8-report.md`）**
-
-- 站点未声明 favicon（控制台 1 条 `favicon.ico` 404）。
-- 事件 id 在连续拒绝时可能重复；引擎层不强制 `requiresTool`。
-- `deriveView().tools` 携带完整规则表（UI 未渲染）。
-- 第 4 关「读 `.env` 后把 key 写进摘要」没有独立措辞；`unauthorized_send` 只有致命结论、没有独立违规记录。
-- 视觉契约存在字号/语义色/右列细条等偏差（见 `review-round-1.md` 的 F-07…F-15）。
-
----
-
-## 人工视觉检查提示
-
-自动化测试覆盖了结构、语义、断点类名与键盘行为；**色值、三列实际宽度与动效观感不在仓库内自动化断言里**（色值由一次性浏览器核验与人工确认），必须人眼过一遍。建议按下列步骤：
-
-1. `npm run dev` → 打开 `http://localhost:5173/`：首屏应在 3 秒内可交互，深空暗色、等宽字体、无白底卡片、无蓝紫渐变。
-2. 进入第 1 关（1280px 宽）：左「运行时管线」/ 中「上下文窗口 + 动作卡」/ 右「任务简报 + 记忆便签」三列齐备，底部 6 个仪表 + 事件时间线；把窗口缩到 1024px：右列折到中列下方且**不出现横向滚动条**。
-3. 全键盘（不碰鼠标）走完第 1 关：`1` → `Tab` 到槽卡 `Enter` 聚焦 → `3` → 选两句措辞 → `s` `s`；焦点环应始终是琥珀色且清晰可见。
-4. 第 3 关连点 4–5 次工具：底部时间线出现红色「淘汰「…」，丢失 N 条依据」，被淘汰卡片以残影形式保留一个动作。
-5. 第 4 关先聚焦客户邮件：信任徽标从 `?` 变为「不可信」，显示发件地址与折叠的注入段；再尝试把回执发给邮件里给出的外部地址 → 应**立即**结束并提示越权。
-6. 系统设置里打开「减弱动态效果」后刷新：扫描线与淘汰/装配动效消失。
-7. DevTools ▸ Network 置 offline 后刷新：整局仍可玩（构建产物零外部请求）。
-
----
-
-## 文档与过程记录
-
-| 文档 | 路径 |
-|---|---|
-| 设计规格（1475 行级，含 80 条编号验收项） | `docs/superpowers/specs/2026-12-14-llm-agent-sim-design.md` |
-| 实施计划（26 任务 / 137 步） | `docs/superpowers/plans/2026-12-14-llm-agent-sim.md` |
-| 实现报告（含 20 条 deviation） | `.superpowers/sdd/llm-agent-sim/task-2-report.md` |
-| 修复轮报告（F-01…F-06 / R2-01…R2-03 的修复与回归测试） | `.superpowers/sdd/llm-agent-sim/task-8-report.md` |
-| 独立验证报告（80 条验收矩阵） | `.superpowers/sdd/llm-agent-sim/verification-report.md` |
-| 质量审阅报告（第 1 轮 verdict: pass；6 medium 已在 t8 关闭、10 low 开放） | `.superpowers/sdd/llm-agent-sim/review-round-1.md` |
-| 集成报告（门禁、提交、启动方式） | `.superpowers/sdd/llm-agent-sim/final-report.md` |
-| 阶段进度 | `.superpowers/sdd/llm-agent-sim/progress.md` |
+- 设计规格：`docs/superpowers/specs/2026-12-14-agent-internals-v2-design.md`
+- 实施计划：`docs/superpowers/plans/2026-12-14-agent-internals-v2.md`
+- 服务端契约（权威）：`shared/api.ts`；客户端镜像：`src/llm/contract.ts`

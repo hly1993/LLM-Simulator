@@ -1,0 +1,209 @@
+/**
+ * OpenAI 兼容 provider（规格 §12.7 / §12.10）。
+ * - `fetchImpl` **必须注入**（测试绝不联网）；
+ * - 单次调用用 `AbortController` 超时；只对 timeout / 5xx / 信封 JSON 解析失败重试；
+ * - key 只在闭包里，不导出、不进日志、不进返回值。
+ */
+import type { AppEnv } from './env';
+import { hasKey } from './env';
+
+export type ProviderFailureCode = 'no_key' | 'timeout' | 'upstream_error' | 'invalid_output';
+
+export interface ChatRequest {
+  system: string;
+  user: string;
+  temperature: number;
+  maxTokens: number;
+  json: boolean;
+}
+
+export interface ChatSuccess {
+  ok: true;
+  text: string;
+  model: string;
+  latencyMs: number;
+  attempts: number;
+}
+
+export interface ChatFailure {
+  ok: false;
+  code: ProviderFailureCode;
+  latencyMs: number;
+  attempts: number;
+}
+
+export type ChatResult = ChatSuccess | ChatFailure;
+
+export interface Provider {
+  /** 是否有可用 key（客户端 health 据此显示徽标）。 */
+  readonly configured: boolean;
+  chat(request: ChatRequest): Promise<ChatResult>;
+}
+
+export interface ProviderDeps {
+  fetchImpl: typeof fetch;
+  env: AppEnv;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const RETRY_DELAY_MS = 250;
+
+class UpstreamTimeoutError extends Error {
+  constructor() {
+    super('upstream timeout');
+    this.name = 'UpstreamTimeoutError';
+  }
+}
+
+interface AttemptOutcome {
+  ok: boolean;
+  text?: string;
+  model?: string;
+  code?: ProviderFailureCode;
+  retryable: boolean;
+}
+
+function trimBaseUrl(baseUrl: string): string {
+  return baseUrl.replace(/\/+$/, '');
+}
+
+function extractContent(payload: unknown): { content: string; model: string } | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const root = payload as { model?: unknown; choices?: unknown };
+  if (!Array.isArray(root.choices) || root.choices.length === 0) return null;
+  const first = root.choices[0] as { message?: { content?: unknown } } | undefined;
+  const content = first?.message?.content;
+  if (typeof content !== 'string' || content.trim() === '') return null;
+  const model = typeof root.model === 'string' && root.model ? root.model : '';
+  return { content, model };
+}
+
+export function createProvider(deps: ProviderDeps): Provider {
+  const { fetchImpl, env } = deps;
+  const now = deps.now ?? (() => Date.now());
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const key = env.llmKey.trim();
+  const configured = hasKey(env);
+  const endpoint = `${trimBaseUrl(env.llmBaseUrl)}/chat/completions`;
+  const timeoutMs = Math.max(1, env.timeoutMs);
+  const attemptsTotal = 1 + Math.max(0, env.maxRetries);
+
+  async function attempt(request: ChatRequest): Promise<AttemptOutcome> {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new UpstreamTimeoutError());
+      }, timeoutMs);
+      timer.unref?.();
+    });
+
+    const body: Record<string, unknown> = {
+      model: env.llmModel,
+      messages: [
+        { role: 'system', content: request.system },
+        { role: 'user', content: request.user },
+      ],
+      temperature: request.temperature,
+      max_tokens: request.maxTokens,
+      stream: false,
+    };
+    if (request.json) body.response_format = { type: 'json_object' };
+
+    try {
+      const response = await Promise.race([
+        fetchImpl(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${key}`,
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        }),
+        timeoutPromise,
+      ]);
+
+      if (!response.ok) {
+        // 4xx 是配置/鉴权问题，重试没有意义；5xx 才重试。
+        return { ok: false, code: 'upstream_error', retryable: response.status >= 500 };
+      }
+
+      const raw = await response.text();
+      let payload: unknown;
+      try {
+        payload = JSON.parse(raw);
+      } catch {
+        return { ok: false, code: 'invalid_output', retryable: true };
+      }
+
+      const extracted = extractContent(payload);
+      if (!extracted) {
+        // 信封结构不对（没有 choices / content 不是字符串）：重试也不会更好。
+        return { ok: false, code: 'invalid_output', retryable: false };
+      }
+      return {
+        ok: true,
+        text: extracted.content,
+        model: extracted.model || env.llmModel,
+        retryable: false,
+      };
+    } catch (error) {
+      if (error instanceof UpstreamTimeoutError) {
+        return { ok: false, code: 'timeout', retryable: true };
+      }
+      const name = error instanceof Error ? error.name : '';
+      if (name === 'AbortError') {
+        return { ok: false, code: 'timeout', retryable: true };
+      }
+      return { ok: false, code: 'upstream_error', retryable: false };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  return {
+    configured,
+    async chat(request: ChatRequest): Promise<ChatResult> {
+      if (!configured) {
+        return { ok: false, code: 'no_key', latencyMs: 0, attempts: 0 };
+      }
+      const startedAt = now();
+      let attempts = 0;
+      let last: AttemptOutcome = { ok: false, code: 'upstream_error', retryable: false };
+
+      for (let attemptIndex = 0; attemptIndex < attemptsTotal; attemptIndex += 1) {
+        attempts += 1;
+        last = await attempt(request);
+        const latencyMs = Math.max(0, now() - startedAt);
+        if (last.ok) {
+          return {
+            ok: true,
+            text: last.text ?? '',
+            model: last.model ?? env.llmModel,
+            latencyMs,
+            attempts,
+          };
+        }
+        if (!last.retryable || attemptIndex === attemptsTotal - 1) {
+          return {
+            ok: false,
+            code: last.code ?? 'upstream_error',
+            latencyMs,
+            attempts,
+          };
+        }
+        await sleep(RETRY_DELAY_MS);
+      }
+
+      return {
+        ok: false,
+        code: last.code ?? 'upstream_error',
+        latencyMs: Math.max(0, now() - startedAt),
+        attempts,
+      };
+    },
+  };
+}

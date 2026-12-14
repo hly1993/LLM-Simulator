@@ -1,28 +1,42 @@
 {
   "name": "llm-agent-sim",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "LLM 模拟器：Agent 内部 —— 浏览器单机游戏",
+  "description": "Agent 内部 2.0：真实 LLM 驱动的教学游戏（客户端 + 本地 LLM 服务）",
+  "engines": {
+    "node": ">=20.6"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node scripts/dev.mjs",
+    "dev:client": "vite",
+    "dev:server": "node --watch --import tsx server/index.ts",
+    "test": "npm run test:client && npm run test:server",
+    "test:client": "vitest run -c vitest.config.ts",
+    "test:server": "vitest run -c vitest.server.config.ts",
+    "typecheck": "npm run typecheck:client && npm run typecheck:server",
+    "typecheck:client": "tsc -p tsconfig.json --noEmit",
+    "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
+    "build": "npm run build:client",
+    "build:client": "tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "start": "node --import tsx server/index.ts"
   },
   "dependencies": {
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "zod": "3.23.8"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "6.6.3",
     "@testing-library/react": "16.1.0",
     "@testing-library/user-event": "14.5.2",
+    "@types/node": "22.10.5",
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
     "@vitejs/plugin-react": "4.3.4",
     "jsdom": "25.0.1",
+    "tsx": "4.19.2",
     "typescript": "5.7.2",
     "vite": "5.4.11",
     "vitest": "2.1.8"

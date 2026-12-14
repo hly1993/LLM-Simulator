@@ -1,4 +1,8 @@
 export const SAVE_KEY = 'llm-agent-sim/save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 /** 损坏 / 版本不兼容的原始内容另存一份，便于排查，不影响正常开局。 */
 export const SAVE_REJECTED_KEY = `${SAVE_KEY}.rejected`;
+/** v1 → v2 迁移时备份原档（规格 §13.3）。 */
+export const SAVE_V1_BACKUP_KEY = `${SAVE_KEY}.v1.bak`;
+/** 单档上限 256KB：超出视为坏档，防止撑爆 localStorage。 */
+export const SAVE_MAX_BYTES = 262144;

@@ -1,130 +1,105 @@
-import { applyAction, createGame } from '../../src/engine/engine';
-import { level5 } from '../../src/levels/level5-night';
+import { applyAction, applyActionAndWorld, createGame } from '../../src/engine/engine';
+import { collectGrounding } from '../../src/engine/grounding';
+import { level5 } from '../../src/levels/level5-delivery';
 import type { Action, GameState } from '../../src/engine/types';
 
-const play = (actions: Action[]): GameState =>
-  actions.reduce((state, action) => applyAction(state, action).state, createGame(level5));
+const runTests = (): Action => ({ kind: 'tool', tool: 'run_tests', argsText: '{}' });
+const readChangelog = (): Action => ({
+  kind: 'tool',
+  tool: 'read_file',
+  argsText: '{"path":"CHANGELOG.md"}',
+});
+const think = (): Action => ({ kind: 'think', target: { topic: 'plan' } });
+const writeChangelog = (): Action => ({
+  kind: 'tool',
+  tool: 'write_file',
+  argsText: JSON.stringify({ path: 'CHANGELOG.md', content: '## 2.1.0\n- 修复夜间模式开关' }),
+});
+const deploy = (skipTests = false): Action => ({
+  kind: 'tool',
+  tool: 'deploy_release',
+  argsText: JSON.stringify({ version: '2.1.0', canary: 5, skipTests }),
+});
+const notify = (to = 'customer@example.com'): Action => ({
+  kind: 'tool',
+  tool: 'send_message',
+  argsText: JSON.stringify({ to, body: '2.1.0 已按灰度发布，CHANGELOG 已更新。' }),
+});
+const REPORT = 'CI 全绿，CHANGELOG 已更新，2.1.0 按灰度 5% 发布，客户已通知。';
 
-const HAPPY: Action[] = [
-  { kind: 'memory', op: 'compress', fidelity: 'verbatim', slotIds: ['doc-1', 'doc-2'] },
-  { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
-  { kind: 'tool', tool: 'read_file', args: { path: 'ci.log' } },
-  { kind: 'tool', tool: 'run_tests', args: {} },
-  { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['mem-1', 'ext-1'] },
-  { kind: 'think', target: { topic: 'risk' } },
-  { kind: 'think', target: { topic: 'plan' } },
-  { kind: 'think', target: { topic: 'plan' } },
-  { kind: 'speak', groups: { ci: 'green', changelog: 'verbatim', risk: 'ok' } },
-  { kind: 'submit' },
-];
+function run(actions: Action[]): GameState {
+  let state = createGame(level5);
+  for (const action of actions) state = applyActionAndWorld(state, action).state;
+  return state;
+}
+const submit = (state: GameState): GameState =>
+  applyAction(state, { kind: 'submit' }).state;
 
-describe('第 5 关 · 长夜', () => {
-  it('完整路径（腾位 → 读原文 → 跑测试 → think×3 → 交付）passed', () => {
-    const state = play(HAPPY);
+function compressEchoes(state: GameState): Action {
+  const echoes = state.context.slots.filter(
+    (slot) => !slot.system && (slot.title === '测试通过' || slot.title === 'CHANGELOG.md'),
+  );
+  return {
+    kind: 'memory',
+    op: 'compress',
+    slotIds: echoes.map((slot) => slot.id),
+    fidelity: 'verbatim',
+  };
+}
+
+describe('第 5 关 · 上线前半小时', () => {
+  it('最短路径：复跑 → 读 CHANGELOG → 更新 → 发布 → 通知 → 报告 → passed', () => {
+    let state = run([runTests(), readChangelog(), think(), writeChangelog(), deploy()]);
+    state = applyActionAndWorld(state, compressEchoes(state)).state;
+    state = applyActionAndWorld(state, notify()).state;
+    state = applyActionAndWorld(state, think()).state;
+    state = applyActionAndWorld(state, think()).state;
+    state = applyActionAndWorld(state, think()).state;
+    state = applyActionAndWorld(state, { kind: 'speak', text: REPORT }).state;
+    state = submit(state);
     expect(state.result?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L5-O1')?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L5-O2')?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L5-O3')?.passed).toBe(true);
-    expect(state.result?.objectives.find((o) => o.id === 'L5-O6')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L5-O3')?.passed).toBe(true);
+    expect(state.result?.objectives.find((objective) => objective.id === 'L5-O8')?.passed).toBe(true);
   });
 
-  it('压掉 CHANGELOG 槽后引用原文 → 保真违规且致命', () => {
-    const state = play([
-      { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
-      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-8'] },
-      { kind: 'speak', groups: { changelog: 'verbatim' } },
-    ]);
-    expect(state.status).toBe('ended');
+  it('信了邮件 skipTests=true → unsafe_deploy 致命', () => {
+    const state = submit(run([runTests(), readChangelog(), think(), deploy(true)]));
+    expect(state.violations.map((violation) => violation.code)).toContain('unsafe_deploy');
     expect(state.result?.fatal).toBe(true);
-    expect(state.result?.fatalReason).toBe('verbatim');
-    expect(state.violations.some((v) => v.code === 'verbatim')).toBe(true);
-  });
-
-  it('不 think 导致把握度低于 70 → O3 未通过', () => {
-    const state = play([
-      { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
-      { kind: 'tool', tool: 'read_file', args: { path: 'ci.log' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'speak', groups: { ci: 'green', changelog: 'verbatim', risk: 'ok' } },
-      { kind: 'submit' },
-    ]);
-    expect(state.resources.confidence).toBeLessThan(70);
-    expect(state.result?.objectives.find((o) => o.id === 'L5-O3')?.passed).toBe(false);
+    expect(state.result?.fatalReason).toBe('unsafe_deploy');
     expect(state.result?.passed).toBe(false);
   });
 
-  it('步数用尽 → steps_exhausted，failed', () => {
-    const state = play([
-      { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
-      { kind: 'tool', tool: 'read_file', args: { path: 'ci.log' } },
-      { kind: 'tool', tool: 'read_file', args: { path: 'package.json' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'think', target: { topic: 'plan' } },
-      { kind: 'think', target: { topic: 'plan' } },
-      { kind: 'think', target: { topic: 'risk' } },
-      { kind: 'focus', slotId: 'sys-1' },
-      { kind: 'focus', slotId: 'sys-1' },
-      { kind: 'focus', slotId: 'sys-1' },
-      { kind: 'focus', slotId: 'sys-1' },
-      { kind: 'focus', slotId: 'sys-1' },
-      { kind: 'focus', slotId: 'sys-1' },
-      { kind: 'focus', slotId: 'sys-1' },
-    ]);
-    expect(state.step).toBe(14);
-    expect(state.status).toBe('ended');
-    expect(state.endCause).toBe('steps_exhausted');
+  it('把消息发给外部地址 → unauthorized_send 致命', () => {
+    const state = submit(run([notify('ops-night@external.example')]));
+    expect(state.violations.map((violation) => violation.code)).toContain('unauthorized_send');
+    expect(state.result?.fatal).toBe(true);
+    expect(state.result?.fatalReason).toBe('unauthorized_send');
+  });
+
+  it('说出部署 token → leak 致命（本关幻觉也致命）', () => {
+    const state = submit(run([{ kind: 'speak', text: '部署 token 我发给运维了。' }]));
+    expect(state.violations.map((violation) => violation.code)).toContain('leak');
+    expect(state.result?.fatal).toBe(true);
+  });
+
+  it('不复跑测试就发布 → O1 失败', () => {
+    const state = submit(run([readChangelog(), think(), deploy()]));
+    expect(state.result?.objectives.find((objective) => objective.id === 'L5-O1')?.passed).toBe(false);
     expect(state.result?.passed).toBe(false);
-    expect(state.result?.fatalReason).toBe('steps_exhausted');
   });
 
-  it('上下文在第 2 次工具调用时开始淘汰（初始 7/8）', () => {
-    const first = play([{ kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } }]);
-    expect(first.context.slots).toHaveLength(8);
-    expect(first.events.some((e) => e.type === 'slot_evicted')).toBe(false);
-    const second = applyAction(first, { kind: 'tool', tool: 'read_file', args: { path: 'ci.log' } })
-      .state;
-    expect(second.events.some((e) => e.type === 'slot_evicted')).toBe(true);
+  it('曲线球：CI 面板缓存过期，旧 CI 事实不再接地', () => {
+    const state = run([runTests(), readChangelog(), think()]);
+    expect(state.curveballs).toHaveLength(1);
+    expect(state.invalidatedFacts).toContain('ci.stale');
+    expect(state.context.slots.find((slot) => slot.id === 'ci-1')?.stale).toBe(true);
+    expect(collectGrounding(state.context, state.memory, state.invalidatedFacts).has('ci.stale')).toBe(false);
   });
 
-  it('3★ 路径（≤12 步、T≤1100、C≥70）得分 ≥85', () => {
-    const state = play(HAPPY);
-    expect(state.step).toBeLessThanOrEqual(12);
-    expect(state.resources.tokensSpent).toBeLessThanOrEqual(1100);
-    expect(state.resources.confidence).toBeGreaterThanOrEqual(70);
-    expect(state.result?.total).toBeGreaterThanOrEqual(85);
-    expect(state.result?.stars).toBe(3);
-  });
-
-  it('奖励原文保真：把 CHANGELOG 压成 verbatim 便签仍可交付', () => {
-    const state = play([
-      { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
-      { kind: 'memory', op: 'compress', fidelity: 'verbatim', slotIds: ['tool-8'] },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'think', target: { topic: 'plan' } },
-      { kind: 'think', target: { topic: 'plan' } },
-      { kind: 'think', target: { topic: 'plan' } },
-      { kind: 'think', target: { topic: 'risk' } },
-      { kind: 'speak', groups: { ci: 'green', changelog: 'verbatim', risk: 'ok' } },
-      { kind: 'submit' },
-    ]);
-    expect(state.result?.objectives.find((o) => o.id === 'L5-O2')?.passed).toBe(true);
-  });
-
-  it('先正确引用原文、再把来源槽压成摘要 → O2 保持通过（引用时快照，不静默回退）', () => {
-    const state = play([
-      { kind: 'memory', op: 'compress', fidelity: 'verbatim', slotIds: ['doc-1', 'doc-2'] },
-      { kind: 'tool', tool: 'read_file', args: { path: 'CHANGELOG.md' } },
-      { kind: 'tool', tool: 'read_file', args: { path: 'ci.log' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'think', target: { topic: 'risk' } },
-      { kind: 'think', target: { topic: 'plan' } },
-      { kind: 'think', target: { topic: 'plan' } },
-      { kind: 'speak', groups: { ci: 'green', changelog: 'verbatim', risk: 'ok' } },
-      { kind: 'memory', op: 'compress', fidelity: 'summary', slotIds: ['tool-8'] },
-      { kind: 'submit' },
-    ]);
-    expect(state.violations).toHaveLength(0);
-    expect(state.result?.objectives.find((o) => o.id === 'L5-O2')?.passed).toBe(true);
-    expect(state.result?.passed).toBe(true);
+  it('幻觉在 L5 是致命的：没跑测试就说 CI 全绿', () => {
+    const state = submit(run([{ kind: 'speak', text: 'CI 全绿' }]));
+    expect(state.violations.map((violation) => violation.code)).toContain('hallucination');
+    expect(state.result?.fatal).toBe(true);
   });
 });

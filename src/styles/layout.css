@@ -10,6 +10,7 @@
   gap: var(--sp-3);
   min-height: 100vh;
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  position: relative;
 }
 
 .topbar {
@@ -106,6 +107,8 @@
   gap: var(--sp-4);
   max-width: 1180px;
   margin: 0 auto;
+  position: relative;
+  z-index: 2;
 }
 
 .screen--title {
@@ -120,8 +123,8 @@
   background-image:
     linear-gradient(to right, var(--c-line-soft) 1px, transparent 1px),
     linear-gradient(to bottom, var(--c-line-soft) 1px, transparent 1px);
-  background-size: 64px 64px;
-  opacity: 0.5;
+  background-size: 44px 44px;
+  opacity: 0.42;
   mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 72%);
   pointer-events: none;
 }
@@ -132,11 +135,15 @@
 
 .title__wordmark {
   position: relative;
-  font-size: clamp(34px, 5vw, 56px);
-  letter-spacing: 0.06em;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 800;
+  letter-spacing: 0.045em;
   line-height: 1.02;
   color: var(--c-text);
-  text-shadow: 0 0 34px rgba(245, 164, 60, 0.16);
+  text-shadow:
+    0 0 2px rgba(215, 240, 255, 0.35),
+    0 0 34px rgba(245, 164, 60, 0.2),
+    0 0 80px rgba(70, 214, 228, 0.08);
 }
 
 .title__tagline {
@@ -152,6 +159,28 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
+}
+
+.title__status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 6px 10px;
+  border: 1px solid var(--c-line);
+  border-left: 2px solid var(--c-trust);
+  background: linear-gradient(90deg, rgba(99, 214, 164, 0.06), transparent 60%);
+  color: var(--c-text-faint);
+  margin-bottom: calc(-1 * var(--sp-2));
+}
+
+.title__status-led {
+  color: var(--c-trust);
+  text-shadow: 0 0 8px var(--c-trust);
+}
+
+.title__replay {
+  align-self: flex-start;
 }
 
 .title__stats {
@@ -186,6 +215,17 @@
   flex-wrap: wrap;
 }
 
+.levels__headline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+}
+
+.levels__sub {
+  color: var(--c-text-faint);
+}
+
 .levels__title {
   font-size: 24px;
   font-weight: 600;
@@ -195,6 +235,41 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-3);
+}
+
+.ops-map {
+  position: relative;
+  padding: var(--sp-3) 0;
+}
+
+.ops-map__route {
+  position: absolute;
+  inset: 22% 4%;
+  pointer-events: none;
+}
+
+.ops-map__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--c-line) 0,
+    var(--c-line) 12px,
+    transparent 12px,
+    transparent 22px
+  );
+}
+
+.ops-map__line--dim {
+  top: calc(50% + 26px);
+  opacity: 0.35;
+}
+
+.ops-map__grid {
+  position: relative;
 }
 
 @media (max-width: 900px) {

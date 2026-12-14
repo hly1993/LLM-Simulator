@@ -17,7 +17,7 @@ export function BriefPanel({ brief, objectives }: BriefPanelProps): JSX.Element 
   return (
     <section className="panel brief" data-testid="brief">
       <header className="panel__head">
-        <span className="mono-label">任务简报</span>
+        <span className="mono-label">MISSION // 任务简报</span>
       </header>
       <h2 className="brief__headline">{brief.headline}</h2>
       <p className="brief__body">{brief.body}</p>

@@ -3,7 +3,7 @@ import { PIPELINE_STAGES, type PipelineStage } from '../pipelineStage';
 /** 左列：运行时管线。当前阶段用琥珀高亮——语义反馈，不是装饰。 */
 export function PipelineRail({ stage }: { stage: PipelineStage }): JSX.Element {
   return (
-    <ol className="pipeline" aria-label="运行时管线">
+    <ol className="pipeline" aria-label="运行时管线" data-testid="pipeline-stages">
       {PIPELINE_STAGES.map((item) => {
         const active = item.id === stage;
         return (

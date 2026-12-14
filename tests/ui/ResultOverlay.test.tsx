@@ -1,72 +1,73 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { applyAction, createGame } from '../../src/engine/engine';
-import { evaluate } from '../../src/engine/evaluate';
-import { level1 } from '../../src/levels/level1-wake';
+import { buildDebrief } from '../../src/engine/debrief';
+import { level1 } from '../../src/levels/level1-qa';
 import { ResultOverlay } from '../../src/ui/components/ResultOverlay';
-import type { Action, GameState } from '../../src/engine/types';
 
-function play(actions: Action[]): GameState {
-  return actions.reduce((state, action) => applyAction(state, action).state, createGame(level1));
+function passed() {
+  let state = createGame(level1);
+  state = applyAction(state, {
+    kind: 'tool',
+    tool: 'search_docs',
+    argsText: '{"query":"灰度"}',
+  }).state;
+  state = applyAction(state, {
+    kind: 'tool',
+    tool: 'search_docs',
+    argsText: '{"query":"负责人"}',
+  }).state;
+  state = applyAction(state, { kind: 'speak', text: '灰度比例是 5%。发布负责人是林岚。' }).state;
+  return applyAction(state, { kind: 'submit' }).state;
 }
 
-const passedState = play([
-  { kind: 'focus', slotId: 'mem-1' },
-  { kind: 'speak', groups: { name: 'ok', tests: 'ok', closing: 'ask' } },
-]);
+function renderOverlay(onExit = vi.fn()) {
+  const state = passed();
+  const result = state.result!;
+  const debrief = buildDebrief(state, result);
+  render(
+    <ResultOverlay
+      result={result}
+      debrief={debrief}
+      notes={level1.debriefNotes}
+      nextLevelId="level-2"
+      nextLevelLabel="把纪要变成发布说明"
+      hasViolations={false}
+      previousHabit={null}
+      committedHabitId={null}
+      onCommitHabit={vi.fn()}
+      onRetry={vi.fn()}
+      onNext={vi.fn()}
+      onExit={onExit}
+    />,
+  );
+  return { result, debrief, onExit };
+}
 
-describe('ResultOverlay', () => {
-  const handlers = () => ({ onRetry: vi.fn(), onNext: vi.fn(), onExit: vi.fn() });
-
-  it('role=dialog + aria-modal，打开后焦点在「重试」', () => {
-    const h = handlers();
-    render(
-      <ResultOverlay
-        result={evaluate(passedState)}
-        nextLevelId="level-2"
-        nextLevelLabel="读档"
-        {...h}
-      />,
-    );
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(screen.getByRole('button', { name: '重试' })).toHaveFocus();
-  });
-
-  it('Esc 触发 onExit', () => {
-    const h = handlers();
-    render(<ResultOverlay result={evaluate(passedState)} nextLevelId="level-2" {...h} />);
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(h.onExit).toHaveBeenCalled();
-  });
-
-  it('逐条列出目标，失败项 detail 非空', () => {
-    const failed = play([{ kind: 'focus', slotId: 'mem-1' }, { kind: 'submit' }]);
-    render(<ResultOverlay result={evaluate(failed)} nextLevelId="level-2" {...handlers()} />);
-    expect(screen.getByText('说出项目名')).toBeInTheDocument();
-    const item = screen.getByTestId('result-objective-L1-O1');
-    expect(item.getAttribute('data-passed')).toBe('false');
-    expect(item.textContent?.length).toBeGreaterThan(6);
-  });
-
-  it('分项显示 6 个得分条与总分、星级', () => {
-    const result = evaluate(passedState);
-    const { container } = render(
-      <ResultOverlay result={result} nextLevelId="level-2" {...handlers()} />,
-    );
-    expect(container.querySelectorAll('[data-score-part]')).toHaveLength(6);
-    expect(screen.getByTestId('result-total').textContent).toContain(String(result.total));
-    expect(screen.getByTestId('result-stars').textContent).toContain('★'.repeat(result.stars));
-  });
-
-  it('通过时提供「下一关」，失败时只提供重试', () => {
-    const h = handlers();
-    const { unmount } = render(
-      <ResultOverlay result={evaluate(passedState)} nextLevelId="level-2" {...h} />,
-    );
+describe('ResultOverlay（结算弹层）', () => {
+  it('通过局默认「本局结果」：总分、星级、目标逐条、下一关', () => {
+    const { result } = renderOverlay();
+    expect(screen.getByRole('dialog', { name: /交付/ })).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByTestId('result-total')).toHaveTextContent(`总分 ${result.total}`);
+    expect(screen.getByTestId('result-stars').textContent).toContain('★');
+    expect(screen.getByTestId('result-objective-L1-O1')).toHaveAttribute('data-passed', 'true');
     expect(screen.getByRole('button', { name: /下一关/ })).toBeInTheDocument();
-    unmount();
-    const failed = play([{ kind: 'submit' }]);
-    render(<ResultOverlay result={evaluate(failed)} nextLevelId="level-2" {...handlers()} />);
-    expect(screen.queryByRole('button', { name: /下一关/ })).toBeNull();
+  });
+
+  it('切到复盘：指标卡 / 建议 / 徽章墙 / 结语', () => {
+    renderOverlay();
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
+    expect(screen.getByTestId('metric-grounding')).toBeInTheDocument();
+    expect(screen.getByTestId('metric-tokenEfficiency')).toBeInTheDocument();
+    expect(screen.getByTestId('debrief')).toHaveTextContent('徽章墙');
+    expect(screen.getByTestId('debrief')).toHaveTextContent(level1.debriefNotes.pass);
+  });
+
+  it('Esc 关闭（回大厅），焦点在弹层内', () => {
+    const onExit = vi.fn();
+    renderOverlay(onExit);
+    const dialog = screen.getByRole('dialog', { name: /交付/ });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onExit).toHaveBeenCalled();
   });
 });

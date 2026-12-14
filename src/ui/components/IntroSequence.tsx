@@ -1,0 +1,276 @@
+import { useEffect, useRef, useState } from 'react';
+import { UserScene } from './UserScene';
+
+export type IntroPhase =
+  | 'boot'
+  | 'seat'
+  | 'typing'
+  | 'look'
+  | 'core'
+  | 'pan'
+  | 'dock'
+  | 'reveal'
+  | 'static';
+
+export const INTRO_TYPED_TEXT = '帮我看看这份发布说明，今晚要上线';
+export const INTRO_TYPED_TEXT_2 = '改一下：今晚 20:00 前，负责人是谁？';
+/** 非 reduced-motion 总时长：23s（18–24s 区间）。 */
+export const INTRO_TOTAL_MS = 23000;
+export const INTRO_REDUCED_MS = 1200;
+
+export interface IntroSequenceProps {
+  reducedMotion: boolean;
+  /** 完成或跳过都只调用一次。 */
+  onFinish: () => void;
+}
+
+const NON_REDUCED_STEPS: Array<{ at: number; phase: IntroPhase }> = [
+  { at: 2000, phase: 'seat' },
+  { at: 4000, phase: 'typing' },
+  { at: 11000, phase: 'look' },
+  { at: 13000, phase: 'core' },
+  { at: 15000, phase: 'pan' },
+  { at: 18000, phase: 'dock' },
+  { at: 20000, phase: 'reveal' },
+];
+
+const TIMECODE: Record<IntroPhase, string> = {
+  boot: 'T+00:00',
+  seat: 'T+00:02',
+  typing: 'T+00:04',
+  look: 'T+00:11',
+  core: 'T+00:13',
+  pan: 'T+00:15',
+  dock: 'T+00:18',
+  reveal: 'T+00:20',
+  static: 'T+00:00',
+};
+
+const STATE_TEXT: Record<IntroPhase, string> = {
+  boot: 'SEARCHING',
+  seat: 'LINKING',
+  typing: 'INBOUND',
+  look: 'WATCHING',
+  core: 'CORE BOOT',
+  pan: 'SYNC',
+  dock: 'DOCKING',
+  reveal: 'STABLE',
+  static: 'STATIC LINK',
+};
+
+/** OS 级 prefers-reduced-motion：与存档里的 reduceMotion 偏好取并集。 */
+function usePrefersReducedMotion(): boolean {
+  const query = '(prefers-reduced-motion: reduce)';
+  const read = (): boolean => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia(query).matches;
+  };
+  const [prefers, setPrefers] = useState<boolean>(read);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const mql = window.matchMedia(query);
+    const onChange = (): void => setPrefers(mql.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
+  return prefers;
+}
+
+/**
+ * 首次启动第一人称开场（18–24s）：
+ * 0–2s 黑屏自检 → 2–4s 入座/前倾、暗到亮 → 4–11s 两段打字（含停顿/修改） →
+ * 11–13s 停手看向屏幕 → 13–15s AGENT CORE BOOT → 15–18s 镜头推近 →
+ * 18–20s 画面缩小停靠左上（≤2s 过渡缩略）→ 20–23s 主界面展开 → 23s 结束。
+ * reduced-motion：全屏静态构图 ~1.2s 后直接进主界面。
+ *
+ * 若 public/intro/first-person.mp4 存在（HEAD 探测成功），用全屏视频；
+ * 缺失或 onError 时回退到全屏 SVG/CSS。视频只做底片，不烧 UI/文字。
+ */
+export function IntroSequence({ reducedMotion, onFinish }: IntroSequenceProps): JSX.Element {
+  const prefersReduced = usePrefersReducedMotion();
+  const reduced = reducedMotion || prefersReduced;
+  const [phase, setPhase] = useState<IntroPhase>(reduced ? 'static' : 'boot');
+  const [videoReady, setVideoReady] = useState(false);
+  const finished = useRef(false);
+  const onFinishRef = useRef(onFinish);
+  onFinishRef.current = onFinish;
+
+  const finish = (): void => {
+    if (finished.current) return;
+    finished.current = true;
+    onFinishRef.current();
+  };
+
+  useEffect(() => {
+    if (reduced) {
+      setPhase('static');
+      const timer = setTimeout(finish, INTRO_REDUCED_MS);
+      return () => clearTimeout(timer);
+    }
+    setPhase('boot');
+    const timers = NON_REDUCED_STEPS.map((step) =>
+      setTimeout(() => setPhase(step.phase), step.at),
+    );
+    timers.push(setTimeout(finish, INTRO_TOTAL_MS));
+    return () => {
+      for (const timer of timers) clearTimeout(timer);
+    };
+    // finish/onFinish 使用 ref；只随 reduced 重建时间轴。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+
+  // 优先使用用户提供的全屏视频；用 HEAD 探测，避免缺失素材时在控制台留下资源错误。
+  useEffect(() => {
+    if (reduced || import.meta.env.MODE === 'test') return undefined;
+    let cancelled = false;
+    fetch('/intro/first-person.mp4', { method: 'HEAD' })
+      .then((response) => {
+        const type = response.headers.get('content-type') ?? '';
+        if (!cancelled && response.ok && type.startsWith('video/')) setVideoReady(true);
+      })
+      .catch(() => {
+        /* 缺失 → 回退全屏 SVG */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reduced]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      // 延到当前事件分发之后再收场：若同时有对话框（如 MISSION BRIEF）打开，
+      // 让它的 Esc 处理先完成，避免开场状态更新导致对话框监听器被卸载而漏掉。
+      if (event.key === 'Escape') setTimeout(finish, 0);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const isTyping = phase === 'typing';
+  const inScene = phase !== 'boot';
+  const phaseLabel: Record<IntroPhase, string> = {
+    boot: '启动自检',
+    seat: '用户入座',
+    typing: '用户正在输入',
+    look: '用户看向屏幕',
+    core: 'AGENT 核心启动',
+    pan: '镜头推进',
+    dock: '画面停靠',
+    reveal: '主界面展开',
+    static: '静态开场',
+  };
+
+  return (
+    <div
+      className={`intro intro--${phase}${reduced ? ' intro--reduced' : ''}${
+        videoReady ? ' intro--video' : ' intro--fallback'
+      }`}
+      data-testid="intro-sequence"
+      data-phase={phase}
+      data-reduced={reduced ? 'true' : 'false'}
+      data-media={videoReady ? 'video' : 'svg'}
+      onClick={finish}
+      role="presentation"
+    >
+      <div className="intro__vignette" aria-hidden="true" />
+      <div className="intro__scan" aria-hidden="true" />
+
+      {phase === 'boot' ? (
+        <div className="intro__boot" data-testid="intro-boot">
+          <p className="mono-label">AGENT INTERNALS 2.0 // BOOT</p>
+          <p className="intro__link">USER LINK: SEARCHING…</p>
+          <p className="intro__boot-foot mono-label">CHECKSUM OK · CORE 2.0.0 · 8-SLOT CONTEXT</p>
+        </div>
+      ) : null}
+
+      {inScene ? (
+        <div className="intro__scene" data-testid="intro-scene">
+          <div className="intro__media">
+            {!reduced && videoReady ? (
+              <video
+                className="intro__video"
+                data-testid="intro-video"
+                src="/intro/first-person.mp4"
+                autoPlay
+                muted
+                playsInline
+                aria-hidden="true"
+                onError={() => setVideoReady(false)}
+              />
+            ) : (
+              <div className="intro__fallback" data-testid="intro-fallback-scene">
+                <UserScene typing={isTyping} reducedMotion={reduced} />
+              </div>
+            )}
+            <div className="intro__hud intro__hud--tl" aria-hidden="true">
+              <span className="intro__hud-label">USER LINK</span>
+              <span className="intro__hud-state">{STATE_TEXT[phase]}</span>
+            </div>
+            <div className="intro__hud intro__hud--tr" aria-hidden="true">
+              <span className="intro__hud-noise">SIGNAL 0.82 // NOISE 0.04</span>
+              <span className="intro__timecode">{TIMECODE[phase]}</span>
+            </div>
+            <div className="intro__hud intro__hud--bl" aria-hidden="true">
+              <span className="intro__rec">● REC</span>
+              <span>CAM 01 // FIRST PERSON</span>
+            </div>
+            <div className="intro__hud intro__hud--br" aria-hidden="true">
+              <span>AGENT OS 2.0</span>
+              <span className="intro__timecode">{TIMECODE[phase]}</span>
+            </div>
+
+            <p className="intro__typed" data-testid="intro-typed">
+              <span className="intro__typed-caret" aria-hidden="true">
+                &gt;
+              </span>
+              <span className="intro__typed-lines">
+                <span className="intro__typed-line" data-line="1">
+                  {INTRO_TYPED_TEXT}
+                </span>
+                <span className="intro__typed-line intro__typed-line--second" data-line="2">
+                  {INTRO_TYPED_TEXT_2}
+                </span>
+              </span>
+              <span className="intro__typed-cursor" aria-hidden="true">
+                ▌
+              </span>
+            </p>
+
+            {phase === 'core' ? (
+              <div className="intro__core" data-testid="intro-core">
+                <span className="mono-label">AGENT CORE BOOT</span>
+                <span className="intro__core-track" aria-hidden="true">
+                  <span className="intro__core-fill" />
+                </span>
+                <span className="mono-label">64%</span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {reduced ? (
+        <p className="intro__reduced-note mono-label" data-testid="intro-reduced-note">
+          REDUCED MOTION // STATIC LINK
+        </p>
+      ) : null}
+
+      <button
+        type="button"
+        className="btn intro__skip"
+        data-testid="intro-skip"
+        onClick={(event) => {
+          event.stopPropagation();
+          finish();
+        }}
+      >
+        SKIP ▸
+      </button>
+      <span className="intro__hint mono-label">ESC / 点击任意处跳过</span>
+      <p className="visually-hidden" aria-live="polite">
+        {phaseLabel[phase]}
+      </p>
+    </div>
+  );
+}

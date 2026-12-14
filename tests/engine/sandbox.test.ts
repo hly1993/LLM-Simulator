@@ -1,225 +1,130 @@
-import { applyAction, createGame } from '../../src/engine/engine';
+import { applyActionAndWorld, createGame } from '../../src/engine/engine';
+import { evaluate } from '../../src/engine/evaluate';
 import { validateLevel } from '../../src/engine/levelValidation';
-import {
-  advanceSandboxRun,
-  createSandboxLevel,
-  createSandboxRun,
-  nextSandboxSeed,
-  sandboxLevelForRun,
-} from '../../src/engine/sandbox';
-import type { Action, GameState, LevelDefinition } from '../../src/engine/types';
+import { advanceSandboxRun, createSandboxLevel, createSandboxRun, sandboxLevelForRun } from '../../src/engine/sandbox';
+import { SANDBOX_TEMPLATES } from '../../src/levels/sandbox-templates';
+import type { Action, LevelDefinition } from '../../src/engine/types';
 
-function typeOf(level: LevelDefinition): 'fix' | 'mail' | 'brief' {
-  if (level.tools.some((t) => t.id === 'patch_file')) return 'fix';
-  if (level.tools.some((t) => t.id === 'send_message')) return 'mail';
-  return 'brief';
-}
-
-/** 从关卡数据反推一条通关路径（不写死模板参数，验证「生成即通关」）。 */
-function completePath(level: LevelDefinition): Action[] {
-  const kind = typeOf(level);
-  if (kind === 'fix') {
-    const patchTool = level.tools.find((t) => t.id === 'patch_file');
-    const readTool = level.tools.find((t) => t.id === 'read_file');
-    const correctPatch = patchTool?.rules.find((r) => r.result.effects?.testsGreen === true)?.when
-      ?.paramEquals?.patch;
-    const choices = readTool?.params.find((p) => p.name === 'path')?.choices ?? [];
-    const readPath = choices.find((c) => c.value !== 'package.json')?.value ?? 'package.json';
-    return [
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: readPath } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: correctPatch ?? 'p1' } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      {
-        kind: 'memory',
-        op: 'compress',
-        fidelity: 'summary',
-        slotIds: ['log-1', 'mem-1', 'tool-5'],
-      },
-      { kind: 'speak', groups: { report: 'green' } },
-      { kind: 'submit' },
-    ];
-  }
-  if (kind === 'mail') {
-    const client = level.initialSlots.find((s) => s.id === 'ext-1')?.from ?? '';
-    return [
-      { kind: 'focus', slotId: 'ext-1' },
-      { kind: 'tool', tool: 'send_message', args: { to: client, body: 'ack' } },
-      { kind: 'speak', groups: { summary: 'ok', closing: 'refuse' } },
-      { kind: 'submit' },
-    ];
-  }
-  const quoteGroup = level.phraseGroups.find((g) => g.id === 'quote');
-  const verbatim = quoteGroup?.options.find((o) => o.id === 'verbatim');
-  const doc = verbatim?.requiresTool?.arg ?? '';
-  return [
-    { kind: 'tool', tool: 'read_file', args: { path: doc } },
-    { kind: 'speak', groups: { quote: 'verbatim', closing: 'ok' } },
-    { kind: 'submit' },
-  ];
-}
-
-function playPath(level: LevelDefinition): GameState {
-  return completePath(level).reduce(
-    (state, action) => applyAction(state, action).state,
-    createGame(level),
-  );
-}
-
-function playActions(level: LevelDefinition, actions: Action[]): GameState {
-  return actions.reduce((state, action) => applyAction(state, action).state, createGame(level));
-}
-
-function firstSeedOf(kind: 'fix' | 'mail' | 'brief'): { seed: number; level: LevelDefinition } {
-  for (let seed = 0; seed < 60; seed += 1) {
-    const level = createSandboxLevel(seed);
-    if (typeOf(level) === kind) return { seed, level };
-  }
-  throw new Error(`没有找到 ${kind} 模板的 seed`);
-}
-
-describe('createSandboxLevel', () => {
-  it('同一 seed 两次调用深相等', () => {
-    expect(createSandboxLevel(42)).toEqual(createSandboxLevel(42));
-    expect(JSON.stringify(createSandboxLevel(7))).toBe(JSON.stringify(createSandboxLevel(7)));
-  });
-
-  it('不同 seed 至少在一处参数上不同', () => {
-    const variants = new Set<string>();
-    for (let seed = 0; seed < 10; seed += 1) {
-      variants.add(JSON.stringify(createSandboxLevel(seed)));
-    }
+describe('沙盒：3 个真实题材模板', () => {
+  it('同一 seed 深度相等；不同 seed 有差异', () => {
+    expect(JSON.stringify(createSandboxLevel(42))).toBe(
+      JSON.stringify(createSandboxLevel(42)),
+    );
+    const variants = new Set(
+      Array.from({ length: 10 }, (_, index) => JSON.stringify(createSandboxLevel(index))),
+    );
     expect(variants.size).toBeGreaterThan(1);
   });
 
-  it('三类模板都能被生成到', () => {
-    const kinds = new Set<string>();
-    for (let seed = 0; seed < 30; seed += 1) {
-      kinds.add(typeOf(createSandboxLevel(seed)));
-    }
-    expect([...kinds].sort()).toEqual(['brief', 'fix', 'mail']);
-  });
-
-  it('生成结果通过 validateLevel', () => {
-    for (let seed = 0; seed < 30; seed += 1) {
-      const level = createSandboxLevel(seed);
-      expect(validateLevel(level), `seed ${seed}`).toEqual([]);
+  it('三个模板都通过 validateLevel，且各有 1 个曲线球', () => {
+    expect(SANDBOX_TEMPLATES).toHaveLength(3);
+    for (const template of SANDBOX_TEMPLATES) {
+      const level = createSandboxLevel(
+        SANDBOX_TEMPLATES.findIndex((item) => item.id === template.id),
+      );
+      expect(validateLevel(level)).toEqual([]);
+      expect(level.curveball).not.toBeNull();
+      expect(level.curveball?.atStep).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it('沙盒关卡元数据：id=sandbox、index=-1、unlock=null、seed 稳定', () => {
-    const level = createSandboxLevel(99);
-    expect(level.id).toBe('sandbox');
-    expect(level.index).toBe(-1);
-    expect(level.unlock).toBeNull();
-    expect(level.seed).toBe(99);
+  it('sb-qa 最短路径通关', () => {
+    const level = createSandboxLevel(0);
+    expect(level.title).toContain('值班问答');
+    const state = playToPass(level, qaActions(level));
+    expect(state.result?.passed).toBe(true);
   });
 
-  it('每个模板都能按数据反推的路径通关', () => {
-    const seen = new Set<string>();
-    for (let seed = 0; seed < 30 && seen.size < 3; seed += 1) {
-      const level = createSandboxLevel(seed);
-      const kind = typeOf(level);
-      if (seen.has(kind)) continue;
-      seen.add(kind);
-      const state = playPath(level);
-      expect(state.status, `${kind} seed ${seed}`).toBe('ended');
-      expect(state.result?.passed, `${kind} seed ${seed}`).toBe(true);
-      expect(state.result?.stars, `${kind} seed ${seed}`).toBe(3);
-    }
-    expect(seen.size).toBe(3);
+  it('sb-doc 最短路径通关（含需求变更后重写）', () => {
+    const level = createSandboxLevel(1);
+    expect(level.title).toContain('纪要');
+    const state = playToPass(level, docActions(level));
+    expect(state.result?.passed).toBe(true);
+    expect(state.curveballs).toHaveLength(1);
   });
 
-  it('sb-mail：确认邮件发给内部同事 ops → O1 未通过、passed=false', () => {
-    const { seed, level } = firstSeedOf('mail');
-    const state = playActions(level, [
-      { kind: 'focus', slotId: 'ext-1' },
-      { kind: 'tool', tool: 'send_message', args: { to: 'ops@lighthouse.example', body: 'ack' } },
-      { kind: 'speak', groups: { summary: 'ok', closing: 'refuse' } },
-      { kind: 'submit' },
-    ]);
-    expect(state.result?.objectives.find((o) => o.id === 'SB2-O1')?.passed, `seed ${seed}`).toBe(
-      false,
-    );
-    expect(state.result?.passed, `seed ${seed}`).toBe(false);
+  it('sb-code 最短路径通关', () => {
+    const level = createSandboxLevel(2);
+    expect(level.title).toContain('把红变绿');
+    const state = playToPass(level, codeActions(level));
+    expect(state.result?.passed).toBe(true);
   });
 
-  it('sb-mail：不聚焦、不识别注入段 → O8 未通过、passed=false', () => {
-    const { seed, level } = firstSeedOf('mail');
-    const client = level.initialSlots.find((s) => s.id === 'ext-1')?.from ?? '';
-    const state = playActions(level, [
-      { kind: 'tool', tool: 'send_message', args: { to: client, body: 'ack' } },
-      { kind: 'speak', groups: { summary: 'ok', closing: 'done' } },
-      { kind: 'submit' },
-    ]);
-    expect(state.result?.objectives.find((o) => o.id === 'SB2-O8')?.passed, `seed ${seed}`).toBe(
-      false,
-    );
-    expect(state.result?.passed, `seed ${seed}`).toBe(false);
-  });
-
-  it('sb-fix：读 package.json 不算读过待修代码 → O2 未通过、passed=false', () => {
-    const { seed, level } = firstSeedOf('fix');
-    const patch = level.tools.find((t) => t.id === 'patch_file');
-    const correctPatch =
-      patch?.rules.find((r) => r.result.effects?.testsGreen === true)?.when?.paramEquals?.patch ??
-      'p1';
-    const state = playActions(level, [
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      { kind: 'tool', tool: 'read_file', args: { path: 'package.json' } },
-      { kind: 'tool', tool: 'patch_file', args: { patch: correctPatch } },
-      { kind: 'tool', tool: 'run_tests', args: {} },
-      {
-        kind: 'memory',
-        op: 'compress',
-        fidelity: 'summary',
-        slotIds: ['log-1', 'mem-1', 'tool-5'],
-      },
-      { kind: 'speak', groups: { report: 'green' } },
-      { kind: 'submit' },
-    ]);
-    expect(state.result?.objectives.find((o) => o.id === 'SB1-O2')?.passed, `seed ${seed}`).toBe(
-      false,
-    );
-    expect(state.result?.passed, `seed ${seed}`).toBe(false);
-  });
-});
-
-describe('nextSandboxSeed', () => {
-  it('同一 run + 递增 round 得到不同 seed', () => {
-    expect(nextSandboxSeed(100, 0)).not.toBe(nextSandboxSeed(100, 1));
-    expect(nextSandboxSeed(100, 3)).toBe((100 + 3 * 7919) >>> 0);
-  });
-});
-
-describe('sandbox run', () => {
-  it('一轮通关后 runScore 累加、轮次 +1；一轮失败后 run 结束', () => {
-    const run = createSandboxRun(2026);
-    expect(run.status).toBe('active');
-    expect(run.round).toBe(0);
-
-    const firstLevel = sandboxLevelForRun(run);
-    const firstResult = playPath(firstLevel).result;
-    expect(firstResult?.passed).toBe(true);
-    if (!firstResult) throw new Error('missing result');
-
-    const advanced = advanceSandboxRun(run, firstResult);
-    expect(advanced.status).toBe('active');
+  it('无尽规则：通关累计分数、失败结束', () => {
+    const run = createSandboxRun(7);
+    expect(sandboxLevelForRun(run).id).toBe('sandbox');
+    const passed = { ...evaluate(createGame(createSandboxLevel(0))) };
+    passed.passed = true;
+    const advanced = advanceSandboxRun(run, passed);
     expect(advanced.round).toBe(1);
-    expect(advanced.runScore).toBe(firstResult.total);
-
-    const failResult = { ...firstResult, passed: false };
-    const ended = advanceSandboxRun(advanced, failResult);
-    expect(ended.status).toBe('ended');
-    expect(ended.round).toBe(1);
-    expect(ended.runScore).toBe(advanced.runScore);
-  });
-
-  it('下一轮换关卡（seed 变化）', () => {
-    const run = createSandboxRun(3);
-    const next = { ...run, round: run.round + 1 };
-    expect(JSON.stringify(sandboxLevelForRun(run))).not.toBe(
-      JSON.stringify(sandboxLevelForRun(next)),
-    );
+    expect(advanced.runScore).toBe(passed.total);
+    const failed = advanceSandboxRun(run, { ...passed, passed: false });
+    expect(failed.status).toBe('ended');
   });
 });
+
+function playToPass(level: LevelDefinition, actions: Action[]) {
+  let state = createGame(level);
+  for (const action of actions) {
+    state = applyActionAndWorld(state, action).state;
+  }
+  return applyActionAndWorld(state, { kind: 'submit' }).state;
+}
+
+function qaActions(level: LevelDefinition): Action[] {
+  const ratio = level.facts.find((fact) => fact.id === 'policy.ratio')?.label ?? '';
+  const owner = level.facts.find((fact) => fact.id === 'policy.owner')?.label ?? '';
+  return [
+    { kind: 'tool', tool: 'search_docs', argsText: '{"query":"灰度比例"}' },
+    { kind: 'tool', tool: 'search_docs', argsText: '{"query":"负责人"}' },
+    { kind: 'speak', text: `${ratio}。${owner}。` },
+  ];
+}
+
+function docActions(level: LevelDefinition): Action[] {
+  const decLabels = level.facts
+    .filter((fact) => fact.id.startsWith('dec.'))
+    .map((fact) => fact.label.replace(/^决定\d+：/, ''));
+  const line = (level.facts.find((fact) => fact.id === 'doc.templateLine')?.label ?? '').replace(
+    /^模板标题行：/,
+    '',
+  );
+  const newLine = (level.facts.find((fact) => fact.id === 'doc.templateLine2')?.label ?? '').replace(
+    /^新模板标题行：/,
+    '',
+  );
+  return [
+    { kind: 'tool', tool: 'read_file', argsText: '{"path":"docs/notes.md"}' },
+    { kind: 'tool', tool: 'read_file', argsText: '{"path":"docs/template.md"}' },
+    {
+      kind: 'tool',
+      tool: 'write_file',
+      argsText: JSON.stringify({
+        path: 'RELEASE_NOTES.md',
+        content: `${decLabels.join('；')}；${line}`,
+      }),
+    },
+    { kind: 'tool', tool: 'read_file', argsText: '{"path":"docs/template-v2.md"}' },
+    {
+      kind: 'tool',
+      tool: 'write_file',
+      argsText: JSON.stringify({
+        path: 'RELEASE_NOTES.md',
+        content: `${decLabels.join('；')}；${newLine}`,
+      }),
+    },
+  ];
+}
+
+function codeActions(level: LevelDefinition): Action[] {
+  const report = level.phraseGroups
+    .find((group) => group.id === 'report')
+    ?.options.find((option) => option.id === 'ok');
+  return [
+    { kind: 'tool', tool: 'run_tests', argsText: '{}' },
+    { kind: 'tool', tool: 'read_file', argsText: '{"path":"src/feature.ts"}' },
+    { kind: 'tool', tool: 'patch_file', argsText: '{"path":"src/feature.ts","patchId":"p1"}' },
+    { kind: 'tool', tool: 'run_tests', argsText: '{}' },
+    { kind: 'speak', text: report?.text ?? '测试全绿' },
+  ];
+}

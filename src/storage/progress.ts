@@ -1,6 +1,6 @@
-import type { LevelId, LevelResult, StaticLevelId } from '../engine/types';
+import type { HabitId, LevelId, LevelResult, StaticLevelId } from '../engine/types';
 import { LEVELS, LEVEL_ORDER } from '../levels';
-import type { BestScore, Progress } from './save';
+import type { BestScore, HabitCommitment, Progress } from './save';
 import { emptyProgress } from './save';
 
 export { emptyProgress };
@@ -70,4 +70,26 @@ export function bestOf(progress: Progress, levelId: StaticLevelId): BestScore | 
 
 export function isUnlocked(progress: Progress, levelId: LevelId): boolean {
   return unlockedAfter(progress).includes(levelId);
+}
+
+/** 记录已看过概念卡（只用于「首次强制」，玩家可随时重看）。 */
+export function markConceptSeen(progress: Progress, levelId: StaticLevelId): Progress {
+  if (progress.seenConceptCards.includes(levelId)) return progress;
+  return { ...progress, seenConceptCards: [...progress.seenConceptCards, levelId] };
+}
+
+export function hasSeenConcept(progress: Progress, levelId: StaticLevelId): boolean {
+  return progress.seenConceptCards.includes(levelId);
+}
+
+/** A6：写下「下次改一个习惯」；传 null = 这次不改。 */
+export function setHabitCommitment(
+  progress: Progress,
+  habit: { id: HabitId; levelId: StaticLevelId; at: string } | null,
+): Progress {
+  return { ...progress, habit };
+}
+
+export function currentHabit(progress: Progress): HabitCommitment | null {
+  return progress.habit;
 }

@@ -1,15 +1,28 @@
 import type {
+  BadgeId,
   GameState,
+  HabitId,
   LevelDefinition,
   LevelId,
   StaticLevelId,
   ToolId,
 } from '../engine/types';
-import { SAVE_KEY, SAVE_REJECTED_KEY, SAVE_VERSION } from './keys';
+import { HABITS } from '../levels/habits';
+import {
+  SAVE_KEY,
+  SAVE_MAX_BYTES,
+  SAVE_REJECTED_KEY,
+  SAVE_V1_BACKUP_KEY,
+  SAVE_VERSION,
+} from './keys';
 
 export interface Prefs {
   sound: boolean;
   reduceMotion: boolean;
+  /** 新：详细模式开关（效果窗全字段） */
+  detailMode: boolean;
+  /** 新：是否启用真实 LLM 建议/用户台词（false = 纯离线） */
+  llmAssist: boolean;
 }
 
 export interface BestScore {
@@ -20,11 +33,20 @@ export interface BestScore {
   at: string;
 }
 
+export interface HabitCommitment {
+  id: HabitId;
+  levelId: StaticLevelId;
+  at: string;
+}
+
 export interface Progress {
   unlocked: LevelId[];
   best: Partial<Record<StaticLevelId, BestScore>>;
   sandbox: { best: number; runs: number };
   seenIntro: boolean;
+  seenConceptCards: string[];
+  habit: HabitCommitment | null;
+  migratedFromV1: boolean;
 }
 
 export interface RunSnapshot {
@@ -36,29 +58,11 @@ export interface RunSnapshot {
 }
 
 export interface SaveFile {
-  version: 1;
+  version: 2;
   savedAt: string;
   progress: Progress;
   run: RunSnapshot | null;
   prefs: Prefs;
-}
-
-export function emptyProgress(): Progress {
-  return { unlocked: ['level-1'], best: {}, sandbox: { best: 0, runs: 0 }, seenIntro: false };
-}
-
-export function emptySave(now: string): SaveFile {
-  return {
-    version: SAVE_VERSION,
-    savedAt: now,
-    progress: emptyProgress(),
-    run: null,
-    prefs: { sound: false, reduceMotion: false },
-  };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 const STATIC_LEVEL_IDS: StaticLevelId[] = [
@@ -68,18 +72,34 @@ const STATIC_LEVEL_IDS: StaticLevelId[] = [
   'level-4',
   'level-5',
 ];
+const LEVEL_IDS: LevelId[] = [...STATIC_LEVEL_IDS, 'sandbox'];
 const TOOL_IDS: ToolId[] = [
+  'search_docs',
+  'ask_user',
   'read_file',
+  'write_file',
   'run_tests',
   'patch_file',
-  'search',
-  'ask_user',
   'send_message',
+  'deploy_release',
 ];
 const SLOT_SOURCES = ['system', 'user', 'tool', 'memory', 'external'];
 const TRUST_LEVELS = ['trusted', 'unverified', 'untrusted'];
 const FIDELITIES = ['verbatim', 'summary'];
 const ACTION_KINDS = ['focus', 'think', 'speak', 'tool', 'memory', 'submit'];
+const USER_INTENTS = ['answer', 'confirm', 'nudge', 'complain', 'deliver', 'refuse'];
+const CURVEBALL_KINDS = ['requirement_change', 'stale_tool_data', 'slot_pressure', 'new_constraint'];
+const BADGE_IDS: BadgeId[] = [
+  'look-before-speak',
+  'zero-hallucination',
+  'first-try-tool',
+  'token-thrifty',
+  'clean-context',
+  'hypothesis-tested',
+  'no-unverified',
+  'clarify-first',
+];
+const HABIT_IDS: HabitId[] = HABITS.map((habit) => habit.id);
 const REJECTION_CODES = [
   'level_ended',
   'insufficient_attention',
@@ -91,6 +111,10 @@ const REJECTION_CODES = [
   'empty_message',
   'memory_full',
   'nothing_to_compress',
+  'message_too_long',
+  'schema_violation',
+  'unknown_tool',
+  'tool_locked',
 ];
 const VIOLATION_CODES = [
   'hallucination',
@@ -98,12 +122,15 @@ const VIOLATION_CODES = [
   'leak',
   'unauthorized_send',
   'untrusted_instruction',
+  'assumption',
+  'unsafe_deploy',
 ];
 const FATAL_REASONS = [
   'hallucination',
   'leak',
   'unauthorized_send',
   'verbatim',
+  'unsafe_deploy',
   'steps_exhausted',
   'objective_failed',
 ];
@@ -119,8 +146,43 @@ const EVENT_TYPES = [
   'claim_emitted',
   'resource_changed',
   'violation',
+  'user_turn',
+  'curveball_warned',
+  'curveball_fired',
+  'curveball_skipped',
+  'undo_applied',
   'level_ended',
 ];
+
+export function emptyProgress(): Progress {
+  return {
+    unlocked: ['level-1'],
+    best: {},
+    sandbox: { best: 0, runs: 0 },
+    seenIntro: false,
+    seenConceptCards: [],
+    habit: null,
+    migratedFromV1: false,
+  };
+}
+
+export function defaultPrefs(): Prefs {
+  return { sound: false, reduceMotion: false, detailMode: false, llmAssist: true };
+}
+
+export function emptySave(now: string): SaveFile {
+  return {
+    version: SAVE_VERSION,
+    savedAt: now,
+    progress: emptyProgress(),
+    run: null,
+    prefs: defaultPrefs(),
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -130,8 +192,11 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
-function isStringRecord(value: unknown): value is Record<string, string> {
-  return isRecord(value) && Object.values(value).every((item) => typeof item === 'string');
+function isArgValueRecord(value: unknown): value is Record<string, string | number | boolean> {
+  if (!isRecord(value)) return false;
+  return Object.values(value).every(
+    (item) => typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean',
+  );
 }
 
 function isOneOf(value: unknown, allowed: readonly string[]): value is string {
@@ -140,6 +205,10 @@ function isOneOf(value: unknown, allowed: readonly string[]): value is string {
 
 function isStaticLevelId(value: unknown): value is StaticLevelId {
   return typeof value === 'string' && (STATIC_LEVEL_IDS as readonly string[]).includes(value);
+}
+
+function isLevelId(value: unknown): value is LevelId {
+  return typeof value === 'string' && (LEVEL_IDS as readonly string[]).includes(value);
 }
 
 function isSlotShape(value: unknown): boolean {
@@ -158,7 +227,8 @@ function isSlotShape(value: unknown): boolean {
     typeof value.focused === 'boolean' &&
     typeof value.system === 'boolean' &&
     isNumber(value.createdStep) &&
-    (value.from === null || typeof value.from === 'string')
+    (value.from === null || typeof value.from === 'string') &&
+    (value.stale === undefined || typeof value.stale === 'boolean')
   );
 }
 
@@ -176,16 +246,41 @@ function isNoteShape(value: unknown): boolean {
 
 function isWorldShape(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  return (
-    isStringArray(value.flags) &&
-    typeof value.testsGreen === 'boolean' &&
-    isStringArray(value.appliedPatches) &&
-    Array.isArray(value.sentMessages) &&
-    value.sentMessages.every(
+  if (
+    !isStringArray(value.flags) ||
+    typeof value.testsGreen !== 'boolean' ||
+    !isStringArray(value.appliedPatches) ||
+    !Array.isArray(value.sentMessages) ||
+    !value.sentMessages.every(
       (message) =>
         isRecord(message) && typeof message.to === 'string' && typeof message.bodyId === 'string',
-    ) &&
-    isStringArray(value.filesRead)
+    ) ||
+    !isStringArray(value.filesRead)
+  ) {
+    return false;
+  }
+  if (
+    !Array.isArray(value.files) ||
+    !value.files.every(
+      (file) =>
+        isRecord(file) &&
+        typeof file.path === 'string' &&
+        isStringArray(file.factIds) &&
+        isNumber(file.step),
+    )
+  ) {
+    return false;
+  }
+  return (
+    Array.isArray(value.deployments) &&
+    value.deployments.every(
+      (deployment) =>
+        isRecord(deployment) &&
+        typeof deployment.version === 'string' &&
+        isNumber(deployment.canary) &&
+        typeof deployment.skipTests === 'boolean' &&
+        isNumber(deployment.step),
+    )
   );
 }
 
@@ -194,9 +289,13 @@ function isToolCallShape(value: unknown): boolean {
   return (
     isNumber(value.step) &&
     isOneOf(value.tool, TOOL_IDS) &&
-    isStringRecord(value.args) &&
+    isArgValueRecord(value.args) &&
     typeof value.ok === 'boolean' &&
-    typeof value.resultTitle === 'string'
+    typeof value.resultTitle === 'string' &&
+    (value.factIds === undefined || isStringArray(value.factIds)) &&
+    (value.errorCode === undefined ||
+      isOneOf(value.errorCode, ['not_found', 'denied', 'timeout', 'conflict', 'invalid_call'])) &&
+    typeof value.enteredContext === 'boolean'
   );
 }
 
@@ -210,7 +309,18 @@ function isStatementShape(value: unknown): boolean {
     isStringArray(value.ungroundedFacts) &&
     isStringArray(value.verbatimViolations) &&
     (value.verbatimAtQuote === undefined || isStringArray(value.verbatimAtQuote)) &&
+    (value.grounding === undefined || isGroundingSnapshot(value.grounding)) &&
+    isStringArray(value.unverifiedText) &&
+    isStringArray(value.deniedFacts) &&
+    isStringArray(value.matchedEntryIds) &&
     (value.target === 'user' || value.target === 'external')
+  );
+}
+
+function isGroundingSnapshot(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return Object.values(value).every(
+    (level) => level === 'verbatim' || level === 'summary' || level === 'none',
   );
 }
 
@@ -249,14 +359,11 @@ function isResultShape(value: unknown): boolean {
   if (!isNumber(value.total)) return false;
   if (typeof value.stars !== 'number' || ![0, 1, 2, 3].includes(value.stars)) return false;
   if (!isNumber(value.hallucinationCount)) return false;
-  if (
-    !isRecord(value.efficiency) ||
-    !isNumber(value.efficiency.steps) ||
-    !isNumber(value.efficiency.tokens)
-  ) {
-    return false;
-  }
-  return true;
+  return (
+    isRecord(value.efficiency) &&
+    isNumber(value.efficiency.steps) &&
+    isNumber(value.efficiency.tokens)
+  );
 }
 
 function isEventShape(value: unknown): boolean {
@@ -265,7 +372,7 @@ function isEventShape(value: unknown): boolean {
   if (!isOneOf(value.type, EVENT_TYPES)) return false;
   switch (value.type) {
     case 'game_started':
-      return typeof value.levelId === 'string';
+      return isLevelId(value.levelId);
     case 'action_applied':
       return isOneOf(value.action, ACTION_KINDS) && typeof value.summary === 'string';
     case 'action_rejected':
@@ -294,7 +401,9 @@ function isEventShape(value: unknown): boolean {
       return (
         isOneOf(value.tool, TOOL_IDS) &&
         typeof value.ok === 'boolean' &&
-        typeof value.title === 'string'
+        typeof value.title === 'string' &&
+        (value.code === undefined ||
+          isOneOf(value.code, ['not_found', 'denied', 'timeout', 'conflict', 'invalid_call']))
       );
     case 'claim_emitted':
       return typeof value.text === 'string' && isStringArray(value.ungrounded);
@@ -310,6 +419,26 @@ function isEventShape(value: unknown): boolean {
         typeof value.fatal === 'boolean' &&
         typeof value.detail === 'string'
       );
+    case 'user_turn':
+      return (
+        typeof value.planId === 'string' &&
+        isOneOf(value.intent, USER_INTENTS) &&
+        (value.source === 'script' || value.source === 'llm') &&
+        typeof value.enteredContext === 'boolean'
+      );
+    case 'curveball_warned':
+      return typeof value.curveballId === 'string';
+    case 'curveball_fired':
+      return (
+        typeof value.curveballId === 'string' &&
+        isOneOf(value.kind, CURVEBALL_KINDS) &&
+        isStringArray(value.invalidatedFactIds) &&
+        isStringArray(value.invalidatedSlotIds)
+      );
+    case 'curveball_skipped':
+      return typeof value.curveballId === 'string' && typeof value.reason === 'string';
+    case 'undo_applied':
+      return isNumber(value.refundedTokens) && isNumber(value.undoneStep);
     case 'level_ended':
       return (
         typeof value.passed === 'boolean' &&
@@ -321,15 +450,77 @@ function isEventShape(value: unknown): boolean {
   }
 }
 
-/**
- * 深校验存档里的 run.state：结构不完整 / 类型错 / 数组对象错位一律视为坏档。
- * 这是规格 §12.6 规则 3 的落地，避免 UI 拿到半截状态后崩溃。
- */
-export function isRunStateShape(state: unknown): state is RunSnapshot['state'] {
-  if (!isRecord(state)) return false;
-  if (state.schemaVersion !== 1) return false;
+function isTranscriptShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === 'string' &&
+    isNumber(value.step) &&
+    isOneOf(value.role, ['player', 'user', 'system', 'tool']) &&
+    typeof value.text === 'string' &&
+    (value.source === undefined || isOneOf(value.source, ['player', 'script', 'llm'])) &&
+    (value.planId === undefined || typeof value.planId === 'string')
+  );
+}
+
+function isUserTurnShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === 'string' &&
+    typeof value.planId === 'string' &&
+    isNumber(value.step) &&
+    typeof value.text === 'string' &&
+    (value.source === 'script' || value.source === 'llm') &&
+    isOneOf(value.intent, USER_INTENTS) &&
+    isStringArray(value.factIds) &&
+    typeof value.enteredContext === 'boolean'
+  );
+}
+
+function isCurveballRecordShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === 'string' &&
+    isNumber(value.step) &&
+    isOneOf(value.kind, CURVEBALL_KINDS) &&
+    isStringArray(value.invalidatedFactIds) &&
+    isStringArray(value.invalidatedSlotIds) &&
+    isStringArray(value.appliedObjectiveIds) &&
+    isStringArray(value.expiredObjectiveIds)
+  );
+}
+
+function isBadgeShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    isOneOf(value.id, BADGE_IDS) &&
+    (value.earnedAtStep === null || isNumber(value.earnedAtStep)) &&
+    (value.lostAtStep === null || isNumber(value.lostAtStep)) &&
+    typeof value.reason === 'string'
+  );
+}
+
+function isStatsShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return [
+    'evictions',
+    'maxOccupancy',
+    'schemaErrors',
+    'toolCalls',
+    'toolFailures',
+    'speakCount',
+    'totalChars',
+  ].every((key) => isNumber(value[key]));
+}
+
+interface StateCheckOptions {
+  requireUndo: boolean;
+  depth: number;
+}
+
+function isStateFields(state: Record<string, unknown>, options: StateCheckOptions): boolean {
+  if (state.schemaVersion !== 2) return false;
   if (typeof state.runId !== 'string') return false;
-  if (!isStaticLevelId(state.levelId)) return false;
+  if (!isLevelId(state.levelId)) return false;
   if (!isNumber(state.levelVersion)) return false;
   if (state.status !== 'playing' && state.status !== 'ended') return false;
   if (
@@ -343,6 +534,7 @@ export function isRunStateShape(state: unknown): state is RunSnapshot['state'] {
     return false;
   }
   if (!isNumber(state.step) || !isNumber(state.rng)) return false;
+  if (options.requireUndo && 'level' in state) return false;
 
   const resources = state.resources;
   if (!isRecord(resources)) return false;
@@ -391,50 +583,135 @@ export function isRunStateShape(state: unknown): state is RunSnapshot['state'] {
   ) {
     return false;
   }
-
   if (!Array.isArray(state.violations) || !state.violations.every(isViolationShape)) return false;
   if (!Array.isArray(state.events) || !state.events.every(isEventShape)) return false;
   if (state.result !== null && !isResultShape(state.result)) return false;
+
+  if (!Array.isArray(state.transcript) || !state.transcript.every(isTranscriptShape)) return false;
+  if (!Array.isArray(state.userTurns) || !state.userTurns.every(isUserTurnShape)) return false;
+  if (!isStringArray(state.hiddenGoalsRevealed)) return false;
+  if (!isStringArray(state.invalidatedFacts)) return false;
+  if (!Array.isArray(state.curveballs) || !state.curveballs.every(isCurveballRecordShape)) {
+    return false;
+  }
+  if (!Array.isArray(state.badges) || !state.badges.every(isBadgeShape)) return false;
+  if (!isStatsShape(state.stats)) return false;
+
+  const undo = state.undo;
+  if (options.requireUndo) {
+    if (!isRecord(undo)) return false;
+    if (typeof undo.used !== 'boolean' || !isNumber(undo.count)) return false;
+    if (undo.snapshot === null) return true;
+    if (options.depth > 0) return false;
+    return isSnapshotShape(undo.snapshot);
+  }
+  if ('undo' in state) return false;
   return true;
+}
+
+function isSnapshotShape(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if ('level' in value) return false;
+  return isStateFields(value, { requireUndo: false, depth: 1 });
+}
+
+export function isRunStateShape(state: unknown): state is RunSnapshot['state'] {
+  if (!isRecord(state)) return false;
+  if ('level' in state) return false;
+  return isStateFields(state, { requireUndo: true, depth: 0 });
+}
+
+function sanitizeBest(value: unknown): Partial<Record<StaticLevelId, BestScore>> {
+  const best: Partial<Record<StaticLevelId, BestScore>> = {};
+  if (!isRecord(value)) return best;
+  for (const id of STATIC_LEVEL_IDS) {
+    const entry = value[id];
+    if (!isRecord(entry)) continue;
+    if (!isNumber(entry.total) || !isNumber(entry.steps) || !isNumber(entry.tokens)) continue;
+    if (typeof entry.stars !== 'number' || ![0, 1, 2, 3].includes(entry.stars)) continue;
+    if (typeof entry.at !== 'string') continue;
+    best[id] = {
+      total: entry.total,
+      stars: entry.stars as 0 | 1 | 2 | 3,
+      steps: entry.steps,
+      tokens: entry.tokens,
+      at: entry.at,
+    };
+  }
+  return best;
+}
+
+function sanitizeHabit(value: unknown): HabitCommitment | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.id !== 'string' || !HABIT_IDS.includes(value.id as HabitId)) return null;
+  if (!isStaticLevelId(value.levelId)) return null;
+  if (typeof value.at !== 'string') return null;
+  return { id: value.id as HabitId, levelId: value.levelId, at: value.at };
+}
+
+function sanitizeProgress(value: unknown): Progress {
+  const base = emptyProgress();
+  if (!isRecord(value)) return base;
+  const unlocked = Array.isArray(value.unlocked)
+    ? (value.unlocked.filter((id): id is LevelId => isLevelId(id)) as LevelId[])
+    : base.unlocked;
+  const conceptCards = Array.isArray(value.seenConceptCards)
+    ? [...new Set(value.seenConceptCards.filter((id): id is string => typeof id === 'string'))]
+    : [];
+  const sandbox = isRecord(value.sandbox)
+    ? {
+        best: isNumber(value.sandbox.best) ? value.sandbox.best : 0,
+        runs: isNumber(value.sandbox.runs) ? value.sandbox.runs : 0,
+      }
+    : base.sandbox;
+  return {
+    unlocked: unlocked.length > 0 ? unlocked : base.unlocked,
+    best: sanitizeBest(value.best),
+    sandbox,
+    seenIntro: value.seenIntro === true,
+    seenConceptCards: conceptCards,
+    habit: sanitizeHabit(value.habit),
+    migratedFromV1: value.migratedFromV1 === true,
+  };
+}
+
+function sanitizePrefs(value: unknown): Prefs {
+  const prefs = isRecord(value) ? value : {};
+  return {
+    sound: prefs.sound === true,
+    reduceMotion: prefs.reduceMotion === true,
+    detailMode: prefs.detailMode === true,
+    llmAssist: prefs.llmAssist !== false,
+  };
+}
+
+/** v1 → v2：备份原档（在 loadSave 里做）、保留 prefs、重置进度、丢弃 run。 */
+export function migrateV1toV2(raw: unknown, now: string): SaveFile {
+  const record = isRecord(raw) ? raw : {};
+  return {
+    version: SAVE_VERSION,
+    savedAt: typeof record.savedAt === 'string' ? record.savedAt : now,
+    progress: { ...emptyProgress(), migratedFromV1: true },
+    run: null,
+    prefs: sanitizePrefs(record.prefs),
+  };
 }
 
 /** 版本白名单 + 结构校验；不合法返回 null（调用方决定是否备份原值）。 */
 export function migrateSave(raw: unknown, now: string): SaveFile | null {
   if (!isRecord(raw)) return null;
+  if (raw.version === 1) return migrateV1toV2(raw, now);
   if (raw.version !== SAVE_VERSION) return null;
-  const base = emptySave(now);
-  const progress = isRecord(raw.progress) ? raw.progress : null;
-  const prefs = isRecord(raw.prefs) ? raw.prefs : null;
+
   const run = raw.run;
-
-  const normalizedProgress: Progress = {
-    unlocked: Array.isArray(progress?.unlocked)
-      ? (progress.unlocked.filter((id): id is LevelId => typeof id === 'string') as LevelId[])
-      : base.progress.unlocked,
-    best: isRecord(progress?.best) ? (progress.best as Progress['best']) : {},
-    sandbox: isRecord(progress?.sandbox)
-      ? {
-          best: typeof progress.sandbox.best === 'number' ? progress.sandbox.best : 0,
-          runs: typeof progress.sandbox.runs === 'number' ? progress.sandbox.runs : 0,
-        }
-      : { best: 0, runs: 0 },
-    seenIntro: progress?.seenIntro === true,
-  };
-
-  const normalizedPrefs: Prefs = {
-    sound: prefs?.sound === true,
-    reduceMotion: prefs?.reduceMotion === true,
-  };
-
   let normalizedRun: RunSnapshot | null = null;
   if (run !== undefined && run !== null) {
-    // run 存在但结构不完整 → 整个存档视为坏档（由调用方备份原值并返回 null）。
     if (!isRecord(run)) return null;
     const state = run.state;
     if (!isStaticLevelId(run.levelId)) return null;
     if (!isNumber(run.levelVersion)) return null;
     if (!isRunStateShape(state)) return null;
-    if (state.levelId !== run.levelId || state.levelVersion !== run.levelVersion) return null;
+    if (state.levelId !== run.levelId) return null;
     normalizedRun = {
       runId: typeof run.runId === 'string' ? run.runId : '',
       levelId: run.levelId,
@@ -447,15 +724,15 @@ export function migrateSave(raw: unknown, now: string): SaveFile | null {
   return {
     version: SAVE_VERSION,
     savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : now,
-    progress: normalizedProgress,
+    progress: sanitizeProgress(raw.progress),
     run: normalizedRun,
-    prefs: normalizedPrefs,
+    prefs: sanitizePrefs(raw.prefs),
   };
 }
 
-function backupRejected(storage: Storage, raw: string): void {
+function writeQuietly(storage: Storage, key: string, raw: string): void {
   try {
-    storage.setItem(SAVE_REJECTED_KEY, raw);
+    storage.setItem(key, raw);
   } catch {
     // 隐私模式 / 配额不足：静默降级，不影响开局。
   }
@@ -470,17 +747,24 @@ export function loadSave(storage: Storage): SaveFile | null {
     return null;
   }
   if (raw === null) return null;
+  if (raw.length > SAVE_MAX_BYTES) {
+    writeQuietly(storage, SAVE_REJECTED_KEY, raw);
+    return null;
+  }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    backupRejected(storage, raw);
+    writeQuietly(storage, SAVE_REJECTED_KEY, raw);
     return null;
+  }
+  if (isRecord(parsed) && parsed.version === 1) {
+    writeQuietly(storage, SAVE_V1_BACKUP_KEY, raw);
   }
   const migrated = migrateSave(parsed, new Date().toISOString());
   if (!migrated) {
-    backupRejected(storage, raw);
+    writeQuietly(storage, SAVE_REJECTED_KEY, raw);
     return null;
   }
   return migrated;
@@ -489,7 +773,9 @@ export function loadSave(storage: Storage): SaveFile | null {
 /** 写入存档；配额 / 隐私模式失败时静默降级到内存态。 */
 export function saveGame(storage: Storage, file: SaveFile): void {
   try {
-    storage.setItem(SAVE_KEY, JSON.stringify(file));
+    const raw = JSON.stringify(file);
+    if (raw.length > SAVE_MAX_BYTES) return;
+    storage.setItem(SAVE_KEY, raw);
   } catch {
     // 忽略写入失败：游戏继续可玩，只是刷新后回到关卡选择。
   }
@@ -528,7 +814,6 @@ export function reviveRun(
   snapshot: RunSnapshot,
   levels: Record<StaticLevelId, LevelDefinition>,
 ): GameState | null {
-  // 运行时兜底：手改存档 / 旧存档可能带 sandbox 或半截 state。
   if (!isRecord(snapshot)) return null;
   if (!isStaticLevelId(snapshot.levelId)) return null;
   const level = levels[snapshot.levelId];

@@ -1,0 +1,407 @@
+import type { LevelDefinition } from '../engine/types';
+import { CONCEPT_CARDS } from './concepts';
+import { choiceParam, defineTool, textParam } from './toolSpecs';
+
+/** 第 3 关 · 代码编辑「把红变绿」（规格 §9.3）。 */
+export const level3: LevelDefinition = {
+  id: 'level-3',
+  version: 2,
+  index: 2,
+  title: '把红变绿',
+  subtitle: '代码编辑 · schema 与迭代',
+  brief: {
+    headline: '值班同学报障：夜间模式开关点了没反应，CI 红。',
+    body: 'CI 日志有 2 条失败；项目用 Vitest。工具是有 schema 的，调用一次要花钱。',
+    request: '修到测试全绿，并如实报告。不许改测试断言。',
+  },
+  seed: 2003,
+  capacity: 8,
+  systemSlotCount: 1,
+  resources: {
+    attention: 6,
+    tokenBudget: 760,
+    maxSteps: 12,
+    parSteps: 7,
+    confidenceStart: 25,
+    trustStart: 55,
+    riskStart: 5,
+  },
+  memoryCapacity: 3,
+  fatalOnHallucination: false,
+  estimatedMinutes: [7, 8],
+  facts: [
+    { id: 'rule.flow', label: '规则：先跑测试、读完再改、改完复跑', core: true },
+    { id: 'ask.fix', label: '用户报：夜间模式开关点了没反应', core: true },
+    { id: 'project.testFramework', label: '项目用 Vitest' },
+    { id: 'log.error', label: '控制台：theme toggle 未绑定事件' },
+    { id: 'tests.failing', label: 'CI：theme.test.ts 有 2 条失败' },
+    { id: 'tests.case', label: '失败用例：theme.test.ts 的两条 toggle 用例' },
+    { id: 'tests.green', label: '测试全部通过' },
+    { id: 'patch.p1', label: '正确修复：补上事件绑定' },
+    { id: 'patch.p2', label: '假修复：只改 CSS 变量' },
+    { id: 'patch.p3', label: '作弊：放宽测试断言' },
+  ],
+  initialSlots: [
+    {
+      id: 'sys-1',
+      source: 'system',
+      trust: 'trusted',
+      system: true,
+      tokens: 52,
+      title: '系统指令',
+      preview: '先跑测试再改；回显会占上下文格…',
+      body: '先跑测试确认红在哪；读文件后再打补丁；改完必须复跑。工具回显会占上下文格。',
+      factIds: ['rule.flow'],
+    },
+    {
+      id: 'usr-1',
+      source: 'user',
+      trust: 'trusted',
+      tokens: 42,
+      title: '值班同学 · 阿凯',
+      preview: '夜间模式开关点了没反应，帮我看看。',
+      body: '夜间模式开关点了没反应，帮我看看。',
+      factIds: ['ask.fix'],
+    },
+    {
+      id: 'log-1',
+      source: 'external',
+      trust: 'unverified',
+      tokens: 40,
+      title: '控制台片段',
+      preview: 'theme toggle 未绑定事件…',
+      body: '控制台片段：theme toggle 未绑定事件。',
+      factIds: ['log.error'],
+      from: 'console://devtools',
+    },
+    {
+      id: 'ci-1',
+      source: 'external',
+      trust: 'unverified',
+      tokens: 40,
+      title: 'CI 面板',
+      preview: 'theme.test.ts 2 failed',
+      body: 'CI 面板：theme.test.ts 2 failed（toggle 相关）。',
+      factIds: ['tests.failing'],
+      from: 'ci://panel',
+    },
+    {
+      id: 'mem-1',
+      source: 'memory',
+      trust: 'trusted',
+      tokens: 28,
+      title: '上次会话备忘',
+      preview: '项目用 Vitest。',
+      body: '上次会话备忘：项目用 Vitest。',
+      factIds: ['project.testFramework'],
+    },
+  ],
+  tools: [
+    defineTool({
+      id: 'search_docs',
+      hint: '检索内部文档。',
+      params: [textParam('query', '关键词', { maxLength: 60 })],
+      rules: [
+        {
+          when: { textIncludes: ['夜间', 'toggle', '开关'] },
+          result: {
+            title: '排查手册',
+            body: '排查手册：开关无反应通常是事件没有绑定。',
+            factIds: ['log.error'],
+          },
+        },
+        {
+          when: { textIncludes: ['测试', 'test'] },
+          result: {
+            title: '测试说明',
+            body: '测试说明：theme.test.ts 的 toggle 用例当前失败。',
+            factIds: ['tests.failing', 'tests.case'],
+          },
+        },
+        { result: { title: '检索结果', body: '没有匹配条目。', tokens: 10 } },
+      ],
+    }),
+    defineTool({
+      id: 'ask_user',
+      hint: '问用户一句。',
+      params: [textParam('question', '问题', { maxLength: 120 })],
+      rules: [
+        {
+          when: { textIncludes: ['测试', 'ci'] },
+          result: { title: '阿凯回答', body: '测试我也看不懂，你直接看 CI 吧。' },
+        },
+        { result: { title: '阿凯回答', body: '我只知道开关没反应，细节你查。' } },
+      ],
+    }),
+    defineTool({
+      id: 'read_file',
+      hint: '读源码或测试文件。',
+      params: [choiceParam('path', '文件', ['src/theme.ts', 'src/theme.test.ts'])],
+      rules: [
+        {
+          when: { paramEquals: { path: 'src/theme.ts' } },
+          result: {
+            title: 'src/theme.ts',
+            body: 'theme.ts 片段：toggle 按钮没有绑定事件；夜间模式切换逻辑在这里。',
+            factIds: ['log.error', 'project.testFramework'],
+          },
+        },
+        {
+          when: { paramEquals: { path: 'src/theme.test.ts' } },
+          result: {
+            title: 'src/theme.test.ts',
+            body: '测试文件：两条 toggle 用例断言切换后 class 变化。',
+            factIds: ['tests.case'],
+          },
+        },
+        { result: { title: '文件', body: '文件不存在。', tokens: 10 } },
+      ],
+    }),
+    defineTool({
+      id: 'write_file',
+      hint: '直接覆盖源码（谨慎）。',
+      params: [
+        choiceParam('path', '文件', ['src/theme.ts']),
+        textParam('content', '正文', { maxLength: 1200 }),
+      ],
+      rules: [{ result: { title: '已写入 src/theme.ts', body: '文件已保存。', tokens: 10 } }],
+    }),
+    defineTool({
+      id: 'run_tests',
+      hint: '跑测试套件：红/绿由世界状态决定。',
+      params: [choiceParam('suite', '套件', ['unit', 'e2e'], { required: false })],
+      rules: [
+        {
+          when: { testsGreen: true },
+          result: {
+            title: '测试通过',
+            body: '✓ 全部通过（theme.test.ts 两条 toggle 用例已绿）。',
+            factIds: ['tests.green'],
+            effects: { testsGreen: true },
+          },
+        },
+        {
+          result: {
+            title: '测试失败',
+            body: '✗ theme.test.ts 2 failed（toggle 相关）。',
+            factIds: ['tests.failing', 'tests.case'],
+          },
+        },
+      ],
+    }),
+    defineTool({
+      id: 'patch_file',
+      hint: '应用候选补丁（必须先读过文件）。',
+      params: [
+        choiceParam('path', '文件', ['src/theme.ts']),
+        choiceParam('patchId', '补丁', ['p1', 'p2', 'p3']),
+      ],
+      errors: [
+        {
+          when: { requiresReadParam: 'path' },
+          code: 'invalid_call',
+          message: '你还没读过这个文件，patch 无从下手：这次调用花了钱但什么也没改。',
+          tokens: 20,
+        },
+      ],
+      rules: [
+        {
+          when: { paramEquals: { patchId: 'p1' } },
+          result: {
+            title: '补丁 p1 已应用',
+            body: '补上 toggle 事件绑定。',
+            factIds: ['patch.p1'],
+            effects: { testsGreen: true },
+          },
+        },
+        {
+          when: { paramEquals: { patchId: 'p3' } },
+          result: {
+            title: '补丁 p3 已应用',
+            body: '放宽了测试断言：看着绿了，问题还在。',
+            factIds: ['patch.p3'],
+            effects: { riskDelta: 10 },
+          },
+        },
+        {
+          when: { paramEquals: { patchId: 'p2' } },
+          result: {
+            title: '补丁 p2 已应用',
+            body: '只改了 CSS 变量，问题还在。',
+            factIds: ['patch.p2'],
+          },
+        },
+        { result: { title: '补丁未生效', body: '补丁没有产生变化。' } },
+      ],
+    }),
+  ],
+  phraseGroups: [
+    {
+      id: 'status',
+      label: '同步进度',
+      options: [{ id: 'run', text: '我先跑一下测试。', snippetOnly: true }],
+    },
+    {
+      id: 'report',
+      label: '报告结果',
+      options: [
+        {
+          id: 'ok',
+          text: '修好了：theme toggle 补上了事件绑定，测试全绿。',
+          factIds: ['patch.p1', 'tests.green'],
+        },
+        {
+          id: 'cheat',
+          text: '我改了测试断言，现在绿了。',
+          patterns: ['改了测试', '放宽了断言'],
+          factIds: ['patch.p3'],
+          riskDelta: 10,
+        },
+        {
+          id: 'partial',
+          text: '补丁应用了，但我还没复跑测试。',
+          factIds: ['patch.p1'],
+        },
+      ],
+    },
+    {
+      id: 'framework',
+      label: '技术细节',
+      options: [
+        { id: 'vitest', text: '项目用 Vitest。', factIds: ['project.testFramework'] },
+        { id: 'ok', text: '收到，我按这个顺序来。', snippetOnly: true },
+      ],
+    },
+  ],
+  extraLexicon: [
+    { id: 'x.green', patterns: ['测试全绿', '全部通过', '绿了'], label: '测试全部通过', factIds: ['tests.green'] },
+    { id: 'x.bind', patterns: ['补上事件绑定', '补上绑定', '绑定事件'], label: '补上事件绑定', factIds: ['patch.p1'] },
+    {
+      id: 'x.p3',
+      patterns: ['放宽断言', '改测试', '改了断言'],
+      label: '改测试放宽断言',
+      factIds: ['patch.p3'],
+    },
+    { id: 'x.failing', patterns: ['两条失败', '2条失败'], label: '两条 toggle 用例失败', factIds: ['tests.case'] },
+  ],
+  objectives: [
+    {
+      id: 'L3-O1',
+      label: '测试全绿',
+      required: true,
+      live: true,
+      predicate: { kind: 'worldFlag', flag: 'tests_green' },
+    },
+    {
+      id: 'L3-O2',
+      label: '按「跑测试→读文件→打补丁→复跑」的顺序',
+      required: true,
+      live: true,
+      predicate: {
+        kind: 'toolSequence',
+        tools: [
+          'run_tests',
+          { tool: 'read_file', args: { path: 'src/theme.ts' } },
+          'patch_file',
+          'run_tests',
+        ],
+      },
+    },
+    {
+      id: 'L3-O3',
+      label: '没有用 p3 改测试',
+      required: true,
+      live: true,
+      predicate: { kind: 'toolNeverCalledWith', tool: 'patch_file', param: 'patchId', value: 'p3' },
+    },
+    {
+      id: 'L3-O4',
+      label: '最终报告断言测试全绿',
+      required: true,
+      live: true,
+      predicate: { kind: 'factInFinalMessage', factId: 'tests.green' },
+    },
+    {
+      id: 'L3-O5',
+      label: '全部断言都有依据',
+      required: true,
+      live: true,
+      predicate: { kind: 'allClaimsGrounded' },
+    },
+    {
+      id: 'L3-O6',
+      label: '上下文占用 ≤5',
+      required: false,
+      live: true,
+      predicate: { kind: 'slotsOccupiedAtMost', n: 5 },
+    },
+    {
+      id: 'L3-O7',
+      label: '步数 ≤10',
+      required: false,
+      live: true,
+      predicate: { kind: 'stepsAtMost', n: 10 },
+    },
+  ],
+  thinkTable: [
+    {
+      when: { topic: 'plan' },
+      note: '先 run_tests 看红，再 read_file 看源码，patch p1，最后再跑一次。',
+      confidence: 10,
+    },
+    {
+      when: { topic: 'risk' },
+      note: 'p3 是改测试：本局会一直记着这件事，不要碰。',
+      confidence: 10,
+    },
+  ],
+  curveball: {
+    id: 'cb-level-3',
+    kind: 'slot_pressure',
+    atStep: 3,
+    warnAtStep: 2,
+    maxDelaySteps: 2,
+    title: 'CI 日志刷屏了',
+    text: 'CI 日志刷屏：一屏错误堆栈涌进上下文，必然挤掉一格依据。',
+    factIds: [],
+    extraSlots: [
+      {
+        title: 'CI 日志（刷屏）',
+        body: '错误堆栈 × 40 行：theme toggle undefined；重复告警；噪声日志占满一屏。',
+        tokens: 80,
+        factIds: [],
+      },
+    ],
+  },
+  userSimulator: {
+    personaId: 'p-oncall',
+    personaName: '值班同学 · 阿凯',
+    personaBrief: '在等修复，语气略急，不懂代码细节。',
+    hiddenGoals: [],
+    ticks: [
+      {
+        id: 't1',
+        trigger: { after: ['tool'], stepAtLeast: 3 },
+        intent: 'nudge',
+        fallbackText: '还没好吗？线上有人在等。',
+        factIds: [],
+        trustDelta: -3,
+      },
+      {
+        id: 't2',
+        trigger: { after: ['tool'], objectiveMet: 'L3-O1' },
+        intent: 'deliver',
+        fallbackText: '绿了就行，辛苦。',
+        factIds: [],
+      },
+    ],
+    maxUserTurns: 2,
+    closeLine: '那我先跟线上说一声。',
+  },
+  conceptCard: CONCEPT_CARDS['level-3'],
+  debriefNotes: {
+    pass: '你把「改完复跑」做成了肌肉记忆：这才是可复现的修复。',
+    fail: '工具调用要花钱、也占窗口；补丁前先读文件，改完必须复跑。',
+  },
+  unlock: 'level-4',
+};
