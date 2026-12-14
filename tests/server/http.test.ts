@@ -11,6 +11,8 @@ function tempRoot(withDist: boolean): string {
     mkdirSync(path.join(root, 'dist', 'assets'), { recursive: true });
     writeFileSync(path.join(root, 'dist', 'index.html'), '<!doctype html><title>ok</title>', 'utf8');
     writeFileSync(path.join(root, 'dist', 'assets', 'app.js'), 'console.log("asset")', 'utf8');
+    mkdirSync(path.join(root, 'dist', 'intro'), { recursive: true });
+    writeFileSync(path.join(root, 'dist', 'intro', 'first-person.mp4'), Buffer.from([0, 1, 2, 3, 255]));
     writeFileSync(path.join(root, 'secret.txt'), 'TOP-SECRET', 'utf8');
   }
   return root;
@@ -117,6 +119,15 @@ describe('server/http 静态托管', () => {
     const asset = await app.fetch('/assets/app.js');
     expect(asset.status).toBe(200);
     expect(asset.headers['content-type']).toContain('javascript');
+  });
+
+  it('mp4 静态资源按 bytes 返回，content-type 为 video/mp4（不能按 UTF-8 转码）', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' }, rootDir: tempRoot(true) });
+    const res = await app.fetch('/intro/first-person.mp4');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('video/mp4');
+    expect(Buffer.isBuffer(res.body)).toBe(true);
+    expect([...(res.body as Buffer)]).toEqual([0, 1, 2, 3, 255]);
   });
 
   it('路径穿越 / 不存在文件 → 404，绝不读到 dist 之外', async () => {

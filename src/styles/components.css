@@ -3976,6 +3976,9 @@ kbd {
 .intro__video {
   object-fit: cover;
   background: #03060d;
+  /* 素材自带外圈黑边与 Kling 角标：轻微放大裁掉外圈，保留中间第一人称画面。 */
+  transform: scale(1.28);
+  transform-origin: center;
 }
 
 .intro__fallback .user-scene {

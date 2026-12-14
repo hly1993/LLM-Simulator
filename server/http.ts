@@ -71,6 +71,9 @@ const CONTENT_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mp3': 'audio/mpeg',
   '.ico': 'image/x-icon',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
@@ -128,7 +131,8 @@ export function createApp(options: AppOptions = {}): App {
           'content-type': contentTypeOf(resolved),
           'content-length': String(data.byteLength),
         },
-        body: data.toString('utf8'),
+        // 静态资源可能是 mp4 等二进制：必须按字节返回，不能按 UTF-8 字符串转码。
+        body: data,
       };
     } catch {
       return textResult(404, 'Not Found');
@@ -234,6 +238,14 @@ export function createApp(options: AppOptions = {}): App {
 
     res.statusCode = result.status;
     for (const [key, value] of Object.entries(result.headers)) res.setHeader(key, value);
+    if (method === 'HEAD') {
+      res.end();
+      return;
+    }
+    if (Buffer.isBuffer(result.body)) {
+      res.end(result.body);
+      return;
+    }
     if (typeof result.body === 'string') {
       res.end(result.body);
       return;
