@@ -53,6 +53,29 @@ describe('首次启动第一人称开场 v2（全屏 / 18–24s / 无常驻 USER
     expect(window.localStorage.getItem(INTRO_SEEN_KEY)).toBe('1');
   });
 
+  it('首次自动开场在 OS reduced-motion 下也强制完整视频时间轴', () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    try {
+      render(<App />);
+      expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-reduced', 'false');
+      expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-phase', 'boot');
+      expect(screen.queryByTestId('intro-reduced-note')).toBeNull();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('Esc 与点击开场任意处都能跳过并写标记', async () => {
     const first = render(<App />);
     fireEvent.keyDown(document, { key: 'Escape' });

@@ -20,7 +20,7 @@ export const INTRO_REDUCED_MS = 1200;
 
 export interface IntroSequenceProps {
   reducedMotion: boolean;
-  /** 用户主动重看时强制完整时间轴（视频 + 全部分镜），即使系统/存档开启 reduced-motion。 */
+  /** 首次自动开场 / 用户重看时强制完整时间轴（视频 + 全部分镜），即使系统/存档开启 reduced-motion。 */
   forceFull?: boolean;
   /** 完成或跳过都只调用一次。 */
   onFinish: () => void;
@@ -94,7 +94,7 @@ export function IntroSequence({
   onFinish,
 }: IntroSequenceProps): JSX.Element {
   const prefersReduced = usePrefersReducedMotion();
-  // 首次自动播开放尊重 reduced-motion；用户主动点「重看开场」时 forceFull 覆盖降级。
+  // 产品要求首次与重看都优先视频；forceFull 覆盖系统/存档的 reduced-motion 降级。
   const reduced = forceFull ? false : reducedMotion || prefersReduced;
   const [phase, setPhase] = useState<IntroPhase>(reduced ? 'static' : 'boot');
   const [videoReady, setVideoReady] = useState(false);

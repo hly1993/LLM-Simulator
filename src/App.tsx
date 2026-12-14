@@ -87,8 +87,11 @@ export function App(): JSX.Element {
     initial.save.progress.habit,
   );
   const [introPlaying, setIntroPlaying] = useState<boolean>(() => !hasSeenIntro());
-  /** 用户主动「重看开场」时强制完整时间轴（含视频），不因系统 reduced-motion 降级。 */
-  const [introForceFull, setIntroForceFull] = useState(false);
+  /**
+   * 首次自动开场与「重看开场」都强制完整时间轴（含视频）。
+   * 产品明确要求优先视频：系统 reduced-motion 不再把开场降级成 1.2s 静态构图。
+   */
+  const [introForceFull, setIntroForceFull] = useState(true);
 
   const finishIntro = useCallback((): void => {
     markIntroSeen();
