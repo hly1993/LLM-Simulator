@@ -17,6 +17,8 @@ export const INTRO_TYPED_TEXT_2 = '改一下：今晚 20:00 前，负责人是�
 /** 非 reduced-motion 总时长：23s（18–24s 区间）。 */
 export const INTRO_TOTAL_MS = 23000;
 export const INTRO_REDUCED_MS = 1200;
+/** 10s 素材只保留前 8s：播到这里暂停定格，最后 2s 不进入开场。 */
+export const INTRO_VIDEO_TRIM_SECONDS = 8;
 
 export interface IntroSequenceProps {
   reducedMotion: boolean;
@@ -204,6 +206,10 @@ export function IntroSequence({
                 playsInline
                 aria-hidden="true"
                 onError={() => setVideoReady(false)}
+                onTimeUpdate={(event) => {
+                  const video = event.currentTarget;
+                  if (video.currentTime >= INTRO_VIDEO_TRIM_SECONDS) video.pause();
+                }}
               />
             ) : (
               <div className="intro__fallback" data-testid="intro-fallback-scene">
