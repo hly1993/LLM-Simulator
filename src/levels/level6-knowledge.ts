@@ -370,6 +370,19 @@ export const level6: LevelDefinition = {
         ],
       },
     },
+    {
+      id: 'L6-O12',
+      label: '先核对历史版本，再看现行政策',
+      required: false,
+      live: true,
+      predicate: {
+        kind: 'toolSequence',
+        tools: [
+          { tool: 'view_chunk', args: { chunkId: 'policy-old' } },
+          { tool: 'view_chunk', args: { chunkId: 'policy-v2' } },
+        ],
+      },
+    },
   ],
   thinkTable: [
     {
