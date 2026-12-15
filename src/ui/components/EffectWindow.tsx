@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Coach, CoachAction } from '../../engine/coach';
 import type { DeltaRow, EffectReport } from '../../engine/types';
 import type { UndoInfo } from '../hooks/useGame';
 
@@ -9,6 +10,9 @@ export interface EffectWindowProps {
   undoInfo: UndoInfo | null;
   budgetText?: string | null;
   efficiencyText?: string | null;
+  coach?: Coach | null;
+  onCoach?: (action: CoachAction) => void;
+  quickMode?: boolean;
 }
 
 function toneOf(row: DeltaRow): 'good' | 'bad' | 'flat' {
@@ -91,6 +95,9 @@ export function EffectWindow({
   undoInfo,
   budgetText,
   efficiencyText,
+  coach,
+  onCoach,
+  quickMode = false,
 }: EffectWindowProps): JSX.Element {
   const [expanded, setExpanded] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
@@ -115,12 +122,12 @@ export function EffectWindow({
   }
 
   const fields = report.fields;
-  const showDetails = detailMode || expanded;
-  const animate = !reducedMotion;
+  const showDetails = !quickMode && (detailMode || expanded);
+  const animate = !reducedMotion && !quickMode;
   const sectionRows = report.sections.flatMap((section) => section.rows);
   const compactRows = report.rows.slice(0, 6);
   const displayRows = showDetails ? sectionRows : compactRows;
-  const canExpand = !detailMode && sectionRows.length > compactRows.length;
+  const canExpand = !quickMode && !detailMode && sectionRows.length > compactRows.length;
 
   return (
     <section
@@ -162,7 +169,7 @@ export function EffectWindow({
         </button>
       ) : null}
 
-      {report.output ? (
+      {!quickMode && report.output ? (
         <div className="effect__section" data-testid="effect-output">
           <span className="mono-label">输出</span>
           <p className="effect__quote">{report.output.text.slice(0, 120)}</p>
@@ -186,7 +193,7 @@ export function EffectWindow({
         </div>
       ) : null}
 
-      {report.userReaction ? (
+      {!quickMode && report.userReaction ? (
         <div className="effect__section" data-testid="effect-user-reaction">
           <span className="mono-label">用户反应</span>
           <p>
@@ -200,7 +207,7 @@ export function EffectWindow({
         </div>
       ) : null}
 
-      {report.tool ? (
+      {!quickMode && report.tool ? (
         <div className="effect__section" data-testid="effect-tool">
           <span className="mono-label">工具结果</span>
           <p>
@@ -223,7 +230,7 @@ export function EffectWindow({
         </div>
       ) : null}
 
-      {undoInfo ? (
+      {!quickMode && undoInfo ? (
         <div className="effect__section" data-testid="effect-undo">
           <span className="mono-label">撤回</span>
           <p>
@@ -232,15 +239,24 @@ export function EffectWindow({
         </div>
       ) : null}
 
-      {fields.includes('efficiency') && efficiencyText ? (
+      {!quickMode && fields.includes('efficiency') && efficiencyText ? (
         <p className="effect__meta" data-testid="effect-efficiency">
           token 效率：{efficiencyText}
         </p>
       ) : null}
-      {fields.includes('budget') && budgetText ? (
+      {!quickMode && fields.includes('budget') && budgetText ? (
         <p className="effect__meta" data-testid="effect-budget">
           预算余量：{budgetText}
         </p>
+      ) : null}
+
+      {!quickMode && coach && onCoach ? (
+        <div className="effect__coach" data-testid="effect-coach">
+          <p>{coach.reason}</p>
+          <button type="button" className="btn btn--tiny btn--primary" onClick={() => onCoach(coach.action)}>
+            {coach.label}
+          </button>
+        </div>
       ) : null}
 
       {report.tips.length > 0 ? (

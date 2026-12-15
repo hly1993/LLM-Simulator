@@ -1,4 +1,5 @@
 import { CONFIDENCE, COST } from '../constants';
+import { focusTrustDelta } from '../persona';
 import { focusSlot } from '../slots';
 import type { Action, GameEvent, GameState } from '../types';
 import {
@@ -31,10 +32,15 @@ export function handleFocus(
   const next = copyState(state);
   const events: GameEvent[] = [];
   next.resources.tokensSpent += COST.focus.tokens;
+  next.stats = { ...next.stats, focusCount: next.stats.focusCount + 1 };
   adjustResource(next, events, step, 'attention', -COST.focus.attention, '聚焦观察');
 
   const focused = focusSlot(next.context, action.slotId);
   next.context = focused.context;
+  const personaDelta = focusTrustDelta(next.level);
+  if (personaDelta !== 0) {
+    adjustResource(next, events, step, 'trust', personaDelta, '核对来源获得信任');
+  }
 
   const revealsDeferred = !target.focused && target.deferredFactIds.length > 0;
   const gain = CONFIDENCE.focus + (revealsDeferred ? CONFIDENCE.focusRevealBonus : 0);

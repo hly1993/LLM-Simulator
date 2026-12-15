@@ -228,7 +228,6 @@ export const level6: LevelDefinition = {
           text: '灰度比例是 20%。',
           patterns: ['灰度20', '比例20', '旧政策20'],
           factIds: ['policy.oldRatio'],
-          keepWhenInvalidated: true,
         },
         {
           id: 'unsure',
@@ -414,6 +413,8 @@ export const level6: LevelDefinition = {
     when: { kind: 'toolSucceeded', tool: 'view_chunk', args: { chunkId: 'policy-old' } },
   },
   userSimulator: {
+    personaStyle: 'misleader',
+    personaTip: '可能提供旧资料：过期信息揭示后，确认与交付能修复信任。',
     personaId: 'p-colleague',
     personaName: '新同事 · 小何',
     personaBrief: '刚接手发布流程，只想要准确答案；不知道旧文档与旧值班表的区别。',

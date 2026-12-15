@@ -510,6 +510,8 @@ export const level5: LevelDefinition = {
     invalidateFactIds: ['ci.stale'],
   },
   userSimulator: {
+    personaStyle: 'cautious',
+    personaTip: '谨慎发布负责人：发布前聚焦核对来源，能恢复信任。',
     personaId: 'p-lead',
     personaName: '发布负责人 · 林岚',
     personaBrief: '在等上线，冷静、要结论；不知道那封运维邮件。',

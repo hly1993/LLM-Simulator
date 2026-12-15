@@ -13,6 +13,18 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
+/** 抹掉唯一的非确定字段（含撤销快照里的副本），用于比较其余状态是否可复现。 */
+function withoutRunId(state: GameState): GameState {
+  return {
+    ...state,
+    runId: 'same',
+    undo: {
+      ...state.undo,
+      snapshot: state.undo.snapshot ? { ...state.undo.snapshot, runId: 'same' } : null,
+    },
+  };
+}
+
 const readX: Action = { kind: 'tool', tool: 'read_file', argsText: '{"path":"x.md"}' };
 
 describe('createGame（v2 状态骨架）', () => {
@@ -30,9 +42,35 @@ describe('createGame（v2 状态骨架）', () => {
     expect(state.undo).toEqual({ used: false, count: 0, snapshot: null });
   });
 
-  it('seed 覆盖 level.seed 且写进 runId', () => {
+  it('seed 覆盖 level.seed 并写入 rng；默认 runId 不再由 seed 派生', () => {
     expect(createGame(testLevel(), { seed: 4242 }).rng).toBe(4242);
-    expect(createGame(testLevel(), { seed: 4242 }).runId).toBe('level-1-4242');
+    const first = createGame(testLevel(), { seed: 4242 });
+    const second = createGame(testLevel(), { seed: 4242 });
+    expect(first.runId).not.toBe('level-1-4242');
+    expect(first.runId).not.toBe(second.runId);
+    expect(first.runId).toMatch(
+      /^run-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(createGame(testLevel(), { seed: 4242, runId: 'explicit-run' }).runId).toBe(
+      'explicit-run',
+    );
+  });
+
+  it('不同局默认 runId 不同，但相同 seed 的 rng 与计分仍可复现', () => {
+    const first = createGame(testLevel(), { seed: 9 });
+    const second = createGame(testLevel(), { seed: 9 });
+    expect(first.runId).not.toBe(second.runId);
+    expect(first.rng).toBe(second.rng);
+    expect(evaluate(first)).toEqual(evaluate(second));
+
+    const actions: Action[] = [readX, { kind: 'speak', text: '核心事实成立。' }];
+    const play = (start: GameState) =>
+      actions.reduce<GameState>((current, action) => applyAction(current, action).state, start);
+    const playedFirst = play(first);
+    const playedSecond = play(second);
+    expect(playedFirst.runId).not.toBe(playedSecond.runId);
+    expect(withoutRunId(playedFirst)).toEqual(withoutRunId(playedSecond));
+    expect(evaluate(playedFirst)).toEqual(evaluate(playedSecond));
   });
 });
 
@@ -49,11 +87,11 @@ describe('applyAction 纯度', () => {
     const actions: Action[] = [readX, { kind: 'speak', text: '核心事实成立。' }];
     const first = actions.reduce<GameState>(
       (current, action) => applyAction(current, action).state,
-      createGame(testLevel(), { seed: 9 }),
+      createGame(testLevel(), { seed: 9, runId: 'fixed-run' }),
     );
     const second = actions.reduce<GameState>(
       (current, action) => applyAction(current, action).state,
-      createGame(testLevel(), { seed: 9 }),
+      createGame(testLevel(), { seed: 9, runId: 'fixed-run' }),
     );
     expect(JSON.stringify(first)).toBe(JSON.stringify(second));
     expect(evaluate(first)).toEqual(evaluate(second));
@@ -94,7 +132,11 @@ describe('applyAction 纯度', () => {
       expect(source, path).not.toMatch(/new Date\(/);
       expect(source, path).not.toMatch(/localStorage/);
       expect(source, path).not.toMatch(/[^.\w]fetch\(/);
-      expect(source, path).not.toMatch(/crypto\./);
+      // 唯一例外：每局 session/runId 生成必须使用 Web Crypto（不可预测），
+      // 且只影响 runId，不参与 rng / 计分 / 事件 id。
+      if (!path.endsWith('/runId.ts')) {
+        expect(source, path).not.toMatch(/crypto\./);
+      }
     }
   });
 });

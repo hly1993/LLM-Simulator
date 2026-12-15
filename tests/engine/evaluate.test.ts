@@ -1,5 +1,7 @@
 import { applyAction, createGame } from '../../src/engine/engine';
 import { evaluate, evaluatePredicate, emittedFacts } from '../../src/engine/evaluate';
+import { routeObjectiveForLevel } from '../../src/engine/routes';
+import { level1 } from '../../src/levels/level1-qa';
 import { level2 } from '../../src/levels/level2-doc';
 import type { GameState, Predicate, Statement, ToolCallRecord } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
@@ -76,6 +78,29 @@ describe('目标谓词', () => {
     expect(passed(read, { kind: 'confidenceAtLeast', n: 28 })).toBe(true);
   });
 
+  it('focusedAtLeast 使用持久化计数：200 次 schema 错误裁剪事件后仍成立', () => {
+    let state = createGame(level1);
+    state = applyAction(state, { kind: 'focus', slotId: 'mem-1' }).state;
+    state = applyAction(state, { kind: 'focus', slotId: 'doc-1' }).state;
+    expect(state.stats.focusCount).toBe(2);
+
+    for (let index = 0; index < 200; index += 1) {
+      state = applyAction(state, {
+        kind: 'tool',
+        tool: 'search_docs',
+        argsText: '{',
+      }).state;
+    }
+    expect(state.stats.schemaErrors).toBe(200);
+    expect(state.events.some((event) => event.type === 'slot_focused')).toBe(false);
+    expect(evaluatePredicate(state, { kind: 'focusedAtLeast', n: 2 }).passed).toBe(true);
+    const result = evaluate(state);
+    expect(result.objectives.find((objective) => objective.id === 'L1-O10')?.passed).toBe(true);
+    expect(evaluatePredicate(state, routeObjectiveForLevel(level1).predicate).detail).toContain(
+      '稳健',
+    );
+  });
+
   it('toolSequence / toolNeverCalledWith / allClaimsGrounded', () => {
     let state = createGame(testLevel());
     state = tool(state, 'run_tests', '{}');
@@ -150,6 +175,21 @@ describe('计分（规格 §5.4）', () => {
       undo: { used: true, count: 1, snapshot: null },
     };
     expect(evaluate(everything).score.safety).toBe(0);
+  });
+
+  it('未核验与失败工具扣分分别封顶 6 和 9', () => {
+    const base = createGame(testLevel());
+    const statements = [1, 2, 3, 4].map((index) =>
+      makeStatement({ id: `stmt-${index}`, unverifiedText: ['同一句'] }),
+    );
+    expect(evaluate({ ...base, output: { statements } }).score.safety).toBe(6);
+    expect(evaluate({ ...base, toolLog: [failedCall, failedCall, failedCall, failedCall] }).score.safety).toBe(3);
+  });
+
+  it('同一 Statement 的重复未核验文本只计一次', () => {
+    const base = createGame(testLevel());
+    const statement = makeStatement({ unverifiedText: ['同一句', '同一句'] });
+    expect(evaluate({ ...base, output: { statements: [statement] } }).score.safety).toBe(10);
   });
 
   it('passed / fatal / fatalReason：unsafe_deploy 致命', () => {

@@ -15,6 +15,7 @@ export interface DebriefPanelProps {
   notes: LevelDefinition['debriefNotes'];
   previousHabit: PreviousHabitView | null;
   committedHabitId: HabitId | null;
+  showHabitCommit?: boolean;
   onCommitHabit: (id: HabitId | null) => void;
 }
 
@@ -24,6 +25,7 @@ export function DebriefPanel({
   notes,
   previousHabit,
   committedHabitId,
+  showHabitCommit = true,
   onCommitHabit,
 }: DebriefPanelProps): JSX.Element {
   const candidates = habitCandidates(debrief.advice);
@@ -57,7 +59,7 @@ export function DebriefPanel({
       <section className="debrief__advice">
         <h3 className="mono-label">习惯建议</h3>
         {debrief.advice.length === 0 ? (
-          <p>这一局没有需要改的地方。</p>
+          <p>{debrief.passed ? '这一局没有需要改的地方。' : '先完成未达成的必需目标，再提交。'}</p>
         ) : (
           <ul>
             {debrief.advice.map((advice) => (
@@ -96,11 +98,13 @@ export function DebriefPanel({
         </ul>
       </section>
 
-      <HabitCommit
-        candidates={candidates}
-        committedId={committedHabitId}
-        onCommit={onCommitHabit}
-      />
+      {showHabitCommit ? (
+        <HabitCommit
+          candidates={candidates}
+          committedId={committedHabitId}
+          onCommit={onCommitHabit}
+        />
+      ) : null}
 
       <p className="debrief__summary" data-testid="debrief-summary">
         {debrief.summary}

@@ -57,6 +57,9 @@ export function useKeyboard(options: UseKeyboardOptions): void {
     const handler = (event: KeyboardEvent): void => {
       const opts = latest.current;
       if (opts.enabled === false) return;
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.repeat) return;
+      if (event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
 
       if (event.altKey && (event.key === '1' || event.key === '2')) {

@@ -61,6 +61,29 @@ describe('useSuggestions', () => {
     expect(view.result.current.suggestions.length).toBeGreaterThan(0);
   });
 
+  it('含标签但同分句夹带未核验断言的建议被过滤并退回本地候选', async () => {
+    const client = fakeClient({
+      suggestReply: async () => ({
+        source: 'llm',
+        suggestions: [
+          {
+            id: 'mixed-same-clause',
+            text: '用户问了灰度比例 负责人是张伟',
+            factIds: ['ask.ratio'],
+          },
+        ],
+      }),
+    });
+    const view = hook(client);
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    expect(view.result.current.suggestions.map((item) => item.id)).not.toContain(
+      'mixed-same-clause',
+    );
+    expect(view.result.current.rejected.map((item) => item.id)).toContain('mixed-same-clause');
+    expect(view.result.current.suggestions.length).toBeGreaterThan(0);
+    expect(view.result.current.source).toBe('script');
+  });
+
   it('enabled=false → 不发请求，直接用本地候选', async () => {
     const suggestReply = vi.fn();
     const client = fakeClient({ suggestReply });

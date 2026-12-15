@@ -1,4 +1,6 @@
+import { applyAction, createGame } from '../../src/engine/engine';
 import type { LevelResult } from '../../src/engine/types';
+import { level1 } from '../../src/levels/level1-qa';
 import {
   currentHabit,
   hasSeenConcept,
@@ -15,7 +17,7 @@ const NOW = '2026-12-14T00:00:00.000Z';
 
 function result(total = 80, stars: 0 | 1 | 2 | 3 = 2): LevelResult {
   return {
-    passed: true,
+    passed: stars >= 1,
     fatal: false,
     fatalReason: null,
     objectives: [],
@@ -24,6 +26,15 @@ function result(total = 80, stars: 0 | 1 | 2 | 3 = 2): LevelResult {
     stars,
     hallucinationCount: 0,
     efficiency: { steps: 4, tokens: 120 },
+  };
+}
+
+function failedResult(total = 95, stars: 0 | 1 | 2 | 3 = 0): LevelResult {
+  return {
+    ...result(total, stars),
+    passed: false,
+    fatal: true,
+    fatalReason: 'hallucination',
   };
 }
 
@@ -46,6 +57,39 @@ describe('进度与解锁', () => {
     expect(progress.best['level-1']?.total).toBe(90);
     progress = recordResult(progress, 'level-1', result(95, 3), NOW);
     expect(progress.best['level-1']?.total).toBe(95);
+  });
+
+  it('失败成绩不写入最佳成绩、不解锁下一关', () => {
+    const progress = recordResult(emptyProgress(), 'level-1', failedResult(95, 0), NOW);
+    expect(progress.best['level-1']).toBeUndefined();
+    expect(progress.unlocked).not.toContain('level-2');
+    expect(unlockedAfter(progress)).not.toContain('level-2');
+  });
+
+  it('0 星成绩（即使 passed）不写入最佳成绩、不解锁', () => {
+    const zeroStar: LevelResult = { ...result(90, 0), passed: true };
+    const progress = recordResult(emptyProgress(), 'level-1', zeroStar, NOW);
+    expect(progress.best['level-1']).toBeUndefined();
+    expect(progress.unlocked).not.toContain('level-2');
+  });
+
+  it('失败高分不阻止后续通过成绩成为最佳；通过成绩覆盖较低总分', () => {
+    let progress = recordResult(emptyProgress(), 'level-1', failedResult(95, 0), NOW);
+    expect(progress.best['level-1']).toBeUndefined();
+
+    progress = recordResult(progress, 'level-1', result(70, 1), NOW);
+    expect(progress.best['level-1']).toMatchObject({ total: 70, stars: 1 });
+    expect(progress.unlocked).toContain('level-2');
+
+    // 后续失败成绩（哪怕总分更高）也不能覆盖已有的通过成绩。
+    progress = recordResult(progress, 'level-1', failedResult(99, 0), NOW);
+    expect(progress.best['level-1']).toMatchObject({ total: 70, stars: 1 });
+
+    // 通过成绩取更高总分。
+    progress = recordResult(progress, 'level-1', result(88, 2), NOW);
+    expect(progress.best['level-1']).toMatchObject({ total: 88, stars: 2 });
+    progress = recordResult(progress, 'level-1', result(60, 1), NOW);
+    expect(progress.best['level-1']).toMatchObject({ total: 88, stars: 2 });
   });
 
   it('第 5 关 ≥1 星解锁第 6 关', () => {
@@ -76,5 +120,35 @@ describe('教学进度（v2 新增字段）', () => {
     expect(currentHabit(committed)?.id).toBe('H1.collect-first');
     const cleared = setHabitCommitment(committed, null);
     expect(currentHabit(cleared)).toBeNull();
+  });
+});
+
+
+describe('习惯历史', () => {
+  it('结算评估上一局承诺并保留最近 6 条', () => {
+    const committed = setHabitCommitment(emptyProgress(), {
+      id: 'H1.collect-first',
+      levelId: 'level-1',
+      at: NOW,
+    });
+    let passing = applyAction(createGame(level1), { kind: 'focus', slotId: 'mem-1' }).state;
+    passing = applyAction(passing, { kind: 'speak', text: '灰度比例是 5%。' }).state;
+    passing = applyAction(passing, { kind: 'submit' }).state;
+    const first = recordResult(committed, 'level-1', result(), '2026-12-14T01:00:00.000Z', passing);
+    expect(first.habitHistory[0]).toMatchObject({
+      habitId: 'H1.collect-first',
+      levelId: 'level-1',
+      achieved: true,
+      at: '2026-12-14T01:00:00.000Z',
+    });
+
+    let progress = first;
+    for (let index = 0; index < 7; index += 1) {
+      const failed = applyAction(createGame(level1), { kind: 'submit' }).state;
+      progress = recordResult(progress, 'level-1', result(), `2026-12-14T02:0${index}:00.000Z`, failed);
+    }
+    expect(progress.habitHistory).toHaveLength(6);
+    expect(progress.habitHistory[0]?.achieved).toBe(false);
+    expect(progress.habitHistory.at(-1)?.achieved).toBe(false);
   });
 });

@@ -1,0 +1,26 @@
+# 仓库换行与二进制约定。
+# 文本文件统一按 LF 进出仓库（含 Windows 工作树），避免 core.autocrlf=true 把
+# deploy/cloud/deploy.sh 等 shell 脚本转成 CRLF 后在 Linux 上无法执行。
+* text=auto eol=lf
+
+# Shell 脚本必须 LF（显式声明，防止后续修改属性时回退）
+*.sh text eol=lf
+
+# Windows 批处理若后续加入，按 CRLF 检出
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 媒体、字体与压缩包不做换行转换
+*.mp4 binary
+*.webm binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.gz binary

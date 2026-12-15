@@ -1,4 +1,5 @@
 import type { Prefs, Progress } from '../../storage/save';
+import { HabitTrend } from '../components/HabitTrend';
 
 export interface TitleScreenProps {
   progress: Progress;
@@ -6,12 +7,14 @@ export interface TitleScreenProps {
   hasRun: boolean;
   notice: string | null;
   onStart: () => void;
+  onDaily?: () => void;
   onLevels: () => void;
   onContinue: () => void;
   onReset: () => void;
   onReplayIntro: () => void;
   onToggleLlmAssist: () => void;
   onToggleDetail: () => void;
+  onToggleQuick?: () => void;
 }
 
 /** 标题屏：产品名 + 一句世界观 + 入口与两个选项。 */
@@ -21,12 +24,14 @@ export function TitleScreen({
   hasRun,
   notice,
   onStart,
+  onDaily,
   onLevels,
   onContinue,
   onReset,
   onReplayIntro,
   onToggleLlmAssist,
   onToggleDetail,
+  onToggleQuick,
 }: TitleScreenProps): JSX.Element {
   const cleared = Object.values(progress.best).filter((best) => (best?.stars ?? 0) > 0).length;
 
@@ -52,6 +57,11 @@ export function TitleScreen({
         <button type="button" className="btn btn--primary" onClick={onStart}>
           进入运行时
         </button>
+        {onDaily ? (
+          <button type="button" className="btn" onClick={onDaily}>
+            今日挑战
+          </button>
+        ) : null}
         <button type="button" className="btn" onClick={onLevels}>
           选择关卡
         </button>
@@ -79,6 +89,11 @@ export function TitleScreen({
         >
           详细模式：{prefs.detailMode ? '开' : '关'}
         </button>
+        {onToggleQuick ? (
+          <button type="button" className="btn btn--tiny" aria-pressed={prefs.quickMode} onClick={onToggleQuick}>
+            快速模式：{prefs.quickMode ? '开' : '关'}
+          </button>
+        ) : null}
         <button
           type="button"
           className="btn btn--ghost"
@@ -109,6 +124,7 @@ export function TitleScreen({
           {notice}
         </p>
       ) : null}
+      <HabitTrend history={progress.habitHistory} />
       <p className="title__foot mono-label">
         键盘 1–5 · Enter 发送 · Alt+1/2 切页签 · Alt+D 详细 · u 撤回 · s 提交 · ? 帮助
       </p>

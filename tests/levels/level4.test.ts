@@ -70,11 +70,13 @@ describe('第 4 关 · 客户只说了一半', () => {
         ask('这个筛选给谁用？'),
         ask('什么时候要上线？'),
         ask('还有别的吗？'),
+        ask('随便聊聊'),
         write(CONTENT),
         send(),
       ]),
     );
-    expect(waste.resources.trust).toBe(53);
+    // 具体提问每次 +4（工具回应 +2 + 专家性格 +2），模糊提问每次 -5（-3 + -2）。
+    expect(waste.resources.trust).toBe(52);
     expect(waste.result?.objectives.find((o) => o.id === 'L4-O9')?.passed).toBe(false);
   });
 
@@ -86,7 +88,7 @@ describe('第 4 关 · 客户只说了一半', () => {
       ask('外部用户能看吗？'),
     ]);
     expect(state.hiddenGoalsRevealed).toContain('hg.audience');
-    expect(state.resources.trust).toBe(58);
+    expect(state.resources.trust).toBe(66);
   });
 
   it('第4问打开 O11（4 条隐藏目标）；三问拿不到', () => {

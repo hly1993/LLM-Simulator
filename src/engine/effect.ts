@@ -110,12 +110,8 @@ export interface TurnEffectOptions {
   undo?: { step: number; refundedTokens: number } | null;
 }
 
-function isNewEvent(before: GameState, after: GameState, event: GameEvent): boolean {
-  return after.events.indexOf(event) >= before.events.length;
-}
-
 function newEventsOf(before: GameState, after: GameState): GameEvent[] {
-  return after.events.filter((event) => isNewEvent(before, after, event));
+  return after.events.filter((event) => !before.events.includes(event));
 }
 
 /**

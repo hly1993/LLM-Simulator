@@ -5,7 +5,13 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_TIMEOUT_MS, MAX_INPUT_CHARS, MAX_OUTPUT_TOKENS } from '../shared/limits';
+import {
+  DEFAULT_MAX_RETRIES,
+  DEFAULT_TIMEOUT_MS,
+  MAX_INPUT_CHARS,
+  MAX_OUTPUT_TOKENS,
+} from '../shared/limits';
+import { parseTrustedProxies } from './clientIp';
 
 export type LogLevel = 'silent' | 'error' | 'warn' | 'info' | 'debug';
 
@@ -26,6 +32,8 @@ export interface AppEnv {
   rateLimitWindowMs: number;
   rateLimitMax: number;
   logLevel: LogLevel;
+  /** 额外受信反向代理 IP/CIDR（loopback 永远受信）。 */
+  trustedProxies: readonly string[];
 }
 
 export const DEFAULT_ENV: Readonly<AppEnv> = Object.freeze({
@@ -35,7 +43,7 @@ export const DEFAULT_ENV: Readonly<AppEnv> = Object.freeze({
   llmKey: '',
   llmModel: 'deepseek-chat',
   timeoutMs: DEFAULT_TIMEOUT_MS,
-  maxRetries: 1,
+  maxRetries: DEFAULT_MAX_RETRIES,
   maxInputChars: MAX_INPUT_CHARS,
   maxOutputTokens: MAX_OUTPUT_TOKENS,
   temperatureUser: 0.8,
@@ -43,6 +51,7 @@ export const DEFAULT_ENV: Readonly<AppEnv> = Object.freeze({
   rateLimitWindowMs: 60_000,
   rateLimitMax: 40,
   logLevel: 'info',
+  trustedProxies: Object.freeze([] as string[]),
 });
 
 /** 解析 `.env` 文本：跳过空行/注释，按第一个 `=` 切分，去掉成对引号。 */
@@ -161,6 +170,7 @@ export function readEnv(
     ),
     rateLimitMax: readInt(pick, 'RATE_LIMIT_MAX', DEFAULT_ENV.rateLimitMax, 1, 100_000),
     logLevel: readLogLevel(pick),
+    trustedProxies: parseTrustedProxies(pick('TRUSTED_PROXIES')),
   };
 }
 

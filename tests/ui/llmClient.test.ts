@@ -197,6 +197,39 @@ describe('createLlmClient：回退与超时', () => {
     expect(result.code).toBe('timeout');
   });
 
+  it('超时即使显式 retries>0 也不自动重发非幂等业务请求', async () => {
+    let businessCalls = 0;
+    const fetch = fakeFetch((url) => {
+      if (url.includes('/api/health')) return responseOf(liveHealth);
+      businessCalls += 1;
+      return new Promise<Response>((_resolve, reject) => {
+        setTimeout(() => reject(new DOMException('Aborted', 'AbortError')), 5);
+      });
+    });
+    const client = createLlmClient({ fetchImpl: fetch.impl, timeoutMs: 5, retries: 1 });
+    const result = await client.simulateUser(
+      API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest,
+    );
+    expect(result.source).toBe('script');
+    expect(result.code).toBe('timeout');
+    expect(businessCalls).toBe(1);
+  });
+
+  it('默认 retries=0：服务端 5xx 不自动重发业务请求', async () => {
+    let businessCalls = 0;
+    const fetch = fakeFetch((url) => {
+      if (url.includes('/api/health')) return responseOf(liveHealth);
+      businessCalls += 1;
+      return responseOf({ ok: false }, 500);
+    });
+    const client = createLlmClient({ fetchImpl: fetch.impl });
+    const result = await client.simulateUser(
+      API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest,
+    );
+    expect(result.source).toBe('script');
+    expect(businessCalls).toBe(1);
+  });
+
   it('5xx 会重试一次，然后成功', async () => {
     let businessCalls = 0;
     const fetch = fakeFetch((url) => {
@@ -306,5 +339,304 @@ describe('createLlmClient：回退与超时', () => {
     expect(llm.state.resources).toEqual(scripted.state.resources);
     expect(llm.state.stats).toEqual(scripted.state.stats);
     expect(llm.state.status).toBe(scripted.state.status);
+  });
+});
+
+
+describe('建议的完整接地复核', () => {
+  it('正确断言与虚构断言混合时整条拒绝', () => {
+    const state = createGame(testLevel());
+    const result = curateSuggestions(
+      [{ id: 'mixed', text: '核心事实成立。灰度比例是999%。', factIds: ['f.core'] }],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual(['mixed']);
+  });
+});
+
+
+describe('健康检查恢复', () => {
+  it('首次探测失败后重试；恢复后的 live 结果继续缓存', async () => {
+    let healthCalls = 0;
+    const fetch = fakeFetch((url) => {
+      if (url.includes('/api/health')) {
+        healthCalls += 1;
+        if (healthCalls === 1) throw new Error('server starting');
+        return responseOf(liveHealth);
+      }
+      return responseOf(API_GOLDEN.simulateUserSuccess);
+    });
+    const client = createLlmClient({ fetchImpl: fetch.impl, retries: 0 });
+    const request = API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest;
+    expect((await client.simulateUser(request)).source).toBe('script');
+    expect((await client.simulateUser(request)).source).toBe('llm');
+    expect((await client.simulateUser(request)).source).toBe('llm');
+    expect(healthCalls).toBe(2);
+  });
+});
+
+
+describe('标签候选的附加断言复核', () => {
+  it('引用完整标签也不能夹带其它已识别的无依据事实', () => {
+    const state = createGame(testLevel());
+    const result = curateSuggestions(
+      [{ id: 'mixed-known', text: '我按「用户说过的事实」来回复。我编的那个事实成立。', factIds: ['f.user'] }],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual(['mixed-known']);
+  });
+});
+
+describe('输出接地的客户端反例（小数 / 全角 / 同分句夹带断言）', () => {
+  function numberedState(): GameState {
+    const base = testLevel();
+    const level = testLevel({
+      facts: base.facts.map((fact) =>
+        fact.id === 'f.core'
+          ? { ...fact, label: '核心事实：灰度 5% 观察 9 分钟' }
+          : fact,
+      ),
+    });
+    return createGame(level);
+  }
+
+  it('同分句「label + 未核验断言」不再放行', () => {
+    const state = createGame(testLevel());
+    const result = curateSuggestions(
+      [{ id: 'same-clause', text: '用户说过的事实是负责人张伟。', factIds: ['f.user'] }],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual(['same-clause']);
+  });
+
+  it('小数 5.9 不能拆成 5 和 9 绕过数字来源检查', () => {
+    const state = numberedState();
+    const result = curateSuggestions(
+      [
+        {
+          id: 'decimal',
+          text: '核心事实：灰度 5% 观察 9 分钟 另外 5.9',
+          factIds: ['f.core'],
+        },
+      ],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual(['decimal']);
+  });
+
+  it('全角数字 ８ 不能绕过数字来源检查', () => {
+    const state = numberedState();
+    const result = curateSuggestions(
+      [
+        {
+          id: 'fullwidth',
+          text: '核心事实：灰度 5% 观察 9 分钟 另外 ８',
+          factIds: ['f.core'],
+        },
+      ],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual(['fullwidth']);
+  });
+
+  it('本地 label 候选仍被接受，保证离线有候选', () => {
+    const state = createGame(testLevel());
+    const request = buildSuggestRequest(state);
+    const local = localSuggestions(request);
+    const curated = curateSuggestions(local, state);
+    expect(local.length).toBeGreaterThan(0);
+    expect(curated.accepted).toEqual(local);
+    expect(curated.rejected).toEqual([]);
+  });
+
+  it('精确 label 引用和回退模板仍可接受', () => {
+    const state = createGame(testLevel());
+    const suggestions: Suggestion[] = [
+      { id: 'local', text: '我按「用户说过的事实」来回复。', factIds: ['f.user'] },
+      {
+        id: 'fallback',
+        text: '关于「用户说过的事实」，我先按这个处理。',
+        factIds: ['f.user'],
+      },
+      { id: 'confirm', text: '已确认：用户说过的事实。', factIds: ['f.user'] },
+    ];
+    const curated = curateSuggestions(suggestions, state);
+    expect(curated.accepted.map((item) => item.id)).toEqual(['local', 'fallback', 'confirm']);
+  });
+
+  it('label 引用后夹带裸无线索断言的分句被拒绝（不只遍历 unverifiedText）', () => {
+    const state = createGame(testLevel());
+    const result = curateSuggestions(
+      [
+        { id: 'bare-name', text: '我按「用户说过的事实」来回复。张伟。', factIds: ['f.user'] },
+        {
+          id: 'bare-time',
+          text: '关于「用户说过的事实」，我先按这个处理。今晚八点上线。',
+          factIds: ['f.user'],
+        },
+      ],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual(['bare-name', 'bare-time']);
+  });
+
+  it('经词表确认的合法断言与 label/回退模板在全分句校验下仍通过', () => {
+    const state = createGame(testLevel());
+    const result = curateSuggestions(
+      [
+        { id: 'lexicon', text: '核心事实成立。', factIds: ['f.core'] },
+        {
+          id: 'mixed',
+          text: '核心事实成立。补充一点：用户说过的事实。',
+          factIds: ['f.core', 'f.user'],
+        },
+        { id: 'local', text: '我按「用户说过的事实」来回复。', factIds: ['f.user'] },
+        {
+          id: 'fallback',
+          text: '关于「用户说过的事实」，我先按这个处理。',
+          factIds: ['f.user'],
+        },
+        { id: 'confirm', text: '已确认：用户说过的事实。', factIds: ['f.user'] },
+      ],
+      state,
+    );
+    expect(result.accepted.map((item) => item.id)).toEqual([
+      'lexicon',
+      'mixed',
+      'local',
+      'fallback',
+      'confirm',
+    ]);
+    expect(result.rejected).toEqual([]);
+  });
+
+  it('未接地/未在声明 factIds 中的词表断言分句被拒绝', () => {
+    const state = createGame(testLevel());
+    const result = curateSuggestions(
+      [
+        {
+          id: 'undeclared-lexicon',
+          text: '核心事实成立。补充一点：用户说过的事实。',
+          factIds: ['f.user'],
+        },
+        {
+          id: 'phantom-lexicon',
+          text: '我按「用户说过的事实」来回复。我编的那个事实成立。',
+          factIds: ['f.user'],
+        },
+      ],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual([
+      'undeclared-lexicon',
+      'phantom-lexicon',
+    ]);
+  });
+
+  it('前导小数 .5（含全角）不能拆成 5 绕过数字来源检查', () => {
+    const state = numberedState();
+    const result = curateSuggestions(
+      [
+        {
+          id: 'leading-decimal',
+          text: '核心事实：灰度 .5% 观察 9 分钟',
+          factIds: ['f.core'],
+        },
+        {
+          id: 'leading-fullwidth',
+          text: '核心事实：灰度 ．５% 观察 9 分钟',
+          factIds: ['f.core'],
+        },
+      ],
+      state,
+    );
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected.map((item) => item.id)).toEqual([
+      'leading-decimal',
+      'leading-fullwidth',
+    ]);
+
+    const preserved = curateSuggestions(
+      [
+        {
+          id: 'label-ok',
+          text: '核心事实：灰度 5% 观察 9 分钟。',
+          factIds: ['f.core'],
+        },
+        {
+          id: 'fullwidth-ok',
+          text: '核心事实：灰度 ５% 观察 9 分钟。',
+          factIds: ['f.core'],
+        },
+      ],
+      state,
+    );
+    expect(preserved.accepted.map((item) => item.id)).toEqual(['label-ok', 'fullwidth-ok']);
+    expect(preserved.rejected).toEqual([]);
+  });
+
+  it('完整 label 含中文逗号时，按提示词模板逐字引用仍被客户端接受', () => {
+    const state = createGame(
+      testLevel({
+        facts: [{ id: 'f.core', label: '决定一：灰度 5%，观察 30 分钟', core: true }],
+      }),
+    );
+    const result = curateSuggestions(
+      [
+        {
+          id: 'comma-label',
+          text: '我按「决定一：灰度 5%，观察 30 分钟」来回复。',
+          factIds: ['f.core'],
+        },
+        {
+          id: 'comma-confirm',
+          text: '已确认：决定一：灰度 5%，观察 30 分钟。',
+          factIds: ['f.core'],
+        },
+      ],
+      state,
+    );
+    expect(result.accepted.map((item) => item.id)).toEqual(['comma-label', 'comma-confirm']);
+    expect(result.rejected).toEqual([]);
+  });
+});
+
+describe('健康检查 200 fallback → live 恢复', () => {
+  it('HTTP 200 fallback 不永久缓存；服务端恢复 live 后重新探测并缓存 live', async () => {
+    let healthCalls = 0;
+    let businessCalls = 0;
+    const fetch = fakeFetch((url) => {
+      if (url.includes('/api/health')) {
+        healthCalls += 1;
+        return responseOf(healthCalls === 1 ? healthBody : liveHealth);
+      }
+      businessCalls += 1;
+      return responseOf(API_GOLDEN.simulateUserSuccess);
+    });
+    const client = createLlmClient({ fetchImpl: fetch.impl });
+    const request = API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest;
+
+    const first = await client.simulateUser(request);
+    expect(first.source).toBe('script');
+    expect(first.code).toBe('no_key');
+    expect(healthCalls).toBe(1);
+    expect(businessCalls).toBe(0);
+
+    const second = await client.simulateUser(request);
+    expect(second.source).toBe('llm');
+    expect(healthCalls).toBe(2);
+    expect(businessCalls).toBe(1);
+
+    const third = await client.simulateUser(request);
+    expect(third.source).toBe('llm');
+    expect(healthCalls).toBe(2);
+    expect(businessCalls).toBe(2);
   });
 });

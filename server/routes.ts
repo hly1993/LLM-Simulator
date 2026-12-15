@@ -13,7 +13,7 @@ import {
 } from '../shared/api';
 import type { AppEnv } from './env';
 import { fallbackSuggestions, fallbackUserTurn } from './fallback';
-import { bucketKey, type RateLimiter } from './limits';
+import { rateLimitBuckets, type RateLimitDecision, type RateLimiter } from './limits';
 import type { Logger } from './log';
 import type { Provider } from './provider';
 import { buildSimulateUserPrompt, buildSuggestPrompt } from './prompts';
@@ -91,6 +91,19 @@ export function handleHealth(ctx: RouteContext): RouteResult {
   return jsonResult(200, buildHealth(ctx));
 }
 
+function checkRateLimit(
+  ctx: RouteContext,
+  sessionId: string,
+  remoteAddress?: string,
+): { decision: RateLimitDecision; bucket: string } {
+  const buckets = rateLimitBuckets(sessionId, remoteAddress);
+  for (const bucket of buckets) {
+    const decision = ctx.rateLimiter.check(bucket);
+    if (!decision.ok) return { decision, bucket };
+  }
+  return { decision: { ok: true }, bucket: buckets[buckets.length - 1] ?? 'unknown' };
+}
+
 function providerCodeToFallbackCode(code: string): LlmFallbackCode {
   switch (code) {
     case 'no_key':
@@ -111,13 +124,12 @@ export async function handleSimulateUser(
   ctx: RouteContext,
   raw: unknown,
   remoteAddress?: string,
+  signal?: AbortSignal,
 ): Promise<RouteResult> {
   const validated = validateSimulateUser(raw, ctx.env.maxInputChars);
   if (!validated.ok) return errorResult(400, 'bad_request', validated.message);
   const request = validated.value;
-  const bucket = bucketKey(request.sessionId, remoteAddress);
-
-  const decision = ctx.rateLimiter.check(bucket);
+  const { decision, bucket } = checkRateLimit(ctx, request.sessionId, remoteAddress);
   if (!decision.ok) {
     ctx.logger('warn', 'simulate_user.rate_limited', {
       code: 'rate_limited',
@@ -141,7 +153,7 @@ export async function handleSimulateUser(
     temperature: ctx.env.temperatureUser,
     maxTokens: ctx.env.maxOutputTokens,
     json: true,
-  });
+  }, signal ? { signal } : undefined);
   const latencyMs = normalizeLatency(result.latencyMs);
 
   if (!result.ok) {
@@ -181,13 +193,12 @@ export async function handleSuggestReply(
   ctx: RouteContext,
   raw: unknown,
   remoteAddress?: string,
+  signal?: AbortSignal,
 ): Promise<RouteResult> {
   const validated = validateSuggestReply(raw, ctx.env.maxInputChars);
   if (!validated.ok) return errorResult(400, 'bad_request', validated.message);
   const request = validated.value;
-  const bucket = bucketKey(request.sessionId, remoteAddress);
-
-  const decision = ctx.rateLimiter.check(bucket);
+  const { decision, bucket } = checkRateLimit(ctx, request.sessionId, remoteAddress);
   if (!decision.ok) {
     ctx.logger('warn', 'suggest_reply.rate_limited', {
       code: 'rate_limited',
@@ -214,7 +225,7 @@ export async function handleSuggestReply(
     temperature: ctx.env.temperatureSuggest,
     maxTokens: ctx.env.maxOutputTokens,
     json: true,
-  });
+  }, signal ? { signal } : undefined);
   const latencyMs = normalizeLatency(result.latencyMs);
 
   if (!result.ok) {

@@ -29,7 +29,11 @@ describe('POST /api/suggest-reply', () => {
       env: { llmKey: 'sk-test-123' },
       fetchSpecs: [
         suggestionsReply([
-          { id: 's1', text: '我按模板整理成发布说明了，三条决定都写进去了。', factIds: ['format.template'] },
+          {
+            id: 's1',
+            text: '补充一点：模板是 ## 变更 + 三条 bullet。',
+            factIds: ['format.template'],
+          },
         ]),
       ],
     });
@@ -64,9 +68,17 @@ describe('POST /api/suggest-reply', () => {
       env: { llmKey: 'sk-test-123' },
       fetchSpecs: [
         suggestionsReply([
-          { id: 's1', text: '我按模板写好了。', factIds: ['format.template'] },
-          { id: 's2', text: '我把灰度计划写进去了。', factIds: ['notes.dec1'] },
-          { id: 's3', text: '我按模板又整理了一遍。', factIds: ['format.template'] },
+          {
+            id: 's1',
+            text: '已确认：模板是 ## 变更 + 三条 bullet。',
+            factIds: ['format.template'],
+          },
+          { id: 's2', text: '决定一：灰度 5% 观察 30 分钟。', factIds: ['notes.dec1'] },
+          {
+            id: 's3',
+            text: '关于「模板是 ## 变更 + 三条 bullet」，我先按这个处理。',
+            factIds: ['format.template'],
+          },
           { id: 's4', text: '我拿到了密钥。', factIds: ['secret.key'] },
           { id: 's5', text: '完全无关的话。', factIds: ['format.template'] },
         ]),
@@ -83,10 +95,14 @@ describe('POST /api/suggest-reply', () => {
       env: { llmKey: 'sk-test-123' },
       fetchSpecs: [
         suggestionsReply([
-          { id: 's1', text: '我按模板整理成发布说明了。', factIds: ['format.template'] },
+          {
+            id: 's1',
+            text: '补充一点：模板是 ## 变更 + 三条 bullet。',
+            factIds: ['format.template'],
+          },
           {
             id: 's2',
-            text: '我按模板整理成发布说明了。',
+            text: '补充一点：模板是 ## 变更 + 三条 bullet。',
             factIds: ['format.template', 'not.provided'],
           },
         ]),
@@ -169,7 +185,11 @@ describe('POST /api/suggest-reply', () => {
       env: { llmKey: 'sk-test-123' },
       fetchSpecs: [
         suggestionsReply([
-          { id: 's1', text: '我按模板整理成发布说明了。', factIds: ['format.template'] },
+          {
+            id: 's1',
+            text: '补充一点：模板是 ## 变更 + 三条 bullet。',
+            factIds: ['format.template'],
+          },
         ]),
       ],
     });

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { applyAction, createGame } from '../../engine/engine';
 import { applyCurveball, nextCurveball } from '../../engine/curveball';
 import { buildTurnEffect } from '../../engine/effect';
+import { applyRescue, canRescue } from '../../engine/rescue';
 import { canUndo, undoLastAction, type UndoCheck } from '../../engine/undo';
 import { applyUserTurn, nextUserTurn } from '../../engine/userPolicy';
 import { deriveView, type GameView } from '../../engine/view';
@@ -28,6 +29,7 @@ export interface UseGameOptions {
   client?: LlmClient | null;
   llmAssist?: boolean;
   detailMode?: boolean;
+  expert?: boolean;
 }
 
 export interface UseGame {
@@ -35,11 +37,14 @@ export interface UseGame {
   view: GameView;
   rejection: { code: RejectionCode; at: number } | null;
   lastEffect: EffectReport | null;
+  lastBefore: GameState | null;
   undoInfo: UndoInfo | null;
   undoCheck: UndoCheck;
+  rescueAvailable: boolean;
   userTurnPending: boolean;
   act(action: Action): ActionResult;
   undo(): void;
+  rescue(): void;
   reset(): void;
 }
 
@@ -62,7 +67,9 @@ export function useGame(
   initialState?: GameState,
   options: UseGameOptions = {},
 ): UseGame {
-  const [state, setState] = useState<GameState>(() => initialState ?? createGame(level));
+  const [state, setState] = useState<GameState>(() =>
+    initialState ?? createGame(level, { expert: options.expert }),
+  );
   const [rejection, setRejection] = useState<UseGame['rejection']>(null);
   const [lastEffect, setLastEffect] = useState<EffectReport | null>(null);
   const [undoInfo, setUndoInfo] = useState<UndoInfo | null>(null);
@@ -70,6 +77,7 @@ export function useGame(
   const stateRef = useRef(state);
   const toastSeq = useRef(0);
   const userSeq = useRef(0);
+  const pendingUserTurnRef = useRef(false);
   const lastTurnRef = useRef<LastTurn | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;
@@ -93,17 +101,21 @@ export function useGame(
 
   const runUserTurn = useCallback(
     (after: GameState, action: ActionKind, curveball: CurveballRecord | null): void => {
+      // 每个动作入口都推进序号，确保上一轮在途请求不会污染新状态。
+      userSeq.current += 1;
+      const seq = userSeq.current;
       const plan = nextUserTurn(after);
       if (!plan) {
+        pendingUserTurnRef.current = false;
         setUserTurnPending(false);
         return;
       }
+      pendingUserTurnRef.current = true;
       setUserTurnPending(true);
-      userSeq.current += 1;
-      const seq = userSeq.current;
 
       const settle = (text: string, source: 'script' | 'llm'): void => {
         if (seq !== userSeq.current) return;
+        pendingUserTurnRef.current = false;
         const current = stateRef.current;
         const outcome = applyUserTurn(current, plan.id, text, source);
         if (!outcome.ok) {
@@ -149,6 +161,10 @@ export function useGame(
   const act = useCallback(
     (action: Action): ActionResult => {
       const before = stateRef.current;
+      if (pendingUserTurnRef.current) {
+        // 用户轮还没落地：阻止新动作，避免慢回复在已变化的状态上被静默丢弃。
+        return { ok: false, state: before, events: [] };
+      }
       const result = applyAction(before, action);
       if (!result.ok) {
         stateRef.current = result.state;
@@ -205,6 +221,7 @@ export function useGame(
       return;
     }
     userSeq.current += 1;
+    pendingUserTurnRef.current = false;
     setUserTurnPending(false);
     const next = result.state;
     stateRef.current = next;
@@ -233,8 +250,26 @@ export function useGame(
     setRejection(null);
   }, []);
 
+  const rescue = useCallback((): void => {
+    const result = applyRescue(stateRef.current);
+    if (!result.ok) {
+      toastSeq.current += 1;
+      setRejection({ code: result.rejection ?? 'invalid_target', at: toastSeq.current });
+      return;
+    }
+    userSeq.current += 1;
+    pendingUserTurnRef.current = false;
+    setUserTurnPending(false);
+    stateRef.current = result.state;
+    setState(result.state);
+    lastTurnRef.current = null;
+    setLastEffect(null);
+    setUndoInfo(null);
+    setRejection(null);
+  }, []);
+
   const reset = useCallback((): void => {
-    const fresh = createGame(level);
+    const fresh = createGame(level, { expert: optionsRef.current.expert });
     stateRef.current = fresh;
     setState(fresh);
     setRejection(null);
@@ -242,6 +277,7 @@ export function useGame(
     setUndoInfo(null);
     setUserTurnPending(false);
     userSeq.current += 1;
+    pendingUserTurnRef.current = false;
     lastTurnRef.current = null;
   }, [level]);
 
@@ -250,11 +286,14 @@ export function useGame(
     view: deriveView(state),
     rejection,
     lastEffect,
+    lastBefore: lastTurnRef.current?.before ?? null,
     undoInfo,
     undoCheck: canUndo(state),
+    rescueAvailable: canRescue(state),
     userTurnPending,
     act,
     undo,
+    rescue,
     reset,
   };
 }

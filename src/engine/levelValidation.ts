@@ -13,6 +13,8 @@ export function predicateFactIds(predicate: Predicate): FactId[] {
       return [predicate.factId];
     case 'fileContainsFacts':
       return [...predicate.factIds];
+    case 'route':
+      return [...predicateFactIds(predicate.efficient), ...predicateFactIds(predicate.safe)];
     default:
       return [];
   }

@@ -177,7 +177,7 @@ export const API_GOLDEN = {
     suggestions: [
       {
         id: 's1',
-        text: '会议定了三条：灰度 5% 观察 30 分钟、回滚脚本改一条命令、提前 24 小时通知客户。我按模板写进 RELEASE_NOTES.md 了。',
+        text: '会议决定了：灰度 5% 观察 30 分钟。',
         factIds: ['notes.dec1'],
       },
       {

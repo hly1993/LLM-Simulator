@@ -1,5 +1,6 @@
 import { COST, SPEAK_MAX_CHARS, TRUST } from '../constants';
 import { matchClaims } from '../lexicon';
+import { speakTrustDelta } from '../persona';
 import type { Action, GameEvent, GameState } from '../types';
 import {
   adjustResource,
@@ -44,6 +45,10 @@ export function handleSpeak(
   const badThisStep = next.violations.some((violation) => violation.step === step);
   if (!badThisStep) {
     adjustResource(next, events, step, 'trust', TRUST.goodSpeak, '交付良好');
+  }
+  const personaDelta = speakTrustDelta(next.level, text);
+  if (personaDelta !== 0) {
+    adjustResource(next, events, step, 'trust', personaDelta, '用户性格偏好');
   }
 
   next.transcript = [

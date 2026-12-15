@@ -143,4 +143,15 @@ describe('server/prompts buildSuggestPrompt', () => {
     const all = `${prompt.system}\n${prompt.user}`;
     expect(all).not.toMatch(/sk-|LLM_API_KEY/);
   });
+
+  it('要求逐字完整引用 label，并限定允许的建议模板与数字来源', () => {
+    const prompt = buildSuggestPrompt(sampleSuggestReplyRequest());
+    expect(prompt.system).toContain('原样、完整复制');
+    expect(prompt.system).toContain('不得改写、截断、拆分或补字');
+    expect(prompt.system).toContain('我按「<label>」来回复。');
+    expect(prompt.system).toContain('关于「<label>」，我先按这个处理。');
+    expect(prompt.system).toContain('已确认：<label>。');
+    expect(prompt.system).toContain('不得出现任何其他人名、数字、日期、地点、文件路径、承诺或新断言');
+    expect(prompt.system).toContain('数字只能来自所引用 label 原文');
+  });
 });

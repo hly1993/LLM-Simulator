@@ -101,6 +101,7 @@ describe('存档 v2 往返', () => {
       reduceMotion: true,
       detailMode: false,
       llmAssist: true,
+      quickMode: false,
     });
     expect(storage.getItem(SAVE_V1_BACKUP_KEY)).toBe(rawV1);
   });
@@ -245,5 +246,67 @@ describe('存档 v2 往返', () => {
       candidates: [],
       viewedChunkIds: [],
     });
+  });
+
+  it('runId 随存档往返；旧档中可预测的旧 runId 仍兼容', () => {
+    const state = playingState();
+    expect(state.runId).not.toBe(`level-1-${LEVELS['level-1'].seed}`);
+    const file: SaveFile = { ...v2Save(), run: serializeRun(state, NOW) };
+    const storage = memoryStorage();
+    saveGame(storage, file);
+    const loaded = loadSave(storage);
+    expect(loaded).not.toBeNull();
+    const revived = reviveRun(loaded!.run!, LEVELS);
+    expect(revived?.runId).toBe(state.runId);
+
+    const legacy = JSON.parse(JSON.stringify(file)) as Record<string, unknown>;
+    const run = legacy.run as { runId: string; state: { runId: string } };
+    run.runId = 'level-1-2001';
+    run.state.runId = 'level-1-2001';
+    const migrated = migrateSave(legacy, NOW);
+    expect(migrated).not.toBeNull();
+    expect(reviveRun(migrated!.run!, LEVELS)?.runId).toBe('level-1-2001');
+  });
+
+  it('旧 v2 存档缺少 stats.focusCount 仍合法，revive 时从 slot_focused 事件推导', () => {
+    let state = applyAction(createGame(LEVELS['level-1']), {
+      kind: 'focus',
+      slotId: 'mem-1',
+    }).state;
+    expect(state.stats.focusCount).toBe(1);
+    state = applyAction(state, { kind: 'think', target: { topic: 'plan' } }).state;
+    expect(state.undo.snapshot?.stats.focusCount).toBe(1);
+
+    const file: SaveFile = { ...v2Save(), run: serializeRun(state, NOW) };
+    const legacy = JSON.parse(JSON.stringify(file)) as Record<string, unknown>;
+    const run = legacy.run as {
+      state: {
+        stats: Record<string, unknown>;
+        undo: { snapshot: { stats: Record<string, unknown> } | null };
+      };
+    };
+    delete run.state.stats.focusCount;
+    if (run.state.undo.snapshot) delete run.state.undo.snapshot.stats.focusCount;
+    const migrated = migrateSave(legacy, NOW);
+    expect(migrated).not.toBeNull();
+    const revived = reviveRun(migrated!.run!, LEVELS);
+    expect(revived?.stats.focusCount).toBe(1);
+    expect(revived?.undo.snapshot?.stats.focusCount).toBe(1);
+  });
+});
+
+
+describe('习惯历史存档兼容', () => {
+  it('旧档没有 habitHistory 时默认空数组，非法历史被过滤', () => {
+    const raw = JSON.parse(JSON.stringify(v2Save())) as Record<string, unknown>;
+    expect(migrateSave(raw, NOW)?.progress.habitHistory).toEqual([]);
+    raw.progress = {
+      ...(raw.progress as Record<string, unknown>),
+      habitHistory: [
+        { habitId: 'H1.collect-first', levelId: 'level-1', achieved: true, at: NOW },
+        { habitId: 'bad', levelId: 'level-1', achieved: true, at: NOW },
+      ],
+    };
+    expect(migrateSave(raw, NOW)?.progress.habitHistory).toHaveLength(1);
   });
 });

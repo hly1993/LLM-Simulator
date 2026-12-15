@@ -634,6 +634,15 @@ kbd {
   scrollbar-width: thin;
 }
 
+.timeline::-webkit-scrollbar {
+  height: 6px;
+}
+
+.timeline::-webkit-scrollbar-thumb {
+  background: var(--c-line);
+  border-radius: 3px;
+}
+
 .timeline__item {
   display: grid;
   grid-auto-rows: min-content;
@@ -718,6 +727,17 @@ kbd {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 
+.help--modal {
+  position: static;
+  right: auto;
+  top: auto;
+  z-index: auto;
+  width: min(420px, 92vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  color: var(--c-text);
+}
+
 .help__list {
   display: grid;
   gap: var(--sp-1);
@@ -739,6 +759,7 @@ kbd {
   place-items: center;
   padding: var(--sp-5);
   background: rgba(4, 7, 14, 0.82);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   animation: slot-in 180ms ease both;
 }
@@ -1655,6 +1676,10 @@ kbd {
   }
 }
 
+[data-reduce-motion='true'] .delta--animate {
+  animation: none !important;
+}
+
 /* ── MISSION DEBRIEF 内页：指标 / 验尸档案 / 徽章墙 / 习惯承诺 ─────────── */
 .debrief {
   display: flex;
@@ -1824,7 +1849,7 @@ kbd {
   cursor: pointer;
 }
 
-.habit__option:has(input:checked) {
+.habit__option.is-selected {
   border-color: var(--c-context);
   box-shadow: inset 0 0 14px rgba(169, 139, 250, 0.08);
 }
@@ -3942,6 +3967,31 @@ kbd {
   }
 }
 
+[data-reduce-motion='true'] .hud-led,
+[data-reduce-motion='true'] .pipeline__stage--active,
+[data-reduce-motion='true'] .deck__card--selected .deck__beam,
+[data-reduce-motion='true'] .concept--scan,
+[data-reduce-motion='true'] .mission-stamp,
+[data-reduce-motion='true'] .slot,
+[data-reduce-motion='true'] .chat__turn,
+[data-reduce-motion='true'] .hud-alert,
+[data-reduce-motion='true'] .overlay,
+[data-reduce-motion='true'] .hud-panel,
+[data-reduce-motion='true'] .hud-scan,
+[data-reduce-motion='true'] .slot--evicted,
+[data-reduce-motion='true'] .scanner-line,
+[data-reduce-motion='true'] .topbar__brand,
+[data-reduce-motion='true'] .user-link-indicator__dot {
+  animation: none !important;
+}
+
+[data-reduce-motion='true'] .intro .intro__scene,
+[data-reduce-motion='true'] .intro--collapse .intro__scene,
+[data-reduce-motion='true'] .intro--hold .intro__scene {
+  transition: none !important;
+  transform: none !important;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════
    t17 · 开场 v2：全屏沉浸 / 18–24s / 收拢后无常驻 USER CAM
    ═══════════════════════════════════════════════════════════════════════ */
@@ -4302,7 +4352,8 @@ kbd {
   padding: 8px 10px;
   border: 1px solid var(--c-line);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--c-panel) 82%, transparent);
+  /* Chrome 109 不支持该混色函数：使用 --c-panel (#0e1526) 82% 的等价不透明回退。 */
+  background: rgba(14, 21, 38, 0.82);
 }
 
 .vector-item.is-viewed {

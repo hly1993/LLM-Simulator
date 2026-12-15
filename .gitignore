@@ -27,5 +27,9 @@ pnpm-debug.log*
 # local cloud deploy staging (may contain .env)
 .deploy/
 
+# Win7 发布产物（在 ../LLM模拟器-win7 构建/打包；发布包不进入主仓库）
+dist-win7/
+dist-win7.zip
+
 # 团队过程证据与截图不进入公开仓库（保留本地）
 .superpowers/

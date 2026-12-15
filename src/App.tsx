@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import type { GameState, HabitId, LevelResult, StaticLevelId } from './engine/types';
+import { createDrillLevel, dailySeed, DRILL_LABELS, type DrillScenario } from './engine/modes';
+import type { GameState, HabitId, LevelDefinition, LevelResult, StaticLevelId } from './engine/types';
 import {
   advanceSandboxRun,
   createSandboxLevel,
@@ -33,8 +34,26 @@ import { LevelSelectScreen } from './ui/screens/LevelSelectScreen';
 import { TitleScreen } from './ui/screens/TitleScreen';
 import { GameScreen } from './ui/screens/GameScreen';
 import { IntroSequence } from './ui/components/IntroSequence';
+import { usePrefersReducedMotion } from './ui/hooks/usePrefersReducedMotion';
 
 type Screen = 'title' | 'levels' | 'game';
+type PlayMode =
+  | { kind: 'standard' }
+  | { kind: 'sandbox' }
+  | { kind: 'expert' }
+  | { kind: 'daily' }
+  | { kind: 'drill'; scenario?: DrillScenario };
+type ResultScope = 'mainline' | 'sandbox' | 'daily' | 'expert' | 'drill';
+type ResultDecision = 'rescue' | 'decline' | 'retry' | 'exit' | 'next';
+
+interface PendingResult {
+  result: LevelResult;
+  state: GameState;
+  scope: ResultScope;
+  levelId: StaticLevelId | null;
+  habitBefore: HabitCommitment | null;
+  sandboxRunBefore: SandboxRun | null;
+}
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -67,6 +86,9 @@ export function App(): JSX.Element {
   const [save, setSave] = useState<SaveFile>(initial.save);
   const saveRef = useRef(save);
   const [client] = useState(() => createLlmClient({}));
+  const systemReduceMotion = usePrefersReducedMotion();
+  const reduceMotionEffective =
+    save.prefs.reduceMotion || save.prefs.quickMode || systemReduceMotion;
 
   const persist = useCallback((next: SaveFile) => {
     saveRef.current = next;
@@ -77,16 +99,26 @@ export function App(): JSX.Element {
   const [screen, setScreen] = useState<Screen>('title');
   const [activeLevelId, setActiveLevelId] = useState<StaticLevelId>('level-1');
   const [revived, setRevived] = useState<GameState | null>(null);
-  const [sandboxRun, setSandboxRun] = useState<SandboxRun | null>(null);
+  const [playMode, setPlayMode] = useState<PlayMode>({ kind: 'standard' });
+  const [specialLevel, setSpecialLevel] = useState<LevelDefinition | null>(null);
+  const [sandboxRun, setSandboxRunState] = useState<SandboxRun | null>(null);
+  const sandboxRunRef = useRef<SandboxRun | null>(null);
+  const setSandboxRun = useCallback((next: SandboxRun | null) => {
+    sandboxRunRef.current = next;
+    setSandboxRunState(next);
+  }, []);
   const [sandboxLevel, setSandboxLevel] = useState<ReturnType<typeof createSandboxLevel> | null>(
     null,
   );
+  const pendingResultRef = useRef<PendingResult | null>(null);
   const [gameKey, setGameKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(initial.notice);
   const [habitAtStart, setHabitAtStart] = useState<HabitCommitment | null>(
     initial.save.progress.habit,
   );
-  const [introPlaying, setIntroPlaying] = useState<boolean>(() => !hasSeenIntro());
+  const [introPlaying, setIntroPlaying] = useState<boolean>(() =>
+    !initial.save.prefs.quickMode && !hasSeenIntro(),
+  );
   /**
    * 首次自动开场与「重看开场」都强制完整时间轴（含视频）。
    * 产品明确要求优先视频：系统 reduced-motion 不再把开场降级成 1.2s 静态构图。
@@ -116,9 +148,12 @@ export function App(): JSX.Element {
   const startLevel = (id: StaticLevelId): void => {
     acknowledgeMigration();
     setActiveLevelId(id);
+    setPlayMode({ kind: 'standard' });
+    setSpecialLevel(null);
     setRevived(null);
     setSandboxRun(null);
     setSandboxLevel(null);
+    pendingResultRef.current = null;
     setNotice(null);
     setHabitAtStart(saveRef.current.progress.habit);
     setGameKey((key) => key + 1);
@@ -129,9 +164,59 @@ export function App(): JSX.Element {
     acknowledgeMigration();
     const seed = (Date.now() + saveRef.current.progress.sandbox.runs * 7919) >>> 0;
     const run = createSandboxRun(seed);
+    setPlayMode({ kind: 'sandbox' });
+    setSpecialLevel(null);
     setSandboxRun(run);
     setSandboxLevel(createSandboxLevel(seed));
     setRevived(null);
+    pendingResultRef.current = null;
+    setNotice(null);
+    setHabitAtStart(saveRef.current.progress.habit);
+    setGameKey((key) => key + 1);
+    setScreen('game');
+  };
+
+  const startDaily = (): void => {
+    acknowledgeMigration();
+    const seed = dailySeed(new Date());
+    const run = createSandboxRun(seed);
+    setPlayMode({ kind: 'daily' });
+    setSpecialLevel(null);
+    setSandboxRun(run);
+    setSandboxLevel(createSandboxLevel(seed));
+    setRevived(null);
+    pendingResultRef.current = null;
+    setNotice(null);
+    setHabitAtStart(saveRef.current.progress.habit);
+    setGameKey((key) => key + 1);
+    setScreen('game');
+  };
+
+  const startExpert = (id: StaticLevelId): void => {
+    acknowledgeMigration();
+    setActiveLevelId(id);
+    setPlayMode({ kind: 'expert' });
+    setSpecialLevel(null);
+    setSandboxRun(null);
+    setSandboxLevel(null);
+    setRevived(null);
+    pendingResultRef.current = null;
+    setNotice(null);
+    setHabitAtStart(saveRef.current.progress.habit);
+    setGameKey((key) => key + 1);
+    setScreen('game');
+  };
+
+  const startDrill = (scenario: DrillScenario): void => {
+    acknowledgeMigration();
+    const level = createDrillLevel(LEVELS, scenario);
+    setActiveLevelId(level.id as StaticLevelId);
+    setPlayMode({ kind: 'drill', scenario });
+    setSpecialLevel(level);
+    setSandboxRun(null);
+    setSandboxLevel(null);
+    setRevived(null);
+    pendingResultRef.current = null;
     setNotice(null);
     setHabitAtStart(saveRef.current.progress.habit);
     setGameKey((key) => key + 1);
@@ -150,9 +235,12 @@ export function App(): JSX.Element {
       return;
     }
     setActiveLevelId(restored.levelId as StaticLevelId);
+    setPlayMode({ kind: 'standard' });
+    setSpecialLevel(null);
     setRevived(restored);
     setSandboxRun(null);
     setSandboxLevel(null);
+    pendingResultRef.current = null;
     setHabitAtStart(current.progress.habit);
     setGameKey((key) => key + 1);
     setScreen('game');
@@ -160,49 +248,92 @@ export function App(): JSX.Element {
 
   const handleStateChange = useCallback(
     (state: GameState) => {
-      if (state.levelId === 'sandbox') return;
+      if (state.levelId === 'sandbox' || playMode.kind !== 'standard') return;
       const current = saveRef.current;
       const now = nowIso();
       persist({ ...current, savedAt: now, run: serializeRun(state, now) });
     },
-    [persist],
+    [persist, playMode.kind],
   );
 
-  const handleResult = (result: LevelResult, _state: GameState): void => {
-    const current = saveRef.current;
-    const now = nowIso();
-    if (sandboxLevel) {
-      const run = sandboxRun ?? createSandboxRun(0);
-      const next = advanceSandboxRun(run, result);
-      setSandboxRun(next);
-      if (next.status === 'ended') {
-        persist({
-          ...current,
-          savedAt: now,
-          run: null,
-          progress: recordSandboxRun(current.progress, next.runScore),
-        });
-      }
+  const standardLevelId: StaticLevelId | null =
+    playMode.kind === 'standard' && !sandboxLevel ? activeLevelId : null;
+
+  /**
+   * 结果出现只做通知：把结果暂存为待结算，不写最终 progress、不清 run、不推进 sandboxRun，
+   * 等玩家明确决定（应急修正/放弃修正/重试/下一关/回大厅）才落盘。
+   */
+  const handleResult = (result: LevelResult, state: GameState): void => {
+    if (playMode.kind === 'expert' || playMode.kind === 'drill') {
+      pendingResultRef.current = null;
       return;
     }
-    persist({
-      ...current,
-      savedAt: now,
-      run: null,
-      progress: recordResult(current.progress, activeLevelId, result, now),
-    });
+    const scope: ResultScope =
+      playMode.kind === 'daily'
+        ? 'daily'
+        : playMode.kind === 'sandbox' || sandboxLevel
+          ? 'sandbox'
+          : 'mainline';
+    pendingResultRef.current = {
+      result,
+      state,
+      scope,
+      levelId:
+        scope === 'mainline' && state.levelId !== 'sandbox'
+          ? (state.levelId as StaticLevelId)
+          : null,
+      habitBefore: saveRef.current.progress.habit,
+      sandboxRunBefore: sandboxRunRef.current,
+    };
+  };
+
+  const handleResultDecision = (decision: ResultDecision): void => {
+    const pending = pendingResultRef.current;
+    if (!pending) return;
+    if (decision === 'rescue') {
+      pendingResultRef.current = null;
+      return;
+    }
+    pendingResultRef.current = null;
+    const current = saveRef.current;
+    const now = nowIso();
+    if (pending.scope === 'mainline') {
+      const levelId = pending.levelId;
+      if (!levelId) return;
+      const baseProgress = { ...current.progress, habit: pending.habitBefore };
+      const recorded = recordResult(baseProgress, levelId, pending.result, now, pending.state);
+      const progress = { ...recorded, habit: current.progress.habit };
+      persist({ ...current, savedAt: now, run: null, progress });
+      // 结算面板里可能刚提交了新习惯；重试同一关时提醒/上次承诺必须与最新承诺一致。
+      if (decision === 'retry') setHabitAtStart(progress.habit);
+      return;
+    }
+    if (pending.scope === 'sandbox' || pending.scope === 'daily') {
+      const baseRun = pending.sandboxRunBefore ?? sandboxRunRef.current ?? createSandboxRun(0);
+      const nextRun = advanceSandboxRun(baseRun, pending.result);
+      setSandboxRun(nextRun);
+      const shouldRecord =
+        nextRun.status === 'ended' ||
+        decision === 'exit' ||
+        decision === 'retry' ||
+        decision === 'decline';
+      const progress = shouldRecord
+        ? recordSandboxRun(current.progress, nextRun.runScore)
+        : current.progress;
+      persist({ ...current, savedAt: now, run: null, progress });
+    }
   };
 
   const handleConceptSeen = (): void => {
+    if (playMode.kind !== 'standard' || sandboxLevel) return;
     const current = saveRef.current;
-    const progress = sandboxLevel
-      ? current.progress
-      : markConceptSeen(current.progress, activeLevelId);
+    const progress = markConceptSeen(current.progress, activeLevelId);
     if (progress === current.progress) return;
     persist({ ...current, progress });
   };
 
   const handleCommitHabit = (id: HabitId | null): void => {
+    if (playMode.kind !== 'standard' || sandboxLevel) return;
     const current = saveRef.current;
     const habit = id ? { id, levelId: activeLevelId, at: nowIso() } : null;
     persist({
@@ -213,11 +344,12 @@ export function App(): JSX.Element {
   };
 
   const nextSandboxRound = (): void => {
-    if (!sandboxRun || sandboxRun.status !== 'active') {
+    const run = sandboxRunRef.current;
+    if (!run || run.status !== 'active') {
       setScreen('levels');
       return;
     }
-    setSandboxLevel(sandboxLevelForRun(sandboxRun));
+    setSandboxLevel(sandboxLevelForRun(run));
     setHabitAtStart(saveRef.current.progress.habit);
     setGameKey((key) => key + 1);
     setScreen('game');
@@ -237,6 +369,7 @@ export function App(): JSX.Element {
     setRevived(null);
     setSandboxRun(null);
     setSandboxLevel(null);
+    pendingResultRef.current = null;
     setHabitAtStart(null);
     setNotice('存档已重置：所有关卡回到未解锁状态。');
     setScreen('title');
@@ -252,6 +385,7 @@ export function App(): JSX.Element {
         hasRun={save.run !== null}
         notice={notice}
         onStart={() => startLevel('level-1')}
+        onDaily={startDaily}
         onLevels={() => {
           acknowledgeMigration();
           setNotice(null);
@@ -265,6 +399,7 @@ export function App(): JSX.Element {
         }}
         onToggleLlmAssist={() => updatePrefs({ llmAssist: !save.prefs.llmAssist })}
         onToggleDetail={() => updatePrefs({ detailMode: !save.prefs.detailMode })}
+        onToggleQuick={() => updatePrefs({ quickMode: !save.prefs.quickMode })}
       />
     );
   } else if (screen === 'levels') {
@@ -275,6 +410,9 @@ export function App(): JSX.Element {
         notice={notice}
         onPick={startLevel}
         onPickSandbox={startSandbox}
+        onDaily={startDaily}
+        onExpert={startExpert}
+        onDrill={startDrill}
         onBack={() => {
           setNotice(null);
           setScreen('title');
@@ -282,12 +420,25 @@ export function App(): JSX.Element {
       />
     );
   } else {
-    const level = sandboxLevel ?? LEVELS[activeLevelId];
-    const nextTarget = sandboxLevel ? null : LEVELS[activeLevelId].unlock;
+    const level = specialLevel ?? sandboxLevel ?? LEVELS[activeLevelId];
+    const nextTarget = playMode.kind === 'standard' && !sandboxLevel ? LEVELS[activeLevelId].unlock : null;
     const hasNext = sandboxLevel ? true : nextTarget !== null;
-    const habit = habitAtStart ? habitById(habitAtStart.id) : null;
+    const modeLabel =
+      playMode.kind === 'expert'
+        ? '专家 · 6 格 / 无建议 / 禁撤回'
+        : playMode.kind === 'drill' && playMode.scenario
+          ? `短训 · ${DRILL_LABELS[playMode.scenario]}`
+          : playMode.kind === 'daily'
+            ? '今日挑战'
+            : playMode.kind === 'sandbox' || sandboxLevel
+              ? '无尽沙盒'
+              : null;
+    const habit =
+      standardLevelId !== null && habitAtStart ? habitById(habitAtStart.id) : null;
     const committedHabitId =
-      save.progress.habit && save.progress.habit.levelId === activeLevelId
+      standardLevelId !== null &&
+      save.progress.habit &&
+      save.progress.habit.levelId === standardLevelId
         ? save.progress.habit.id
         : null;
 
@@ -297,30 +448,49 @@ export function App(): JSX.Element {
       level={level}
       detailMode={save.prefs.detailMode}
       onToggleDetail={() => updatePrefs({ detailMode: !saveRef.current.prefs.detailMode })}
-      reduceMotion={save.prefs.reduceMotion}
+      reduceMotion={reduceMotionEffective}
+      quickMode={save.prefs.quickMode}
       llmAssist={save.prefs.llmAssist}
       client={client}
-      forcedConcept={!sandboxLevel && !save.progress.seenConceptCards.includes(activeLevelId)}
+      forcedConcept={
+        !save.prefs.quickMode &&
+        standardLevelId !== null &&
+        !save.progress.seenConceptCards.includes(standardLevelId)
+      }
       habitReminder={habit ? { label: habit.label, promise: habit.promise } : null}
-      previousHabit={habitAtStart}
+      previousHabit={standardLevelId !== null ? habitAtStart : null}
       committedHabitId={committedHabitId}
+      showHabitCommit={standardLevelId !== null}
       onConceptSeen={handleConceptSeen}
       onCommitHabit={handleCommitHabit}
       onExit={() => {
         setRevived(null);
+        setPlayMode({ kind: 'standard' });
+        setSpecialLevel(null);
+        setSandboxRun(null);
+        setSandboxLevel(null);
         setScreen('levels');
       }}
       onResult={handleResult}
+      onResultDecision={handleResultDecision}
       onNext={hasNext ? (sandboxLevel ? nextSandboxRound : nextStoryLevel) : undefined}
-      onRetry={sandboxLevel ? startSandbox : undefined}
+      onRetry={
+        sandboxLevel
+          ? playMode.kind === 'daily'
+            ? startDaily
+            : startSandbox
+          : undefined
+      }
       nextLevelId={sandboxLevel ? 'sandbox' : nextTarget}
       nextLevelLabel={
         nextTarget && nextTarget !== 'sandbox'
           ? LEVELS[nextTarget as StaticLevelId]?.title
           : undefined
       }
-      initialState={sandboxLevel ? undefined : (revived ?? undefined)}
+      initialState={playMode.kind === 'standard' && !sandboxLevel ? (revived ?? undefined) : undefined}
       onStateChange={handleStateChange}
+      expertMode={playMode.kind === 'expert'}
+      modeLabel={modeLabel}
       sandbox={
         sandboxLevel && sandboxRun
           ? {
@@ -337,7 +507,9 @@ export function App(): JSX.Element {
 
   return (
     <>
-      {content}
+      <div className="app-root" data-reduce-motion={reduceMotionEffective ? 'true' : 'false'}>
+        {content}
+      </div>
       {/* 放在内容之后：首次开场卸载时不会因 fragment 位置变化导致主界面重挂载。 */}
       {introPlaying ? (
         <IntroSequence

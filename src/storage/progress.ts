@@ -1,16 +1,21 @@
-import type { HabitId, LevelId, LevelResult, StaticLevelId } from '../engine/types';
+import type { GameState, HabitId, LevelId, LevelResult, StaticLevelId } from '../engine/types';
+import { checkHabit } from '../levels/habits';
 import { LEVELS, LEVEL_ORDER } from '../levels';
 import type { BestScore, HabitCommitment, Progress } from './save';
 import { emptyProgress } from './save';
 
 export { emptyProgress };
 
-/** 记录一关的结算：只保留更高总分的最佳成绩，并按星级解锁下一关。 */
+/**
+ * 记录一关的结算：只有通过且 ≥1 星的成绩才写入最佳成绩并解锁下一关；
+ * 失败 / 0 星结算既不进 best，也不会阻止之后较低总分的通过成绩覆盖。
+ */
 export function recordResult(
   progress: Progress,
   levelId: StaticLevelId,
   result: LevelResult,
   now: string,
+  state?: GameState,
 ): Progress {
   const previous = progress.best[levelId];
   const best: BestScore = {
@@ -20,18 +25,29 @@ export function recordResult(
     tokens: result.efficiency.tokens,
     at: now,
   };
-  const keepBest = !previous || best.total > previous.total;
+  const eligible = result.passed && result.stars >= 1;
+  const keepBest = eligible && (!previous || best.total > previous.total);
 
   const unlocked = new Set<LevelId>(progress.unlocked);
-  if (result.stars >= 1) {
+  if (eligible) {
     const next = LEVELS[levelId]?.unlock;
     if (next) unlocked.add(next);
   }
 
+  const habitHistory = [...progress.habitHistory];
+  if (state && progress.habit) {
+    habitHistory.push({
+      habitId: progress.habit.id,
+      levelId: progress.habit.levelId,
+      achieved: checkHabit(progress.habit.id, state, result),
+      at: now,
+    });
+  }
   return {
     ...progress,
     unlocked: [...unlocked],
     best: keepBest ? { ...progress.best, [levelId]: best } : { ...progress.best },
+    habitHistory: habitHistory.slice(-6),
   };
 }
 

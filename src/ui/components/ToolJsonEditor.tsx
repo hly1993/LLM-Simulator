@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { TOOL_LABELS, TOOL_ORDER, TOOL_UNLOCK } from '../../engine/constants';
 import { parseToolCall, toolJsonSchema } from '../../engine/toolSchema';
 import type { LevelDefinition, ToolCallRecord, ToolId } from '../../engine/types';
+import { isImeComposing } from '../keyboard';
+import { TabList } from './TabList';
 
 export interface ToolJsonEditorProps {
   level: LevelDefinition;
@@ -132,37 +134,39 @@ export function ToolJsonEditor({
 
   return (
     <div className="tool-editor" data-testid="tool-json-editor">
-      <div className="tool-editor__tabs" role="tablist" aria-label="工具">
-        {catalog.map((entry) => {
+      <TabList
+        className="tool-editor__tabs"
+        idPrefix="tool-tab"
+        label="工具"
+        tabs={catalog.map((entry) => {
           const active = entry.id === toolId;
-          const reason =
-            entry.locked && toolId === entry.id ? `第 ${entry.unlockLevel} 关解锁` : undefined;
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-disabled={entry.locked}
-              title={reason ?? `${entry.label} · ${entry.tokens}T`}
-              className={`tool-editor__tab${active ? ' is-active' : ''}${
-                entry.locked ? ' is-locked' : ''
-              }`}
-              data-testid={`tool-tab-${entry.id}`}
-              data-locked={entry.locked ? 'true' : 'false'}
-              onClick={() => {
-                onToolChange(entry.id);
-              }}
-            >
-              <span className="tool-editor__tab-name">{entry.label}</span>
-              <span className="tool-editor__tab-meta">
-                {entry.locked ? `▣ 第 ${entry.unlockLevel} 关解锁` : `${entry.tokens}T`}
-              </span>
-            </button>
-          );
+          return {
+            id: entry.id,
+            disabled: entry.locked,
+            dataLocked: entry.locked,
+            testId: `tool-tab-${entry.id}`,
+            title: entry.locked ? `第 ${entry.unlockLevel} 关解锁` : `${entry.label} · ${entry.tokens}T`,
+            className: `tool-editor__tab${active ? ' is-active' : ''}${
+              entry.locked ? ' is-locked' : ''
+            }`,
+            label: (
+              <>
+                <span className="tool-editor__tab-name">{entry.label}</span>
+                <span className="tool-editor__tab-meta">
+                  {entry.locked ? `▣ 第 ${entry.unlockLevel} 关解锁` : `${entry.tokens}T`}
+                </span>
+              </>
+            ),
+          };
         })}
-      </div>
-
+        selected={toolId}
+        onSelect={onToolChange}
+      />
+      <div
+        role="tabpanel"
+        id="tool-tab-panel"
+        aria-labelledby={toolId ? `tool-tab-${toolId}` : undefined}
+      >
       {tool ? (
         <>
           <p className="tool-editor__hint">{tool.hint}</p>
@@ -230,6 +234,7 @@ export function ToolJsonEditor({
             aria-describedby="tool-args-status"
             onChange={(event) => onArgsTextChange(event.target.value)}
             onKeyDown={(event) => {
+              if (isImeComposing(event) || event.repeat) return;
               if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
                 if (parsed?.ok && !disabled) onExecute();
@@ -272,6 +277,7 @@ export function ToolJsonEditor({
       ) : (
         <p className="tool-editor__hint">选一个工具开始。</p>
       )}
+      </div>
 
       {recent.length > 0 ? (
         <div className="tool-editor__history">

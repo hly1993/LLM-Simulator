@@ -158,6 +158,24 @@ a {
   }
 }
 
+/*
+ * 快速模式 / 系统 reduced-motion：App 根节点与 GameScreen 根节点同步 data-reduce-motion，
+ * 关闭装饰性动效（开场组件在 App 根包装之外，手动重看仍完整播放）。
+ */
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-reduce-motion='true'] .scanline,
+[data-reduce-motion='true'] .col-pipeline::after {
+  display: none !important;
+}
+
 /* 槽位装配 / 淘汰的语义动效 */
 @keyframes slot-in {
   from {

@@ -26,6 +26,13 @@ describe('server/env readEnv', () => {
     expect(env.rateLimitWindowMs).toBe(60000);
     expect(env.rateLimitMax).toBe(40);
     expect(env.logLevel).toBe('info');
+    expect(env.trustedProxies).toEqual([]);
+  });
+
+  it('TRUSTED_PROXIES 解析逗号分隔的代理列表，空值回退为空数组', () => {
+    const env = readEnv(tempDir(), { TRUSTED_PROXIES: ' 10.0.0.0/8 , 192.168.1.5 ,, ' });
+    expect(env.trustedProxies).toEqual(['10.0.0.0/8', '192.168.1.5']);
+    expect(readEnv(tempDir(), { TRUSTED_PROXIES: '   ' }).trustedProxies).toEqual([]);
   });
 
   it('解析 .env：注释、空行、带引号的值、等号在值里', () => {

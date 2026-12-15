@@ -196,7 +196,6 @@ export interface PhraseOption {
   /** 只做参考句，不参与词表匹配（纯客套话）。 */
   snippetOnly?: boolean;
   /** 事实被作废后仍保留匹配：用于「已归档」事实的错误断言（L6 旧政策）。 */
-  keepWhenInvalidated?: boolean;
 }
 
 export interface PhraseGroup {
@@ -216,7 +215,6 @@ export interface LexiconEntry {
   riskDelta: number;
   trustDelta: number;
   phantom: boolean;
-  keepWhenInvalidated?: boolean;
 }
 
 export interface ExtraLexiconEntry {
@@ -281,7 +279,8 @@ export type Predicate =
   | { kind: 'tokensAtMost'; n: number }
   | { kind: 'trustAtLeast'; n: number }
   | { kind: 'riskAtMost'; n: number }
-  | { kind: 'confidenceAtLeast'; n: number };
+  | { kind: 'confidenceAtLeast'; n: number }
+  | { kind: 'route'; efficient: Predicate; safe: Predicate };
 
 /** toolSequence 的一步：只约束工具，或同时约束参数（如 read_file 必须读对路径）。 */
 export type ToolStep = ToolId | { tool: ToolId; args?: Record<string, string> };
@@ -320,6 +319,8 @@ export interface UserPolicyTick {
 }
 
 export interface UserSimulator {
+  personaStyle?: 'hurried' | 'cautious' | 'expert' | 'misleader';
+  personaTip?: string;
   personaId: string;
   personaName: string;
   personaBrief: string;
@@ -592,6 +593,8 @@ export interface GameStats {
   toolFailures: number;
   speakCount: number;
   totalChars: number;
+  /** 累计成功聚焦次数（不依赖会被裁剪的事件流）。 */
+  focusCount: number;
 }
 
 export type BadgeId =
@@ -702,6 +705,7 @@ export type GameEvent =
     }
   | { id: string; step: number; type: 'curveball_skipped'; curveballId: string; reason: string }
   | { id: string; step: number; type: 'undo_applied'; refundedTokens: number; undoneStep: number }
+  | { id: string; step: number; type: 'rescue_applied'; refundedTokens: number; undoneStep: number }
   | {
       id: string;
       step: number;
@@ -746,6 +750,7 @@ export interface GameState {
   badges: BadgeState[];
   stats: GameStats;
   undo: UndoState;
+  rescueUsed: boolean;
   vector: VectorState;
 }
 
@@ -796,6 +801,7 @@ export interface LevelResult {
 export interface CreateGameOptions {
   seed?: number;
   runId?: string;
+  expert?: boolean;
 }
 
 // ── 效果窗（规格 §10.3）───────────────────────────────────────────────────

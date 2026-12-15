@@ -218,3 +218,155 @@ describe('server/http 真实 node:http 服务（listen 127.0.0.1:0）', () => {
     }
   });
 });
+
+
+describe('server/http 浏览器请求边界', () => {
+  it('拒绝跨站 Origin，即使 JSON 请求体合法', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const res = await app.fetch('/api/simulate-user', {
+      method: 'POST',
+      headers: {
+        origin: 'https://evil.example',
+        host: '127.0.0.1:8787',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(sampleSimulateUserRequest()),
+    });
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({ ok: false, code: 'bad_request' });
+  });
+
+  it('拒绝跨站 Sec-Fetch-Site，并要求 application/json', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const body = JSON.stringify(sampleSimulateUserRequest());
+    const crossSite = await app.fetch('/api/simulate-user', {
+      method: 'POST',
+      headers: { 'sec-fetch-site': 'cross-site', 'content-type': 'application/json' },
+      body,
+    });
+    expect(crossSite.status).toBe(403);
+    const plain = await app.fetch('/api/simulate-user', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body,
+    });
+    expect(plain.status).toBe(415);
+  });
+
+  it('同源浏览器请求与无请求头的 CLI 调用仍可用', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' } });
+    const body = JSON.stringify(sampleSimulateUserRequest());
+    const sameOrigin = await app.fetch('/api/simulate-user', {
+      method: 'POST',
+      headers: {
+        origin: 'http://127.0.0.1:8787',
+        host: '127.0.0.1:8787',
+        'sec-fetch-site': 'same-origin',
+        'content-type': 'application/json; charset=utf-8',
+      },
+      body,
+    });
+    expect(sameOrigin.status).toBe(200);
+    const cli = await app.fetch('/api/simulate-user', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    });
+    expect(cli.status).toBe(200);
+  });
+});
+
+describe('server/http 客户端断开与上游取消', () => {
+  function hangingFetch(onSignal: (signal: AbortSignal | undefined) => void): typeof fetch {
+    return (async (_input: string | URL | Request, init?: RequestInit) => {
+      onSignal(init?.signal ?? undefined);
+      return new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal;
+        if (!signal) {
+          reject(new Error('missing abort signal'));
+          return;
+        }
+        if (signal.aborted) {
+          reject(new DOMException('Aborted', 'AbortError'));
+          return;
+        }
+        signal.addEventListener(
+          'abort',
+          () => reject(new DOMException('Aborted', 'AbortError')),
+          { once: true },
+        );
+      });
+    }) as typeof fetch;
+  }
+
+  it('请求级 AbortSignal 中止时取消上游且不重试，返回回退', async () => {
+    let upstreamCalls = 0;
+    let upstreamSignal: AbortSignal | undefined;
+    const fetchImpl = hangingFetch((signal) => {
+      upstreamCalls += 1;
+      upstreamSignal = signal;
+    });
+    const { app } = await makeApp({
+      env: { llmKey: 'sk-test-123', timeoutMs: 200, maxRetries: 1 },
+      fetchImpl,
+    });
+    const controller = new AbortController();
+    const pending = app.fetch('/api/simulate-user', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(sampleSimulateUserRequest()),
+      signal: controller.signal,
+    });
+    controller.abort();
+    const res = await pending;
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ ok: false, source: 'fallback', code: 'upstream_error' });
+    expect(upstreamCalls).toBe(1);
+    expect(upstreamSignal?.aborted).toBe(true);
+  });
+
+  it('真实 HTTP 客户端断开后服务端 abort 上游请求', async () => {
+    let upstreamSignal: AbortSignal | undefined;
+    const fetchImpl = hangingFetch((signal) => {
+      upstreamSignal = signal;
+    });
+    const { createHttpServer } = await import('../../server/http');
+    const { server } = createHttpServer({
+      env: makeEnv({
+        llmKey: 'sk-test-123',
+        timeoutMs: 2000,
+        maxRetries: 1,
+        logLevel: 'silent',
+      }),
+      fetchImpl,
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+    const controller = new AbortController();
+    try {
+      const request = fetch(`http://127.0.0.1:${port}/api/simulate-user`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(sampleSimulateUserRequest()),
+        signal: controller.signal,
+      }).catch(() => undefined);
+      const waitFor = async (check: () => boolean): Promise<void> => {
+        for (let index = 0; index < 100; index += 1) {
+          if (check()) return;
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      };
+      await waitFor(() => upstreamSignal !== undefined);
+      expect(upstreamSignal).toBeDefined();
+      controller.abort();
+      await request;
+      await waitFor(() => upstreamSignal?.aborted === true);
+      expect(upstreamSignal?.aborted).toBe(true);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+});

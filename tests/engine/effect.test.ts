@@ -247,3 +247,32 @@ describe('差异卡：delta 必须等于前后状态差', () => {
     expect((row?.note ?? '').length).toBeGreaterThan(0);
   });
 });
+
+
+describe('事件裁剪后的差异卡', () => {
+  it('200 条事件后仍显示本回合淘汰与提示', () => {
+    let before = createGame(level1);
+    for (const query of ['灰度', '负责人', '灰度', '负责人']) {
+      before = applyAction(before, {
+        kind: 'tool',
+        tool: 'search_docs',
+        argsText: JSON.stringify({ query }),
+      }).state;
+    }
+    const firstEvent = before.events[0]!;
+    const trimmedBefore = {
+      ...before,
+      events: Array.from({ length: 200 }, (_, index) => ({ ...firstEvent, id: `old-${index}` })),
+    };
+    const action = {
+      kind: 'tool' as const,
+      tool: 'search_docs' as const,
+      argsText: JSON.stringify({ query: '灰度' }),
+    };
+    const after = applyAction(trimmedBefore, action).state;
+    expect(after.events).toHaveLength(200);
+    const report = buildTurnEffect(trimmedBefore, after, { action: 'tool', detailMode: false });
+    expect(report.rows.some((row) => row.id === 'context:occupancy')).toBe(true);
+    expect(report.tips.some((tip) => tip.includes('被挤出窗口'))).toBe(true);
+  });
+});

@@ -8,6 +8,8 @@ import type {
   ScoreBreakdown,
 } from '../../engine/types';
 import { DebriefPanel, type PreviousHabitView } from './DebriefPanel';
+import { ModalDialog } from './ModalDialog';
+import { TabList } from './TabList';
 
 export type ResultTab = 'result' | 'debrief';
 
@@ -21,9 +23,13 @@ export interface ResultOverlayProps {
   hasViolations: boolean;
   previousHabit: PreviousHabitView | null;
   committedHabitId: HabitId | null;
+  showHabitCommit?: boolean;
   reduceMotion?: boolean;
   onCommitHabit: (id: HabitId | null) => void;
   onRetry: () => void;
+  rescueAvailable?: boolean;
+  onRescue?: () => void;
+  onDeclineRescue?: () => void;
   onNext?: () => void;
   onExit: () => void;
 }
@@ -67,9 +73,13 @@ export function ResultOverlay({
   hasViolations,
   previousHabit,
   committedHabitId,
+  showHabitCommit = true,
   reduceMotion = false,
   onCommitHabit,
   onRetry,
+  rescueAvailable = false,
+  onRescue,
+  onDeclineRescue,
   onNext,
   onExit,
 }: ResultOverlayProps): JSX.Element {
@@ -78,42 +88,6 @@ export function ResultOverlay({
   );
   const [roll, setRoll] = useState(reduceMotion ? result.total : 0);
   const primaryRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    primaryRef.current?.focus();
-    return () => {
-      previous?.focus?.();
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        onExit();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const dialog = dialogRef.current;
-      if (!dialog) return;
-      const focusables = Array.from(
-        dialog.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
-      ).filter((element) => !element.hasAttribute('disabled'));
-      if (focusables.length === 0) return;
-      const first = focusables[0] as HTMLElement;
-      const last = focusables[focusables.length - 1] as HTMLElement;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onExit]);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -147,15 +121,13 @@ export function ResultOverlay({
           : 'C';
 
   return (
-    <div className="overlay" role="presentation">
-      <div
-        className={`overlay__panel result-panel${reduceMotion ? ' is-static' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="result-title"
-        ref={dialogRef}
-        data-testid="mission-debrief"
-      >
+    <ModalDialog
+      className={`overlay__panel result-panel${reduceMotion ? ' is-static' : ''}`}
+      labelledBy="result-title"
+      onClose={onExit}
+      initialFocusRef={primaryRef}
+      data-testid="mission-debrief"
+    >
         <header className="overlay__head">
           <div className="result-panel__topline">
             <p className="mono-label">MISSION DEBRIEF // {result.passed ? 'ACCEPTED' : 'REJECTED'}</p>
@@ -195,30 +167,35 @@ export function ResultOverlay({
               <span className="overlay__stars-empty">{'☆'.repeat(3 - result.stars)}</span>
             </span>
           </div>
-          <div className="overlay__tabs" role="tablist" aria-label="结算分页">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'result'}
-              className={`btn btn--tiny${tab === 'result' ? ' btn--primary' : ''}`}
-              onClick={() => setTab('result')}
-            >
-              本局结果
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'debrief'}
-              className={`btn btn--tiny${tab === 'debrief' ? ' btn--primary' : ''}`}
-              onClick={() => setTab('debrief')}
-            >
-              复盘
-            </button>
-          </div>
+          <TabList
+            className="overlay__tabs"
+            idPrefix="result-tab"
+            label="结算分页"
+            tabs={[
+              {
+                id: 'result',
+                label: '本局结果',
+                className: `btn btn--tiny${tab === 'result' ? ' btn--primary' : ''}`,
+              },
+              {
+                id: 'debrief',
+                label: '复盘',
+                className: `btn btn--tiny${tab === 'debrief' ? ' btn--primary' : ''}`,
+              },
+            ]}
+            selected={tab}
+            onSelect={setTab}
+          />
         </header>
 
-        {tab === 'result' ? (
-          <div className="overlay__body">
+        <div
+          className="overlay__body"
+          role="tabpanel"
+          id="result-tab-panel"
+          aria-labelledby={`result-tab-${tab}`}
+        >
+          {tab === 'result' ? (
+            <>
             <section className="overlay__section">
               <h3 className="mono-label">目标</h3>
               <ul className="overlay__objectives">
@@ -260,19 +237,35 @@ export function ResultOverlay({
                 })}
               </ul>
             </section>
-          </div>
-        ) : (
-          <div className="overlay__body">
+            </>
+          ) : (
             <DebriefPanel
               debrief={debrief}
               notes={notes}
               previousHabit={previousHabit}
               committedHabitId={committedHabitId}
+              showHabitCommit={showHabitCommit}
               onCommitHabit={onCommitHabit}
             />
-          </div>
-        )}
+          )}
+        </div>
 
+        {result.fatal && rescueAvailable && onRescue ? (
+          <div className="rescue" data-testid="rescue-offer">
+            <p>恢复上一步，步数不退、token 退一半；徽章失效，本次最高 1 星。</p>
+            <button type="button" className="btn btn--primary" data-testid="rescue-button" onClick={onRescue}>
+              应急修正
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              data-testid="rescue-decline"
+              onClick={() => onDeclineRescue?.()}
+            >
+              放弃修正
+            </button>
+          </div>
+        ) : null}
         <footer className="overlay__actions">
           {result.passed && onNext ? (
             <span className="overlay__next-tag mono-label">NEXT MISSION</span>
@@ -289,7 +282,6 @@ export function ResultOverlay({
             回大厅
           </button>
         </footer>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

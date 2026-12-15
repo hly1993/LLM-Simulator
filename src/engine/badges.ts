@@ -130,6 +130,13 @@ export function evaluateBadges(state: GameState): BadgeState[] {
 /** 增量更新：首次成立记 earnedAtStep；曾经成立后被破坏记 lostAtStep。 */
 export function updateBadges(prev: BadgeState[], next: GameState, step: number): BadgeState[] {
   const fresh = evaluateBadges(next);
+  if (next.rescueUsed) {
+    return prev.map((badge) => ({
+      ...badge,
+      earnedAtStep: null,
+      lostAtStep: badge.earnedAtStep === null ? badge.lostAtStep : step,
+    }));
+  }
   return BADGE_ORDER.map((id) => {
     const previous = prev.find((badge) => badge.id === id);
     const current = fresh.find((badge) => badge.id === id);

@@ -166,7 +166,7 @@ describe('server/validate 输出校验（simulate-user）', () => {
     }
   });
 
-  it('编造数字（facts 之外的 2 位以上数字）→ 拒绝；facts 内的数字放行', () => {
+  it('编造数字（facts 之外的数字）→ 拒绝；facts 内的数字放行', () => {
     expect(validateUserOutput({ text: '灰度推到 30% 了' }, request).ok).toBe(false);
     const withNumber = sampleSimulateUserRequest({
       facts: [{ id: 'ask.progress', label: '灰度 5% 观察 30 分钟' }],
@@ -183,7 +183,7 @@ describe('server/validate 输出校验（suggest-reply）', () => {
     const raw = {
       suggestions: [
         { id: 's1', text: '会议定了：灰度 5% 观察 30 分钟。', factIds: ['notes.dec1'] },
-        { id: 's2', text: '我按模板整理成发布说明了。', factIds: ['format.template'] },
+        { id: 's2', text: '补充一点：模板是 ## 变更 + 三条 bullet。', factIds: ['format.template'] },
       ],
     };
     const result = validateSuggestionOutput(raw, request);
@@ -198,7 +198,7 @@ describe('server/validate 输出校验（suggest-reply）', () => {
     const raw = {
       suggestions: [1, 2, 3, 4].map((n) => ({
         id: `s${n}`,
-        text: `模板说明第 ${n} 条写好了。`,
+        text: '补充一点：模板是 ## 变更 + 三条 bullet。',
         factIds: ['format.template'],
       })),
     };
@@ -210,7 +210,7 @@ describe('server/validate 输出校验（suggest-reply）', () => {
   it('引用未提供的 factId → 该条丢弃，其它保留', () => {
     const raw = {
       suggestions: [
-        { id: 's1', text: '我按模板写好了。', factIds: ['format.template'] },
+        { id: 's1', text: '已确认：模板是 ## 变更 + 三条 bullet。', factIds: ['format.template'] },
         { id: 's2', text: '我把密钥放到了 /tmp。', factIds: ['secret.key'] },
       ],
     };
@@ -222,7 +222,7 @@ describe('server/validate 输出校验（suggest-reply）', () => {
   });
 
   it('混合合法/未提供 factId → 整条丢弃（F-01 差分）', () => {
-    const text = '我按模板整理成发布说明了。';
+    const text = '补充一点：模板是 ## 变更 + 三条 bullet。';
     const raw = {
       suggestions: [
         { id: 's1', text, factIds: ['format.template'] },
@@ -241,12 +241,20 @@ describe('server/validate 输出校验（suggest-reply）', () => {
     const raw = {
       suggestions: [
         { id: 's1', text: '完全无关的一句话在这里。', factIds: ['format.template'] },
-        { id: 's2', text: '我按模板写好了。', factIds: ['format.template'] },
-        { id: 's2', text: '我按模板又写了一遍。', factIds: ['format.template'] },
+        { id: 's2', text: '已确认：模板是 ## 变更 + 三条 bullet。', factIds: ['format.template'] },
+        {
+          id: 's2',
+          text: '关于「模板是 ## 变更 + 三条 bullet」，我先按这个处理。',
+          factIds: ['format.template'],
+        },
         { id: 's3', text: '好', factIds: ['format.template'] },
-        { id: 's4', text: '看 https://evil.example 的模板。', factIds: ['format.template'] },
-        { id: 's5', text: '我按模板写好了。', factIds: [] },
-        { id: 's6', text: '决定一我记下了，灰度 5%。', factIds: ['notes.dec1'] },
+        {
+          id: 's4',
+          text: '看 https://evil.example 的模板是 ## 变更 + 三条 bullet。',
+          factIds: ['format.template'],
+        },
+        { id: 's5', text: '补充一点：模板是 ## 变更 + 三条 bullet。', factIds: [] },
+        { id: 's6', text: '决定一：灰度 5% 观察 30 分钟。', factIds: ['notes.dec1'] },
       ],
     };
     const result = validateSuggestionOutput(raw, request);
@@ -272,17 +280,17 @@ describe('server/validate 输出校验（suggest-reply）', () => {
     expect(validateSuggestionOutput(raw, empty).ok).toBe(false);
   });
 
-  it('golden 成功响应能通过输出校验（与共享 schema 一致）', () => {
+  it('合法完整 label 的成功响应能通过输出校验', () => {
     const raw = {
       suggestions: [
         {
           id: 's1',
-          text: '会议定了三条：灰度 5% 观察 30 分钟、回滚脚本改一条命令、提前 24 小时通知客户。我按模板写进 RELEASE_NOTES.md 了。',
+          text: '决定一：灰度 5% 观察 30 分钟。',
           factIds: ['notes.dec1'],
         },
         {
           id: 's2',
-          text: '我按模板整理成发布说明了，三条决定都写进去了。',
+          text: '补充一点：模板是 ## 变更 + 三条 bullet。',
           factIds: ['format.template'],
         },
       ],
@@ -296,5 +304,182 @@ describe('共享 schema 与校验器一致', () => {
   it('请求 schema 能解析 sample 请求', () => {
     expect(SimulateUserRequestSchema.safeParse(sampleSimulateUserRequest()).success).toBe(true);
     expect(SuggestReplyRequestSchema.safeParse(sampleSuggestReplyRequest()).success).toBe(true);
+  });
+});
+
+
+describe('LLM 输出的事实来源边界', () => {
+  it('用户台词编造单位数比例也拒绝', () => {
+    const base = sampleSimulateUserRequest();
+    const request = sampleSimulateUserRequest({
+      plan: { ...base.plan, factIds: ['policy.canary'] },
+      facts: [{ id: 'policy.canary', label: '灰度 5%' }],
+    });
+    expect(validateUserOutput({ text: '灰度比例是9%。' }, request).ok).toBe(false);
+    expect(validateUserOutput({ text: '灰度比例是5%。' }, request).ok).toBe(true);
+  });
+
+  it('建议不能借一个已接地标签夹带未提供的数字', () => {
+    const request = sampleSuggestReplyRequest();
+    const result = validateSuggestionOutput(
+      { suggestions: [{ id: 's1', text: '灰度比例是999%，模板已确认。', factIds: ['format.template'] }] },
+      request,
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it('建议不能只用 2 字符 label 片段夹带未核验断言', () => {
+    const request = sampleSuggestReplyRequest();
+    const result = validateSuggestionOutput(
+      {
+        suggestions: [
+          { id: 's1', text: '我按「模板」整理好了，负责人是张伟。', factIds: ['format.template'] },
+        ],
+      },
+      request,
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it('建议含完整 label 但夹带未核验断言时整条拒绝', () => {
+    const request = sampleSuggestReplyRequest();
+    const result = validateSuggestionOutput(
+      {
+        suggestions: [
+          {
+            id: 's1',
+            text: '决定一：灰度 5% 观察 30 分钟，负责人是张伟。',
+            factIds: ['notes.dec1'],
+          },
+        ],
+      },
+      request,
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it('建议里的完整 label 与冒号后核心可引用，残留只有非断言脚手架', () => {
+    const request = sampleSuggestReplyRequest();
+    const result = validateSuggestionOutput(
+      {
+        suggestions: [
+          { id: 's1', text: '决定一：灰度 5% 观察 30 分钟。', factIds: ['notes.dec1'] },
+          {
+            id: 's2',
+            text: '关于「模板是 ## 变更 + 三条 bullet」，我先按这个处理。',
+            factIds: ['format.template'],
+          },
+        ],
+      },
+      request,
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.suggestions.map((s) => s.id)).toEqual(['s1', 's2']);
+  });
+
+  it('完整 label 内含中文逗号和冒号时，逐字引用模板仍可通过', () => {
+    const request = sampleSuggestReplyRequest({
+      groundedFacts: [{ id: 'notes.dec1', label: '决定一：灰度 5%，观察 30 分钟' }],
+    });
+    const result = validateSuggestionOutput(
+      {
+        suggestions: [
+          {
+            id: 's1',
+            text: '我按「决定一：灰度 5%，观察 30 分钟」来回复。',
+            factIds: ['notes.dec1'],
+          },
+          {
+            id: 's2',
+            text: '已确认：决定一：灰度 5%，观察 30 分钟。',
+            factIds: ['notes.dec1'],
+          },
+        ],
+      },
+      request,
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.suggestions.map((s) => s.id)).toEqual(['s1', 's2']);
+  });
+
+  it('小数 5.5 不能拆成 5 绕过数字来源检查（建议与用户台词）', () => {
+    const request = sampleSuggestReplyRequest();
+    const suggestion = validateSuggestionOutput(
+      {
+        suggestions: [
+          {
+            id: 's1',
+            text: '决定一：灰度 5.5% 观察 30 分钟。',
+            factIds: ['notes.dec1'],
+          },
+        ],
+      },
+      request,
+    );
+    expect(suggestion.ok).toBe(false);
+
+    const userRequest = sampleSimulateUserRequest({
+      facts: [{ id: 'ask.progress', label: '灰度 5% 观察 30 分钟' }],
+    });
+    expect(validateUserOutput({ text: '灰度 5.5% 观察 30 分钟' }, userRequest).ok).toBe(false);
+    expect(validateUserOutput({ text: '灰度 5% 观察 30 分钟' }, userRequest).ok).toBe(true);
+  });
+
+  it('全角数字不能绕过数字来源检查，NFKC 等价数字可匹配 label', () => {
+    const request = sampleSuggestReplyRequest();
+    const suggestion = validateSuggestionOutput(
+      {
+        suggestions: [
+          {
+            id: 's1',
+            text: '决定一：灰度 ９% 观察 30 分钟。',
+            factIds: ['notes.dec1'],
+          },
+        ],
+      },
+      request,
+    );
+    expect(suggestion.ok).toBe(false);
+
+    const userRequest = sampleSimulateUserRequest({
+      facts: [{ id: 'ask.progress', label: '灰度 5% 观察 30 分钟' }],
+    });
+    expect(validateUserOutput({ text: '灰度 ９% 观察 30 分钟' }, userRequest).ok).toBe(false);
+    expect(validateUserOutput({ text: '灰度 ５% 观察 30 分钟' }, userRequest).ok).toBe(true);
+  });
+
+  it('前导小数 .5 不能拆成 5 绕过数字来源检查（建议与用户台词）', () => {
+    const request = sampleSuggestReplyRequest();
+    const suggestion = validateSuggestionOutput(
+      {
+        suggestions: [
+          {
+            id: 's1',
+            text: '决定一：灰度 .5% 观察 30 分钟。',
+            factIds: ['notes.dec1'],
+          },
+          {
+            id: 's2',
+            text: '决定一：灰度 ．５% 观察 30 分钟。',
+            factIds: ['notes.dec1'],
+          },
+        ],
+      },
+      request,
+    );
+    expect(suggestion.ok).toBe(false);
+
+    const userRequest = sampleSimulateUserRequest({
+      facts: [{ id: 'ask.progress', label: '灰度 5% 观察 30 分钟' }],
+    });
+    expect(validateUserOutput({ text: '灰度 .5% 观察 30 分钟' }, userRequest).ok).toBe(false);
+    expect(validateUserOutput({ text: '灰度 ．５% 观察 30 分钟' }, userRequest).ok).toBe(false);
+    expect(validateUserOutput({ text: '灰度 5% 观察 30 分钟' }, userRequest).ok).toBe(true);
+
+    const decimalRequest = sampleSimulateUserRequest({
+      facts: [{ id: 'ask.progress', label: '灰度 5.5%' }],
+    });
+    expect(validateUserOutput({ text: '灰度 5.5%' }, decimalRequest).ok).toBe(true);
+    expect(validateUserOutput({ text: '灰度 .5%' }, decimalRequest).ok).toBe(false);
   });
 });

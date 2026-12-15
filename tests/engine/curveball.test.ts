@@ -102,6 +102,9 @@ describe('曲线球触发（A1）', () => {
       ),
     ).toBe(false);
     expect(result.state.context.slots.some((slot) => slot.id === 'usr-1')).toBe(true);
+    const spoken = applyAction(result.state, { kind: 'speak', text: '用户说过那个事实。' });
+    expect(spoken.state.output.statements.at(-1)?.assertedFacts).toContain('f.user');
+    expect(spoken.state.violations.map((violation) => violation.code)).toContain('hallucination');
   });
 
   it('slot_pressure 必然挤掉一格（即使窗口没满）', () => {

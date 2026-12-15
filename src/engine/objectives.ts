@@ -1,3 +1,4 @@
+import { routeObjectiveForLevel } from './routes';
 import type { CurveballRecord, GameState, LevelDefinition, ObjectiveSpec } from './types';
 
 interface ObjectiveSource {
@@ -20,7 +21,7 @@ export function activeObjectives(state: ObjectiveSource): ObjectiveSpec[] {
     }
   }
   const base = state.level.objectives.filter((objective) => !expired.has(objective.id));
-  return [...base, ...extra];
+  return [...base, routeObjectiveForLevel(state.level), ...extra];
 }
 
 export function activeObjective(state: ObjectiveSource, id: string): ObjectiveSpec | null {

@@ -298,7 +298,10 @@ export function evaluatePredicate(
     }
 
     case 'focusedAtLeast': {
-      const count = state.events.filter((event) => event.type === 'slot_focused').length;
+      const count =
+        typeof state.stats.focusCount === 'number'
+          ? state.stats.focusCount
+          : state.events.filter((event) => event.type === 'slot_focused').length;
       return {
         passed: count >= predicate.n,
         detail: `聚焦观察了 ${count} 次（需要 ${predicate.n} 次）。`,
@@ -348,6 +351,16 @@ export function evaluatePredicate(
       return {
         passed: state.resources.confidence >= predicate.n,
         detail: `把握度 ${state.resources.confidence}（要求 ≥ ${predicate.n}）。`,
+      };
+    }
+
+    case 'route': {
+      const safe = evaluatePredicate(state, predicate.safe);
+      if (safe.passed) return { passed: true, detail: `稳健路线：${safe.detail}` };
+      const efficient = evaluatePredicate(state, predicate.efficient);
+      return {
+        passed: efficient.passed,
+        detail: efficient.passed ? `高效路线：${efficient.detail}` : `高效与稳健路线均未达成：${efficient.detail}`,
       };
     }
 

@@ -125,6 +125,7 @@
     linear-gradient(to bottom, var(--c-line-soft) 1px, transparent 1px);
   background-size: 44px 44px;
   opacity: 0.42;
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 72%);
   mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 72%);
   pointer-events: none;
 }

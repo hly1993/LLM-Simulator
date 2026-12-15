@@ -1,4 +1,5 @@
 import type { ActionKind } from '../../engine/types';
+import { TabList } from './TabList';
 
 export interface ActionDeckProps {
   selected: ActionKind | null;
@@ -23,45 +24,46 @@ export const ACTION_CARDS: Array<{
 /** 中列动作台：5 张卡，数字键徽标 1–5，选中态用琥珀描边。 */
 export function ActionDeck({ selected, disabled, onSelect }: ActionDeckProps): JSX.Element {
   return (
-    <div className="deck" role="tablist" aria-label="模型动作" data-testid="action-deck">
-      {ACTION_CARDS.map((card) => {
+    <TabList<Exclude<ActionKind, 'submit'>>
+      className="deck"
+      testId="action-deck"
+      idPrefix="action-tab"
+      label="模型动作"
+      tabs={ACTION_CARDS.map((card) => {
         const reason = disabled[card.kind];
         const isDisabled = Boolean(reason);
         const isSelected = selected === card.kind;
-        return (
-          <button
-            key={card.kind}
-            type="button"
-            role="tab"
-            aria-selected={isSelected}
-            aria-disabled={isDisabled}
-            className={`deck__card${isSelected ? ' deck__card--selected' : ''}${
-              isDisabled ? ' deck__card--disabled' : ''
-            }`}
-            onClick={() => {
-              if (!isDisabled) onSelect(card.kind);
-            }}
-          >
-            <span className="deck__key">
-              <kbd>{card.key}</kbd>
-            </span>
-            <span className="deck__icon" aria-hidden="true">
-              {card.icon}
-            </span>
-            <span className="deck__label">{card.label}</span>
-            <span className="deck__desc">{card.desc}</span>
-            <span className="deck__beam" aria-hidden="true" />
-            {reason ? (
-              <span className="deck__reason">
-                <span className="deck__lock" aria-hidden="true">
-                  ▩
-                </span>
-                {reason}
+        return {
+          id: card.kind,
+          disabled: isDisabled,
+          className: `deck__card${isSelected ? ' deck__card--selected' : ''}${
+            isDisabled ? ' deck__card--disabled' : ''
+          }`,
+          label: (
+            <>
+              <span className="deck__key">
+                <kbd>{card.key}</kbd>
               </span>
-            ) : null}
-          </button>
-        );
+              <span className="deck__icon" aria-hidden="true">
+                {card.icon}
+              </span>
+              <span className="deck__label">{card.label}</span>
+              <span className="deck__desc">{card.desc}</span>
+              <span className="deck__beam" aria-hidden="true" />
+              {reason ? (
+                <span className="deck__reason">
+                  <span className="deck__lock" aria-hidden="true">
+                    ▩
+                  </span>
+                  {reason}
+                </span>
+              ) : null}
+            </>
+          ),
+        };
       })}
-    </div>
+      selected={selected === 'submit' ? null : selected}
+      onSelect={onSelect}
+    />
   );
 }

@@ -1,6 +1,8 @@
 import type {
   BadgeId,
+  GameEvent,
   GameState,
+  GameStats,
   HabitId,
   LevelDefinition,
   LevelId,
@@ -24,6 +26,8 @@ export interface Prefs {
   detailMode: boolean;
   /** 新：是否启用真实 LLM 建议/用户台词（false = 纯离线） */
   llmAssist: boolean;
+  /** 快速模式：跳过重复引导并精简效果窗。 */
+  quickMode: boolean;
 }
 
 export interface BestScore {
@@ -40,6 +44,13 @@ export interface HabitCommitment {
   at: string;
 }
 
+export interface HabitHistoryRecord {
+  habitId: HabitId;
+  levelId: StaticLevelId;
+  achieved: boolean;
+  at: string;
+}
+
 export interface Progress {
   unlocked: LevelId[];
   best: Partial<Record<StaticLevelId, BestScore>>;
@@ -47,6 +58,7 @@ export interface Progress {
   seenIntro: boolean;
   seenConceptCards: string[];
   habit: HabitCommitment | null;
+  habitHistory: HabitHistoryRecord[];
   migratedFromV1: boolean;
 }
 
@@ -156,6 +168,7 @@ const EVENT_TYPES = [
   'curveball_fired',
   'curveball_skipped',
   'undo_applied',
+  'rescue_applied',
   'vector_indexed',
   'vector_searched',
   'chunk_viewed',
@@ -170,12 +183,13 @@ export function emptyProgress(): Progress {
     seenIntro: false,
     seenConceptCards: [],
     habit: null,
+    habitHistory: [],
     migratedFromV1: false,
   };
 }
 
 export function defaultPrefs(): Prefs {
-  return { sound: false, reduceMotion: false, detailMode: false, llmAssist: true };
+  return { sound: false, reduceMotion: false, detailMode: false, llmAssist: true, quickMode: false };
 }
 
 export function emptySave(now: string): SaveFile {
@@ -446,6 +460,7 @@ function isEventShape(value: unknown): boolean {
     case 'curveball_skipped':
       return typeof value.curveballId === 'string' && typeof value.reason === 'string';
     case 'undo_applied':
+    case 'rescue_applied':
       return isNumber(value.refundedTokens) && isNumber(value.undoneStep);
     case 'vector_indexed':
       return isStringArray(value.chunkIds) && isStringArray(value.sources);
@@ -527,7 +542,7 @@ function isBadgeShape(value: unknown): boolean {
 
 function isStatsShape(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  return [
+  const baseFields = [
     'evictions',
     'maxOccupancy',
     'schemaErrors',
@@ -535,7 +550,18 @@ function isStatsShape(value: unknown): boolean {
     'toolFailures',
     'speakCount',
     'totalChars',
-  ].every((key) => isNumber(value[key]));
+  ];
+  if (!baseFields.every((key) => isNumber(value[key]))) return false;
+  // 旧 v2 存档没有 focusCount：缺省合法，reviveRun 会用现有事件推导补回。
+  return value.focusCount === undefined || isNumber(value.focusCount);
+}
+
+function normalizeStats(stats: GameStats, events: GameEvent[]): GameStats {
+  if (typeof stats.focusCount === 'number' && Number.isFinite(stats.focusCount)) return stats;
+  return {
+    ...stats,
+    focusCount: events.filter((event) => event.type === 'slot_focused').length,
+  };
 }
 
 function isVectorShape(value: unknown): boolean {
@@ -638,6 +664,7 @@ function isStateFields(state: Record<string, unknown>, options: StateCheckOption
   }
   if (!Array.isArray(state.badges) || !state.badges.every(isBadgeShape)) return false;
   if (!isStatsShape(state.stats)) return false;
+  if (state.rescueUsed !== undefined && typeof state.rescueUsed !== 'boolean') return false;
   // 第 6 关新增字段：老 v2 存档可以缺省（reviveRun 会补默认值）。
   if (state.vector !== undefined && !isVectorShape(state.vector)) return false;
 
@@ -693,6 +720,20 @@ function sanitizeHabit(value: unknown): HabitCommitment | null {
   return { id: value.id as HabitId, levelId: value.levelId, at: value.at };
 }
 
+function sanitizeHabitHistory(value: unknown): HabitHistoryRecord[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is HabitHistoryRecord => {
+    if (!isRecord(entry)) return false;
+    return (
+      typeof entry.habitId === 'string' &&
+      HABIT_IDS.includes(entry.habitId as HabitId) &&
+      isStaticLevelId(entry.levelId) &&
+      typeof entry.achieved === 'boolean' &&
+      typeof entry.at === 'string'
+    );
+  }).slice(-6);
+}
+
 function sanitizeProgress(value: unknown): Progress {
   const base = emptyProgress();
   if (!isRecord(value)) return base;
@@ -715,6 +756,7 @@ function sanitizeProgress(value: unknown): Progress {
     seenIntro: value.seenIntro === true,
     seenConceptCards: conceptCards,
     habit: sanitizeHabit(value.habit),
+    habitHistory: sanitizeHabitHistory(value.habitHistory),
     migratedFromV1: value.migratedFromV1 === true,
   };
 }
@@ -726,6 +768,7 @@ function sanitizePrefs(value: unknown): Prefs {
     reduceMotion: prefs.reduceMotion === true,
     detailMode: prefs.detailMode === true,
     llmAssist: prefs.llmAssist !== false,
+    quickMode: prefs.quickMode === true,
   };
 }
 
@@ -866,5 +909,18 @@ export function reviveRun(
   const state = snapshot.state;
   if (!isRunStateShape(state)) return null;
   if (state.levelId !== snapshot.levelId || state.levelVersion !== snapshot.levelVersion) return null;
-  return { ...state, level, vector: normalizeVectorState(state.vector) };
+  const undoSnapshot = state.undo.snapshot
+    ? {
+        ...state.undo.snapshot,
+        stats: normalizeStats(state.undo.snapshot.stats, state.undo.snapshot.events),
+      }
+    : null;
+  return {
+    ...state,
+    level,
+    rescueUsed: state.rescueUsed ?? false,
+    vector: normalizeVectorState(state.vector),
+    stats: normalizeStats(state.stats, state.events),
+    undo: { ...state.undo, snapshot: undoSnapshot },
+  };
 }

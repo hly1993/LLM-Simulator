@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { applyAction, createGame } from '../../src/engine/engine';
+import { buildCoach } from '../../src/engine/coach';
 import { buildTurnEffect } from '../../src/engine/effect';
 import { level1 } from '../../src/levels/level1-qa';
 import { EffectWindow } from '../../src/ui/components/EffectWindow';
@@ -144,5 +145,43 @@ describe('效果窗（Before → After 差异卡）', () => {
     render(<EffectWindow report={null} detailMode={false} reducedMotion={false} undoInfo={null} />);
     expect(screen.getByTestId('effect-window')).toHaveTextContent('之前 → 之后');
     expect(compactReport.rows.length).toBeLessThanOrEqual(6);
+  });
+});
+
+
+describe('回合行动教练', () => {
+  it('显示因果原因，点击后调用对应动作', () => {
+    const before = createGame(level1);
+    const after = applyAction(before, { kind: 'speak', text: '灰度比例是 20%。' }).state;
+    const report = buildTurnEffect(before, after, { action: 'speak', detailMode: false });
+    const coach = buildCoach(before, after);
+    const onCoach = vi.fn();
+    render(
+      <EffectWindow
+        report={report}
+        detailMode={false}
+        reducedMotion
+        undoInfo={null}
+        coach={coach}
+        onCoach={onCoach}
+      />,
+    );
+    expect(screen.getByTestId('effect-coach')).toHaveTextContent('没有依据');
+    fireEvent.click(screen.getByRole('button', { name: '重新检索' }));
+    expect(onCoach).toHaveBeenCalledWith(expect.objectContaining({ kind: 'tool', tool: 'search_docs' }));
+  });
+});
+
+
+describe('快速模式效果窗', () => {
+  it('只保留差异行和教学提示', () => {
+    const before = createGame(level1);
+    const after = applyAction(before, { kind: 'speak', text: '灰度比例是 20%。' }).state;
+    const report = buildTurnEffect(before, after, { action: 'speak', detailMode: true });
+    render(<EffectWindow report={report} detailMode={false} reducedMotion undoInfo={null} quickMode />);
+    expect(screen.getByTestId('effect-rows')).toBeInTheDocument();
+    expect(screen.getAllByText(/不在你的窗口里/).length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('effect-output')).toBeNull();
+    expect(screen.queryByTestId('effect-coach')).toBeNull();
   });
 });

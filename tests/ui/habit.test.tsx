@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { Mock } from 'vitest';
+import type { HabitId } from '../../src/engine/types';
 import { createGame } from '../../src/engine/engine';
 import { buildDebrief } from '../../src/engine/debrief';
 import { level1 } from '../../src/levels/level1-qa';
@@ -25,11 +27,11 @@ function debriefOf(state = createGame(level1)) {
 function renderDebriefScreen(options: {
   previousHabit?: { label: string; promise: string; achieved: boolean } | null;
   committedHabitId?: null;
-  onCommitHabit?: ReturnType<typeof vi.fn>;
+  onCommitHabit?: Mock<(id: HabitId | null) => void>;
 } = {}) {
   const state = createGame(level1);
   const debrief = debriefOf(state);
-  const onCommitHabit = options.onCommitHabit ?? vi.fn();
+  const onCommitHabit = options.onCommitHabit ?? vi.fn<(id: HabitId | null) => void>();
   render(
     <ResultOverlay
       result={{

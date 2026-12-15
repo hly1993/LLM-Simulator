@@ -24,7 +24,9 @@ export function HabitCommit({ candidates, committedId, onCommit }: HabitCommitPr
           <ul className="habit__options">
             {candidates.map((habit) => (
               <li key={habit.id}>
-                <label className="habit__option">
+                <label
+                  className={`habit__option${selected === habit.id ? ' is-selected' : ''}`}
+                >
                   <input
                     type="radio"
                     name="habit"

@@ -6,8 +6,14 @@
  */
 import type { AppEnv } from './env';
 import { hasKey } from './env';
+import { PROVIDER_RETRY_DELAY_MS } from '../shared/limits';
 
-export type ProviderFailureCode = 'no_key' | 'timeout' | 'upstream_error' | 'invalid_output';
+export type ProviderFailureCode =
+  | 'no_key'
+  | 'timeout'
+  | 'aborted'
+  | 'upstream_error'
+  | 'invalid_output';
 
 export interface ChatRequest {
   system: string;
@@ -37,7 +43,12 @@ export type ChatResult = ChatSuccess | ChatFailure;
 export interface Provider {
   /** 是否有可用 key（客户端 health 据此显示徽标）。 */
   readonly configured: boolean;
-  chat(request: ChatRequest): Promise<ChatResult>;
+  chat(request: ChatRequest, options?: ChatOptions): Promise<ChatResult>;
+}
+
+export interface ChatOptions {
+  /** 客户端断开/请求取消信号：中止上游调用且不再重试。 */
+  signal?: AbortSignal;
 }
 
 export interface ProviderDeps {
@@ -45,14 +56,23 @@ export interface ProviderDeps {
   env: AppEnv;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  /** 并发上游调用上限（默认 8；超限直接回退，保护付费额度）。 */
+  maxConcurrent?: number;
 }
 
-const RETRY_DELAY_MS = 250;
+const DEFAULT_MAX_CONCURRENT = 8;
 
 class UpstreamTimeoutError extends Error {
   constructor() {
     super('upstream timeout');
     this.name = 'UpstreamTimeoutError';
+  }
+}
+
+class ClientAbortError extends Error {
+  constructor() {
+    super('client aborted');
+    this.name = 'ClientAbortError';
   }
 }
 
@@ -88,16 +108,35 @@ export function createProvider(deps: ProviderDeps): Provider {
   const endpoint = `${trimBaseUrl(env.llmBaseUrl)}/chat/completions`;
   const timeoutMs = Math.max(1, env.timeoutMs);
   const attemptsTotal = 1 + Math.max(0, env.maxRetries);
+  const maxConcurrent = Math.max(1, Math.floor(deps.maxConcurrent ?? DEFAULT_MAX_CONCURRENT));
+  let inFlight = 0;
 
-  async function attempt(request: ChatRequest): Promise<AttemptOutcome> {
+  async function attempt(
+    request: ChatRequest,
+    externalSignal?: AbortSignal,
+  ): Promise<AttemptOutcome> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let abortListener: (() => void) | undefined;
     const timeoutPromise = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
         controller.abort();
         reject(new UpstreamTimeoutError());
       }, timeoutMs);
       timer.unref?.();
+    });
+    const abortPromise = new Promise<never>((_resolve, reject) => {
+      if (!externalSignal) return;
+      if (externalSignal.aborted) {
+        controller.abort();
+        reject(new ClientAbortError());
+        return;
+      }
+      abortListener = () => {
+        controller.abort();
+        reject(new ClientAbortError());
+      };
+      externalSignal.addEventListener('abort', abortListener, { once: true });
     });
 
     const body: Record<string, unknown> = {
@@ -124,6 +163,7 @@ export function createProvider(deps: ProviderDeps): Provider {
           signal: controller.signal,
         }),
         timeoutPromise,
+        abortPromise,
       ]);
 
       if (!response.ok) {
@@ -151,6 +191,9 @@ export function createProvider(deps: ProviderDeps): Provider {
         retryable: false,
       };
     } catch (error) {
+      if (error instanceof ClientAbortError || externalSignal?.aborted) {
+        return { ok: false, code: 'aborted', retryable: false };
+      }
       if (error instanceof UpstreamTimeoutError) {
         return { ok: false, code: 'timeout', retryable: true };
       }
@@ -161,49 +204,70 @@ export function createProvider(deps: ProviderDeps): Provider {
       return { ok: false, code: 'upstream_error', retryable: false };
     } finally {
       if (timer) clearTimeout(timer);
+      if (externalSignal && abortListener) {
+        externalSignal.removeEventListener('abort', abortListener);
+      }
     }
   }
 
   return {
     configured,
-    async chat(request: ChatRequest): Promise<ChatResult> {
+    async chat(request: ChatRequest, options?: ChatOptions): Promise<ChatResult> {
+      const signal = options?.signal;
       if (!configured) {
         return { ok: false, code: 'no_key', latencyMs: 0, attempts: 0 };
       }
+      if (signal?.aborted) {
+        return { ok: false, code: 'aborted', latencyMs: 0, attempts: 0 };
+      }
+      if (inFlight >= maxConcurrent) {
+        return { ok: false, code: 'upstream_error', latencyMs: 0, attempts: 0 };
+      }
+      inFlight += 1;
       const startedAt = now();
       let attempts = 0;
       let last: AttemptOutcome = { ok: false, code: 'upstream_error', retryable: false };
 
-      for (let attemptIndex = 0; attemptIndex < attemptsTotal; attemptIndex += 1) {
-        attempts += 1;
-        last = await attempt(request);
-        const latencyMs = Math.max(0, now() - startedAt);
-        if (last.ok) {
-          return {
-            ok: true,
-            text: last.text ?? '',
-            model: last.model ?? env.llmModel,
-            latencyMs,
-            attempts,
-          };
+      try {
+        for (let attemptIndex = 0; attemptIndex < attemptsTotal; attemptIndex += 1) {
+          if (signal?.aborted) {
+            return { ok: false, code: 'aborted', latencyMs: Math.max(0, now() - startedAt), attempts };
+          }
+          attempts += 1;
+          last = await attempt(request, signal);
+          const latencyMs = Math.max(0, now() - startedAt);
+          if (last.ok) {
+            return {
+              ok: true,
+              text: last.text ?? '',
+              model: last.model ?? env.llmModel,
+              latencyMs,
+              attempts,
+            };
+          }
+          if (!last.retryable || attemptIndex === attemptsTotal - 1 || signal?.aborted) {
+            return {
+              ok: false,
+              code: last.code ?? 'upstream_error',
+              latencyMs,
+              attempts,
+            };
+          }
+          await sleep(PROVIDER_RETRY_DELAY_MS);
+          if (signal?.aborted) {
+            return { ok: false, code: 'aborted', latencyMs: Math.max(0, now() - startedAt), attempts };
+          }
         }
-        if (!last.retryable || attemptIndex === attemptsTotal - 1) {
-          return {
-            ok: false,
-            code: last.code ?? 'upstream_error',
-            latencyMs,
-            attempts,
-          };
-        }
-        await sleep(RETRY_DELAY_MS);
-      }
 
-      return {
-        ok: false,
-        code: last.code ?? 'upstream_error',
-        latencyMs: Math.max(0, now() - startedAt),
-        attempts,
-      };
+        return {
+          ok: false,
+          code: last.code ?? 'upstream_error',
+          latencyMs: Math.max(0, now() - startedAt),
+          attempts,
+        };
+      } finally {
+        inFlight -= 1;
+      }
     },
   };
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { ModalDialog } from './ModalDialog';
 import { CONCEPTS } from '../../levels/concepts';
 import type { ConceptCard as ConceptCardData, LevelDefinition } from '../../engine/types';
 
@@ -16,59 +17,19 @@ export interface ConceptCardProps {
  */
 export function ConceptCard({ card, level, missionCode, onClose }: ConceptCardProps): JSX.Element {
   const startRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    startRef.current?.focus();
-    return () => {
-      previous?.focus?.();
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        onClose();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const dialog = dialogRef.current;
-      if (!dialog) return;
-      const focusables = Array.from(
-        dialog.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((element) => !element.hasAttribute('disabled'));
-      if (focusables.length === 0) return;
-      const first = focusables[0] as HTMLElement;
-      const last = focusables[focusables.length - 1] as HTMLElement;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
 
   const code = missionCode ?? 'OP-01';
   const tools = level?.tools ?? [];
 
   return (
-    <div className="overlay" role="presentation">
-      <div
-        className="overlay__panel concept concept--scan"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="concept-title"
-        ref={dialogRef}
-        data-testid="concept-card"
-        data-mission={code}
-      >
+    <ModalDialog
+      className="overlay__panel concept concept--scan"
+      labelledBy="concept-title"
+      onClose={onClose}
+      initialFocusRef={startRef}
+      data-testid="concept-card"
+      data-mission={code}
+    >
         <header className="concept__bar">
           <span className="mono-label">MISSION BRIEF</span>
           <span className="mono-label concept__code" data-testid="brief-code">
@@ -102,6 +63,12 @@ export function ConceptCard({ card, level, missionCode, onClose }: ConceptCardPr
             <span className="mono-label">// THREAT</span>
             <p className="concept__counter">{card.counterexample}</p>
           </section>
+
+          {level?.userSimulator.personaTip ? (
+            <p className="concept__persona" data-testid="persona-tip">
+              用户性格：{level.userSimulator.personaTip}
+            </p>
+          ) : null}
 
           <section className="concept__block" data-testid="brief-toolkit">
             <span className="mono-label">// TOOLKIT</span>
@@ -148,7 +115,6 @@ export function ConceptCard({ card, level, missionCode, onClose }: ConceptCardPr
             跳过简报
           </button>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

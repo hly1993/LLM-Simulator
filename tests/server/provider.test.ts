@@ -7,7 +7,11 @@ const KEY = 'sk-test-unit-key';
 function build(
   specs: Parameters<typeof makeFakeFetch>[0],
   envOverrides: Partial<AppEnv> = {},
-  extra: { sleep?: (ms: number) => Promise<void>; now?: () => number } = {},
+  extra: {
+    sleep?: (ms: number) => Promise<void>;
+    now?: () => number;
+    maxConcurrent?: number;
+  } = {},
 ) {
   const fake = makeFakeFetch(specs);
   const env = makeEnv({ llmKey: KEY, ...envOverrides });
@@ -151,5 +155,37 @@ describe('server/provider', () => {
     const result = await provider.chat(chatReq);
     expect(JSON.stringify(result)).not.toContain(KEY);
     expect(JSON.stringify(result)).not.toContain('sk-');
+  });
+
+  it('外部 signal 中止：立即 abort 上游、不重试并返回 aborted', async () => {
+    const { provider, fake } = build(
+      [{ kind: 'hang' }, { kind: 'chat', content: 'ok' }],
+      { timeoutMs: 5000, maxRetries: 1 },
+    );
+    const controller = new AbortController();
+    const pending = provider.chat(chatReq, { signal: controller.signal });
+    controller.abort();
+    const result = await pending;
+    expect(result).toMatchObject({ ok: false, code: 'aborted', attempts: 1 });
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0]!.init.signal?.aborted).toBe(true);
+  });
+
+  it('并发达到上限时直接回退 upstream_error，不调用付费上游', async () => {
+    const { provider, fake } = build(
+      [{ kind: 'hang' }, { kind: 'chat', content: 'ok' }],
+      { timeoutMs: 5000, maxRetries: 0 },
+      { maxConcurrent: 1 },
+    );
+    const controller = new AbortController();
+    const first = provider.chat(chatReq, { signal: controller.signal });
+    const second = await provider.chat(chatReq);
+    expect(second).toMatchObject({ ok: false, code: 'upstream_error', attempts: 0 });
+    expect(fake.calls).toHaveLength(1);
+    controller.abort();
+    expect(await first).toMatchObject({ ok: false, code: 'aborted' });
+    const third = await provider.chat(chatReq);
+    expect(third).toMatchObject({ ok: true, text: 'ok' });
+    expect(fake.calls).toHaveLength(2);
   });
 });

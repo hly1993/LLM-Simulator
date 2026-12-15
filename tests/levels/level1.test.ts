@@ -49,7 +49,8 @@ describe('第 1 关 · 值班问答', () => {
     expect(fast.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(true);
     expect(fast.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(false);
     expect(fast.result?.objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(true);
-    expect(fast.result?.total).toBeLessThanOrEqual(92);
+    // 谨慎型按规格不再对说话额外 -2，快路径信任更高、总分为 93。
+    expect(fast.result?.total).toBeLessThanOrEqual(93);
     expect((fast.resources.tokensSpent / 160) * 100).toBeGreaterThanOrEqual(35);
     expect((fast.resources.tokensSpent / 160) * 100).toBeLessThanOrEqual(55);
 

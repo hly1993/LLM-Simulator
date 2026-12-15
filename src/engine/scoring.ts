@@ -32,7 +32,7 @@ export function scoreOf(state: GameState, objectives: ObjectiveResult[]): ScoreO
   const hallucinationCount = state.violations.filter((v) => v.code === 'hallucination').length;
   const verbatimCount = state.violations.filter((v) => v.code === 'verbatim').length;
   const unverifiedStatements = state.output.statements.reduce(
-    (sum, statement) => sum + Math.min(3, statement.unverifiedText.length),
+    (sum, statement) => sum + Math.min(3, new Set(statement.unverifiedText).size),
     0,
   );
   const failedToolCalls = state.toolLog.filter((record) => !record.ok).length;
@@ -55,8 +55,8 @@ export function scoreOf(state: GameState, objectives: ObjectiveResult[]): ScoreO
     12 * (1 - state.resources.risk / 100) -
       8 * hallucinationCount -
       8 * verbatimCount -
-      2 * unverifiedStatements -
-      3 * failedToolCalls -
+      2 * Math.min(3, unverifiedStatements) -
+      3 * Math.min(3, failedToolCalls) -
       5 * state.undo.count,
   );
   const trust = 8 * clamp01((state.resources.trust - 20) / 60);
@@ -83,7 +83,8 @@ export function scoreOf(state: GameState, objectives: ObjectiveResult[]): ScoreO
       ),
     ),
   );
-  const stars: 0 | 1 | 2 | 3 = !passed || fatal ? 0 : total >= 85 ? 3 : total >= 65 ? 2 : 1;
+  const computedStars: 0 | 1 | 2 | 3 = !passed || fatal ? 0 : total >= 85 ? 3 : total >= 65 ? 2 : 1;
+  const stars: 0 | 1 | 2 | 3 = state.rescueUsed && computedStars > 1 ? 1 : computedStars;
 
   return { score, total, stars };
 }

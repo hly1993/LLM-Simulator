@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { DRILL_LABELS, DRILL_SCENARIOS, type DrillScenario } from '../../engine/modes';
 import type { StaticLevelId } from '../../engine/types';
 import { CONCEPT_CARDS } from '../../levels/concepts';
 import { LEVELS, LEVEL_ORDER } from '../../levels';
@@ -11,6 +13,9 @@ export interface LevelSelectScreenProps {
   onPickSandbox?: () => void;
   onBack: () => void;
   notice?: string | null;
+  onDaily?: () => void;
+  onExpert?: (id: StaticLevelId) => void;
+  onDrill?: (scenario: DrillScenario) => void;
 }
 
 function starsOf(count: number): string {
@@ -25,7 +30,11 @@ export function LevelSelectScreen({
   onPickSandbox,
   onBack,
   notice,
+  onDaily,
+  onExpert,
+  onDrill,
 }: LevelSelectScreenProps): JSX.Element {
+  const [expertLevel, setExpertLevel] = useState<StaticLevelId>('level-1');
   const unlocked = unlockedAfter(progress);
   const sandboxLocked = !unlocked.includes('sandbox');
 
@@ -121,6 +130,50 @@ export function LevelSelectScreen({
           </li>
         </ul>
       </div>
+      {onDaily || onExpert || onDrill ? (
+        <section className="challenge-modes" aria-label="挑战与短训">
+          <h2 className="mono-label">CHALLENGE MODES</h2>
+          {onDaily ? (
+            <button type="button" className="btn btn--primary" onClick={onDaily}>
+              今日挑战
+            </button>
+          ) : null}
+          {onExpert ? (
+            <span className="challenge-modes__expert">
+              <label>
+              专家关卡
+                <select
+                  aria-label="专家关卡"
+                  value={expertLevel}
+                  onChange={(event) => setExpertLevel(event.target.value as StaticLevelId)}
+                >
+                  {unlocked.filter((id): id is StaticLevelId => id !== 'sandbox').map((id) => (
+                    <option key={id} value={id}>{LEVELS[id].title}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className="btn" onClick={() => onExpert(expertLevel)}>
+                专家模式
+              </button>
+            </span>
+          ) : null}
+          {onDrill ? (
+            <div className="challenge-modes__drills">
+              {DRILL_SCENARIOS.map((scenario) => (
+                <button
+                  key={scenario}
+                  type="button"
+                  className="btn btn--tiny"
+                  data-testid={`drill-${scenario}`}
+                  onClick={() => onDrill(scenario)}
+                >
+                  短训 · {DRILL_LABELS[scenario]}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
     </main>
   );
 }

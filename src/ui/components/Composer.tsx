@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SnippetView } from '../../engine/view';
 import type { Suggestion } from '../../llm/contract';
+import { isImeComposing } from '../keyboard';
 import { SnippetPalette } from './SnippetPalette';
 import { SuggestionBar } from './SuggestionBar';
 
@@ -26,6 +27,8 @@ export interface ComposerProps {
   onReloadSuggestions?: () => void;
   preview: ClaimPreviewView;
   disabled: boolean;
+  disabledReason?: string | null;
+  showSuggestions?: boolean;
   maxChars?: number;
 }
 
@@ -44,6 +47,8 @@ export function Composer({
   onReloadSuggestions,
   preview,
   disabled,
+  disabledReason = null,
+  showSuggestions = true,
   maxChars = 400,
 }: ComposerProps): JSX.Element {
   const areaRef = useRef<HTMLTextAreaElement>(null);
@@ -78,20 +83,27 @@ export function Composer({
   };
 
   const canSend = !disabled && draft.trim().length > 0;
+  const draftFeedback = preview.asserted.some((line) => line.ground === 'none')
+    ? '有断言没有依据：先检索或聚焦对应来源。'
+    : preview.unverified.length > 0 || (preview.length > 0 && preview.asserted.length === 0)
+      ? '词表未覆盖：换用上下文中的具体名词、数字或参考句。'
+      : '';
 
   return (
     <div className="composer">
-      <SuggestionBar
-        suggestions={suggestions}
-        rejected={rejectedSuggestions}
-        detailMode={detailMode}
-        status={suggestionStatus}
-        source={suggestionSource}
-        onAccept={(suggestion: Suggestion) => onDraftChange(suggestion.text.slice(0, maxChars))}
-        onEdit={(suggestion: Suggestion) => insertAtCursor(suggestion.text)}
-        onDismiss={onDismissSuggestion}
-        onReload={onReloadSuggestions}
-      />
+      {showSuggestions ? (
+        <SuggestionBar
+          suggestions={suggestions}
+          rejected={rejectedSuggestions}
+          detailMode={detailMode}
+          status={suggestionStatus}
+          source={suggestionSource}
+          onAccept={(suggestion: Suggestion) => onDraftChange(suggestion.text.slice(0, maxChars))}
+          onEdit={(suggestion: Suggestion) => insertAtCursor(suggestion.text)}
+          onDismiss={onDismissSuggestion}
+          onReload={onReloadSuggestions}
+        />
+      ) : null}
       <SnippetPalette snippets={snippets} onInsert={insertAtCursor} />
       <label className="composer__label mono-label" htmlFor="composer-input">
         对用户说话（可自由输入，Enter 发送 / Shift+Enter 换行）
@@ -112,6 +124,7 @@ export function Composer({
           aria-describedby="composer-preview composer-count"
           onChange={(event) => onDraftChange(event.target.value)}
           onKeyDown={(event) => {
+            if (isImeComposing(event) || event.repeat) return;
             if (event.key === 'Enter' && !event.shiftKey) {
               event.preventDefault();
               if (canSend) onSend();
@@ -119,6 +132,14 @@ export function Composer({
           }}
         />
       </div>
+      {disabledReason ? (
+        <p className="composer__feedback" data-testid="composer-disabled-reason" role="status">
+          {disabledReason}
+        </p>
+      ) : null}
+      {draftFeedback ? (
+        <p className="composer__feedback" data-testid="draft-feedback">{draftFeedback}</p>
+      ) : null}
       <div className="composer__meta">
         <span className="mono-label" id="composer-count" data-testid="composer-count">
           {preview.length}/{maxChars} 字 · 约 {preview.tokenCost} token

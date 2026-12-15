@@ -2,6 +2,7 @@ import { applyAction, createGame } from '../../src/engine/engine';
 import { buildDebrief, debriefAdviceLimit } from '../../src/engine/debrief';
 import { evaluate } from '../../src/engine/evaluate';
 import { habitCandidates, checkHabit, HABITS } from '../../src/levels/habits';
+import { level1 } from '../../src/levels/level1-qa';
 import { level4 } from '../../src/levels/level4-clarify';
 import { level2 } from '../../src/levels/level2-doc';
 import type { GameState, HabitAdvice } from '../../src/engine/types';
@@ -164,5 +165,30 @@ describe('习惯承诺（A6）', () => {
     expect(candidates.length).toBeGreaterThanOrEqual(2);
     expect(candidates.length).toBeLessThanOrEqual(3);
     expect(candidates[0]?.id).toBe('H2.clarify-first');
+  });
+});
+
+
+describe('无违规目标失败建议', () => {
+  it('缺少核对目标时生成对应习惯建议', () => {
+    let state = applyAction(createGame(level1), {
+      kind: 'tool',
+      tool: 'search_docs',
+      argsText: '{"query":"灰度"}',
+    }).state;
+    state = applyAction(state, {
+      kind: 'tool',
+      tool: 'search_docs',
+      argsText: '{"query":"负责人"}',
+    }).state;
+    state = applyAction(state, { kind: 'speak', text: '灰度比例是 5%。发布负责人是林岚。' }).state;
+    state = submitted(state);
+    const report = buildDebrief(state, state.result!);
+    expect(report.advice[0]).toMatchObject({
+      ruleId: 'R20',
+      habitId: 'H1.collect-first',
+      conceptId: 'C1.grounding',
+    });
+    expect(report.advice[0]?.text).toContain('交付前核对一次旧记忆');
   });
 });

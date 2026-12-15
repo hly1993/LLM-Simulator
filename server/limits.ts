@@ -1,7 +1,6 @@
 /**
- * 滑动窗口限流（规格 §12.7）。
- * 桶键 = `sessionId`（不可信，仅用于分桶）→ 缺失时按来源 IP；超限不返回 429，
- * 而是由路由返回 **200 + fallback + `code:'rate_limited'` + `Retry-After`**。
+ * 滑动窗口限流：来源 IP 与 `sessionId` 分别计桶，任一桶超限即回退；
+ * 超限不返回 429，而是由路由返回 **200 + fallback + `code:'rate_limited'` + `Retry-After`**。
  */
 
 export interface RateLimitOk {
@@ -18,28 +17,49 @@ export type RateLimitDecision = RateLimitOk | RateLimitDenied;
 export interface RateLimiter {
   check(bucket: string): RateLimitDecision;
   reset(): void;
+  /** 当前保留的桶总数（测试与观测用：必须始终有界）。 */
+  size(): number;
 }
 
 export interface RateLimiterOptions {
   windowMs: number;
   max: number;
+  maxBuckets?: number;
   now?: () => number;
 }
 
 export function createRateLimiter(options: RateLimiterOptions): RateLimiter {
   const windowMs = Math.max(1, Math.floor(options.windowMs));
   const max = Math.max(1, Math.floor(options.max));
+  const maxBuckets = Math.max(1, Math.floor(options.maxBuckets ?? 5000));
   const now = options.now ?? (() => Date.now());
-  const hits = new Map<string, number[]>();
+  // IP 桶与 session/兼容桶分池，容量各自 maxBuckets，互不挤出。
+  const ipBuckets = new Map<string, number[]>();
+  const sessionBuckets = new Map<string, number[]>();
+
+  function familyOf(bucket: string): Map<string, number[]> {
+    return bucket.startsWith('ip:') ? ipBuckets : sessionBuckets;
+  }
+
+  function evictOldest(map: Map<string, number[]>): void {
+    const oldest = map.keys().next();
+    if (!oldest.done) map.delete(oldest.value);
+  }
 
   return {
     check(bucket: string): RateLimitDecision {
       const current = now();
       const cutoff = current - windowMs;
-      let list = hits.get(bucket);
-      if (!list) {
+      const map = familyOf(bucket);
+      let list = map.get(bucket);
+      if (list) {
+        // Map 插入顺序即 LRU：命中后删除重插，O(1) 刷新。
+        map.delete(bucket);
+        map.set(bucket, list);
+      } else {
+        while (map.size >= maxBuckets) evictOldest(map);
         list = [];
-        hits.set(bucket, list);
+        map.set(bucket, list);
       }
       while (list.length > 0 && (list[0] ?? Number.POSITIVE_INFINITY) <= cutoff) list.shift();
 
@@ -50,27 +70,29 @@ export function createRateLimiter(options: RateLimiterOptions): RateLimiter {
       }
 
       list.push(current);
-
-      // 简单的过期清理：桶太多时只保留最近仍在窗口内的记录。
-      if (hits.size > 5000) {
-        for (const [key, times] of hits) {
-          if (times.length === 0 || (times[times.length - 1] ?? 0) <= cutoff) hits.delete(key);
-        }
-      }
-
       return { ok: true };
     },
     reset(): void {
-      hits.clear();
+      ipBuckets.clear();
+      sessionBuckets.clear();
+    },
+    size(): number {
+      return ipBuckets.size + sessionBuckets.size;
     },
   };
 }
 
-/** 桶键：`sessionId` 优先，其次来源 IP，最后 `unknown`。 */
+/** 兼容旧调用：单桶键；新路由使用 `rateLimitBuckets` 同时约束 IP 与会话。 */
 export function bucketKey(sessionId?: string, remoteAddress?: string): string {
   const session = (sessionId ?? '').trim();
   if (session) return session;
   const address = (remoteAddress ?? '').trim();
   if (address) return address;
   return 'unknown';
+}
+
+export function rateLimitBuckets(sessionId?: string, remoteAddress?: string): string[] {
+  const ip = `ip:${bucketKey(undefined, remoteAddress)}`;
+  const session = (sessionId ?? '').trim();
+  return session ? [ip, `session:${session}`] : [ip];
 }

@@ -381,6 +381,8 @@ export const level4: LevelDefinition = {
     ],
   },
   userSimulator: {
+    personaStyle: 'expert',
+    personaTip: '专家客户：具体澄清有额外信任，模糊提问会被质疑。',
     personaId: 'p-client',
     personaName: '客户 · 周工',
     personaBrief: '业务方，语速快，只说结论；被问细节才想起来补充；不喜欢被反复追问同一件事。',

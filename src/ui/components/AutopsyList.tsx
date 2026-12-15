@@ -37,7 +37,11 @@ export function AutopsyList({ items }: { items: AutopsyItem[] }): JSX.Element | 
               <span className="mono-label">{CODE_TEXT[item.violationCode]}</span> {item.factLabel}
               <span className="autopsy__step">（第 {item.step} 步）</span>
             </p>
-            <p className="autopsy__origin">依据：{originText(item)}</p>
+            <p className="autopsy__origin">
+              {item.violationCode === 'unverified'
+                ? '类型：必需目标未完成'
+                : `依据：${originText(item)}`}
+            </p>
             {item.evictedAtStep !== null ? (
               <p className="autopsy__evicted">第 {item.evictedAtStep} 步时这条依据被挤出/作废了。</p>
             ) : null}

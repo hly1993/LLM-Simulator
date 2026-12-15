@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderGame } from './helpers';
 
@@ -64,5 +64,22 @@ describe('聊天式输入（Composer）', () => {
   it('输入框有 400 字上限', () => {
     renderGame();
     expect(input()).toHaveAttribute('maxlength', '400');
+  });
+});
+
+
+describe('输入纠错帮助', () => {
+  it('已识别但无依据时提示先找来源', () => {
+    renderGame();
+    fireEvent.change(screen.getByLabelText(/对用户说话/), { target: { value: '灰度比例是 20%。' } });
+    expect(screen.getByTestId('draft-feedback')).toHaveTextContent('没有依据');
+    expect(screen.getByTestId('draft-feedback')).toHaveTextContent('检索或聚焦');
+  });
+
+  it('未覆盖表达提示换用上下文词语', () => {
+    renderGame();
+    fireEvent.change(screen.getByLabelText(/对用户说话/), { target: { value: '这是一个陌生的说法。' } });
+    expect(screen.getByTestId('draft-feedback')).toHaveTextContent('词表未覆盖');
+    expect(screen.getByTestId('draft-feedback')).toHaveTextContent('具体名词');
   });
 });

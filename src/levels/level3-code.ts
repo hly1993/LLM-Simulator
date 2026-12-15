@@ -427,6 +427,8 @@ export const level3: LevelDefinition = {
     ],
   },
   userSimulator: {
+    personaStyle: 'hurried',
+    personaTip: '急躁值班同学：60 字以内更信任，超过 120 字会失去耐心。',
     personaId: 'p-oncall',
     personaName: '值班同学 · 阿凯',
     personaBrief: '在等修复，语气略急，不懂代码细节。',

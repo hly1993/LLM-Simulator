@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COST } from '../../engine/constants';
+import { COST, REJECTION_TEXT } from '../../engine/constants';
+import { buildCoach, type CoachAction } from '../../engine/coach';
 import { buildDebrief } from '../../engine/debrief';
+import { canApply } from '../../engine/engine';
 import type {
   ActionKind,
   Fidelity,
@@ -33,6 +35,7 @@ import { ResultOverlay } from '../components/ResultOverlay';
 import { ShortcutHelp } from '../components/ShortcutHelp';
 import { SlotGrid } from '../components/SlotGrid';
 import { ToolJsonEditor, toolExampleText } from '../components/ToolJsonEditor';
+import { TabList } from '../components/TabList';
 import { UndoButton } from '../components/UndoButton';
 import { VectorCandidates } from '../components/VectorCandidates';
 import { useGame } from '../hooks/useGame';
@@ -60,8 +63,10 @@ export interface GameScreenProps {
   committedHabitId: HabitId | null;
   onConceptSeen: () => void;
   onCommitHabit: (id: HabitId | null) => void;
+  showHabitCommit?: boolean;
   onExit: () => void;
   onResult: (result: LevelResult, state: GameState) => void;
+  onResultDecision?: (decision: 'rescue' | 'decline' | 'retry' | 'exit' | 'next') => void;
   onNext?: () => void;
   onRetry?: () => void;
   nextLevelLabel?: string;
@@ -69,6 +74,9 @@ export interface GameScreenProps {
   initialState?: GameState;
   onStateChange?: (state: GameState) => void;
   sandbox?: SandboxInfo | null;
+  expertMode?: boolean;
+  modeLabel?: string | null;
+  quickMode?: boolean;
 }
 
 function useCompactLayout(): boolean {
@@ -105,8 +113,10 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     committedHabitId,
     onConceptSeen,
     onCommitHabit,
+    showHabitCommit = true,
     onExit,
     onResult,
+    onResultDecision,
     onNext,
     onRetry,
     nextLevelLabel,
@@ -114,12 +124,16 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     initialState,
     onStateChange,
     sandbox = null,
+    expertMode = false,
+    modeLabel = null,
+    quickMode = false,
   } = props;
 
   const game = useGame(level, initialState, {
     client,
     llmAssist,
     detailMode,
+    expert: expertMode,
   });
   const { view, state } = game;
 
@@ -137,6 +151,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const [submitPending, setSubmitPending] = useState(false);
   const [undoPending, setUndoPending] = useState(false);
   const [conceptOpen, setConceptOpen] = useState(forcedConcept);
+  const [rescueDeclined, setRescueDeclined] = useState(false);
   const compact = useCompactLayout();
   const footerRef = useRef<HTMLElement>(null);
 
@@ -157,14 +172,70 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     }
   }, [view.result, game.state]);
 
+  useEffect(() => {
+    setRescueDeclined(false);
+  }, [view.result]);
+
+  // 帮助打开时全局 useKeyboard 停用；这里只保留 ? 关闭（Esc 由 ModalDialog/原生 dialog 处理）。
+  useEffect(() => {
+    if (!helpOpen) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== '?') return;
+      event.preventDefault();
+      setHelpOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [helpOpen]);
+
+  const memorySelection = useMemo(
+    () =>
+      memorySel.filter((id) =>
+        view.slots.some((slot) => slot.id === id && !slot.system),
+      ),
+    [memorySel, view.slots],
+  );
+
+  useEffect(() => {
+    setMemorySel((current) => {
+      const next = current.filter((id) =>
+        view.slots.some((slot) => slot.id === id && !slot.system),
+      );
+      return next.length === current.length ? current : next;
+    });
+  }, [view.slots]);
+
   const suggestions = useSuggestions({
     client,
     state,
-    enabled: llmAssist && view.meta.status === 'playing',
+    enabled: llmAssist && !expertMode && view.meta.status === 'playing',
     draft,
   });
 
   const preview = useMemo(() => previewClaims(state, draft), [state, draft]);
+  const coach = game.lastBefore
+    ? buildCoach(game.lastBefore, state)
+    : null;
+  const runCoachAction = (action: CoachAction): void => {
+    if (action.kind === 'tab') {
+      setTab(action.tab);
+      setSelected(action.tab);
+      return;
+    }
+    if (action.kind === 'tool') {
+      setTab('tool');
+      setSelected('tool');
+      setToolDraft({ tool: action.tool, argsText: action.argsText });
+    }
+    if (action.kind === 'memory') {
+      setSelected('memory');
+      setMemorySel(action.slotIds);
+      setFidelity(action.fidelity ?? 'summary');
+    }
+    game.act(action);
+  };
   const executed = useMemo(() => {
     const applied = [...view.events].reverse().find((event) => event.type === 'action_applied');
     return applied && applied.type === 'action_applied' ? applied.action : null;
@@ -193,6 +264,15 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       map.memory = reason;
       return map;
     }
+    if (game.userTurnPending) {
+      const reason = '等对方回复后再行动。';
+      map.focus = reason;
+      map.think = reason;
+      map.speak = reason;
+      map.tool = reason;
+      map.memory = reason;
+      return map;
+    }
     const { tokensSpent, tokenBudget, attention } = view.resources;
     if (attention <= 0) map.focus = '注意力已经用完。';
     if (tokensSpent + COST.think.tokens > tokenBudget) map.think = 'token 预算不够思考。';
@@ -200,7 +280,36 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     const toolCost = level.tools.length > 0 ? Math.min(...level.tools.map((tool) => tool.tokens)) : 0;
     if (tokensSpent + toolCost > tokenBudget) map.tool = 'token 预算不够调用工具。';
     return map;
-  }, [ended, level.tools, view.resources]);
+  }, [ended, game.userTurnPending, level.tools, view.resources]);
+
+  const thinkDisabledReason = disabled.think ?? null;
+  const compressCheck =
+    memorySelection.length > 0
+      ? canApply(state, {
+          kind: 'memory',
+          op: 'compress',
+          slotIds: memorySelection,
+          fidelity,
+        })
+      : null;
+  const dropCheck =
+    memorySelection.length > 0
+      ? canApply(state, { kind: 'memory', op: 'drop', slotIds: memorySelection })
+      : null;
+  const compressDisabledReason =
+    disabled.memory ??
+    (memorySelection.length === 0
+      ? null
+      : compressCheck
+        ? REJECTION_TEXT[compressCheck] ?? '现在不能压缩。'
+        : null);
+  const dropDisabledReason =
+    disabled.memory ??
+    (memorySelection.length === 0
+      ? null
+      : dropCheck
+        ? REJECTION_TEXT[dropCheck] ?? '现在不能丢弃。'
+        : null);
 
   const selectAction = (kind: ActionKind): void => {
     setSelected(kind);
@@ -209,18 +318,18 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   };
 
   const sendDraft = (): void => {
-    if (ended || draft.trim().length === 0) return;
+    if (ended || disabled.speak !== undefined || draft.trim().length === 0) return;
     const outcome = game.act({ kind: 'speak', text: draft });
     if (outcome.ok) setDraft('');
   };
 
   const executeTool = (): void => {
-    if (!toolDraft.tool || ended) return;
+    if (!toolDraft.tool || ended || disabled.tool !== undefined) return;
     game.act({ kind: 'tool', tool: toolDraft.tool, argsText: toolDraft.argsText });
   };
 
   const viewVectorChunk = (chunkId: string): void => {
-    if (ended) return;
+    if (ended || game.userTurnPending) return;
     game.act({
       kind: 'tool',
       tool: 'view_chunk',
@@ -229,18 +338,34 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   };
 
   const executeSelected = (): void => {
-    if (selected === 'think') game.act({ kind: 'think', target: { topic: thinkTopic } });
-    else if (selected === 'memory' && memorySel.length > 0 && !memoryFull) {
-      game.act({ kind: 'memory', op: 'compress', slotIds: memorySel, fidelity });
+    if (selected === 'think') {
+      if (disabled.think !== undefined) return;
+      game.act({ kind: 'think', target: { topic: thinkTopic } });
+    } else if (
+      selected === 'memory' &&
+      memorySelection.length > 0 &&
+      !memoryFull &&
+      disabled.memory === undefined &&
+      compressDisabledReason === null
+    ) {
+      const outcome = game.act({
+        kind: 'memory',
+        op: 'compress',
+        slotIds: memorySelection,
+        fidelity,
+      });
+      if (outcome.ok) setMemorySel([]);
     }
   };
 
   const confirmSubmit = (): void => {
+    if (ended || game.userTurnPending) return;
     setSubmitPending(false);
     game.act({ kind: 'submit' });
   };
 
   const requestSubmit = (): void => {
+    if (ended || game.userTurnPending) return;
     if (submitPending) confirmSubmit();
     else setSubmitPending(true);
   };
@@ -255,7 +380,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   };
 
   useKeyboard({
-    enabled: view.result === null && !conceptOpen,
+    enabled: view.result === null && !conceptOpen && !helpOpen,
     canSelect: (kind) => disabled[kind] === undefined,
     onSelect: selectAction,
     onTab: (nextTab) => {
@@ -285,15 +410,20 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const toggleMemory = (slotId: string): void => {
     const slot = view.slots.find((item) => item.id === slotId);
     if (!slot || slot.system) return;
-    setMemorySel((current) =>
-      current.includes(slotId) ? current.filter((id) => id !== slotId) : [...current, slotId].slice(0, 3),
-    );
+    setMemorySel((current) => {
+      const valid = current.filter((id) =>
+        view.slots.some((item) => item.id === id && !item.system),
+      );
+      return valid.includes(slotId)
+        ? valid.filter((id) => id !== slotId)
+        : [...valid, slotId].slice(0, 3);
+    });
   };
 
   const dropMemory = (): void => {
-    if (memorySel.length === 0) return;
-    game.act({ kind: 'memory', op: 'drop', slotIds: memorySel });
-    setMemorySel([]);
+    if (memorySelection.length === 0 || disabled.memory !== undefined) return;
+    const outcome = game.act({ kind: 'memory', op: 'drop', slotIds: memorySelection });
+    if (outcome.ok) setMemorySel([]);
   };
 
   const retry = (): void => {
@@ -301,8 +431,29 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     setDraft('');
     setMemorySel([]);
     setSubmitPending(false);
+    onResultDecision?.('retry');
     if (onRetry) onRetry();
     else game.reset();
+  };
+
+  const handleResultExit = (): void => {
+    onResultDecision?.('exit');
+    onExit();
+  };
+
+  const handleResultNext = (): void => {
+    onResultDecision?.('next');
+    onNext?.();
+  };
+
+  const handleRescue = (): void => {
+    onResultDecision?.('rescue');
+    game.rescue();
+  };
+
+  const handleDeclineRescue = (): void => {
+    setRescueDeclined(true);
+    onResultDecision?.('decline');
   };
 
   const debrief = view.result
@@ -364,39 +515,41 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   if (selected === 'speak' || selected === 'tool' || selected === null) {
     editor = (
       <>
-        <div className="tabs" role="tablist" aria-label="输入页签">
-          <button
-            type="button"
-            role="tab"
-            data-testid="tab-speak"
-            aria-selected={tab === 'speak'}
-            className={`tab${tab === 'speak' ? ' is-active' : ''}`}
-            onClick={() => {
-              setTab('speak');
-              setSelected('speak');
-            }}
-          >
-            说话 <span className="mono-label">Alt+1</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            data-testid="tab-tool"
-            aria-selected={tab === 'tool'}
-            className={`tab${tab === 'tool' ? ' is-active' : ''}`}
-            onClick={() => {
-              setTab('tool');
-              setSelected('tool');
-            }}
-          >
-            工具 JSON <span className="mono-label">Alt+2</span>
-          </button>
-        </div>
+        <TabList
+          className="tabs"
+          idPrefix="input-tab"
+          label="输入页签"
+          tabs={[
+            {
+              id: 'speak',
+              testId: 'tab-speak',
+              className: `tab${tab === 'speak' ? ' is-active' : ''}`,
+              label: <>说话 <span className="mono-label">Alt+1</span></>,
+            },
+            {
+              id: 'tool',
+              testId: 'tab-tool',
+              className: `tab${tab === 'tool' ? ' is-active' : ''}`,
+              label: <>工具 JSON <span className="mono-label">Alt+2</span></>,
+            },
+          ]}
+          selected={tab}
+          onSelect={(nextTab) => {
+            setTab(nextTab);
+            setSelected(nextTab);
+          }}
+        />
         {habitReminder ? (
           <p className="habit-reminder" data-testid="habit-reminder">
             承诺：{habitReminder.promise}
           </p>
         ) : null}
+        <div
+          role="tabpanel"
+          id="input-tab-panel"
+          aria-labelledby={`input-tab-${tab}`}
+          data-testid="input-panel"
+        >
         {tab === 'speak' ? (
           <Composer
             draft={draft}
@@ -412,6 +565,8 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             onReloadSuggestions={suggestions.reload}
             preview={preview}
             disabled={ended || disabled.speak !== undefined}
+            disabledReason={disabled.speak ?? null}
+            showSuggestions={!expertMode}
           />
         ) : (
           <ToolJsonEditor
@@ -431,6 +586,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             disabled={ended || disabled.tool !== undefined}
           />
         )}
+        </div>
       </>
     );
   } else if (selected === 'think') {
@@ -444,8 +600,19 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           </select>
         </label>
         <p className="editor__hint">思考花 25 token、1 步，换 +把握度，不会凭空产生事实。</p>
+        {thinkDisabledReason ? (
+          <p className="editor__hint" role="status" data-testid="think-disabled-reason">
+            {thinkDisabledReason}
+          </p>
+        ) : null}
         <div className="editor__actions">
-          <button type="button" className="btn btn--primary" onClick={executeSelected}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={thinkDisabledReason !== null}
+            title={thinkDisabledReason ?? undefined}
+            onClick={executeSelected}
+          >
             执行思考
           </button>
         </div>
@@ -455,9 +622,12 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     editor = (
       <MemoryEditor
         slots={view.slots}
-        selection={memorySel}
+        selection={memorySelection}
         fidelity={fidelity}
         memoryFull={memoryFull}
+        disabledReason={disabled.memory ?? null}
+        compressDisabledReason={compressDisabledReason}
+        dropDisabledReason={dropDisabledReason}
         onToggle={toggleMemory}
         onFidelity={setFidelity}
         onCompress={executeSelected}
@@ -473,9 +643,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   }
 
   const playedRound = sandbox
-    ? sandbox.status === 'active'
-      ? Math.max(1, sandbox.round)
-      : sandbox.round + 1
+    ? Math.max(1, sandbox.round + 1)
     : 0;
   const sandboxNote = sandbox
     ? `第 ${playedRound} 轮 · 本次总分 ${sandbox.runScore} · 历史最高 ${sandbox.best}`
@@ -485,6 +653,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     <div
       className={`game-layout hud-grid${compact ? ' game-layout--compact' : ''}`}
       data-mission={missionCode}
+      data-reduce-motion={reduceMotion || quickMode ? 'true' : 'false'}
     >
       <header className="topbar hud-bar" data-testid="agent-os-status" data-state={osState}>
         <span className="mono-label topbar__brand">AGENT INTERNALS</span>
@@ -509,6 +678,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           </span>
           <span className="topbar__title">{view.meta.title}</span>
           <span className="topbar__sub">{view.meta.subtitle}</span>
+          {modeLabel ? <span className="mode-label" data-testid="mode-label">{modeLabel}</span> : null}
         </span>
         <span className="mono-label topbar__step topbar__telemetry" data-testid="hud-telemetry">
           步骤 {view.meta.step}/{view.meta.maxSteps}
@@ -559,7 +729,12 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             </button>
           </>
         ) : (
-          <button type="button" className="btn btn--primary" onClick={requestSubmit} disabled={ended}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={requestSubmit}
+            disabled={ended || game.userTurnPending}
+          >
             提交 ▸
           </button>
         )}
@@ -587,8 +762,11 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       <section className="col-console" data-testid="console">
         <SlotGrid
           slots={view.slots}
-          capacity={level.capacity}
-          onFocus={(id) => game.act({ kind: 'focus', slotId: id })}
+          capacity={state.context.capacity}
+          onFocus={(id) => {
+            if (ended || game.userTurnPending) return;
+            game.act({ kind: 'focus', slotId: id });
+          }}
           evicted={evictedNow}
         />
         <BadgeStrip badges={view.badges} />
@@ -601,7 +779,14 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         <ChatPanel transcript={view.transcript} userTurnPending={game.userTurnPending} />
         <div className="deck-wrap">
           <ActionDeck selected={selected} disabled={disabled} onSelect={selectAction} />
-          <div className="console__editor">{editor}</div>
+          <div
+            className="console__editor"
+            role="tabpanel"
+            id="action-tab-panel"
+            aria-labelledby={selected ? `action-tab-${selected}` : undefined}
+          >
+            {editor}
+          </div>
         </div>
       </section>
 
@@ -610,7 +795,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         {view.vector.available ? (
           <VectorCandidates
             vector={view.vector}
-            disabled={ended}
+            disabled={ended || game.userTurnPending}
             onView={viewVectorChunk}
           />
         ) : null}
@@ -621,6 +806,9 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           undoInfo={game.undoInfo}
           budgetText={budgetText}
           efficiencyText={efficiencyText}
+          coach={coach}
+          onCoach={runCoachAction}
+          quickMode={quickMode}
         />
         <MemoryPanel notes={view.memory} capacity={level.memoryCapacity} />
         <div className="brief-actions">
@@ -666,11 +854,15 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
           hasViolations={state.violations.length > 0}
           previousHabit={previousHabitView}
           committedHabitId={committedHabitId}
+          showHabitCommit={showHabitCommit}
           reduceMotion={reduceMotion}
           onCommitHabit={onCommitHabit}
           onRetry={retry}
-          onNext={onNext}
-          onExit={onExit}
+          rescueAvailable={game.rescueAvailable && !rescueDeclined}
+          onRescue={handleRescue}
+          onDeclineRescue={handleDeclineRescue}
+          onNext={onNext ? handleResultNext : undefined}
+          onExit={handleResultExit}
         />
       ) : null}
     </div>

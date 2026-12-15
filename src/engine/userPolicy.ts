@@ -3,6 +3,7 @@ import { evaluatePredicate } from './evaluate';
 import { activeObjectives } from './objectives';
 import { insertSlot, nextId } from './slots';
 import { updateBadges } from './badges';
+import { userTurnTrustDelta } from './persona';
 import type { ActionKind, GameEvent, GameState, UserTurnPlan } from './types';
 import {
   adjustResource,
@@ -67,7 +68,7 @@ export function nextUserTurn(state: GameState): UserTurnPlan | null {
       factIds: [...tick.factIds],
       revealGoalIds: [...(tick.revealGoalIds ?? [])],
       entersContext: tick.entersContext !== false,
-      trustDelta: tick.trustDelta ?? 0,
+      trustDelta: tick.trustDelta ?? userTurnTrustDelta(state, tick.intent),
     };
   }
   return null;

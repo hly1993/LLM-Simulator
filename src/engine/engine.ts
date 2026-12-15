@@ -4,7 +4,8 @@ import { evaluateBadges, updateBadges } from './badges';
 import { EVENT_LIMIT } from './constants';
 import { applyCurveball, nextCurveball } from './curveball';
 import { evaluate } from './evaluate';
-import { slotFromInitial } from './slots';
+import { createRunId } from './runId';
+import { evictOldest, slotFromInitial } from './slots';
 import { applyUserTurn, nextUserTurn } from './userPolicy';
 import { emptyVectorState } from './vector';
 import type {
@@ -32,13 +33,18 @@ export function snapshotOf(state: GameState): GameSnapshot {
 /** 从关卡定义创建一局游戏。seed 覆盖 level.seed 并写进 state.rng。 */
 export function createGame(level: LevelDefinition, options?: CreateGameOptions): GameState {
   const seed = (options?.seed ?? level.seed) >>> 0;
-  const slots = level.initialSlots.map((slot) => slotFromInitial(slot, 0));
+  const capacity = options?.expert ? Math.min(6, level.capacity) : level.capacity;
+  let slots = level.initialSlots.map((slot) => slotFromInitial(slot, 0));
+  while (slots.length > capacity) {
+    slots = evictOldest({ capacity, slots, nextSlotSeq: slots.length + 1 }).context.slots;
+  }
   const resources = level.resources;
   const firstUserSlot = level.initialSlots.find((slot) => slot.source === 'user');
 
   const state: GameState = {
     schemaVersion: 2,
-    runId: options?.runId ?? `${level.id}-${seed}`,
+    // runId 是每局的 session 标识：默认随机生成，不再由固定 seed 派生（避免同日/同关共享限流桶）。
+    runId: options?.runId ?? createRunId(level.id),
     levelId: level.id,
     levelVersion: level.version,
     level,
@@ -56,7 +62,7 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       risk: resources.riskStart,
     },
     context: {
-      capacity: level.capacity,
+      capacity,
       slots,
       nextSlotSeq: slots.length + 1,
     },
@@ -91,8 +97,10 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       toolFailures: 0,
       speakCount: 0,
       totalChars: 0,
+      focusCount: 0,
     },
-    undo: { used: false, count: 0, snapshot: null },
+    undo: { used: options?.expert === true, count: 0, snapshot: null },
+    rescueUsed: false,
     vector: emptyVectorState(),
   };
   state.badges = evaluateBadges(state);

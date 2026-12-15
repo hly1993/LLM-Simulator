@@ -7,6 +7,9 @@ export interface MemoryEditorProps {
   fidelity: Fidelity;
   /** 记忆便签已满：只禁用「压缩」，直接丢弃仍然可用。 */
   memoryFull?: boolean;
+  disabledReason?: string | null;
+  compressDisabledReason?: string | null;
+  dropDisabledReason?: string | null;
   onToggle: (slotId: string) => void;
   onFidelity: (fidelity: Fidelity) => void;
   onCompress: () => void;
@@ -22,6 +25,9 @@ export function MemoryEditor({
   selection,
   fidelity,
   memoryFull = false,
+  disabledReason = null,
+  compressDisabledReason = null,
+  dropDisabledReason = null,
   onToggle,
   onFidelity,
   onCompress,
@@ -34,6 +40,21 @@ export function MemoryEditor({
       {memoryFull ? (
         <p className="editor__hint" role="status" data-testid="memory-full-hint">
           记忆便签已满（memory_full）：压缩不可用，但仍可直接丢弃槽位。
+        </p>
+      ) : null}
+      {disabledReason ? (
+        <p className="editor__hint" role="status" data-testid="memory-disabled-reason">
+          {disabledReason}
+        </p>
+      ) : null}
+      {compressDisabledReason ? (
+        <p className="editor__hint" role="status" data-testid="memory-compress-reason">
+          {compressDisabledReason}
+        </p>
+      ) : null}
+      {dropDisabledReason ? (
+        <p className="editor__hint" role="status" data-testid="memory-drop-reason">
+          {dropDisabledReason}
         </p>
       ) : null}
       <ul className="editor__list">
@@ -63,7 +84,13 @@ export function MemoryEditor({
         <button
           type="button"
           className="btn btn--primary"
-          disabled={selection.length === 0 || memoryFull}
+          disabled={
+            Boolean(disabledReason) ||
+            Boolean(compressDisabledReason) ||
+            selection.length === 0 ||
+            memoryFull
+          }
+          title={disabledReason ?? compressDisabledReason ?? undefined}
           onClick={onCompress}
         >
           压缩为便签
@@ -71,7 +98,10 @@ export function MemoryEditor({
         <button
           type="button"
           className="btn"
-          disabled={selection.length === 0}
+          disabled={
+            Boolean(disabledReason) || Boolean(dropDisabledReason) || selection.length === 0
+          }
+          title={disabledReason ?? dropDisabledReason ?? undefined}
           onClick={onDrop}
         >
           直接丢弃

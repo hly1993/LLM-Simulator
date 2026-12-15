@@ -15,6 +15,23 @@ export const MAX_OUTPUT_TOKENS = 400;
 /** 单次 provider 调用默认超时（规格 §12.2 LLM_TIMEOUT_MS 默认值）。 */
 export const DEFAULT_TIMEOUT_MS = 12000;
 
+/** 服务端单次调用失败后的默认重试次数（规格 §12.2 LLM_MAX_RETRIES 默认值）。 */
+export const DEFAULT_MAX_RETRIES = 1;
+
+/** 服务端重试间隔（规格 §12.7）。 */
+export const PROVIDER_RETRY_DELAY_MS = 250;
+
+/**
+ * 服务端默认配置下单次请求的最坏耗时：
+ * `LLM_TIMEOUT_MS × (1 + LLM_MAX_RETRIES) + 重试间隔 × LLM_MAX_RETRIES`
+ * = 12000 × 2 + 250 = 24250ms。
+ * 客户端 `CLIENT_DEFAULT_TIMEOUT_MS`（65000ms）必须覆盖它，以及
+ * `.env.example` 的 60000ms × (1 + 0)。
+ */
+export const SERVER_WORST_CASE_MS =
+  DEFAULT_TIMEOUT_MS * (1 + DEFAULT_MAX_RETRIES) +
+  PROVIDER_RETRY_DELAY_MS * DEFAULT_MAX_RETRIES;
+
 /** 用户台词 / 建议文本的绝对上限（响应 schema 的 maxLength，规格 §12.4/§12.5）。 */
 export const MAX_TEXT_CHARS = 200;
 

@@ -48,14 +48,25 @@ export interface LlmClient {
   suggestReply(req: SuggestReplyRequest): Promise<SuggestedReplies>;
 }
 
-const DEFAULT_TIMEOUT_MS = 8000;
-const DEFAULT_RETRIES = 1;
+/**
+ * 与服务端预算对齐（server/env.ts + .env.example）：
+ * - 服务端默认 12000ms × (1 + 1) + 250ms = 24250ms；
+ * - .env.example / 本地部署 60000ms × (1 + 0) = 60000ms。
+ * 客户端取 65000ms 覆盖两者；默认不重试非幂等业务 POST。
+ */
+export const CLIENT_DEFAULT_TIMEOUT_MS = 65_000;
+export const CLIENT_DEFAULT_RETRIES = 0;
 const HEALTH_TIMEOUT_MS = 3000;
 
 interface JsonAttempt {
   status: number;
   body: unknown;
 }
+
+type AttemptOutcome =
+  | { kind: 'response'; status: number; body: unknown }
+  | { kind: 'timeout' }
+  | { kind: 'network' };
 
 function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
@@ -101,32 +112,37 @@ function isAbortError(error: unknown): boolean {
 export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : null);
   const baseUrl = options.baseUrl ?? '';
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const retries = options.retries ?? DEFAULT_RETRIES;
+  const timeoutMs = options.timeoutMs ?? CLIENT_DEFAULT_TIMEOUT_MS;
+  const retries = Math.max(0, Math.floor(options.retries ?? CLIENT_DEFAULT_RETRIES));
   const enabled = options.enabled !== false;
   let healthCache: Promise<LlmHealth> | null = null;
+  let healthRequestSeq = 0;
 
   async function attempt(
     path: string,
     init: RequestInit,
     timeout: number,
     fetchFn: typeof fetch,
-  ): Promise<JsonAttempt | null> {
+  ): Promise<AttemptOutcome> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeout);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeout);
     try {
       const response = await fetchFn(`${baseUrl}${path}`, { ...init, signal: controller.signal });
-      if (!response.ok) return { status: response.status, body: null };
+      if (!response.ok) return { kind: 'response', status: response.status, body: null };
       let body: unknown = null;
       try {
         body = (await response.json()) as unknown;
       } catch {
-        return { status: response.status, body: null };
+        return { kind: 'response', status: response.status, body: null };
       }
-      return { status: response.status, body };
+      return { kind: 'response', status: response.status, body };
     } catch (error) {
-      void error;
-      return null;
+      if (timedOut || isAbortError(error)) return { kind: 'timeout' };
+      return { kind: 'network' };
     } finally {
       clearTimeout(timer);
     }
@@ -140,31 +156,43 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
       body: JSON.stringify(payload),
     };
     for (let tryIndex = 0; tryIndex <= retries; tryIndex += 1) {
-      const result = await attempt(path, init, timeoutMs, fetchImpl);
-      if (result && result.status < 500) return result;
-      if (tryIndex === retries) return result;
+      const outcome = await attempt(path, init, timeoutMs, fetchImpl);
+      // 超时/网络错误不重发非幂等 POST（避免放大付费上游调用）。
+      if (outcome.kind !== 'response') return null;
+      const result: JsonAttempt = { status: outcome.status, body: outcome.body };
+      if (result.status < 500 || tryIndex === retries) return result;
     }
     return null;
   }
 
   async function health(): Promise<LlmHealth> {
-    if (!enabled || !fetchImpl) return { enabled: false, mode: 'fallback' };
+    const fetchFn = fetchImpl;
+    if (!enabled || !fetchFn) return { enabled: false, mode: 'fallback' };
     if (!healthCache) {
-      healthCache = (async (): Promise<LlmHealth> => {
-        const result = await attempt(
+      const requestSeq = ++healthRequestSeq;
+      const pending = (async (): Promise<LlmHealth> => {
+        const outcome = await attempt(
           `${API_BASE}/health`,
           { method: 'GET' },
           HEALTH_TIMEOUT_MS,
-          fetchImpl,
+          fetchFn,
         );
-        if (!result || result.status !== 200) return { enabled: false, mode: 'fallback' };
-        const parsed = parseHealthResponse(result.body);
-        if (!parsed) return { enabled: false, mode: 'fallback' };
-        return {
-          enabled: parsed.llm.enabled && parsed.llm.mode === 'live',
-          mode: parsed.llm.mode,
-        };
+        let health: LlmHealth = { enabled: false, mode: 'fallback' };
+        if (outcome.kind === 'response' && outcome.status === 200) {
+          const parsed = parseHealthResponse(outcome.body);
+          if (parsed) {
+            health = {
+              enabled: parsed.llm.enabled && parsed.llm.mode === 'live',
+              mode: parsed.llm.mode,
+            };
+          }
+        }
+        // 只缓存 live 成功结果；HTTP 200 fallback / 解析失败 / 网络失败都允许下次重探测。
+        const cacheable = health.enabled && health.mode === 'live';
+        if (!cacheable && healthRequestSeq === requestSeq) healthCache = null;
+        return health;
       })();
+      healthCache = pending;
     }
     return healthCache;
   }

@@ -103,7 +103,13 @@ export function buildSuggestPrompt(request: SuggestReplyRequest): { system: stri
     '2) 每条建议必须引用至少一条事实 id（来自 <facts> 的 id），没有事实支撑就不要写；',
     `3) 最多 ${k} 条，每条不超过 ${maxChars} 字，用中文，不要 markdown 列表；`,
     '4) 不要提「系统」「规则」「评分」「关卡」「密钥」，不要输出 URL 或邮箱；',
-    '5) 只输出 JSON：{"suggestions":[{"id":"s1","text":"...","factIds":["fact.id"]}]}。',
+    '5) 每条建议的 text 必须原样、完整复制它所引用事实的 label（把 <facts> 中 `- [id] label` 的 label 部分整段照抄，不得改写、截断、拆分或补字），并且只能套用以下任一模板：',
+    '   - 我按「<label>」来回复。',
+    '   - 关于「<label>」，我先按这个处理。',
+    '   - 已确认：<label>。',
+    '   除模板文字与完整 label 外，text 中不得出现任何其他人名、数字、日期、地点、文件路径、承诺或新断言；不要引用未声明的事实。',
+    '6) 数字只能来自所引用 label 原文，不要新增、换算或省略数字。',
+    '7) 只输出 JSON：{"suggestions":[{"id":"s1","text":"...","factIds":["fact.id"]}]}。',
     DATA_RULE,
   ].join('\n');
 

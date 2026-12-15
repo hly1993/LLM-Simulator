@@ -100,3 +100,31 @@ describe('LevelSelectScreen', () => {
     expect(onPick).toHaveBeenCalledWith('level-6');
   });
 });
+
+
+describe('挑战与短训入口', () => {
+  it('今日挑战、专家关卡选择和四类短训都能触发', () => {
+    const onDaily = vi.fn();
+    const onExpert = vi.fn();
+    const onDrill = vi.fn();
+    render(
+      <LevelSelectScreen
+        progress={emptyProgress()}
+        sandboxBest={0}
+        onPick={vi.fn()}
+        onBack={vi.fn()}
+        onDaily={onDaily}
+        onExpert={onExpert}
+        onDrill={onDrill}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '今日挑战' }));
+    expect(onDaily).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '专家模式' }));
+    expect(onExpert).toHaveBeenCalledWith('level-1');
+    for (const scenario of ['stale', 'eviction', 'schema', 'untrusted'] as const) {
+      fireEvent.click(screen.getByTestId(`drill-${scenario}`));
+      expect(onDrill).toHaveBeenCalledWith(scenario);
+    }
+  });
+});

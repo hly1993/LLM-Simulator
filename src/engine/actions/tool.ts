@@ -1,5 +1,6 @@
 import { CONFIDENCE, TOOL_LABELS, TOOL_UNLOCK } from '../constants';
 import { matchClaims } from '../lexicon';
+import { askUserTrustDelta } from '../persona';
 import { parseToolCall } from '../toolSchema';
 import { applyEffects, selectErrorRule, selectRule } from '../world';
 import { applyVectorTool, preflightVectorTool } from '../vectorTools';
@@ -250,6 +251,12 @@ export function handleTool(
       },
     ];
 
+    if (tool.id === 'ask_user') {
+      const personaDelta = askUserTrustDelta(next.level, stringArg('question'));
+      if (personaDelta !== 0) {
+        adjustResource(next, events, step, 'trust', personaDelta, '提问具体程度');
+      }
+    }
     const confidenceGain = effects?.confidence ?? CONFIDENCE[tool.id];
     adjustResource(next, events, step, 'confidence', confidenceGain, `工具：${tool.label}`);
 

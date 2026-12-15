@@ -13,6 +13,12 @@ import {
 } from 'node:http';
 import path from 'node:path';
 import { MAX_BODY_BYTES } from '../shared/limits';
+import {
+  headerValue,
+  isTrustedProxy,
+  resolveClientIp,
+  resolveRequestProtocol,
+} from './clientIp';
 import { hasKey, resolveEnv, type AppEnv } from './env';
 import { createLogger, type Logger } from './log';
 import { createProvider, type Provider } from './provider';
@@ -30,9 +36,11 @@ import {
 
 export interface AppRequestInit {
   method?: string;
-  headers?: Record<string, string>;
+  headers?: Record<string, string | string[] | undefined>;
   body?: string;
   remoteAddress?: string;
+  /** 可选请求级中止（真实 HTTP 客户端断开时由 http 层触发）。 */
+  signal?: AbortSignal;
 }
 
 export interface AppResponse {
@@ -87,6 +95,42 @@ function contentTypeOf(filePath: string): string {
 
 function textResult(status: number, body: string): RouteResult {
   return { status, headers: { 'content-type': 'text/plain; charset=utf-8' }, body };
+}
+
+function requestHeader(init: AppRequestInit, name: string): string {
+  for (const [key, value] of Object.entries(init.headers ?? {})) {
+    if (key.toLowerCase() !== name) continue;
+    return (Array.isArray(value) ? value[0] : value)?.trim() ?? '';
+  }
+  return '';
+}
+
+function browserRequestError(init: AppRequestInit, trustedProxy: boolean): RouteResult | null {
+  const fetchSite = requestHeader(init, 'sec-fetch-site');
+  if (fetchSite && fetchSite !== 'same-origin') {
+    return errorResult(403, 'bad_request', '只允许同源请求。');
+  }
+  const origin = headerValue(init.headers, 'origin');
+  if (!origin) return null;
+  const host = headerValue(init.headers, 'host');
+  if (!host) return errorResult(403, 'bad_request', '只允许同源请求。');
+  const protocol = resolveRequestProtocol(init.headers, trustedProxy);
+  try {
+    const parsedOrigin = new URL(origin);
+    if (parsedOrigin.protocol !== `${protocol}:`) {
+      return errorResult(403, 'bad_request', '只允许同源请求。');
+    }
+    const parsedHost = new URL(`${protocol}://${host}`);
+    if (
+      parsedHost.hostname.toLowerCase() !== parsedOrigin.hostname.toLowerCase() ||
+      parsedHost.port !== parsedOrigin.port
+    ) {
+      return errorResult(403, 'bad_request', '只允许同源请求。');
+    }
+  } catch {
+    return errorResult(403, 'bad_request', '只允许同源请求。');
+  }
+  return null;
 }
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -158,6 +202,7 @@ export function createApp(options: AppOptions = {}): App {
     pathname: string,
     method: string,
     init: AppRequestInit,
+    signal?: AbortSignal,
   ): Promise<RouteResult | AppResponse> {
     if (pathname === '/api/health') {
       if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed(['GET']);
@@ -171,6 +216,13 @@ export function createApp(options: AppOptions = {}): App {
 
     if (isPostEndpoint) {
       if (method !== 'POST') return methodNotAllowed(['POST']);
+      const trustedProxy = isTrustedProxy(init.remoteAddress, env.trustedProxies);
+      const originError = browserRequestError(init, trustedProxy);
+      if (originError) return originError;
+      const contentType = requestHeader(init, 'content-type').split(';', 1)[0]?.trim().toLowerCase();
+      if (contentType !== 'application/json') {
+        return errorResult(415, 'bad_request', 'Content-Type 必须是 application/json。');
+      }
 
       const bodyText = init.body ?? '';
       if (Buffer.byteLength(bodyText, 'utf8') > MAX_BODY_BYTES) {
@@ -182,11 +234,12 @@ export function createApp(options: AppOptions = {}): App {
       } catch {
         return errorResult(400, 'bad_request');
       }
+      const clientIp = resolveClientIp(init.remoteAddress, init.headers, env.trustedProxies);
       if (pathname === '/api/simulate-user') {
-        return handleSimulateUser(ctx, raw, init.remoteAddress);
+        return handleSimulateUser(ctx, raw, clientIp, signal);
       }
       if (pathname === '/api/suggest-reply') {
-        return handleSuggestReply(ctx, raw, init.remoteAddress);
+        return handleSuggestReply(ctx, raw, clientIp, signal);
       }
       return handleDebrief();
     }
@@ -208,7 +261,7 @@ export function createApp(options: AppOptions = {}): App {
       return errorResult(400, 'bad_request');
     }
     try {
-      const result = await route(pathname, method, init);
+      const result = await route(pathname, method, init, init.signal);
       return { status: result.status, headers: result.headers, body: result.body };
     } catch {
       // 内部异常只回固定信封；不打印堆栈/key/prompt，服务进程继续监听。
@@ -223,46 +276,62 @@ export function createApp(options: AppOptions = {}): App {
     const chunks: Buffer[] = [];
     let size = 0;
     let tooLarge = false;
+    const abortController = new AbortController();
+    const onClientClose = (): void => {
+      if (!res.writableEnded) abortController.abort();
+    };
+    req.on('aborted', onClientClose);
+    res.on('close', onClientClose);
 
-    await new Promise<void>((resolve) => {
-      req.on('data', (chunk: Buffer) => {
-        if (tooLarge) return;
-        size += chunk.length;
-        if (size > MAX_BODY_BYTES) {
-          tooLarge = true;
-          chunks.length = 0;
-          return;
-        }
-        chunks.push(chunk);
-      });
-      req.on('end', () => resolve());
-      req.on('error', () => resolve());
-    });
-
-    const result = tooLarge
-      ? errorResult(413, 'payload_too_large')
-      : await fetchApp(url, {
-          method,
-          remoteAddress: req.socket.remoteAddress ?? undefined,
-          body: SAFE_METHODS.has(method) ? undefined : Buffer.concat(chunks).toString('utf8'),
+    try {
+      await new Promise<void>((resolve) => {
+        req.on('data', (chunk: Buffer) => {
+          if (tooLarge) return;
+          size += chunk.length;
+          if (size > MAX_BODY_BYTES) {
+            tooLarge = true;
+            chunks.length = 0;
+            return;
+          }
+          chunks.push(chunk);
         });
+        req.on('end', () => resolve());
+        req.on('aborted', () => resolve());
+        req.on('error', () => resolve());
+      });
 
-    res.statusCode = result.status;
-    for (const [key, value] of Object.entries(result.headers)) res.setHeader(key, value);
-    if (method === 'HEAD') {
-      res.end();
-      return;
+      if (res.writableEnded || res.destroyed) return;
+      const result = tooLarge
+        ? errorResult(413, 'payload_too_large')
+        : await fetchApp(url, {
+            method,
+            headers: req.headers,
+            remoteAddress: req.socket.remoteAddress ?? undefined,
+            signal: abortController.signal,
+            body: SAFE_METHODS.has(method) ? undefined : Buffer.concat(chunks).toString('utf8'),
+          });
+
+      if (res.writableEnded || res.destroyed) return;
+      res.statusCode = result.status;
+      for (const [key, value] of Object.entries(result.headers)) res.setHeader(key, value);
+      if (method === 'HEAD') {
+        res.end();
+        return;
+      }
+      if (Buffer.isBuffer(result.body)) {
+        res.end(result.body);
+        return;
+      }
+      if (typeof result.body === 'string') {
+        res.end(result.body);
+        return;
+      }
+      res.setHeader('content-type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify(result.body));
+    } finally {
+      req.off('aborted', onClientClose);
+      res.off('close', onClientClose);
     }
-    if (Buffer.isBuffer(result.body)) {
-      res.end(result.body);
-      return;
-    }
-    if (typeof result.body === 'string') {
-      res.end(result.body);
-      return;
-    }
-    res.setHeader('content-type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify(result.body));
   }
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {

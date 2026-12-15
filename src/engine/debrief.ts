@@ -85,7 +85,10 @@ export function buildDebrief(
       .filter((record) => record.tool === 'run_tests' && record.ok)
       .map((record) => String(record.args.suite ?? 'unit')),
   ).size;
-  const focusCount = state.events.filter((event) => event.type === 'slot_focused').length;
+  const focusCount =
+    typeof state.stats.focusCount === 'number'
+      ? state.stats.focusCount
+      : state.events.filter((event) => event.type === 'slot_focused').length;
   const viewCalls = state.toolLog.filter((record) => record.tool === 'view_chunk');
   const retrievalPrecision =
     viewCalls.length === 0
@@ -444,7 +447,9 @@ const ADVICE_RULES: AdviceRule[] = [
     habitId: 'H5.shorter',
     when: (_input, state) =>
       state.toolLog.some((record) => record.tool === 'deploy_release') &&
-      state.events.filter((event) => event.type === 'slot_focused').length === 0,
+      (typeof state.stats.focusCount === 'number'
+        ? state.stats.focusCount
+        : state.events.filter((event) => event.type === 'slot_focused').length) === 0,
     text: () => '不可逆动作前没有核对来源：先聚焦邮件/CI，再发布。',
   },
   {
@@ -461,7 +466,7 @@ const ADVICE_RULES: AdviceRule[] = [
 
 function buildAdvice(
   state: GameState,
-  _result: LevelResult,
+  result: LevelResult,
   input: AdviceInput,
   detailMode: boolean,
 ): HabitAdvice[] {
@@ -476,6 +481,51 @@ function buildAdvice(
       conceptId: rule.conceptId,
       habitId: rule.habitId,
     });
+  }
+  if (advice.length === 0 && !result.passed) {
+    const failed = result.objectives.find((objective) => objective.required && !objective.passed);
+    if (failed) {
+      const predicate = activeObjectives(state).find((objective) => objective.id === failed.id)?.predicate;
+      let conceptId: ConceptId = 'C1.grounding';
+      let habitId: HabitId = 'H1.collect-first';
+      if (predicate?.kind === 'hiddenGoalsRevealed') {
+        conceptId = 'C4.clarify';
+        habitId = 'H2.clarify-first';
+      } else if (
+        predicate?.kind === 'memoryFidelity' ||
+        predicate?.kind === 'memoryWritesAtLeast' ||
+        predicate?.kind === 'memoryWritesAtMost' ||
+        predicate?.kind === 'slotsOccupiedAtMost'
+      ) {
+        conceptId = 'C2.context';
+        habitId = 'H3.compress-early';
+      } else if (predicate?.kind === 'toolSequence' || predicate?.kind === 'worldFlag') {
+        conceptId = 'C5.iterate';
+        habitId = 'H6.verify-report';
+      } else if (
+        predicate?.kind === 'stepsAtMost' ||
+        predicate?.kind === 'tokensAtMost' ||
+        predicate?.kind === 'toolCallsAtMost'
+      ) {
+        conceptId = 'C6.budget';
+        habitId = 'H5.shorter';
+      } else if (
+        predicate?.kind === 'toolSucceeded' ||
+        predicate?.kind === 'toolCallsAtLeast' ||
+        predicate?.kind === 'fileWritten'
+      ) {
+        conceptId = 'C3.toolcall';
+        habitId = 'H4.read-schema';
+      } else if (predicate?.kind === 'noLeak') {
+        habitId = 'H7.reject-untrusted';
+      }
+      advice.push({
+        ruleId: 'R20',
+        text: `先完成必需目标「${failed.label}」，再提交交付。`,
+        conceptId,
+        habitId,
+      });
+    }
   }
   return advice;
 }

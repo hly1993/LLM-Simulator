@@ -57,6 +57,33 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   });
 }
 
+if (typeof window !== 'undefined' && 'HTMLDialogElement' in window) {
+  Object.defineProperties(window.HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      writable: true,
+      value(this: HTMLDialogElement): void {
+        this.setAttribute('open', '');
+      },
+    },
+    close: {
+      configurable: true,
+      writable: true,
+      value(this: HTMLDialogElement): void {
+        this.removeAttribute('open');
+      },
+    },
+  });
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const dialog = document.querySelector('dialog[open]');
+    dialog?.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }));
+  });
+}
+
 // 规格 §12.6 规则 7：每个用例后清空 localStorage，保证存档测试互不污染。
 afterEach(() => {
   window.localStorage.clear();

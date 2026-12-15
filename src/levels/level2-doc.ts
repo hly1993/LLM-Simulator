@@ -238,7 +238,6 @@ export const level2: LevelDefinition = {
           patterns: ['标题行是变更', '用了模板标题行'],
           factIds: ['doc.templateLine'],
           requiresVerbatim: ['doc.templateLine'],
-          keepWhenInvalidated: true,
         },
         {
           id: 'quote2',
@@ -428,6 +427,8 @@ export const level2: LevelDefinition = {
     ],
   },
   userSimulator: {
+    personaStyle: 'expert',
+    personaTip: '专家项目经理：问题越具体，回答越有效；模糊追问会消耗信任。',
     personaId: 'p-pm',
     personaName: '项目经理 · 老谢',
     personaBrief: '说话短、要结果；只关心格式对不对，不关心细节。',

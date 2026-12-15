@@ -319,6 +319,8 @@ export const level1: LevelDefinition = {
     invalidateSlotIds: ['doc-1'],
   },
   userSimulator: {
+    personaStyle: 'cautious',
+    personaTip: '谨慎的新同事：先聚焦核对来源，他会更信任你的回答。',
     personaId: 'p-newhire',
     personaName: '新同事 · 小周',
     personaBrief: '刚入职两周，问题直接，有点怕问错；只知道旧文档里的 20%。',

@@ -1,3 +1,6 @@
+import { useRef } from 'react';
+import { ModalDialog } from './ModalDialog';
+
 export interface ShortcutHelpProps {
   onClose: () => void;
 }
@@ -16,13 +19,23 @@ const SHORTCUTS: Array<{ keys: string; desc: string }> = [
   { keys: '← / →', desc: '在槽卡片之间移动焦点' },
 ];
 
-/** 快捷键面板（? 开关）。 */
+/** 快捷键面板（? 开关）：真正的模态 dialog，打开时后台快捷键停用。 */
 export function ShortcutHelp({ onClose }: ShortcutHelpProps): JSX.Element {
+  const closeRef = useRef<HTMLButtonElement>(null);
   return (
-    <div className="help" data-testid="shortcut-help" role="dialog" aria-label="快捷键">
+    <ModalDialog
+      className="help help--modal"
+      labelledBy="shortcut-help-title"
+      onClose={onClose}
+      initialFocusRef={closeRef}
+      data-testid="shortcut-help"
+      role="dialog"
+    >
       <header className="panel__head">
-        <span className="mono-label">键盘</span>
-        <button type="button" className="btn btn--ghost" onClick={onClose}>
+        <span className="mono-label" id="shortcut-help-title">
+          键盘
+        </span>
+        <button type="button" className="btn btn--ghost" ref={closeRef} onClick={onClose}>
           关闭
         </button>
       </header>
@@ -36,6 +49,6 @@ export function ShortcutHelp({ onClose }: ShortcutHelpProps): JSX.Element {
           </div>
         ))}
       </dl>
-    </div>
+    </ModalDialog>
   );
 }
