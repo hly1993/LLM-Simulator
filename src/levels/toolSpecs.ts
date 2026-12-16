@@ -7,6 +7,8 @@ export interface ToolInput {
   params: ParamSpec[];
   rules: ToolResultRule[];
   errors?: ToolErrorRule[];
+  /** 缺省普通工具；'subagent' 表示子 Agent（不可写世界/不可自动通关）。 */
+  kind?: 'subagent';
 }
 
 /** 8 个工具的价格与解锁关卡是全局常量（规格 §7.1）；关卡只写参数与结果。 */
@@ -18,6 +20,7 @@ export function defineTool(input: ToolInput): ToolSpec {
     tokens: TOOL_COST[input.id],
     params: input.params,
     unlockLevel: TOOL_UNLOCK[input.id],
+    ...(input.kind !== undefined ? { kind: input.kind } : {}),
     errors: input.errors ?? [],
     rules: input.rules,
   };

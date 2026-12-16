@@ -114,13 +114,16 @@ export function Composer({
         </span>
         <textarea
           id="composer-input"
+          data-testid="composer-input"
           className="composer__input"
           ref={areaRef}
           value={draft}
           maxLength={maxChars}
           rows={3}
           spellCheck={false}
+          disabled={disabled}
           aria-label="对用户说话（可自由输入）"
+          aria-disabled={disabled || undefined}
           aria-describedby="composer-preview composer-count"
           onChange={(event) => onDraftChange(event.target.value)}
           onKeyDown={(event) => {

@@ -1,8 +1,6 @@
 import type {
   BadgeId,
-  GameEvent,
   GameState,
-  GameStats,
   HabitId,
   LevelDefinition,
   LevelId,
@@ -11,6 +9,11 @@ import type {
 } from '../engine/types';
 import { HABITS } from '../levels/habits';
 import { normalizeVectorState } from '../engine/vector';
+import {
+  defaultProfile,
+  INITIAL_TOKEN_WALLET,
+  type PlayerProfile,
+} from '../features/player-profile/profile';
 import {
   SAVE_KEY,
   SAVE_MAX_BYTES,
@@ -71,11 +74,12 @@ export interface RunSnapshot {
 }
 
 export interface SaveFile {
-  version: 2;
+  version: 3;
   savedAt: string;
   progress: Progress;
   run: RunSnapshot | null;
   prefs: Prefs;
+  profile: PlayerProfile;
 }
 
 const STATIC_LEVEL_IDS: StaticLevelId[] = [
@@ -94,6 +98,7 @@ const TOOL_IDS: ToolId[] = [
   'write_file',
   'run_tests',
   'patch_file',
+  'code_subagent',
   'send_message',
   'deploy_release',
   'build_index',
@@ -199,6 +204,7 @@ export function emptySave(now: string): SaveFile {
     progress: emptyProgress(),
     run: null,
     prefs: defaultPrefs(),
+    profile: defaultProfile(),
   };
 }
 
@@ -542,7 +548,7 @@ function isBadgeShape(value: unknown): boolean {
 
 function isStatsShape(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  const baseFields = [
+  const requiredFields = [
     'evictions',
     'maxOccupancy',
     'schemaErrors',
@@ -550,18 +556,28 @@ function isStatsShape(value: unknown): boolean {
     'toolFailures',
     'speakCount',
     'totalChars',
+    'focusCount',
   ];
-  if (!baseFields.every((key) => isNumber(value[key]))) return false;
-  // 旧 v2 存档没有 focusCount：缺省合法，reviveRun 会用现有事件推导补回。
-  return value.focusCount === undefined || isNumber(value.focusCount);
+  if (!requiredFields.every((key) => isNumber(value[key]))) return false;
+  // v3 起响应统计是必填字段：缺失/非法按坏 run 处理，不做静默 0 兼容。
+  return (
+    isNumber(value.responseBaseSeconds) &&
+    value.responseBaseSeconds >= 0 &&
+    isNumber(value.responseActions) &&
+    value.responseActions >= 0
+  );
 }
 
-function normalizeStats(stats: GameStats, events: GameEvent[]): GameStats {
-  if (typeof stats.focusCount === 'number' && Number.isFinite(stats.focusCount)) return stats;
-  return {
-    ...stats,
-    focusCount: events.filter((event) => event.type === 'slot_focused').length,
-  };
+function isMountedToolsShape(value: unknown): value is ToolId[] {
+  if (!Array.isArray(value)) return false;
+  if (
+    !value.every(
+      (item) => typeof item === 'string' && (TOOL_IDS as readonly string[]).includes(item),
+    )
+  ) {
+    return false;
+  }
+  return new Set(value).size === value.length;
 }
 
 function isVectorShape(value: unknown): boolean {
@@ -586,10 +602,11 @@ interface StateCheckOptions {
 }
 
 function isStateFields(state: Record<string, unknown>, options: StateCheckOptions): boolean {
-  if (state.schemaVersion !== 2) return false;
+  if (state.schemaVersion !== 3) return false;
   if (typeof state.runId !== 'string') return false;
   if (!isLevelId(state.levelId)) return false;
   if (!isNumber(state.levelVersion)) return false;
+  if (!isMountedToolsShape(state.mountedTools)) return false;
   if (state.status !== 'playing' && state.status !== 'ended') return false;
   if (
     !(
@@ -617,6 +634,7 @@ function isStateFields(state: Record<string, unknown>, options: StateCheckOption
   ]) {
     if (!isNumber(resources[key])) return false;
   }
+  if (!isNumber(resources.tokenLimit) || resources.tokenLimit < 0) return false;
 
   const context = state.context;
   if (
@@ -664,9 +682,8 @@ function isStateFields(state: Record<string, unknown>, options: StateCheckOption
   }
   if (!Array.isArray(state.badges) || !state.badges.every(isBadgeShape)) return false;
   if (!isStatsShape(state.stats)) return false;
-  if (state.rescueUsed !== undefined && typeof state.rescueUsed !== 'boolean') return false;
-  // 第 6 关新增字段：老 v2 存档可以缺省（reviveRun 会补默认值）。
-  if (state.vector !== undefined && !isVectorShape(state.vector)) return false;
+  if (typeof state.rescueUsed !== 'boolean') return false;
+  if (!isVectorShape(state.vector)) return false;
 
   const undo = state.undo;
   if (options.requireUndo) {
@@ -772,11 +789,32 @@ function sanitizePrefs(value: unknown): Prefs {
   };
 }
 
+/**
+ * 清洗 PlayerProfile：钱包缺失/非有限/负数回退 500；lastSatisfaction 须为 null
+ * 或 0..100 的有限数，否则回退 null（非法字段单独回退，合法字段保留）。
+ */
+export function sanitizeProfile(value: unknown): PlayerProfile {
+  if (!isRecord(value)) return defaultProfile();
+  const tokenWallet =
+    isNumber(value.tokenWallet) && value.tokenWallet >= 0
+      ? value.tokenWallet
+      : INITIAL_TOKEN_WALLET;
+  const lastSatisfaction =
+    value.lastSatisfaction === null || value.lastSatisfaction === undefined
+      ? null
+      : isNumber(value.lastSatisfaction) &&
+          value.lastSatisfaction >= 0 &&
+          value.lastSatisfaction <= 100
+        ? value.lastSatisfaction
+        : null;
+  return { tokenWallet, lastSatisfaction };
+}
+
 /** v1 → v2：备份原档（在 loadSave 里做）、保留 prefs、重置进度、丢弃 run。 */
-export function migrateV1toV2(raw: unknown, now: string): SaveFile {
+function migrateV1toV2Record(raw: unknown, now: string): Record<string, unknown> {
   const record = isRecord(raw) ? raw : {};
   return {
-    version: SAVE_VERSION,
+    version: 2,
     savedAt: typeof record.savedAt === 'string' ? record.savedAt : now,
     progress: { ...emptyProgress(), migratedFromV1: true },
     run: null,
@@ -784,11 +822,27 @@ export function migrateV1toV2(raw: unknown, now: string): SaveFile {
   };
 }
 
+/**
+ * v2 → v3：保留 progress（含习惯/概念卡/sandbox 等）与 prefs，初始化 profile；
+ * 旧 run 的 GameState 契约（v2）与 v3 不兼容，直接丢弃；不追溯旧关卡充值。
+ */
+function migrateV2toV3(raw: Record<string, unknown>, now: string): SaveFile {
+  return {
+    version: SAVE_VERSION,
+    savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : now,
+    progress: sanitizeProgress(raw.progress),
+    run: null,
+    prefs: sanitizePrefs(raw.prefs),
+    profile: defaultProfile(),
+  };
+}
+
 /** 版本白名单 + 结构校验；不合法返回 null（调用方决定是否备份原值）。 */
 export function migrateSave(raw: unknown, now: string): SaveFile | null {
   if (!isRecord(raw)) return null;
-  if (raw.version === 1) return migrateV1toV2(raw, now);
-  if (raw.version !== SAVE_VERSION) return null;
+  if (raw.version === 1) return migrateV2toV3(migrateV1toV2Record(raw, now), now);
+  if (raw.version === 2) return migrateV2toV3(raw, now);
+  if (raw.version !== 3) return null;
 
   const run = raw.run;
   let normalizedRun: RunSnapshot | null = null;
@@ -809,11 +863,12 @@ export function migrateSave(raw: unknown, now: string): SaveFile | null {
   }
 
   return {
-    version: SAVE_VERSION,
+    version: 3,
     savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : now,
     progress: sanitizeProgress(raw.progress),
     run: normalizedRun,
     prefs: sanitizePrefs(raw.prefs),
+    profile: sanitizeProfile(raw.profile),
   };
 }
 
@@ -909,18 +964,10 @@ export function reviveRun(
   const state = snapshot.state;
   if (!isRunStateShape(state)) return null;
   if (state.levelId !== snapshot.levelId || state.levelVersion !== snapshot.levelVersion) return null;
-  const undoSnapshot = state.undo.snapshot
-    ? {
-        ...state.undo.snapshot,
-        stats: normalizeStats(state.undo.snapshot.stats, state.undo.snapshot.events),
-      }
-    : null;
   return {
     ...state,
     level,
     rescueUsed: state.rescueUsed ?? false,
     vector: normalizeVectorState(state.vector),
-    stats: normalizeStats(state.stats, state.events),
-    undo: { ...state.undo, snapshot: undoSnapshot },
   };
 }

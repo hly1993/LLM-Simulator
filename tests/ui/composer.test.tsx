@@ -1,15 +1,24 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderGame } from './helpers';
+import { advanceTimersByTime, renderGame } from './helpers';
 
 function input(): HTMLTextAreaElement {
   return screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement;
 }
 
+let user: ReturnType<typeof userEvent.setup>;
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  user = userEvent.setup({ delay: null });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('聊天式输入（Composer）', () => {
   it('实时显示识别到的断言与接地状态', async () => {
     renderGame();
-    await userEvent.type(input(), '灰度比例是 5%。');
+    await user.type(input(), '灰度比例是 5%。');
     expect(screen.getByTestId('claim-preview')).toHaveTextContent('识别为');
     const claim = screen.getByTestId('claim-policy.canary');
     expect(claim).toHaveTextContent('灰度比例是 5%');
@@ -18,27 +27,28 @@ describe('聊天式输入（Composer）', () => {
 
   it('未匹配文本显示「未核验」而不是断言', async () => {
     renderGame();
-    await userEvent.type(input(), '大概是 30% 左右吧');
+    await user.type(input(), '大概是 30% 左右吧');
     expect(screen.getByTestId('claim-unverified')).toHaveTextContent('未核验');
   });
 
   it('Enter 发送、Shift+Enter 换行、空输入不可发送', async () => {
     renderGame();
     expect(screen.getByRole('button', { name: /说出口/ })).toBeDisabled();
-    await userEvent.type(input(), '我来查一下{Shift>}{Enter}{/Shift}还有');
+    await user.type(input(), '我来查一下{Shift>}{Enter}{/Shift}还有');
     expect(input().value).toContain('\n');
-    await userEvent.type(input(), '{Enter}');
+    await user.type(input(), '{Enter}');
+    advanceTimersByTime(600);
     expect(screen.getByTestId('chat-player')).toHaveTextContent('我来查一下');
     expect(input().value).toBe('');
-    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
+    expect(screen.getByTestId('resource-bar')).toHaveTextContent('1/8');
   });
 
   it('点参考句插入到光标处（不覆盖已有内容）', async () => {
     renderGame();
-    await userEvent.type(input(), '先说一句。');
+    await user.type(input(), '先说一句。');
     const palette = screen.getByLabelText('参考句');
     const chip = within(palette).getByRole('button', { name: /插入参考句：灰度比例是 5%/ });
-    await userEvent.click(chip);
+    await user.click(chip);
     expect(input().value).toBe('先说一句。灰度比例是 5%。');
   });
 
@@ -46,16 +56,16 @@ describe('聊天式输入（Composer）', () => {
     renderGame({ llmAssist: false });
     const suggestions = await screen.findByTestId('suggestions');
     const acceptButtons = await within(suggestions).findAllByRole('button', { name: '采纳' });
-    await userEvent.click(acceptButtons[0]!);
+    await user.click(acceptButtons[0]!);
     expect(input().value.length).toBeGreaterThan(0);
 
     const editButtons = await screen.findAllByRole('button', { name: '编辑' });
-    await userEvent.click(editButtons[0]!);
+    await user.click(editButtons[0]!);
     expect(input().value.length).toBeGreaterThan(0);
 
     const dismissBefore = within(suggestions).getAllByRole('button', { name: /忽略建议/ });
     const countBefore = dismissBefore.length;
-    await userEvent.click(dismissBefore[0]!);
+    await user.click(dismissBefore[0]!);
     expect(within(suggestions).getAllByRole('button', { name: /忽略建议/ })).toHaveLength(
       countBefore - 1,
     );
@@ -66,7 +76,6 @@ describe('聊天式输入（Composer）', () => {
     expect(input()).toHaveAttribute('maxlength', '400');
   });
 });
-
 
 describe('输入纠错帮助', () => {
   it('已识别但无依据时提示先找来源', () => {

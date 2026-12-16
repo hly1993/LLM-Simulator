@@ -22,9 +22,11 @@ describe('断网（fetch 全抛错）也能完整玩', () => {
     const suggestions = await screen.findByTestId('suggestions');
     expect(suggestions.textContent).toContain('本地候选');
     await userEvent.type(screen.getByLabelText(/对用户说话/), '灰度比例是 5%。{Enter}');
-    expect(screen.getByTestId('chat-player')).toBeInTheDocument();
+    expect(await screen.findByTestId('chat-player', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(await screen.findByTestId('effect-user-reaction', {}, { timeout: 2000 })).toHaveTextContent(
+      '脚本台词',
+    );
     expect(screen.getAllByTestId('chat-user').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByTestId('effect-user-reaction')).toHaveTextContent('脚本台词');
     expect(screen.queryByText(/网络错误|请求失败/)).toBeNull();
   });
 });

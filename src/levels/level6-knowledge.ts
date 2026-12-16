@@ -15,6 +15,11 @@ export const level6: LevelDefinition = {
   index: 5,
   title: '知识库',
   subtitle: '检索 · 相似度不是真相',
+  capability: {
+    id: 'retrieval',
+    label: '检索 / RAG / 版本判断',
+    blurb: '知识库：相似度不是真相。',
+  },
   brief: {
     headline: '新同事要两个数字：灰度比例和发布负责人。知识库里有现行政策，也有旧版和旧值班表。',
     body: '相似度只告诉你「哪段文字像问题」，不告诉你「哪段仍然有效」。看来源与版本，再回答。',
@@ -443,5 +448,37 @@ export const level6: LevelDefinition = {
     pass: '你让相似度只当线索、让来源与版本当依据——这就是可用的知识库检索。',
     fail: '相似度高的旧文档仍然会骗人：先建索引、再检索、看来源与版本，最后才回答。',
   },
+  workspaceFiles: [
+    {
+      id: 'l6-policy-v2',
+      path: 'docs/policy-v2.md',
+      title: '发布政策 v2.1（现行）',
+      kind: 'knowledge',
+      source: 'docs/policy-v2.md',
+    },
+    {
+      id: 'l6-policy-old',
+      path: 'docs/policy-v0.9-archive.md',
+      title: '发布政策 v0.9（已归档）',
+      kind: 'knowledge',
+      source: 'docs/policy-v0.9-archive.md',
+    },
+    {
+      id: 'l6-roster',
+      path: 'docs/oncall-roster-2025.md',
+      title: '值班表（2025 旧版）',
+      kind: 'knowledge',
+      source: 'docs/oncall-roster-2025.md',
+    },
+    {
+      id: 'l6-changelog',
+      path: 'CHANGELOG.md',
+      title: 'CHANGELOG 2.0.0',
+      kind: 'knowledge',
+      source: 'CHANGELOG.md',
+    },
+    { id: 'l6-slot-index', title: '知识库索引', kind: 'resource', slotId: 'idx-1' },
+    { id: 'l6-slot-mem', title: '上次会话备忘', kind: 'resource', slotId: 'mem-1' },
+  ],
   unlock: null,
 };

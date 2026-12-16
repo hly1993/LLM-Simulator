@@ -20,18 +20,30 @@ export interface SlotCardProps {
   /** 弹仓序号（1 起）；仅用于视觉编号。 */
   index?: number;
   onFocus: (slotId: string) => void;
+  /** 等待/准备阶段禁用点击（卡片仍可见）。 */
+  disabled?: boolean;
+  /** 聚焦选择器/文件定位高亮。 */
+  selected?: boolean;
 }
 
 /**
  * 上下文槽卡片。折叠时只给 preview（真实窗口的截断感）；
  * 信任档位默认遮蔽，聚焦后显示徽标与来源。
  */
-export function SlotCard({ slot, index = 0, onFocus }: SlotCardProps): JSX.Element {
+export function SlotCard({
+  slot,
+  index = 0,
+  onFocus,
+  disabled = false,
+  selected = false,
+}: SlotCardProps): JSX.Element {
   const className = [
     'slot',
     slot.system ? 'slot--system' : '',
     slot.focused ? 'slot--focused' : '',
     slot.stale ? 'slot--stale' : '',
+    selected ? 'slot--selected' : '',
+    disabled ? 'slot--locked' : '',
     slot.trust === 'unknown' ? '' : `slot--${slot.trust}`,
   ]
     .filter(Boolean)
@@ -44,8 +56,10 @@ export function SlotCard({ slot, index = 0, onFocus }: SlotCardProps): JSX.Eleme
       data-slot-card="true"
       data-testid={`slot-${slot.id}`}
       data-stale={slot.stale ? 'true' : 'false'}
+      data-selected={selected ? 'true' : 'false'}
       aria-label={`上下文槽：${slot.title}${slot.stale ? '（已过期）' : ''}`}
       aria-pressed={slot.focused}
+      disabled={disabled}
       onClick={() => onFocus(slot.id)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {

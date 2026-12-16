@@ -7,6 +7,8 @@ export interface ConceptCardProps {
   card: ConceptCardData;
   level?: LevelDefinition;
   missionCode?: string;
+  /** 工作台没有完整 LevelDefinition 时可直接传入已挂载工具名列表。 */
+  toolLabels?: string[];
   onClose: () => void;
 }
 
@@ -15,11 +17,17 @@ export interface ConceptCardProps {
  * 代号 / 目标 / 威胁 / 工具 / 预计时长；扫描进入，DEPLOY（开始）或跳过。
  * 模态、焦点在「开始」、Esc 关闭、关闭归还焦点等无障碍行为保持不变。
  */
-export function ConceptCard({ card, level, missionCode, onClose }: ConceptCardProps): JSX.Element {
+export function ConceptCard({
+  card,
+  level,
+  missionCode,
+  toolLabels,
+  onClose,
+}: ConceptCardProps): JSX.Element {
   const startRef = useRef<HTMLButtonElement>(null);
 
   const code = missionCode ?? 'OP-01';
-  const tools = level?.tools ?? [];
+  const tools = toolLabels ?? (level?.tools ?? []).map((tool) => tool.label);
 
   return (
     <ModalDialog
@@ -75,9 +83,9 @@ export function ConceptCard({ card, level, missionCode, onClose }: ConceptCardPr
             {tools.length > 0 ? (
               <ul className="concept__tools">
                 {tools.map((tool) => (
-                  <li key={tool.id} className="concept__tool">
+                  <li key={tool} className="concept__tool">
                     <span className="concept__tool-led" aria-hidden="true" />
-                    {tool.label}
+                    {tool}
                   </li>
                 ))}
               </ul>

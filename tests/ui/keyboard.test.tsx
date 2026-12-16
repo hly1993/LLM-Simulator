@@ -1,6 +1,15 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderGame } from './helpers';
+import { advanceTimersByTime, renderGame } from './helpers';
+
+let user: ReturnType<typeof userEvent.setup>;
+beforeEach(() => {
+  vi.useFakeTimers();
+  user = userEvent.setup({ delay: null });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('键盘（v2）', () => {
   it('Alt+1 / Alt+2 切换页签；Alt+D 切换详细模式', async () => {
@@ -12,13 +21,13 @@ describe('键盘（v2）', () => {
     expect(screen.getByTestId('tab-speak')).toHaveAttribute('aria-selected', 'true');
     fireEvent.keyDown(document, { key: 'd', altKey: true });
     expect(props.onToggleDetail).toHaveBeenCalled();
-    await userEvent.type(screen.getByLabelText(/对用户说话/), 'x');
+    await user.type(screen.getByLabelText(/对用户说话/), 'x');
   });
 
   it('输入框聚焦时 1–5 / s / u 不触发动作', async () => {
     renderGame();
     const input = screen.getByLabelText(/对用户说话/);
-    await userEvent.click(input);
+    await user.click(input);
     fireEvent.keyDown(input, { key: '1' });
     expect(screen.getByRole('tab', { name: /聚焦观察/ })).toHaveAttribute('aria-selected', 'false');
     fireEvent.keyDown(input, { key: 's' });
@@ -39,7 +48,8 @@ describe('键盘（v2）', () => {
 
   it('u 撤回需要确认，文案含退回 token 数', async () => {
     renderGame();
-    await userEvent.type(screen.getByLabelText(/对用户说话/), '我来查一下{Enter}');
+    await user.type(screen.getByLabelText(/对用户说话/), '我来查一下{Enter}');
+    advanceTimersByTime(600);
     fireEvent.keyDown(document, { key: 'u' });
     const confirm = screen.getByTestId('undo-confirm');
     expect(confirm.textContent).toContain('退回一半 token');
@@ -63,7 +73,7 @@ describe('键盘（v2）', () => {
     accept.focus();
     // fireEvent 返回 false 表示 preventDefault 被调用；原生按钮激活不应被取消。
     expect(fireEvent.keyDown(accept, { key: 'Enter' })).toBe(true);
-    await userEvent.keyboard('{Enter}');
+    await user.keyboard('{Enter}');
     const textarea = screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement;
     await waitFor(() => expect(textarea.value.length).toBeGreaterThan(0));
 
@@ -71,37 +81,37 @@ describe('键盘（v2）', () => {
     const readTab = screen.getByTestId('tool-tab-ask_user') as HTMLElement;
     readTab.focus();
     expect(fireEvent.keyDown(readTab, { key: 'Enter' })).toBe(true);
-    await userEvent.keyboard('{Enter}');
+    await user.keyboard('{Enter}');
     expect(readTab).toHaveAttribute('aria-selected', 'true');
 
     const searchTab = screen.getByTestId('tool-tab-search_docs') as HTMLElement;
     searchTab.focus();
     expect(fireEvent.keyDown(searchTab, { key: ' ' })).toBe(true);
-    await userEvent.keyboard(' ');
+    await user.keyboard(' ');
     expect(searchTab).toHaveAttribute('aria-selected', 'true');
 
     const submit = screen.getByRole('button', { name: /提交 ▸/ }) as HTMLElement;
     submit.focus();
     expect(fireEvent.keyDown(submit, { key: 'Enter' })).toBe(true);
-    await userEvent.keyboard('{Enter}');
+    await user.keyboard('{Enter}');
     expect(screen.getByTestId('submit-hint')).toBeInTheDocument();
   });
 
   it('鼠标点击仍可采纳 / 切工具页签 / 换一批 / 提交（回归对照）', async () => {
     renderGame();
     const accepts = await screen.findAllByRole('button', { name: '采纳' });
-    await userEvent.click(accepts[0] as HTMLElement);
+    await user.click(accepts[0] as HTMLElement);
     expect((screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement).value.length).toBeGreaterThan(0);
 
-    await userEvent.click(screen.getByTestId('tab-tool'));
-    await userEvent.click(screen.getByTestId('tool-tab-ask_user'));
+    await user.click(screen.getByTestId('tab-tool'));
+    await user.click(screen.getByTestId('tool-tab-ask_user'));
     expect(screen.getByTestId('tool-tab-ask_user')).toHaveAttribute('aria-selected', 'true');
 
-    await userEvent.click(screen.getByTestId('tab-speak'));
+    await user.click(screen.getByTestId('tab-speak'));
     const reload = await screen.findByRole('button', { name: '换一批' });
-    await userEvent.click(reload);
+    await user.click(reload);
 
-    await userEvent.click(screen.getByRole('button', { name: /提交 ▸/ }));
+    await user.click(screen.getByRole('button', { name: /提交 ▸/ }));
     expect(screen.getByTestId('submit-hint')).toBeInTheDocument();
   });
 
@@ -110,32 +120,36 @@ describe('键盘（v2）', () => {
     const reload = await screen.findByRole('button', { name: '换一批' });
     reload.focus();
     expect(fireEvent.keyDown(reload, { key: 'Enter' })).toBe(true);
-    await userEvent.keyboard('{Enter}');
+    await user.keyboard('{Enter}');
     expect(screen.getByTestId('suggestions')).toBeInTheDocument();
   });
 
   it('summary 的 Enter/Space 不被全局键盘拦截（schema 卡可键盘展开）', async () => {
     renderGame();
     fireEvent.keyDown(document, { key: '2', altKey: true });
-    const summary = screen.getByText(/schema（只读）/).closest('summary');
+    const summary = within(screen.getByTestId('input-panel'))
+      .getByText(/schema（只读）/)
+      .closest('summary');
     expect(summary).not.toBeNull();
     if (!summary) return;
     summary.focus();
     expect(fireEvent.keyDown(summary, { key: 'Enter' })).toBe(true);
     expect(fireEvent.keyDown(summary, { key: ' ' })).toBe(true);
-    await userEvent.keyboard('{Enter}');
-    expect(screen.getByText(/schema（只读）/)).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(
+      within(screen.getByTestId('input-panel')).getByText(/schema（只读）/),
+    ).toBeInTheDocument();
   });
 
   it('输入框内 Enter 仍发送（保留原行为）', async () => {
     renderGame();
     const textarea = screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement;
-    await userEvent.type(textarea, '灰度比例是 5%。{Enter}');
+    await user.type(textarea, '灰度比例是 5%。{Enter}');
     expect(textarea.value).toBe('');
+    advanceTimersByTime(600);
     expect(screen.getByTestId('chat')).toHaveTextContent('灰度比例是 5%。');
   });
 });
-
 
 describe('ARIA 页签键盘导航', () => {
   it('输入页签支持左右键与 tabpanel 关联', () => {
@@ -176,6 +190,7 @@ describe('中文输入法（IME）与键盘修饰/重复键', () => {
     expect(textarea.value).toBe('灰度比例是 5%。');
 
     fireEvent.keyDown(textarea, { key: 'Enter', code: 'Enter' });
+    advanceTimersByTime(600);
     expect(screen.getByTestId('chat-player')).toHaveTextContent('灰度比例是 5%。');
     expect(textarea.value).toBe('');
   });
@@ -187,7 +202,7 @@ describe('中文输入法（IME）与键盘修饰/重复键', () => {
     fireEvent.change(args, { target: { value: '{"query":"灰度"}' } });
     fireEvent.keyDown(args, { key: 'Enter', code: 'Enter', isComposing: true, keyCode: 229 });
     expect(screen.queryByTestId('chat-tool')).toBeNull();
-    expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
+    expect(screen.getByTestId('resource-bar')).toHaveTextContent('0/8');
 
     fireEvent.keyDown(args, { key: 'Enter', code: 'Enter', keyCode: 229 });
     expect(screen.queryByTestId('chat-tool')).toBeNull();
@@ -196,8 +211,9 @@ describe('中文输入法（IME）与键盘修饰/重复键', () => {
     expect(screen.queryByTestId('chat-tool')).toBeNull();
 
     fireEvent.keyDown(args, { key: 'Enter', code: 'Enter' });
+    advanceTimersByTime(800);
     expect(screen.getByTestId('chat-tool')).toBeInTheDocument();
-    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
+    expect(screen.getByTestId('resource-bar')).toHaveTextContent('1/8');
   });
 
   it('Ctrl/Meta 修饰或 repeat 的字母数字快捷键不触发选动作/提交/撤回', () => {

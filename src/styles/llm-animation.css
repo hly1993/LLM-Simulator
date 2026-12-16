@@ -1,0 +1,1469 @@
+/* ── 多模态推理动画组件（.llm-anim 作用域；颜色沿用 tokens.css） ────────── */
+
+.llm-anim {
+  --llm-anim-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Noto Sans Mono CJK SC', 'Microsoft YaHei', monospace;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  color: var(--c-text);
+  font-family: var(--llm-anim-mono);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  outline: none;
+}
+
+.llm-anim__topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-bottom: 14px;
+}
+
+.llm-anim__brand-kicker {
+  display: block;
+  font-size: 12px;
+  color: var(--c-text-dim);
+  letter-spacing: 0.14em;
+}
+
+.llm-anim__brand-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--c-text);
+  letter-spacing: 0.01em;
+}
+
+.llm-anim__top-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.llm-anim__badge {
+  display: inline-block;
+  border: 1px solid var(--c-line);
+  background: var(--c-panel);
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--c-text-dim);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.llm-anim__badge:first-child {
+  border-color: rgba(245, 164, 60, 0.55);
+  color: var(--c-text);
+}
+
+.llm-anim__main {
+  display: block;
+}
+
+.llm-anim__stage-frame {
+  width: 100%;
+  max-width: 1600px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--c-void);
+  box-shadow: 0 0 0 1px rgba(6, 9, 16, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  position: relative;
+}
+
+.llm-anim__stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.llm-anim__caption-bar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 20px;
+  align-items: baseline;
+  padding: 14px 16px 12px;
+  margin-top: 12px;
+  border: 1px solid var(--c-line-soft);
+  background: var(--c-panel);
+  border-radius: 4px;
+  min-height: 84px;
+}
+
+.llm-anim__caption-meta {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.llm-anim__scene-counter {
+  font-size: 12px;
+  color: var(--c-text-dim);
+  letter-spacing: 0.06em;
+}
+
+.llm-anim__scene-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.llm-anim__caption-text {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--c-text);
+  margin: 0;
+  word-break: break-word;
+}
+
+.llm-anim__scene-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.llm-anim__scene-tab {
+  height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  color: var(--c-text-dim);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.llm-anim__scene-tab .llm-anim__tab-num {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.llm-anim__scene-tab:hover {
+  border-color: var(--c-attention);
+}
+
+.llm-anim__scene-tab[aria-current='step'] {
+  border-color: var(--c-attention);
+  background: var(--c-panel-2);
+  color: var(--c-text);
+  box-shadow: inset 2px 0 0 var(--c-attention);
+}
+
+.llm-anim__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.llm-anim__controls button {
+  height: 38px;
+  min-width: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  color: var(--c-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.llm-anim__controls button:hover:not(:disabled) {
+  border-color: var(--c-attention);
+}
+
+.llm-anim__controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.llm-anim__play {
+  background: var(--c-panel-2);
+  border-color: rgba(245, 164, 60, 0.55);
+}
+
+.llm-anim__play::before {
+  content: '▶';
+  font-size: 12px;
+  line-height: 1;
+}
+
+.llm-anim__play[data-mode='playing']::before {
+  content: '❚❚';
+  font-size: 11px;
+  letter-spacing: -1px;
+}
+
+.llm-anim__play[data-mode='ended']::before {
+  content: '↺';
+  font-size: 14px;
+}
+
+.llm-anim__play[data-mode='reduced'] {
+  border-color: rgba(245, 164, 60, 0.85);
+}
+
+.llm-anim__play[data-mode='reduced']::before {
+  content: '▶';
+  font-size: 12px;
+}
+
+.llm-anim__control-btn[aria-label^='上一幕']::before {
+  content: '◀';
+  font-size: 10px;
+  line-height: 1;
+}
+
+.llm-anim__control-btn[aria-label^='下一幕']::before {
+  content: '▶';
+  font-size: 10px;
+  line-height: 1;
+}
+
+.llm-anim__control-btn[aria-label^='重播']::before {
+  content: '↺';
+  font-size: 14px;
+  line-height: 1;
+}
+
+.llm-anim__time-readout {
+  font-size: 13px;
+  color: var(--c-text-dim);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.llm-anim__reduced-hint {
+  font-size: 13px;
+  color: var(--c-attention);
+  border: 1px solid rgba(245, 164, 60, 0.55);
+  border-radius: 3px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.llm-anim [hidden] {
+  display: none !important;
+}
+
+.llm-anim__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.llm-anim__image-notice {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--c-attention);
+}
+
+.llm-anim :focus-visible {
+  outline: 2px solid var(--c-attention);
+  outline-offset: 2px;
+}
+
+.llm-anim--error {
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 92, 87, 0.55);
+  background: var(--c-panel);
+  border-radius: 4px;
+}
+
+.llm-anim__error-title {
+  margin: 0 0 6px;
+  color: var(--c-risk);
+  font-weight: 700;
+}
+
+.llm-anim__error-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--c-text);
+  font-size: 13px;
+}
+
+.llm-anim[data-reduced='true'] *,
+.llm-anim[data-reduced='true'] *::before,
+.llm-anim[data-reduced='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .llm-anim:not([data-reduced='false']) *,
+  .llm-anim:not([data-reduced='false']) *::before,
+  .llm-anim:not([data-reduced='false']) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 紧凑模式：沿用独立版的矮屏/窄屏外壳压缩，不缩小画布逻辑字号。 */
+@media (max-height: 1080px) {
+  .llm-anim__topbar {
+    margin-bottom: 8px;
+  }
+  .llm-anim__caption-bar {
+    margin-top: 8px;
+    padding: 10px 14px 9px;
+    min-height: 74px;
+  }
+  .llm-anim__caption-meta {
+    gap: 8px;
+  }
+  .llm-anim__caption-text {
+    line-height: 1.5;
+  }
+  .llm-anim__scene-tabs {
+    margin-top: 8px;
+  }
+  .llm-anim__scene-tab {
+    height: 32px;
+  }
+  .llm-anim__controls {
+    margin-top: 8px;
+  }
+  .llm-anim__controls button {
+    height: 34px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .llm-anim__topbar {
+    margin-bottom: 6px;
+    gap: 6px 14px;
+  }
+  .llm-anim__brand-kicker {
+    display: none;
+  }
+  .llm-anim__brand-title {
+    font-size: 20px;
+  }
+  .llm-anim__badge {
+    padding: 3px 8px;
+  }
+  .llm-anim__caption-bar {
+    margin-top: 6px;
+    padding: 8px 12px 7px;
+    min-height: 70px;
+    gap: 6px 14px;
+  }
+  .llm-anim__caption-meta {
+    gap: 6px;
+  }
+  .llm-anim__caption-text {
+    line-height: 1.45;
+  }
+  .llm-anim__scene-tabs {
+    margin-top: 6px;
+    gap: 5px;
+  }
+  .llm-anim__scene-tab {
+    height: 32px;
+    padding: 0 10px;
+  }
+  .llm-anim__controls {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  .llm-anim__controls button {
+    height: 34px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .llm-anim__caption-bar {
+    grid-template-columns: 1fr;
+  }
+  .llm-anim__time-readout {
+    margin-left: 0;
+  }
+}
+
+/* ── 游戏内「推理动画」屏（.llm-anim-screen 作用域） ───────────────────── */
+
+.llm-anim-screen {
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 14px 24px 28px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.llm-anim-screen__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.llm-anim-screen__back {
+  flex: 0 0 auto;
+  color: var(--c-text);
+  border-color: var(--c-line);
+}
+
+.llm-anim-screen__back:hover:not(:disabled) {
+  border-color: var(--c-attention);
+  color: var(--c-text);
+}
+
+.llm-anim-screen__heading {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.llm-anim-screen__kicker {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-screen__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--c-text);
+}
+
+.llm-anim-screen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.llm-anim-screen__preset[aria-pressed='true'] {
+  border-color: var(--c-attention);
+  color: var(--c-text);
+  background: rgba(245, 164, 60, 0.08);
+}
+
+.llm-anim-screen__status {
+  margin: 0;
+  align-self: flex-start;
+  padding-left: 8px;
+  border-left: 2px solid var(--c-trust);
+  color: var(--c-trust);
+  font-size: 12px;
+}
+
+.llm-anim-screen__player {
+  width: min(100%, 1600px, calc((100vh - 340px) * 16 / 9));
+  margin: 0 auto;
+}
+
+.llm-anim-screen__editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(230px, 0.9fr);
+  gap: 12px 16px;
+  align-items: end;
+  padding: 14px 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.llm-anim-screen__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.llm-anim-screen__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.llm-anim-screen__counter {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-screen__input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  color: var(--c-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.llm-anim-screen__input::placeholder {
+  color: var(--c-text-faint);
+}
+
+.llm-anim-screen__input:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 1px;
+}
+
+.llm-anim-screen__input[aria-invalid='true'] {
+  border-color: var(--c-risk);
+}
+
+.llm-anim-screen__file {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-screen__image-current {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-screen__image-thumb,
+.llm-anim-screen__image-placeholder {
+  width: 64px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 1px solid var(--c-line);
+  border-radius: 2px;
+  background: var(--c-void);
+}
+
+.llm-anim-screen__image-thumb {
+  object-fit: cover;
+}
+
+.llm-anim-screen__image-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-screen__image-current strong {
+  color: var(--c-text);
+  font-weight: 600;
+}
+
+.llm-anim-screen__errors {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 92, 87, 0.5);
+  border-radius: var(--r-sm);
+  background: rgba(255, 92, 87, 0.06);
+  color: var(--c-text);
+  font-size: 12px;
+}
+
+.llm-anim-screen__editor-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.llm-anim-screen__foot {
+  margin: 0;
+  text-align: center;
+  color: var(--c-text-faint);
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  .llm-anim-screen {
+    padding: 10px 14px 22px;
+    gap: 10px;
+  }
+  .llm-anim-screen__title {
+    font-size: 18px;
+  }
+  .llm-anim-screen__editor {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .llm-anim-screen__player {
+    width: min(100%, calc((100vh - 340px) * 16 / 9));
+  }
+}
+
+@media (max-width: 760px) {
+  .llm-anim-screen__heading {
+    flex-basis: 100%;
+  }
+}
+
+/* ── 闯关内推理动画浮层（.llm-anim-game* 作用域） ───────────────────────── */
+
+.llm-anim-game-modal {
+  width: min(1180px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  color: var(--c-text);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+}
+
+.llm-anim-game__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.llm-anim-game__title-wrap {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.llm-anim-game__kicker {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-game__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--c-text);
+}
+
+.llm-anim-game__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.llm-anim-game__preset[aria-pressed='true'] {
+  border-color: var(--c-attention);
+  color: var(--c-text);
+  background: rgba(245, 164, 60, 0.08);
+}
+
+.llm-anim-game__player {
+  width: min(100%, 1120px, calc((100vh - 340px) * 16 / 9));
+  margin: 0 auto;
+}
+
+.llm-anim-game__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--c-text-faint);
+}
+
+@media (max-width: 1100px) {
+  .llm-anim-game-modal {
+    width: min(980px, 96vw);
+    padding: 10px 12px 12px;
+    gap: 8px;
+  }
+  .llm-anim-game__title {
+    font-size: 18px;
+  }
+  .llm-anim-game__player {
+    width: min(100%, calc((100vh - 330px) * 16 / 9));
+  }
+}
+
+/* ── LLM 基础概念短片系列主页（.llm-anim-series* 作用域） ──────────────── */
+
+.llm-anim-series__bar {
+  align-items: flex-start;
+}
+
+.llm-anim-series__subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-series__progress {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  background: var(--c-panel);
+  color: var(--c-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.llm-anim-series__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-sm);
+  background: var(--c-panel);
+  min-width: 0;
+}
+
+.llm-anim-series__search-row {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.llm-anim-series__search-label,
+.llm-anim-game__search-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.llm-anim-series__search-input,
+.llm-anim-game__search-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  color: var(--c-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.llm-anim-series__search-input::placeholder,
+.llm-anim-game__search-input::placeholder {
+  color: var(--c-text-faint);
+}
+
+.llm-anim-series__search-input:focus-visible,
+.llm-anim-game__search-input:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 1px;
+}
+
+.llm-anim-series__search-status,
+.llm-anim-game__search-status {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-text-dim);
+  white-space: nowrap;
+}
+
+.llm-anim-series__search-clear,
+.llm-anim-game__search-clear {
+  flex: 0 0 auto;
+}
+
+.llm-anim-series__catalog {
+  min-width: 0;
+}
+
+.llm-anim-series__episodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.llm-anim-series__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--c-line);
+  border-radius: 3px;
+  color: var(--c-text-dim);
+  font-size: 13px;
+}
+
+.llm-anim-series__episode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'num short'
+    'meta status'
+    'hint hint';
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  padding: 7px 10px;
+  text-align: left;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  color: var(--c-text);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.llm-anim-series__episode:hover:not(:disabled) {
+  border-color: var(--c-attention);
+}
+
+.llm-anim-series__episode[aria-current='true'] {
+  border-color: var(--c-attention);
+  background: var(--c-panel-2);
+  box-shadow: inset 2px 0 0 var(--c-attention);
+}
+
+.llm-anim-series__episode:disabled,
+.llm-anim-series__episode[data-state='locked'] {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.llm-anim-series__episode-num {
+  grid-area: num;
+  color: var(--c-text-dim);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.llm-anim-series__episode-short {
+  grid-area: short;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.llm-anim-series__episode-meta {
+  grid-area: meta;
+  font-size: 11px;
+  color: var(--c-text-dim);
+  white-space: nowrap;
+}
+
+.llm-anim-series__episode-status {
+  grid-area: status;
+  justify-self: end;
+  font-size: 11px;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-series__episode[data-state='seen'] .llm-anim-series__episode-status {
+  color: var(--c-trust);
+}
+
+.llm-anim-series__episode[data-state='unseen'] .llm-anim-series__episode-status {
+  color: var(--c-text);
+}
+
+.llm-anim-series__episode-hint {
+  grid-area: hint;
+  font-size: 10px;
+  color: var(--c-attention);
+}
+
+.llm-anim-series__app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.llm-anim-series__app-label {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-text-dim);
+  white-space: nowrap;
+}
+
+.llm-anim-series__app-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+  padding: 7px 12px;
+  text-align: left;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  color: var(--c-text);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.llm-anim-series__app-entry:hover {
+  border-color: var(--c-attention);
+}
+
+.llm-anim-series__app-entry[aria-current='true'] {
+  border-color: var(--c-attention);
+  background: var(--c-panel-2);
+  box-shadow: inset 2px 0 0 var(--c-attention);
+}
+
+.llm-anim-series__app-title {
+  font-weight: 700;
+}
+
+.llm-anim-series__app-desc {
+  color: var(--c-text-dim);
+  overflow-wrap: anywhere;
+}
+
+.llm-anim-series__app-status {
+  color: var(--c-text-dim);
+}
+
+.llm-anim-series__app-entry[data-state='seen'] .llm-anim-series__app-status {
+  color: var(--c-trust);
+}
+
+.llm-anim-series__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.llm-anim-series__detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.llm-anim-series__detail-info {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.llm-anim-series__detail-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+.llm-anim-series__detail-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11px;
+  color: var(--c-text-dim);
+}
+
+.llm-anim-series__tagline {
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+.llm-anim-series__fixed-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-text-faint);
+}
+
+.llm-anim-series__player {
+  width: min(100%, 1600px, calc((100vh - 410px) * 16 / 9));
+}
+
+@media (max-width: 1199px), (max-height: 899px) {
+  .llm-anim-series__player {
+    width: min(100%, 1600px);
+  }
+}
+
+.llm-anim-series__episode:focus-visible,
+.llm-anim-series__app-entry:focus-visible {
+  outline: 2px solid var(--c-attention);
+  outline-offset: 2px;
+}
+
+/* ── 游戏内系列浮层的剧集选择/搜索/应用篇（.llm-anim-game* 作用域） ───── */
+
+.llm-anim-game__current {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-attention);
+  overflow-wrap: anywhere;
+}
+
+.llm-anim-game__picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-sm);
+  background: var(--c-bg);
+}
+
+.llm-anim-game__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.llm-anim-game__episodes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.llm-anim-game__episode {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 5px;
+  min-width: 0;
+  padding: 4px 8px;
+  text-align: left;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  color: var(--c-text);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.llm-anim-game__episode:hover:not(:disabled) {
+  border-color: var(--c-attention);
+}
+
+.llm-anim-game__episode[aria-current='true'] {
+  border-color: var(--c-attention);
+  background: var(--c-panel-2);
+  box-shadow: inset 2px 0 0 var(--c-attention);
+}
+
+.llm-anim-game__episode:disabled,
+.llm-anim-game__episode[data-state='locked'] {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.llm-anim-game__episode-num {
+  color: var(--c-text-dim);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.llm-anim-game__episode-short {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.llm-anim-game__episode-status {
+  color: var(--c-text-dim);
+  font-size: 10px;
+}
+
+.llm-anim-game__episode[data-state='seen'] .llm-anim-game__episode-status {
+  color: var(--c-trust);
+}
+
+.llm-anim-game__episode-hint {
+  flex-basis: 100%;
+  font-size: 10px;
+  color: var(--c-attention);
+}
+
+.llm-anim-game__search-empty {
+  margin: 0;
+  flex: 1 1 100%;
+  padding: 8px 10px;
+  border: 1px dashed var(--c-line);
+  border-radius: 3px;
+  color: var(--c-text-dim);
+  font-size: 12px;
+}
+
+.llm-anim-game__app {
+  flex: 0 0 auto;
+  border-color: var(--c-line);
+}
+
+.llm-anim-game__app[aria-current='true'] {
+  border-color: var(--c-attention);
+  color: var(--c-text);
+  background: var(--c-panel-2);
+  box-shadow: inset 2px 0 0 var(--c-attention);
+}
+
+.llm-anim-game__episode:focus-visible,
+.llm-anim-game__app:focus-visible {
+  outline: 2px solid var(--c-attention);
+  outline-offset: 2px;
+}
+
+.llm-anim-game__player {
+  width: min(100%, 1120px, calc((92vh - 410px) * 16 / 9));
+}
+
+@media (max-width: 1100px) {
+  .llm-anim-series__episodes {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+/* ── 首屏布局修复（F-01/F-02）：系列主页 1600×1000 一屏、浮层初始可见 ─── */
+
+.llm-anim-series {
+  padding: 8px 24px 10px;
+  gap: 6px;
+}
+
+.llm-anim-series .llm-anim-screen__bar {
+  gap: 4px 12px;
+}
+
+.llm-anim-series .llm-anim-screen__heading {
+  gap: 0;
+}
+
+.llm-anim-series .llm-anim-screen__kicker {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.llm-anim-series .llm-anim-screen__title {
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.llm-anim-series__bar {
+  align-items: center;
+}
+
+.llm-anim-series__subtitle {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.llm-anim-series__progress {
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.llm-anim-series__search {
+  padding: 4px 10px;
+  gap: 4px 10px;
+}
+
+.llm-anim-series__search-input {
+  height: 28px;
+  font-size: 12px;
+}
+
+.llm-anim-series__app {
+  gap: 4px 8px;
+}
+
+.llm-anim-series__app-label {
+  font-size: 10px;
+}
+
+.llm-anim-series__app-entry {
+  gap: 2px 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.llm-anim-series__episodes {
+  gap: 5px;
+}
+
+.llm-anim-series__episode {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'num short meta status'
+    'hint hint hint hint';
+  gap: 1px 5px;
+  padding: 4px 7px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.llm-anim-series__episode-num {
+  font-size: 10px;
+}
+
+.llm-anim-series__episode-short {
+  font-size: 12px;
+}
+
+.llm-anim-series__episode-meta,
+.llm-anim-series__episode-status {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.llm-anim-series__episode-hint {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.llm-anim-series__detail {
+  gap: 4px;
+}
+
+.llm-anim-series__detail-head {
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.llm-anim-series__detail-info {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.llm-anim-series__detail-title {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.llm-anim-series__detail-meta {
+  gap: 2px 8px;
+  font-size: 10px;
+}
+
+.llm-anim-series__tagline {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.llm-anim-series__fixed-note {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.llm-anim-series .llm-anim__caption-bar,
+.llm-anim-game-modal .llm-anim__caption-bar {
+  margin-top: 4px;
+  padding: 5px 10px;
+  min-height: 46px;
+  gap: 4px 12px;
+}
+
+.llm-anim-series .llm-anim__scene-title,
+.llm-anim-game-modal .llm-anim__scene-title {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.llm-anim-series .llm-anim__caption-text,
+.llm-anim-game-modal .llm-anim__caption-text {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.llm-anim-series .llm-anim__scene-tabs,
+.llm-anim-game-modal .llm-anim__scene-tabs {
+  margin-top: 4px;
+  gap: 5px;
+}
+
+.llm-anim-series .llm-anim__scene-tab,
+.llm-anim-game-modal .llm-anim__scene-tab {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.llm-anim-series .llm-anim__controls,
+.llm-anim-game-modal .llm-anim__controls {
+  margin-top: 4px;
+  gap: 5px;
+}
+
+.llm-anim-series .llm-anim__controls button,
+.llm-anim-game-modal .llm-anim__controls button {
+  height: 28px;
+  min-width: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.llm-anim-series .llm-anim__time-readout,
+.llm-anim-game-modal .llm-anim__time-readout {
+  font-size: 11px;
+}
+
+.llm-anim-series .llm-anim__reduced-hint,
+.llm-anim-game-modal .llm-anim__reduced-hint {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+/* 游戏内系列浮层：紧凑头部/选择器、顶部 sticky、播放器按视口高度约束。 */
+.llm-anim-game-modal {
+  width: min(1180px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 0 12px 10px;
+  gap: 6px;
+}
+
+.llm-anim-game__top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0 7px;
+  background: var(--c-panel);
+}
+
+.llm-anim-game__head {
+  gap: 6px 10px;
+}
+
+.llm-anim-game__title-wrap {
+  flex: 1 1 320px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 10px;
+}
+
+.llm-anim-game__kicker {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.llm-anim-game__title {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.llm-anim-game__current {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.llm-anim-game__picker {
+  gap: 4px;
+  padding: 4px 8px;
+}
+
+.llm-anim-game__search {
+  gap: 3px 6px;
+}
+
+.llm-anim-game__search-input {
+  height: 28px;
+  font-size: 12px;
+}
+
+.llm-anim-game__episodes {
+  gap: 4px;
+}
+
+.llm-anim-game__episode {
+  gap: 1px 4px;
+  padding: 3px 6px;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.llm-anim-game__episode-num,
+.llm-anim-game__episode-status {
+  font-size: 9px;
+}
+
+.llm-anim-game__episode-hint {
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.llm-anim-game__hint {
+  font-size: 10px;
+  line-height: 1.3;
+}

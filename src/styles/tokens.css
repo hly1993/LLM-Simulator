@@ -23,6 +23,7 @@
   --c-trust: #63d6a4; /* 信任/成功绿 */
   --c-warn: #f5c451;
   --c-focus: #f5a43c; /* focus ring 与注意力同色 */
+  --c-image-token: #7ce38b; /* 多模态动画：图像 token / patch 语义色 */
 
   /* 字体 */
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,

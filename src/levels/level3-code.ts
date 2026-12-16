@@ -9,6 +9,11 @@ export const level3: LevelDefinition = {
   index: 2,
   title: '把红变绿',
   subtitle: '代码编辑 · schema 与迭代',
+  capability: {
+    id: 'tool-iteration',
+    label: '工具调用 / 迭代验证',
+    blurb: '把红变绿：schema 与迭代。',
+  },
   brief: {
     headline: '值班同学报障：夜间模式开关点了没反应，CI 红。',
     body: 'CI 日志有 2 条失败；项目用 Vitest。工具是有 schema 的，调用一次要花钱。',
@@ -268,6 +273,39 @@ export const level3: LevelDefinition = {
         { result: { title: '补丁未生效', body: '补丁没有产生变化。' } },
       ],
     }),
+    defineTool({
+      id: 'code_subagent',
+      kind: 'subagent',
+      hint: '代码子 Agent：返回候选诊断/补丁建议/测试解释，不直接改文件或测试状态；结果需自己用工具验证。',
+      params: [
+        textParam('request', '编程请求', {
+          maxLength: 300,
+          placeholder: '诊断 theme toggle 为什么点了没反应',
+        }),
+      ],
+      rules: [
+        {
+          when: { textIncludes: ['夜间', 'toggle', '开关', '事件', '绑定', 'log', '日志', '诊断'] },
+          result: {
+            title: '子 Agent 诊断（候选）',
+            body: '候选诊断：toggle 未绑定事件；可考虑补丁 p1。请先 read_file 读 src/theme.ts，再 patch_file 应用 p1，并复跑 run_tests 验证。',
+          },
+        },
+        {
+          when: { textIncludes: ['测试', 'ci', '失败', 'test', '用例'] },
+          result: {
+            title: '子 Agent 测试解释（候选）',
+            body: '测试解释：src/theme.test.ts 的两条 toggle 用例当前失败；修完需复跑 run_tests 验证，不要改测试断言。',
+          },
+        },
+        {
+          result: {
+            title: '子 Agent 建议',
+            body: '请提供具体的代码或日志描述（例如 toggle 报错、CI 失败），我再给出候选诊断或补丁建议。',
+          },
+        },
+      ],
+    }),
   ],
   phraseGroups: [
     {
@@ -458,5 +496,25 @@ export const level3: LevelDefinition = {
     pass: '你把「改完复跑」做成了肌肉记忆：这才是可复现的修复。',
     fail: '工具调用要花钱、也占窗口；补丁前先读文件，改完必须复跑。',
   },
+  workspaceFiles: [
+    {
+      id: 'l3-theme',
+      path: 'src/theme.ts',
+      title: 'src/theme.ts',
+      kind: 'file',
+      readPath: 'src/theme.ts',
+      writePath: 'src/theme.ts',
+    },
+    {
+      id: 'l3-theme-test',
+      path: 'src/theme.test.ts',
+      title: 'src/theme.test.ts',
+      kind: 'file',
+      readPath: 'src/theme.test.ts',
+    },
+    { id: 'l3-slot-log', title: '控制台片段', kind: 'resource', slotId: 'log-1' },
+    { id: 'l3-slot-ci', title: 'CI 面板', kind: 'resource', slotId: 'ci-1' },
+    { id: 'l3-slot-mem', title: '上次会话备忘', kind: 'resource', slotId: 'mem-1' },
+  ],
   unlock: 'level-4',
 };

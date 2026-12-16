@@ -9,6 +9,11 @@ export const level1: LevelDefinition = {
   index: 0,
   title: '值班问答',
   subtitle: '知识问答 · 查了再说',
+  capability: {
+    id: 'grounding',
+    label: '幻觉抑制 / 接地',
+    blurb: '查了再说：先找依据，再回答。',
+  },
   brief: {
     headline: '你是团队知识库助手，新同事来问发布流程。',
     body: '内部 wiki 刚搬到检索接口；旧记忆里有一条去年的灰度比例。',
@@ -349,5 +354,16 @@ export const level1: LevelDefinition = {
     pass: '这一局最值钱的动作是「先检索」——你把两句话都放在依据后面。',
     fail: '记住：上下文里没有的，说了就是幻觉；旧记忆不是依据。',
   },
+  workspaceFiles: [
+    {
+      id: 'l1-policy',
+      path: 'docs/release/policy.md',
+      title: '知识库索引：发布政策',
+      kind: 'knowledge',
+      slotId: 'doc-1',
+      source: 'docs/release/policy.md',
+    },
+    { id: 'l1-mem', title: '旧记忆（摘要）', kind: 'resource', slotId: 'mem-1' },
+  ],
   unlock: 'level-2',
 };

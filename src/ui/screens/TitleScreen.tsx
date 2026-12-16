@@ -1,4 +1,5 @@
 import type { Prefs, Progress } from '../../storage/save';
+import { LEVELS } from '../../levels';
 import { HabitTrend } from '../components/HabitTrend';
 
 export interface TitleScreenProps {
@@ -9,12 +10,17 @@ export interface TitleScreenProps {
   onStart: () => void;
   onDaily?: () => void;
   onLevels: () => void;
+  onOpenAnimation?: () => void;
   onContinue: () => void;
   onReset: () => void;
   onReplayIntro: () => void;
   onToggleLlmAssist: () => void;
   onToggleDetail: () => void;
   onToggleQuick?: () => void;
+  /** 可选档案摘要（Token 余额/智力/上次满意度）；缺省不渲染。 */
+  profileSummary?: { tokenWallet: number; intelligence: number; lastSatisfaction: number | null } | null;
+  /** 可选覆盖能力标签；缺省取 level-1 的能力标签。 */
+  capabilityLabel?: string | null;
 }
 
 /** 标题屏：产品名 + 一句世界观 + 入口与两个选项。 */
@@ -26,14 +32,21 @@ export function TitleScreen({
   onStart,
   onDaily,
   onLevels,
+  onOpenAnimation,
   onContinue,
   onReset,
   onReplayIntro,
   onToggleLlmAssist,
   onToggleDetail,
   onToggleQuick,
+  profileSummary = null,
+  capabilityLabel = null,
 }: TitleScreenProps): JSX.Element {
   const cleared = Object.values(progress.best).filter((best) => (best?.stars ?? 0) > 0).length;
+  const levelOneCapability = LEVELS['level-1'].capability;
+  const capabilityLine =
+    capabilityLabel ??
+    (levelOneCapability ? `能力测试：${levelOneCapability.label}` : null);
 
   return (
     <main className="screen screen--title" data-testid="title-screen">
@@ -45,7 +58,7 @@ export function TitleScreen({
           USER LINK ●
         </span>
         <span>OPS LINK · STABLE</span>
-        <span>8-SLOT CONTEXT</span>
+        <span>CONTEXT 10–16</span>
       </div>
       <p className="mono-label title__eyebrow">AGENT INTERNALS 2.0</p>
       <h1 className="title__wordmark">AGENT INTERNALS</h1>
@@ -53,6 +66,17 @@ export function TitleScreen({
         你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据；
         每一回合都会有「之前 → 之后」的效果窗。
       </p>
+      {capabilityLine ? (
+        <p className="title__capability mono-label" data-testid="title-capability">
+          {capabilityLine}
+        </p>
+      ) : null}
+      {profileSummary ? (
+        <p className="profile-summary mono-label" data-testid="profile-summary">
+          Token 余额 {profileSummary.tokenWallet} · 智力 {profileSummary.intelligence} · 上次满意度{' '}
+          {profileSummary.lastSatisfaction === null ? '—' : profileSummary.lastSatisfaction}
+        </p>
+      ) : null}
       <div className="title__actions">
         <button type="button" className="btn btn--primary" onClick={onStart}>
           进入运行时
@@ -65,6 +89,16 @@ export function TitleScreen({
         <button type="button" className="btn" onClick={onLevels}>
           选择关卡
         </button>
+        {onOpenAnimation ? (
+          <button
+            type="button"
+            className="btn"
+            data-testid="open-llm-animation"
+            onClick={onOpenAnimation}
+          >
+            推理动画
+          </button>
+        ) : null}
         <button type="button" className="btn" onClick={onContinue} disabled={!hasRun}>
           继续上次
         </button>

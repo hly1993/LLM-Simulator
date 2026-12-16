@@ -1,6 +1,15 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { vi } from 'vitest';
 import { applyActionAndWorld, createGame } from '../../src/engine/engine';
-import type { Action, GameState, LevelDefinition, StaticLevelId } from '../../src/engine/types';
+import { isDelayedAction, waitSecondsForAction } from '../../src/engine/responseTime';
+import type {
+  Action,
+  GameState,
+  LevelDefinition,
+  StaticLevelId,
+  ToolId,
+} from '../../src/engine/types';
+import type { PlayerProfile } from '../../src/features/player-profile/profile';
 import { LEVELS } from '../../src/levels';
 import {
   emptyProgress,
@@ -29,6 +38,7 @@ export interface SeedSavePatch {
   progress?: Partial<Progress>;
   prefs?: Partial<Prefs>;
   run?: RunSnapshot | null;
+  profile?: Partial<PlayerProfile>;
 }
 
 export function allUnlockedProgress(overrides: Partial<Progress> = {}): Progress {
@@ -40,12 +50,25 @@ export function allUnlockedProgress(overrides: Partial<Progress> = {}): Progress
   };
 }
 
+/** 构造已通关成绩（用于解锁工具/练习模式边界夹具）。 */
+export function clearedBest(
+  ids: StaticLevelId[],
+  stars: 1 | 2 | 3 = 2,
+): Progress['best'] {
+  const best: Progress['best'] = {};
+  for (const id of ids) {
+    best[id] = { total: stars * 30, stars, steps: 4, tokens: 120, at: NOW };
+  }
+  return best;
+}
+
 export function seedSave(patch: SeedSavePatch = {}): SaveFile {
   const base = emptySave(NOW);
   const save: SaveFile = {
     ...base,
     progress: { ...base.progress, ...patch.progress },
     prefs: { ...base.prefs, llmAssist: false, ...patch.prefs },
+    profile: { ...base.profile, ...patch.profile },
     run: patch.run ?? null,
   };
   saveGame(window.localStorage, save);
@@ -68,10 +91,38 @@ export function openLevelSelect(): void {
   fireEvent.click(screen.getByRole('button', { name: '选择关卡' }));
 }
 
-export function enterLevelFromMap(title: RegExp | string): void {
+/** 准备阶段挂载工具：'all' 挂载所有可挂载项；'none' 不挂载；数组只挂载指定项。 */
+export function mountToolsForPrep(tools: ToolId[] | 'all' | 'none' = 'all'): void {
+  if (tools === 'none') return;
+  const inputs = Array.from(
+    document.querySelectorAll<HTMLInputElement>('input[data-testid^="mount-toggle-"]'),
+  );
+  for (const input of inputs) {
+    const testId = input.getAttribute('data-testid') ?? '';
+    const id = testId.replace('mount-toggle-', '') as ToolId;
+    if (tools !== 'all' && !tools.includes(id)) continue;
+    if (!input.disabled && !input.checked) fireEvent.click(input);
+  }
+}
+
+export function startMissionWithTools(tools: ToolId[] | 'all' | 'none' = 'all'): void {
+  mountToolsForPrep(tools);
+  fireEvent.click(screen.getByTestId('start-mission'));
+}
+
+/** 当前准备阶段直接开始任务（默认挂载全部可挂载工具）。 */
+export function startCurrentPrep(tools: ToolId[] | 'all' | 'none' = 'all'): void {
+  startMissionWithTools(tools);
+}
+
+export function enterLevelFromMap(
+  title: RegExp | string,
+  options: { tools?: ToolId[] | 'all' | 'none' } = {},
+): void {
   openLevelSelect();
   fireEvent.click(screen.getByRole('button', { name: title }));
   closeConceptIfOpen();
+  startMissionWithTools(options.tools ?? 'all');
 }
 
 function actionTab(kind: string): HTMLElement {
@@ -82,9 +133,19 @@ function actionTab(kind: string): HTMLElement {
 
 /** 通过 UI 执行一个引擎动作（与真实玩家点击/输入等价）。 */
 export function performAction(action: Action): void {
+  const finishDelayed = (): void => {
+    if (!isDelayedAction(action)) return;
+    const ms = Math.ceil(waitSecondsForAction(action, 1) * 1000);
+    if (vi.isFakeTimers()) {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    }
+  };
   switch (action.kind) {
     case 'focus': {
       fireEvent.click(screen.getByTestId(`slot-${action.slotId}`));
+      fireEvent.click(screen.getByTestId('focus-execute'));
       return;
     }
     case 'speak': {
@@ -94,6 +155,7 @@ export function performAction(action: Action): void {
         target: { value: action.text },
       });
       fireEvent.click(screen.getByRole('button', { name: /说出口/ }));
+      finishDelayed();
       return;
     }
     case 'tool': {
@@ -104,11 +166,13 @@ export function performAction(action: Action): void {
         target: { value: action.argsText },
       });
       fireEvent.click(screen.getByRole('button', { name: /执行/ }));
+      finishDelayed();
       return;
     }
     case 'think': {
       fireEvent.click(actionTab('think'));
       fireEvent.click(screen.getByRole('button', { name: '执行思考' }));
+      finishDelayed();
       return;
     }
     case 'memory': {
@@ -131,8 +195,8 @@ export function performAction(action: Action): void {
       fireEvent.click(screen.getByRole('button', { name: /提交 ▸/ }));
       fireEvent.click(screen.getByRole('button', { name: '确认提交' }));
       return;
-    }
   }
+}
 }
 
 export function submitViaUi(): void {
@@ -160,6 +224,10 @@ export function parseResultTotal(): number {
 }
 
 export function expectLevelBrief(level: LevelDefinition): void {
+  if (!screen.queryByTestId('brief')) {
+    const toggle = screen.queryByTestId('brief-toggle');
+    if (toggle) fireEvent.click(toggle);
+  }
   const brief = screen.getByTestId('brief');
   expect(brief.textContent).toContain(level.brief.headline);
   expect(brief.textContent).toContain(level.brief.body);
@@ -264,7 +332,8 @@ export function l5SaveWithPrereq(
     progress: allUnlockedProgress({
       habit,
       habitHistory: [],
-      best: {},
+      // 已通关 L1–L4：解锁 L5 支持的全部工具（主线挂载=支持∩已解锁；L5 自身仍未通关）。
+      best: clearedBest(['level-1', 'level-2', 'level-3', 'level-4']),
       seenConceptCards: [...ALL_LEVEL_IDS],
     }),
     prefs: { llmAssist: false },

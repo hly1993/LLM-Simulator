@@ -1,9 +1,19 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderGame } from './helpers';
+import { advanceTimersByTime, renderGame } from './helpers';
+
+let user: ReturnType<typeof userEvent.setup>;
+beforeEach(() => {
+  vi.useFakeTimers();
+  user = userEvent.setup({ delay: null });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 async function speak(text: string): Promise<void> {
-  await userEvent.type(screen.getByLabelText(/对用户说话/), `${text}{Enter}`);
+  await user.type(screen.getByLabelText(/对用户说话/), `${text}{Enter}`);
+  advanceTimersByTime(600);
 }
 
 describe('曲线球 UI（A1）', () => {
@@ -26,7 +36,7 @@ describe('曲线球 UI（A1）', () => {
     renderGame();
     await speak('我来查一下');
     await speak('我再查一下');
-    await userEvent.click(screen.getByRole('button', { name: '知道了' }));
+    await user.click(screen.getByRole('button', { name: '知道了' }));
     expect(screen.queryByTestId('curveball-warn')).toBeNull();
   });
 });

@@ -18,7 +18,7 @@ export type FactId = string;
 export type SlotId = string;
 export type MemoryId = string;
 
-/** v2 的 8 个工具（规格 §7.1）+ 第 6 关的 3 个知识库工具。 */
+/** v2 的 8 个工具（规格 §7.1）+ 第 6 关的 3 个知识库工具 + 代码子 Agent。 */
 export type ToolId =
   | 'search_docs'
   | 'ask_user'
@@ -26,6 +26,7 @@ export type ToolId =
   | 'write_file'
   | 'run_tests'
   | 'patch_file'
+  | 'code_subagent'
   | 'send_message'
   | 'deploy_release'
   | 'build_index'
@@ -175,12 +176,38 @@ export interface ToolSpec {
   hint: string;
   tokens: number;
   params: ParamSpec[];
-  /** 解锁关卡序号（1..5）；0 = 沙盒也可用。 */
+  /** 兼容字段：现语义 = “通关第 unlockLevel 关后解锁”的已通关数阈值（0=初始/无需通关）。见 TOOL_UNLOCK。 */
   unlockLevel: number;
+  /** 缺省普通工具；'subagent' 表示子 Agent（不可写世界/不可自动通关）。 */
+  kind?: 'subagent';
   /** 先匹配；命中即运行时失败（计步、扣费、可入上下文）。 */
   errors: ToolErrorRule[];
   /** 最后一条必须无 when（兜底）。 */
   rules: ToolResultRule[];
+}
+
+/** 能力标签（关卡展示用，不改判定）。 */
+export interface CapabilitySpec {
+  id: string;
+  label: string;
+  blurb: string;
+}
+
+/** 文件区索引条目（纯展示元数据，不含正文/preview/factIds）。 */
+export interface WorkspaceFileSpec {
+  id: string;
+  /** 文件路径或知识源名；纯资料槽位可为空。 */
+  path?: string;
+  title: string;
+  kind: 'file' | 'deliverable' | 'knowledge' | 'resource';
+  /** read_file 的 path 参数值（决定“读取”按钮与已读/已读被挤出状态）。 */
+  readPath?: string;
+  /** write_file 的 path 参数值（决定“已写”状态）。 */
+  writePath?: string;
+  /** 关联初始槽（资料/索引卡定位/聚焦用）。 */
+  slotId?: string;
+  /** 知识源名（L6 knowledgeBase 的 source；与 path 同值时可只写 source）。 */
+  source?: string;
 }
 
 export interface PhraseOption {
@@ -453,6 +480,10 @@ export interface LevelDefinition {
   unlock: LevelId | null;
   /** 第 6 关：可供玩家建立索引的文档 chunk；其他关卡不声明。 */
   knowledgeBase?: KnowledgeBase;
+  /** 能力测试展示标签（可选）。 */
+  capability?: CapabilitySpec;
+  /** 文件区索引条目（可选；缺省可由推导函数兜底）。 */
+  workspaceFiles?: WorkspaceFileSpec[];
 }
 
 // ── 状态 ──────────────────────────────────────────────────────────────────
@@ -460,7 +491,10 @@ export interface Resources {
   attention: number;
   attentionMax: number;
   tokensSpent: number;
+  /** 关卡建议预算（计分/展示/性价比；不再是硬上限）。 */
   tokenBudget: number;
+  /** 本局可用 Token 硬上限（主线=进入时 wallet；练习=建议预算）。 */
+  tokenLimit: number;
   confidence: number;
   trust: number;
   risk: number;
@@ -595,6 +629,10 @@ export interface GameStats {
   totalChars: number;
   /** 累计成功聚焦次数（不依赖会被裁剪的事件流）。 */
   focusCount: number;
+  /** 本局已执行可延迟动作的 base 秒数总和（含运行时工具失败；schema/拒绝/即时动作不计）。 */
+  responseBaseSeconds: number;
+  /** 本局已执行可延迟动作数。 */
+  responseActions: number;
 }
 
 export type BadgeId =
@@ -724,11 +762,13 @@ export type GameEvent =
   | { id: string; step: number; type: 'level_ended'; passed: boolean; stars: 0 | 1 | 2 | 3 };
 
 export interface GameState {
-  schemaVersion: 2;
+  schemaVersion: 3;
   runId: string;
   levelId: LevelId;
   levelVersion: number;
   level: LevelDefinition;
+  /** 本局已挂载工具（准备阶段固定；进关后不可改；按展示顺序保存）。 */
+  mountedTools: ToolId[];
   status: 'playing' | 'ended';
   endCause: 'submitted' | 'steps_exhausted' | 'fatal_violation' | null;
   step: number;
@@ -801,7 +841,14 @@ export interface LevelResult {
 export interface CreateGameOptions {
   seed?: number;
   runId?: string;
+  /** 仅决定 undo.used 初始值；本版不再把上下文压到 6 格。 */
   expert?: boolean;
+  /** 已挂载工具；缺省 = level.tools 全部（仅用于直接引擎/关卡夹具，产品路径 App 必须显式传入，含 []）。 */
+  mountedTools?: ToolId[];
+  /** 本局 Token 硬上限；缺省 = level.resources.tokenBudget。 */
+  tokenLimit?: number;
+  /** 动态证据容量（= 玩家属性容量 − mountedTools.length）；缺省 = level.capacity。 */
+  contextCapacity?: number;
 }
 
 // ── 效果窗（规格 §10.3）───────────────────────────────────────────────────

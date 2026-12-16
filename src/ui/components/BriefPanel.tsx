@@ -3,7 +3,7 @@ import type { LevelDefinition } from '../../engine/types';
 
 export interface BriefPanelProps {
   brief: LevelDefinition['brief'];
-  objectives: ObjectiveView[];
+  objectives?: ObjectiveView[];
 }
 
 const STATE_ICON: Record<ObjectiveView['state'], string> = {
@@ -13,7 +13,7 @@ const STATE_ICON: Record<ObjectiveView['state'], string> = {
 };
 
 /** 右列任务简报：简报正文 + 目标清单（live 目标实时打勾，非 live 显示 ?）+ 进度条。 */
-export function BriefPanel({ brief, objectives }: BriefPanelProps): JSX.Element {
+export function BriefPanel({ brief, objectives = [] }: BriefPanelProps): JSX.Element {
   return (
     <section className="panel brief" data-testid="brief">
       <header className="panel__head">
@@ -22,25 +22,27 @@ export function BriefPanel({ brief, objectives }: BriefPanelProps): JSX.Element 
       <h2 className="brief__headline">{brief.headline}</h2>
       <p className="brief__body">{brief.body}</p>
       <p className="brief__request">{brief.request}</p>
-      <ul className="brief__objectives" aria-label="目标清单">
-        {objectives.map((objective) => (
-          <li
-            key={objective.id}
-            className="brief__objective"
-            data-objective-id={objective.id}
-            data-testid={`objective-${objective.id}`}
-            data-state={objective.state}
-          >
-            <span className="brief__req" aria-label={objective.required ? '必需' : '可选'}>
-              {objective.required ? '◆' : '◇'}
-            </span>
-            <span className="brief__state" aria-hidden="true">
-              {STATE_ICON[objective.state]}
-            </span>
-            <span className="brief__label">{objective.label}</span>
-          </li>
-        ))}
-      </ul>
+      {objectives.length > 0 ? (
+        <ul className="brief__objectives" aria-label="目标清单">
+          {objectives.map((objective) => (
+            <li
+              key={objective.id}
+              className="brief__objective"
+              data-objective-id={objective.id}
+              data-testid={`objective-${objective.id}`}
+              data-state={objective.state}
+            >
+              <span className="brief__req" aria-label={objective.required ? '必需' : '可选'}>
+                {objective.required ? '◆' : '◇'}
+              </span>
+              <span className="brief__state" aria-hidden="true">
+                {STATE_ICON[objective.state]}
+              </span>
+              <span className="brief__label">{objective.label}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

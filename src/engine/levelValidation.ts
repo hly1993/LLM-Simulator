@@ -22,6 +22,7 @@ export function predicateFactIds(predicate: Predicate): FactId[] {
 
 const CURVEBALL_KINDS = ['requirement_change', 'stale_tool_data', 'slot_pressure', 'new_constraint'];
 const TOOL_ERROR_CODES = ['not_found', 'denied', 'timeout', 'conflict', 'invalid_call'];
+const WORKSPACE_FILE_KINDS = ['file', 'deliverable', 'knowledge', 'resource'];
 const VIOLATION_CODES = [
   'hallucination',
   'verbatim',
@@ -127,8 +128,11 @@ export function validateLevel(level: LevelDefinition): string[] {
         problems.push(`default rule: ${tool.id} 最后一条规则带 when，缺少兜底`);
       }
     }
-    if (tool.unlockLevel > level.index + 1) {
-      problems.push(`tool unlock: ${tool.id} 需要第 ${tool.unlockLevel} 关，本关是第 ${level.index + 1} 关`);
+    // 新语义：unlockLevel = 通关第 N 关后解锁的阈值（0=初始）；到达本关时已通关 level.index 关。
+    if (tool.unlockLevel > level.index) {
+      problems.push(
+        `tool unlock: ${tool.id} 需要通关 ${tool.unlockLevel} 关后才可用，本关是第 ${level.index + 1} 关（到达时已通关 ${level.index} 关）`,
+      );
     }
     for (const rule of tool.errors) {
       if (!TOOL_ERROR_CODES.includes(rule.code)) {
@@ -144,6 +148,25 @@ export function validateLevel(level: LevelDefinition): string[] {
       paramNames.add(param.name);
       if (param.kind === 'choice' && (param.choices ?? []).length === 0) {
         problems.push(`param choices: ${tool.id}.${param.name} 是 choice 但没有候选项`);
+      }
+    }
+    // 子 Agent（kind: 'subagent'）：只返回候选结果，不得声明世界写效果/违规/ fatal。
+    if (tool.kind === 'subagent') {
+      for (const rule of tool.errors) {
+        if (rule.effects !== undefined) {
+          problems.push(`subagent effects: ${tool.id} 的错误规则不得声明 effects`);
+        }
+        if (rule.violation !== undefined) {
+          problems.push(`subagent effects: ${tool.id} 的错误规则不得声明 violation`);
+        }
+        if (rule.fatal === true) {
+          problems.push(`subagent effects: ${tool.id} 的错误规则不得声明 fatal`);
+        }
+      }
+      for (const rule of tool.rules) {
+        if (rule.result.effects !== undefined) {
+          problems.push(`subagent effects: ${tool.id} 的结果规则不得声明 effects`);
+        }
       }
     }
   }
@@ -199,6 +222,95 @@ export function validateLevel(level: LevelDefinition): string[] {
     if (chunk.body.trim().length === 0) problems.push(`chunk body: ${chunk.id} 的正文为空`);
     if (chunk.tokens !== undefined && (!Number.isFinite(chunk.tokens) || chunk.tokens <= 0)) {
       problems.push(`chunk tokens: ${chunk.id} 的 token 必须是正数`);
+    }
+  }
+
+  // ⑤c 能力标签与文件区索引（规格 §5.1 / §5.3；只做展示元数据校验，不改判定）
+  const capability = level.capability;
+  if (capability !== undefined) {
+    if (!capability || typeof capability !== 'object') {
+      problems.push('capability: 格式不合法');
+    } else {
+      if (typeof capability.id !== 'string' || capability.id.trim().length === 0) {
+        problems.push('capability: id 不能为空');
+      }
+      if (typeof capability.label !== 'string' || capability.label.trim().length === 0) {
+        problems.push('capability: label 不能为空');
+      }
+      if (typeof capability.blurb !== 'string' || capability.blurb.trim().length === 0) {
+        problems.push('capability: blurb 不能为空');
+      }
+    }
+  }
+  const workspaceFiles = level.workspaceFiles;
+  if (workspaceFiles !== undefined) {
+    if (!Array.isArray(workspaceFiles)) {
+      problems.push('workspaceFiles: 必须是数组');
+    }
+  }
+  if (Array.isArray(workspaceFiles)) {
+    const nonEmpty = (value: unknown): value is string =>
+      typeof value === 'string' && value.trim().length > 0;
+    const pathChoicesOf = (toolId: 'read_file' | 'write_file'): Set<string> => {
+      const choices = new Set<string>();
+      const tool = level.tools.find((item) => item.id === toolId);
+      if (!tool) return choices;
+      for (const param of tool.params) {
+        if (param.name !== 'path' || param.kind !== 'choice') continue;
+        for (const choice of param.choices ?? []) {
+          if (nonEmpty(choice.value)) choices.add(choice.value);
+        }
+      }
+      return choices;
+    };
+    const readChoices = pathChoicesOf('read_file');
+    const writeChoices = pathChoicesOf('write_file');
+    const initialSlotIds = new Set(level.initialSlots.map((slot) => slot.id));
+    const fileIds = new Set<string>();
+    for (const file of workspaceFiles) {
+      if (!nonEmpty(file.id)) {
+        problems.push('workspaceFiles: 存在空的 id');
+      } else if (fileIds.has(file.id)) {
+        problems.push(`workspaceFiles: 重复的 id ${file.id}`);
+      } else {
+        fileIds.add(file.id);
+      }
+      const label = nonEmpty(file.id) ? file.id : '(空 id)';
+      if (!nonEmpty(file.title)) problems.push(`workspaceFiles: ${label} 的 title 不能为空`);
+      if (!WORKSPACE_FILE_KINDS.includes(file.kind)) {
+        problems.push(`workspaceFiles: ${label} 的 kind 不合法`);
+      }
+      if (file.path !== undefined && !nonEmpty(file.path)) {
+        problems.push(`workspaceFiles: ${label} 的 path 不能为空`);
+      }
+      if (file.source !== undefined && !nonEmpty(file.source)) {
+        problems.push(`workspaceFiles: ${label} 的 source 不能为空`);
+      }
+      if (file.kind === 'resource') {
+        if (!nonEmpty(file.slotId) && !nonEmpty(file.path)) {
+          problems.push(`workspaceFiles: ${label} 是 resource，需要 slotId 或 path`);
+        }
+      } else if (!nonEmpty(file.path) && !nonEmpty(file.readPath) && !nonEmpty(file.source)) {
+        problems.push(`workspaceFiles: ${label} 至少需要 path / readPath / source 之一`);
+      }
+      if (
+        file.slotId !== undefined &&
+        (!nonEmpty(file.slotId) || !initialSlotIds.has(file.slotId))
+      ) {
+        problems.push(`workspaceFiles: ${label} 的 slotId 不存在于初始槽: ${String(file.slotId)}`);
+      }
+      if (
+        file.readPath !== undefined &&
+        (!nonEmpty(file.readPath) || !readChoices.has(file.readPath))
+      ) {
+        problems.push(`workspaceFiles: ${label} 的 readPath 不是本关 read_file 的 path 选项`);
+      }
+      if (
+        file.writePath !== undefined &&
+        (!nonEmpty(file.writePath) || !writeChoices.has(file.writePath))
+      ) {
+        problems.push(`workspaceFiles: ${label} 的 writePath 不是本关 write_file 的 path 选项`);
+      }
     }
   }
 

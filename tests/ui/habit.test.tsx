@@ -8,6 +8,7 @@ import { ResultOverlay } from '../../src/ui/components/ResultOverlay';
 import { App } from '../../src/App';
 import { SAVE_KEY } from '../../src/storage/keys';
 import { renderGame } from './helpers';
+import { closeConceptIfOpen, startMissionWithTools } from '../helpers/appHarness';
 
 function debriefOf(state = createGame(level1)) {
   const result = state.result ?? {
@@ -99,8 +100,8 @@ describe('下次改一个习惯（A6）', () => {
 describe('F-02：同一结算里提交承诺后不再显示「上次承诺」', () => {
   function enterLevel(): void {
     fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
-    const start = screen.queryByRole('button', { name: '开始' });
-    if (start) fireEvent.click(start);
+    closeConceptIfOpen();
+    startMissionWithTools('all');
   }
   function submitNow(): void {
     fireEvent.click(screen.getByRole('button', { name: /提交 ▸/ }));
@@ -124,6 +125,8 @@ describe('F-02：同一结算里提交承诺后不再显示「上次承诺」', 
 
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     fireEvent.click(await screen.findByRole('button', { name: /值班问答/ }));
+    closeConceptIfOpen();
+    startMissionWithTools('all');
     expect(await screen.findByTestId('habit-reminder')).toHaveTextContent('承诺：');
 
     submitNow();

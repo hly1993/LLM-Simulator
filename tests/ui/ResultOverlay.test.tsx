@@ -4,6 +4,7 @@ import { buildDebrief } from '../../src/engine/debrief';
 import { level1 } from '../../src/levels/level1-qa';
 import { level5 } from '../../src/levels/level5-delivery';
 import { ResultOverlay } from '../../src/ui/components/ResultOverlay';
+import { makeSettlementView } from '../../src/ui/workbench/fixtures';
 
 function passed() {
   let state = createGame(level1);
@@ -87,6 +88,47 @@ describe('结算页签键盘导航', () => {
   });
 });
 
+
+describe('结算区块（工作台新 props，旧 props 兼容）', () => {
+  it('传入 settlement 时展示已结算状态、满意度与 Token 行；未传时不渲染', () => {
+    const state = passed();
+    const result = state.result!;
+    const debrief = buildDebrief(state, result);
+    const base = {
+      result,
+      debrief,
+      notes: level1.debriefNotes,
+      nextLevelId: 'level-2' as const,
+      nextLevelLabel: '把纪要变成发布说明',
+      hasViolations: false,
+      previousHabit: null,
+      committedHabitId: null,
+      onCommitHabit: vi.fn(),
+      onRetry: vi.fn(),
+      onNext: vi.fn(),
+      onExit: vi.fn(),
+    };
+    const first = render(<ResultOverlay {...base} />);
+    expect(screen.queryByTestId('result-settlement')).toBeNull();
+    first.unmount();
+
+    render(
+      <ResultOverlay
+        {...base}
+        settlement={makeSettlementView()}
+        capabilityLabel="能力测试：幻觉抑制 / 接地"
+      />,
+    );
+    expect(screen.getByTestId('result-settlement-status').textContent).toBe(
+      '已结算 · 用户已充值',
+    );
+    expect(screen.getByTestId('result-recharge').textContent).toContain('464');
+    expect(screen.getByTestId('result-capability').textContent).toContain(
+      '能力测试：幻觉抑制 / 接地',
+    );
+    expect(screen.getByTestId('satisfaction-breakdown')).toBeInTheDocument();
+  });
+});
 
 describe('应急修正入口', () => {
   it('致命失败时说明代价并允许恢复', () => {

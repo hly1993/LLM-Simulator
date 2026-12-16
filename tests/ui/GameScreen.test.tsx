@@ -11,20 +11,34 @@ import {
   openLevelSelect,
   readSave,
   seedSave,
+  startCurrentPrep,
   submitViaUi,
 } from '../helpers/appHarness';
 import { renderGame } from './helpers';
 
-describe('GameScreen（v2）', () => {
-  it('三列骨架 + 聊天 + 输入 + 效果窗占位齐备', () => {
-    renderGame();
+describe('GameScreen（工作台容器）', () => {
+  it('先进入准备阶段（不建局/不写 run），开始任务后三栏 + 聊天 + 输入 + 效果窗口齐备', () => {
+    renderGame({ autoStart: false });
+    const root = screen.getByTestId('workbench');
+    expect(root).toHaveAttribute('data-phase', 'prep');
+    expect(screen.getByTestId('prep-phase')).toBeInTheDocument();
+    expect(screen.getByTestId('prep-locked-input')).toBeInTheDocument();
     expect(screen.getByTestId('pipeline-rail')).toBeInTheDocument();
-    expect(screen.getByTestId('console')).toBeInTheDocument();
-    expect(screen.getByTestId('brief')).toBeInTheDocument();
+    expect(screen.getByTestId('prep-brief')).toBeInTheDocument();
+    expect(screen.getByTestId('chat')).toBeInTheDocument();
+    expect(screen.getByTestId('start-mission')).toBeEnabled();
+    expect(screen.queryByTestId('composer-input')).toBeNull();
+    expect(screen.queryByTestId('effect-window')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('start-mission'));
+    expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'playing');
+    expect(screen.getByTestId('pipeline-rail')).toBeInTheDocument();
     expect(screen.getByTestId('chat')).toBeInTheDocument();
     expect(screen.getByTestId('effect-window')).toHaveTextContent('之前 → 之后');
     expect(screen.getByTestId('footer')).toBeInTheDocument();
-    expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
+    expect(screen.getByTestId('attribute-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('input-dock')).toBeInTheDocument();
+    expect(screen.getByTestId('resource-bar')).toHaveTextContent('0/8');
   });
 
   it('概念卡首次强制出现，点「开始」后关闭并记录', async () => {
@@ -48,13 +62,14 @@ describe('GameScreen（v2）', () => {
     expect(onResult).toHaveBeenCalled();
   });
 
-  it('能从存档状态继续（初始 state 生效）', () => {
+  it('能从存档状态继续（初始 state 生效，直接进入运行阶段）', () => {
     const state = applyAction(createGame(level1), {
       kind: 'think',
       target: { topic: 'plan' },
     }).state;
     renderGame({ initialState: state });
-    expect(screen.getByText(/步骤 1\/8/)).toBeInTheDocument();
+    expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'playing');
+    expect(screen.getByTestId('resource-bar')).toHaveTextContent('1/8');
   });
 
   it('沙盒信息条与「无尽夜班」轮次', () => {
@@ -69,12 +84,14 @@ describe('GameScreen（v2）', () => {
   });
 });
 
-
 describe('专家模式', () => {
-  it('显示模式标签、6 格窗口并禁用撤回', () => {
-    renderGame({ expertMode: true, modeLabel: '专家 · 6 格' });
-    expect(screen.getByTestId('mode-label')).toHaveTextContent('专家 · 6 格');
-    expect(screen.getByTestId('slot-count')).toHaveTextContent('4/6');
+  it('显示模式标签、不再压 6 格上下文并禁用撤回', () => {
+    renderGame({ expertMode: true, modeLabel: '专家 · 无建议 / 禁撤回' });
+    expect(screen.getByTestId('mode-label')).toHaveTextContent('专家 · 无建议 / 禁撤回');
+    expect(screen.getByTestId('mode-label')).not.toHaveTextContent('6 格');
+    // 玩家属性容量 10 起步；占用 = 初始槽 4 + 挂载工具 2。
+    expect(screen.getByTestId('slot-count')).toHaveTextContent('/10');
+    expect(screen.getByTestId('slot-count')).toHaveTextContent('6/10');
     expect(screen.getByTestId('undo-button')).toBeDisabled();
   });
 
@@ -83,7 +100,7 @@ describe('专家模式', () => {
       expertMode: true,
       llmAssist: true,
       client: null,
-      modeLabel: '专家 · 6 格 / 无建议 / 禁撤回',
+      modeLabel: '专家 · 无建议 / 禁撤回',
     });
     expect(screen.getByTestId('mode-label')).toHaveTextContent('无建议');
     expect(screen.queryByTestId('suggestions')).toBeNull();
@@ -129,6 +146,7 @@ describe('App 级：非标准模式保留主线 run', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '专家模式' }));
     expect(screen.getByTestId('mode-label')).toHaveTextContent(/专家/);
+    startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
@@ -138,6 +156,7 @@ describe('App 级：非标准模式保留主线 run', () => {
 
     fireEvent.click(screen.getByTestId('drill-eviction'));
     expect(screen.getByTestId('mode-label')).toHaveTextContent(/短训/);
+    startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
@@ -160,6 +179,7 @@ describe('App 级：主线重试同步 habitAtStart', () => {
     });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
 
@@ -172,6 +192,9 @@ describe('App 级：主线重试同步 habitAtStart', () => {
     if (!newHabit || !committed) return;
 
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    // 重试回到准备阶段；重新挂载后开始任务。
+    expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
+    startCurrentPrep('all');
     expect(await screen.findByTestId('habit-reminder')).toHaveTextContent(
       `承诺：${newHabit.promise}`,
     );

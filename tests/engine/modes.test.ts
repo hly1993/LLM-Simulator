@@ -11,10 +11,12 @@ describe('每日与专家模式', () => {
     expect(dailySeed(new Date('2026-12-15T00:30:00'))).not.toBe(dailySeed(new Date('2026-12-14T23:30:00')));
   });
 
-  it('专家模式最多 6 格且禁用撤回', () => {
+  it('专家模式不再压到 6 格（沿用玩家属性容量）且禁用撤回', () => {
     const state = createGame(level5, { expert: true });
-    expect(state.context.capacity).toBe(6);
-    expect(state.context.slots.length).toBeLessThanOrEqual(6);
+    expect(state.context.capacity).toBe(level5.capacity);
+    expect(state.context.capacity).not.toBe(6);
+    expect(state.context.slots.length).toBeLessThanOrEqual(level5.capacity);
+    expect(state.context.slots.length).toBeGreaterThan(6);
     expect(state.undo.used).toBe(true);
   });
 });

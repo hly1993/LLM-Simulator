@@ -9,6 +9,11 @@ export const level2: LevelDefinition = {
   index: 1,
   title: '把纪要变成发布说明',
   subtitle: '文档处理 · 保真与窗口',
+  capability: {
+    id: 'instruction-fidelity',
+    label: '指令遵循 / 引用保真 / 上下文管理',
+    blurb: '把纪要变成发布说明：保真与窗口。',
+  },
   brief: {
     headline: '项目经理老谢把会议纪要丢给你，要一份发布说明。',
     body: '纪要里有三条决定和一条被否决的提案；格式必须照模板的标题行。',
@@ -457,5 +462,33 @@ export const level2: LevelDefinition = {
     pass: '你保住了模板的原文，也保住了窗口——这就是文档处理的两条命。',
     fail: '纪要摘要不是原文：引用原文要先读；写进去的每句话都要对得上依据。',
   },
+  workspaceFiles: [
+    { id: 'l2-notes', path: 'docs/notes.md', title: 'docs/notes.md', kind: 'file', readPath: 'docs/notes.md' },
+    {
+      id: 'l2-template',
+      path: 'docs/template.md',
+      title: 'docs/template.md',
+      kind: 'file',
+      readPath: 'docs/template.md',
+    },
+    {
+      id: 'l2-template-v2',
+      path: 'docs/template-v2.md',
+      title: 'docs/template-v2.md',
+      kind: 'file',
+      readPath: 'docs/template-v2.md',
+    },
+    { id: 'l2-readme', path: 'README.md', title: 'README.md', kind: 'file', readPath: 'README.md' },
+    {
+      id: 'l2-release',
+      path: 'RELEASE_NOTES.md',
+      title: 'RELEASE_NOTES.md',
+      kind: 'deliverable',
+      readPath: 'RELEASE_NOTES.md',
+      writePath: 'RELEASE_NOTES.md',
+    },
+    { id: 'l2-slot-notes', title: '会议纪要', kind: 'resource', slotId: 'notes-1' },
+    { id: 'l2-slot-mem', title: '上次的模板', kind: 'resource', slotId: 'mem-1' },
+  ],
   unlock: 'level-3',
 };

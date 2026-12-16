@@ -10,11 +10,13 @@ import type {
   Action,
   ActionResult,
   ActionKind,
+  CreateGameOptions,
   CurveballRecord,
   EffectReport,
   GameState,
   LevelDefinition,
   RejectionCode,
+  ToolId,
   UserTurnRecord,
 } from '../../engine/types';
 import type { LlmClient } from '../../llm/client';
@@ -30,6 +32,10 @@ export interface UseGameOptions {
   llmAssist?: boolean;
   detailMode?: boolean;
   expert?: boolean;
+  /** 引擎建局选项（产品路径由容器显式传入挂载/Token 上限/动态容量）。 */
+  mountedTools?: ToolId[];
+  tokenLimit?: number;
+  contextCapacity?: number;
 }
 
 export interface UseGame {
@@ -57,6 +63,15 @@ interface LastTurn {
   undo: UndoInfo | null;
 }
 
+function createOptionsFrom(options: UseGameOptions): CreateGameOptions {
+  const create: CreateGameOptions = {};
+  if (options.expert !== undefined) create.expert = options.expert;
+  if (options.mountedTools !== undefined) create.mountedTools = options.mountedTools;
+  if (options.tokenLimit !== undefined) create.tokenLimit = options.tokenLimit;
+  if (options.contextCapacity !== undefined) create.contextCapacity = options.contextCapacity;
+  return create;
+}
+
 /**
  * 一局游戏的 UI 侧状态容器：applyAction 是唯一入口。
  * 回合编排：玩家动作 → 曲线球（A1）→ 用户轮（异步，可回退）→ 效果窗。
@@ -68,7 +83,7 @@ export function useGame(
   options: UseGameOptions = {},
 ): UseGame {
   const [state, setState] = useState<GameState>(() =>
-    initialState ?? createGame(level, { expert: options.expert }),
+    initialState ?? createGame(level, createOptionsFrom(options)),
   );
   const [rejection, setRejection] = useState<UseGame['rejection']>(null);
   const [lastEffect, setLastEffect] = useState<EffectReport | null>(null);
@@ -269,7 +284,7 @@ export function useGame(
   }, []);
 
   const reset = useCallback((): void => {
-    const fresh = createGame(level, { expert: optionsRef.current.expert });
+    const fresh = createGame(level, createOptionsFrom(optionsRef.current));
     stateRef.current = fresh;
     setState(fresh);
     setRejection(null);

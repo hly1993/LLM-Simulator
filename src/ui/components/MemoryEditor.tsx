@@ -7,6 +7,8 @@ export interface MemoryEditorProps {
   fidelity: Fidelity;
   /** 记忆便签已满：只禁用「压缩」，直接丢弃仍然可用。 */
   memoryFull?: boolean;
+  /** 等待/结束阶段锁定整个编辑器（复选框、保真度与按钮）。 */
+  locked?: boolean;
   disabledReason?: string | null;
   compressDisabledReason?: string | null;
   dropDisabledReason?: string | null;
@@ -25,6 +27,7 @@ export function MemoryEditor({
   selection,
   fidelity,
   memoryFull = false,
+  locked = false,
   disabledReason = null,
   compressDisabledReason = null,
   dropDisabledReason = null,
@@ -35,7 +38,7 @@ export function MemoryEditor({
 }: MemoryEditorProps): JSX.Element {
   const selectable = slots.filter((slot) => !slot.system);
   return (
-    <div className="editor">
+    <div className="editor" data-testid="memory-editor">
       <p className="editor__hint">选择 1–3 个槽位整理成记忆便签；系统槽固定，不可整理。</p>
       {memoryFull ? (
         <p className="editor__hint" role="status" data-testid="memory-full-hint">
@@ -64,6 +67,7 @@ export function MemoryEditor({
               <input
                 type="checkbox"
                 checked={selection.includes(slot.id)}
+                disabled={locked}
                 onChange={() => onToggle(slot.id)}
               />
               <span className="editor__text">
@@ -75,7 +79,11 @@ export function MemoryEditor({
       </ul>
       <label className="editor__row">
         <span className="mono-label">保真度</span>
-        <select value={fidelity} onChange={(event) => onFidelity(event.target.value as Fidelity)}>
+        <select
+          value={fidelity}
+          disabled={locked}
+          onChange={(event) => onFidelity(event.target.value as Fidelity)}
+        >
           <option value="verbatim">原文（30T，可引用原文）</option>
           <option value="summary">摘要（15T，只保留核心事实）</option>
         </select>
@@ -85,6 +93,7 @@ export function MemoryEditor({
           type="button"
           className="btn btn--primary"
           disabled={
+            locked ||
             Boolean(disabledReason) ||
             Boolean(compressDisabledReason) ||
             selection.length === 0 ||
@@ -99,7 +108,10 @@ export function MemoryEditor({
           type="button"
           className="btn"
           disabled={
-            Boolean(disabledReason) || Boolean(dropDisabledReason) || selection.length === 0
+            locked ||
+            Boolean(disabledReason) ||
+            Boolean(dropDisabledReason) ||
+            selection.length === 0
           }
           title={disabledReason ?? dropDisabledReason ?? undefined}
           onClick={onDrop}

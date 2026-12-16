@@ -8,6 +8,8 @@ export interface UndoButtonProps {
   step: number;
   undoInfo: UndoInfo | null;
   pending: boolean;
+  /** 工作台锁定（准备/等待阶段）时覆盖不可用原因。 */
+  lockedReason?: string | null;
   onRequest: () => void;
   onCancel: () => void;
   onConfirm: () => void;
@@ -20,11 +22,12 @@ export function UndoButton({
   step,
   undoInfo,
   pending,
+  lockedReason = null,
   onRequest,
   onCancel,
   onConfirm,
 }: UndoButtonProps): JSX.Element {
-  const reason = check.ok ? null : UNDO_REASON_TEXT[check.reason] ?? '现在不能撤回。';
+  const reason = lockedReason ?? (check.ok ? null : UNDO_REASON_TEXT[check.reason] ?? '现在不能撤回。');
 
   return (
     <span className="undo">
@@ -48,7 +51,7 @@ export function UndoButton({
         <button
           type="button"
           className="btn btn--ghost"
-          disabled={!check.ok}
+          disabled={!check.ok || lockedReason !== null}
           title={reason ?? (undoInfo ? '每局只能撤回一次' : '回滚上一步（每局一次）')}
           data-testid="undo-button"
           onClick={onRequest}

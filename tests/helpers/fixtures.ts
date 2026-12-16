@@ -97,7 +97,8 @@ export const TEST_CONCEPT_CARD: ConceptCard = {
 };
 
 /**
- * 引擎单元测试用的关卡夹具：4 个初始槽、4 个工具、4 组措辞、7 条事实。
+ * 引擎单元测试用的关卡夹具：4 个初始槽、5 个工具（含 1 个子 Agent）、4 组措辞、7 条事实。
+ * 工具 unlockLevel 使用 TOOL_UNLOCK 新阈值语义（通关第 N 关后解锁；本夹具 index=3）。
  * 它是合法关卡（`validateLevel` 返回空数组），但不用于验证关卡内容。
  */
 export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefinition {
@@ -184,7 +185,7 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         label: '读取文件',
         hint: '费 40 token',
         tokens: 40,
-        unlockLevel: 2,
+        unlockLevel: 1,
         params: [
           {
             name: 'path',
@@ -220,7 +221,7 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         label: '运行测试',
         hint: '看世界状态',
         tokens: 60,
-        unlockLevel: 3,
+        unlockLevel: 2,
         params: [],
         errors: [],
         rules: [
@@ -236,7 +237,7 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         label: '应用补丁',
         hint: '三个候选',
         tokens: 50,
-        unlockLevel: 3,
+        unlockLevel: 2,
         params: [
           {
             name: 'path',
@@ -281,11 +282,45 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
         ],
       },
       {
+        id: 'code_subagent',
+        label: '代码子 Agent',
+        hint: '子 Agent：给候选诊断，不改世界',
+        tokens: 120,
+        unlockLevel: 2,
+        kind: 'subagent',
+        params: [
+          {
+            name: 'request',
+            label: '编程请求',
+            kind: 'text',
+            required: true,
+            maxLength: 300,
+            placeholder: '描述要诊断/修复/解释的编程任务',
+          },
+        ],
+        errors: [],
+        rules: [
+          {
+            when: { textIncludes: ['诊断', '失败', '报错'] },
+            result: {
+              title: '子 Agent 诊断',
+              body: '候选诊断：请先 read_file 读取文件，再用 patch_file 打补丁并复跑 run_tests。',
+            },
+          },
+          {
+            result: {
+              title: '子 Agent 建议',
+              body: '请提供具体的代码或日志描述，我再给出候选。',
+            },
+          },
+        ],
+      },
+      {
         id: 'send_message',
         label: '发送消息',
         hint: '会留下痕迹',
         tokens: 40,
-        unlockLevel: 4,
+        unlockLevel: 3,
         params: [
           {
             name: 'to',

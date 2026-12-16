@@ -29,6 +29,7 @@ export function clamp(value: number, min: number, max: number): number {
 export function copyState(state: GameState): GameState {
   return {
     ...state,
+    mountedTools: [...state.mountedTools],
     resources: { ...state.resources },
     context: {
       capacity: state.context.capacity,
@@ -126,7 +127,7 @@ export function checkCommon(
 ): RejectionCode | null {
   if (state.status === 'ended') return 'level_ended';
   if (state.step >= state.level.resources.maxSteps) return 'steps_exhausted';
-  if (state.resources.tokensSpent + tokenCost > state.resources.tokenBudget) {
+  if (state.resources.tokensSpent + tokenCost > state.resources.tokenLimit) {
     return 'insufficient_tokens';
   }
   if (attentionCost > 0 && state.resources.attention < attentionCost) {

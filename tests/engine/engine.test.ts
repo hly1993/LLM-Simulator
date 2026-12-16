@@ -1,4 +1,5 @@
 import { applyAction, applyActionAndWorld, canApply, createGame } from '../../src/engine/engine';
+import { copyState } from '../../src/engine/actions/shared';
 import { evaluate } from '../../src/engine/evaluate';
 import type { Action, GameState } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
@@ -27,10 +28,14 @@ function withoutRunId(state: GameState): GameState {
 
 const readX: Action = { kind: 'tool', tool: 'read_file', argsText: '{"path":"x.md"}' };
 
-describe('createGame（v2 状态骨架）', () => {
+describe('createGame（v3 状态骨架）', () => {
   it('新字段都有默认值', () => {
     const state = createGame(testLevel());
-    expect(state.schemaVersion).toBe(2);
+    expect(state.schemaVersion).toBe(3);
+    expect(state.mountedTools).toEqual(testLevel().tools.map((tool) => tool.id));
+    expect(state.resources.tokenLimit).toBe(testLevel().resources.tokenBudget);
+    expect(state.stats.responseBaseSeconds).toBe(0);
+    expect(state.stats.responseActions).toBe(0);
     expect(state.transcript.length).toBe(1);
     expect(state.transcript[0]?.role).toBe('user');
     expect(state.userTurns).toEqual([]);
@@ -115,6 +120,27 @@ describe('applyAction 纯度', () => {
     expect(canApply(state, { kind: 'tool', tool: 'read_file', argsText: '{}' })).toBe(
       'schema_violation',
     );
+  });
+
+  it('copyState 克隆 mountedTools / tokenLimit / response 统计等新字段', () => {
+    const state = createGame(testLevel(), {
+      mountedTools: ['read_file', 'run_tests'],
+      tokenLimit: 321,
+    });
+    const copy = copyState(state);
+    expect(copy.mountedTools).toEqual(['read_file', 'run_tests']);
+    expect(copy.mountedTools).not.toBe(state.mountedTools);
+    expect(copy.resources).not.toBe(state.resources);
+    expect(copy.resources.tokenLimit).toBe(321);
+    expect(copy.stats).not.toBe(state.stats);
+    expect(copy.stats.responseBaseSeconds).toBe(0);
+    expect(copy.stats.responseActions).toBe(0);
+    expect(copy.schemaVersion).toBe(3);
+
+    copy.mountedTools.push('send_message');
+    copy.stats.responseActions = 9;
+    expect(state.mountedTools).toEqual(['read_file', 'run_tests']);
+    expect(state.stats.responseActions).toBe(0);
   });
 
   it('引擎目录不含非纯调用', () => {

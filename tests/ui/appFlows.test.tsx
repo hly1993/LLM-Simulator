@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
 import { App } from '../../src/App';
 import { dailySeed } from '../../src/engine/modes';
 import { createSandboxLevel, nextSandboxSeed } from '../../src/engine/sandbox';
@@ -20,11 +20,11 @@ import {
   playSandboxLevel,
   readSave,
   seedSave,
+  startCurrentPrep,
   submitViaUi,
 } from '../helpers/appHarness';
 
 function freezeDate(date: Date): void {
-  vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(date);
 }
 
@@ -59,12 +59,16 @@ function completeL5AfterRescue(): void {
   submitViaUi();
 }
 
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
 afterEach(() => {
   vi.useRealTimers();
 });
 
 describe('结算时序与应急修正（App 级）', () => {
-  it('L5 致命→应急修正→再次完成：habitHistory 仅一条，best 不含失败局，救援后最高 1 星', async () => {
+  it('L5 致命→应急修正→再次完成：首次合格结果产生即结算，habitHistory 仅一条，best 不含失败局，救援后最高 1 星', async () => {
     l5SaveWithPrereq();
     resumeL5();
     triggerL5FatalViaUi();
@@ -74,7 +78,14 @@ describe('结算时序与应急修正（App 级）', () => {
     expect(fatalSave.progress.habitHistory).toHaveLength(0);
     expect(fatalSave.progress.best['level-5']).toBeUndefined();
     expect(fatalSave.run).not.toBeNull();
-
+    // 主线失败：展示「未合格 · 本关不结算」，充值/下一关起始为 —，不改钱包。
+    fireEvent.click(screen.getByRole('tab', { name: '本局结果' }));
+    expect(screen.getByTestId('result-settlement-status')).toHaveTextContent(
+      '未合格 · 本关不结算',
+    );
+    expect(screen.getByTestId('result-recharge')).toHaveTextContent('—');
+    expect(screen.getByTestId('result-next-wallet')).toHaveTextContent('—');
+    expect(fatalSave.profile).toEqual(seedProfile());
     fireEvent.click(screen.getByTestId('rescue-button'));
     expect(screen.queryByTestId('rescue-offer')).toBeNull();
     expect(readSave().progress.habitHistory).toHaveLength(0);
@@ -84,9 +95,22 @@ describe('结算时序与应急修正（App 级）', () => {
     expect(await screen.findByRole('dialog', { name: /交付/ })).toBeInTheDocument();
     expect(screen.getByTestId('mission-stamp')).toHaveTextContent('PASS');
     const total = parseResultTotal();
-    // 结果出现时主线的最终 progress 仍未写入，等玩家明确决定。
-    expect(readSave().progress.habitHistory).toHaveLength(0);
-    expect(readSave().progress.best['level-5']).toBeUndefined();
+    // 主线首次合格结果产生即原子结算：progress + profile + run:null 已落盘，面板显示已保存值。
+    const settled = readSave();
+    expect(settled.run).toBeNull();
+    expect(settled.progress.habitHistory).toHaveLength(1);
+    expect(settled.progress.habitHistory[0]).toMatchObject({
+      habitId: 'H1.collect-first',
+      levelId: 'level-5',
+    });
+    expect(settled.progress.best['level-5']).toMatchObject({ total, stars: 1 });
+    expect(settled.profile.lastSatisfaction).not.toBeNull();
+    expect(screen.getByTestId('result-settlement-status')).toHaveTextContent(
+      '已结算 · 用户已充值',
+    );
+    expect(screen.getByTestId('result-wallet-balance')).toHaveTextContent(
+      String(settled.profile.tokenWallet),
+    );
 
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
@@ -99,6 +123,7 @@ describe('结算时序与应急修正（App 级）', () => {
       levelId: 'level-5',
     });
     expect(finalSave.progress.best['level-5']).toMatchObject({ total, stars: 1 });
+    expect(finalSave.profile).toEqual(settled.profile);
   });
 
   it('致命结算后刷新仍可继续并保留应急修正机会；回大厅明确结算一次', async () => {
@@ -124,6 +149,7 @@ describe('结算时序与应急修正（App 级）', () => {
     expect(settled.run).toBeNull();
     expect(settled.progress.habitHistory).toHaveLength(1);
     expect(settled.progress.best['level-5']).toBeUndefined();
+    expect(settled.profile).toEqual(seedProfile());
   });
 
   it('放弃修正立即明确结算失败，之后再回大厅不会重复记录 habitHistory', async () => {
@@ -138,12 +164,18 @@ describe('结算时序与应急修正（App 级）', () => {
     expect(readSave().progress.habitHistory).toHaveLength(1);
     expect(readSave().progress.best['level-5']).toBeUndefined();
     expect(readSave().run).toBeNull();
+    expect(readSave().profile).toEqual(seedProfile());
 
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
     expect(readSave().progress.habitHistory).toHaveLength(1);
+    expect(readSave().profile).toEqual(seedProfile());
   });
 });
+
+function seedProfile() {
+  return { tokenWallet: 500, lastSatisfaction: null };
+}
 
 describe('每日挑战与沙盒结算（App 级）', () => {
   it('沙盒通关后直接回大厅记录最高分与局数（决定前不提前记录）', async () => {
@@ -168,10 +200,16 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     // 结果出现但未决定前不推进 sandboxRun：结算弹层里的本次总分仍是 0。
     expect(screen.getByTestId('result-sandbox')).toHaveTextContent('本次总分 0');
     expect(readSave().progress.sandbox).toEqual({ best: 0, runs: 0 });
+    expect(screen.getByTestId('result-settlement-status')).toHaveTextContent(
+      '练习模式 · 不结算 Token',
+    );
+    expect(screen.getByTestId('result-recharge')).toHaveTextContent('—');
+    expect(readSave().profile).toEqual(seedProfile());
 
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
     expect(readSave().progress.sandbox).toEqual({ best: total, runs: 1 });
+    expect(readSave().profile).toEqual(seedProfile());
   });
 
   it('每日挑战重试保持当日 daily seed 与模式标签，不变成随机无尽沙盒', async () => {
@@ -187,15 +225,18 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     const dailyLevel = createSandboxLevel(dailySeed(date));
     expect(screen.getByTestId('mode-label')).toHaveTextContent('今日挑战');
     expectLevelBrief(dailyLevel);
+    startCurrentPrep('all');
 
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     expect(readSave().progress.sandbox).toEqual({ best: 0, runs: 0 });
 
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    // 重试进入准备阶段（重新挂载），模式与当日 seed 保持不变。
     expect(await screen.findByTestId('mode-label')).toHaveTextContent('今日挑战');
     expectLevelBrief(dailyLevel);
-    expect(screen.getByText(/步骤 0\/8/)).toBeInTheDocument();
+    startCurrentPrep('all');
+    expect(screen.getByTestId('resource-bar')).toHaveTextContent('0/8');
 
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
@@ -218,6 +259,7 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     fireEvent.click(screen.getByRole('button', { name: '今日挑战' }));
     expect(screen.getByTestId('mode-label')).toHaveTextContent('今日挑战');
     expectLevelBrief(todayLevel);
+    startCurrentPrep('all');
 
     playSandboxLevel(todayLevel);
     submitViaUi();
@@ -233,6 +275,7 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     fireEvent.click(screen.getByRole('button', { name: '今日挑战' }));
     expect(screen.getByTestId('mode-label')).toHaveTextContent('今日挑战');
     expectLevelBrief(todayLevel);
+    startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
@@ -258,6 +301,7 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     const seed = dailySeed(date);
     const level0 = createSandboxLevel(seed);
     expectLevelBrief(level0);
+    startCurrentPrep('all');
     playSandboxLevel(level0);
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
@@ -269,6 +313,7 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     const level1 = createSandboxLevel(nextSandboxSeed(seed, 1));
     expectLevelBrief(level1);
     expect(screen.getByTestId('sandbox-note')).toHaveTextContent('第 2 轮');
+    startCurrentPrep('all');
 
     // 第二轮失败，尚未决定时 progress 仍未登记。
     submitViaUi();
@@ -316,6 +361,7 @@ async function runNonStandardIsolation(options: {
   fireEvent.click(screen.getByRole('button', { name: '开始' }));
   expect(screen.queryByTestId('concept-card')).toBeNull();
 
+  startCurrentPrep('all');
   submitViaUi();
   expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
   expect(screen.queryByTestId('habit-commit')).toBeNull();
@@ -326,6 +372,7 @@ async function runNonStandardIsolation(options: {
   expect(save.progress.seenConceptCards).toEqual([]);
   expect(save.progress.habitHistory).toEqual([]);
   expect(save.progress.best[options.habitLevel]).toEqual(existingBest);
+  expect(save.profile).toEqual(seedProfile());
 }
 
 describe('非标准模式进度隔离与习惯作用域（App 级）', () => {
@@ -339,6 +386,7 @@ describe('非标准模式进度隔离与习惯作用域（App 级）', () => {
     });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     const habit = screen.getByTestId('habit-commit');

@@ -20,19 +20,24 @@ function hudGame() {
   return renderGame();
 }
 
-describe('战术终端 HUD（Part A）', () => {
-  it('AGENT OS 状态条：品牌、任务代号、步骤/token 小读数、状态灯', () => {
+describe('工作台 HUD（Part A 迁移）', () => {
+  it('工作台顶栏：任务代号、能力标签、退出/帮助/提交，不再有旧 TKN/ATT 遥测', () => {
     hudGame();
-    const bar = screen.getByTestId('agent-os-status');
-    expect(bar).toHaveClass('hud-bar');
-    expect(bar).toHaveAttribute('data-state', 'nominal');
-    expect(within(bar).getByText('AGENT INTERNALS')).toBeInTheDocument();
+    const bar = screen.getByTestId('workbench-topbar');
+    expect(bar).toHaveClass('wb-topbar');
     expect(screen.getByTestId('mission-code')).toHaveTextContent('OP-01');
-    expect(screen.getByTestId('hud-telemetry')).toHaveTextContent('TKN');
-    expect(screen.getByTestId('os-status-led')).toHaveAttribute(
-      'aria-label',
-      expect.stringContaining('nominal'),
+    expect(screen.getByTestId('capability-label')).toHaveTextContent(
+      '能力测试：幻觉抑制 / 接地',
     );
+    expect(screen.getByTestId('exit-button')).toBeInTheDocument();
+    expect(screen.getByTestId('help-button')).toBeInTheDocument();
+    expect(screen.getByTestId('submit-button')).toHaveTextContent('提交');
+    expect(screen.queryByTestId('hud-telemetry')).toBeNull();
+    expect(screen.queryByTestId('agent-os-status')).toBeNull();
+    const attr = screen.getByTestId('attribute-bar');
+    expect(attr).toHaveTextContent('推理速度 1.0x');
+    expect(attr).toHaveTextContent('智力 7/13');
+    expect(attr).toHaveTextContent('上下文');
   });
 
   it('数据弹仓：槽序号、信任 LED、系统锁定；动作台是 5 个实体键', () => {
@@ -57,13 +62,19 @@ describe('战术终端 HUD（Part A）', () => {
     expect(screen.getByTestId('chat')).toHaveTextContent('TERMINAL');
   });
 
-  it('低资源/失败时 HUD 警示只读 view 数据', () => {
+  it('失败局：结算弹层展示失败原因与练习结算状态（不写 profile）', async () => {
     let state = createGame(level1);
     state = applyAction(state, { kind: 'speak', text: '灰度比例是 20%。' }).state;
     state = applyAction(state, { kind: 'submit' }).state;
     renderGame({ initialState: state });
-    expect(screen.getByTestId('agent-os-status')).toHaveAttribute('data-state', 'fatal');
-    expect(screen.getByTestId('hud-alerts')).toHaveTextContent('FATAL // MISSION FAILED');
+    expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
+    expect(screen.getByTestId('mission-stamp')).toHaveTextContent('FAIL');
+    expect(screen.getByTestId('result-reason')).toHaveTextContent('目标没有全部达成');
+    fireEvent.click(screen.getByRole('tab', { name: '本局结果' }));
+    expect(screen.getByTestId('result-settlement-status')).toHaveTextContent(
+      '练习模式 · 不结算 Token',
+    );
+    expect(screen.getByTestId('result-recharge')).toHaveTextContent('—');
   });
 
   it('MISSION BRIEF：代号/目标/威胁/工具/DEPLOY 与跳过，焦点仍在开始', async () => {
@@ -116,7 +127,7 @@ describe('战术终端 HUD（Part A）', () => {
     const onExecute = vi.fn();
     const { rerender } = render(
       <ToolJsonEditor
-        level={level1}
+        tools={level1.tools}
         toolId="search_docs"
         onToolChange={vi.fn()}
         argsText={'{"query":'}
@@ -132,7 +143,7 @@ describe('战术终端 HUD（Part A）', () => {
 
     rerender(
       <ToolJsonEditor
-        level={level1}
+        tools={level1.tools}
         toolId="search_docs"
         onToolChange={vi.fn()}
         argsText={'{"query":"灰度"}'}

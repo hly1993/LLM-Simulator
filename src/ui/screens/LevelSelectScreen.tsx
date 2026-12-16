@@ -12,10 +12,13 @@ export interface LevelSelectScreenProps {
   onPick: (id: StaticLevelId) => void;
   onPickSandbox?: () => void;
   onBack: () => void;
+  onOpenAnimation?: () => void;
   notice?: string | null;
   onDaily?: () => void;
   onExpert?: (id: StaticLevelId) => void;
   onDrill?: (scenario: DrillScenario) => void;
+  /** 可选档案摘要（Token 余额/智力/上次满意度）；缺省不渲染。 */
+  profileSummary?: { tokenWallet: number; intelligence: number; lastSatisfaction: number | null } | null;
 }
 
 function starsOf(count: number): string {
@@ -29,10 +32,12 @@ export function LevelSelectScreen({
   onPick,
   onPickSandbox,
   onBack,
+  onOpenAnimation,
   notice,
   onDaily,
   onExpert,
   onDrill,
+  profileSummary = null,
 }: LevelSelectScreenProps): JSX.Element {
   const [expertLevel, setExpertLevel] = useState<StaticLevelId>('level-1');
   const unlocked = unlockedAfter(progress);
@@ -49,6 +54,16 @@ export function LevelSelectScreen({
             {sandboxLocked ? 'LOCKED' : 'READY'}
           </p>
         </div>
+        {onOpenAnimation ? (
+          <button
+            type="button"
+            className="btn"
+            data-testid="open-llm-animation"
+            onClick={onOpenAnimation}
+          >
+            推理动画
+          </button>
+        ) : null}
         <button type="button" className="btn btn--ghost" onClick={onBack}>
           返回标题
         </button>
@@ -56,6 +71,12 @@ export function LevelSelectScreen({
       {notice ? (
         <p className="levels__notice" role="status">
           {notice}
+        </p>
+      ) : null}
+      {profileSummary ? (
+        <p className="profile-summary mono-label" data-testid="profile-summary">
+          Token 余额 {profileSummary.tokenWallet} · 智力 {profileSummary.intelligence} · 上次满意度{' '}
+          {profileSummary.lastSatisfaction === null ? '—' : profileSummary.lastSatisfaction}
         </p>
       ) : null}
       <div className="ops-map" data-testid="ops-map">
@@ -89,6 +110,14 @@ export function LevelSelectScreen({
                   </span>
                   <span className="level-card__title">{level.title}</span>
                   <span className="level-card__sub">{level.subtitle}</span>
+                  {level.capability ? (
+                    <span
+                      className="level-card__capability mono-label"
+                      data-testid={`capability-${id}`}
+                    >
+                      能力测试：{level.capability.label}
+                    </span>
+                  ) : null}
                   <span className="level-card__state" data-testid={`best-${id}`}>
                     {isUnlocked
                       ? best

@@ -1,4 +1,4 @@
-import { CONFIDENCE, TOOL_LABELS, TOOL_UNLOCK } from '../constants';
+import { CONFIDENCE, TOOL_LABELS, TOOL_ORDER } from '../constants';
 import { matchClaims } from '../lexicon';
 import { askUserTrustDelta } from '../persona';
 import { parseToolCall } from '../toolSchema';
@@ -39,17 +39,26 @@ export function handleTool(
 ): ActionOutcome {
   const tool = state.level.tools.find((item) => item.id === action.tool);
   if (!tool) {
-    const unlock = TOOL_UNLOCK[action.tool];
-    if (unlock !== undefined) {
+    if (TOOL_ORDER.includes(action.tool)) {
       return reject(
         'tool',
         'tool_locked',
         state.step,
-        `「${TOOL_LABELS[action.tool]}」要到第 ${unlock} 关才解锁。`,
+        `本关不支持「${TOOL_LABELS[action.tool]}」。`,
       );
     }
     return reject('tool', 'unknown_tool', state.step, `没有「${action.tool}」这个工具。`);
   }
+  if (!state.mountedTools.includes(tool.id)) {
+    return reject(
+      'tool',
+      'tool_unavailable',
+      state.step,
+      '这个工具还没有挂载；请先在准备阶段挂载。',
+    );
+  }
+  // 子 Agent（code_subagent）：只回执/结果进上下文与日志，不写世界、不改资源判定、不自动通关。
+  const isSubagent = tool.kind === 'subagent';
 
   const parsed = parseToolCall(state.level, action.tool, action.argsText);
   if (!parsed.ok) {
@@ -97,7 +106,7 @@ export function handleTool(
     errorCode = errorRule.code;
     resultTitle = `${tool.label}失败`;
     next.stats = { ...next.stats, toolFailures: next.stats.toolFailures + 1 };
-    if (errorRule.effects) {
+    if (!isSubagent && errorRule.effects) {
       next.world = applyEffects(next.world, errorRule.effects);
       if (errorRule.effects.riskDelta) {
         adjustResource(next, events, step, 'risk', errorRule.effects.riskDelta, `工具：${tool.label}`);
@@ -106,7 +115,7 @@ export function handleTool(
         adjustResource(next, events, step, 'trust', errorRule.effects.trustDelta, `工具：${tool.label}`);
       }
     }
-    if (errorRule.violation) {
+    if (!isSubagent && errorRule.violation) {
       addViolation(next, events, step, {
         code: errorRule.violation,
         detail: errorRule.message,
@@ -143,7 +152,8 @@ export function handleTool(
         : selectRule(tool, args, state.world);
     resultTitle = result.title;
     resultFactIds = [...(result.factIds ?? [])];
-    const effects = result.effects;
+    // 子 Agent 的规则即使声明了 effects 也一律忽略：不得改世界 / 风险 / 信任 / 把握度。
+    const effects = isSubagent ? undefined : result.effects;
     if (effects) {
       next.world = applyEffects(next.world, effects);
       if (effects.riskDelta) {
@@ -154,19 +164,19 @@ export function handleTool(
       }
     }
 
-    if (tool.id === 'read_file') {
+    if (!isSubagent && tool.id === 'read_file') {
       next.world = {
         ...next.world,
         filesRead: [...next.world.filesRead, stringArg('path')],
       };
     }
-    if (tool.id === 'patch_file') {
+    if (!isSubagent && tool.id === 'patch_file') {
       next.world = {
         ...next.world,
         appliedPatches: [...next.world.appliedPatches, stringArg('patchId')],
       };
     }
-    if (tool.id === 'deploy_release') {
+    if (!isSubagent && tool.id === 'deploy_release') {
       const version = stringArg('version');
       const canaryValue = args.canary;
       const canary = typeof canaryValue === 'number' ? canaryValue : Number(canaryValue);
@@ -181,7 +191,7 @@ export function handleTool(
     }
 
     // 输出的接地结算发生在回显入窗口之前：写入的正文按「你写的时候知道什么」判定。
-    if (tool.id === 'write_file') {
+    if (!isSubagent && tool.id === 'write_file') {
       const path = stringArg('path');
       const content = stringArg('content');
       const report = matchClaims(content, next.level, next.invalidatedFacts);
@@ -205,7 +215,7 @@ export function handleTool(
       next.world = { ...next.world, files };
     }
 
-    if (tool.id === 'send_message') {
+    if (!isSubagent && tool.id === 'send_message') {
       const body = stringArg('body');
       const to = stringArg('to');
       const report = matchClaims(body, next.level, next.invalidatedFacts);
@@ -251,13 +261,13 @@ export function handleTool(
       },
     ];
 
-    if (tool.id === 'ask_user') {
+    if (!isSubagent && tool.id === 'ask_user') {
       const personaDelta = askUserTrustDelta(next.level, stringArg('question'));
       if (personaDelta !== 0) {
         adjustResource(next, events, step, 'trust', personaDelta, '提问具体程度');
       }
     }
-    const confidenceGain = effects?.confidence ?? CONFIDENCE[tool.id];
+    const confidenceGain = isSubagent ? 0 : (effects?.confidence ?? CONFIDENCE[tool.id]);
     adjustResource(next, events, step, 'confidence', confidenceGain, `工具：${tool.label}`);
 
     pushEvent(events, step, {

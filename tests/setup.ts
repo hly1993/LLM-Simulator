@@ -1,6 +1,22 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach, beforeEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { INTRO_SEEN_KEY } from '../src/storage/intro';
+import { GAME_ANIMATION_SEEN_KEY, seriesEpisodeSeenKey } from '../src/storage/gameAnimationSeen';
+import { SERIES_EPISODE_IDS } from '../src/features/animation-series/types';
+
+// @testing-library/react 的 asyncWrapper 会等待一个 setTimeout(0)，且只在检测到
+// jest 假定时器时自动推进；为 vitest 假定时器提供最小 jest shim，避免 userEvent 挂起。
+if (typeof (globalThis as { jest?: unknown }).jest === 'undefined') {
+  Object.defineProperty(globalThis, 'jest', {
+    configurable: true,
+    writable: true,
+    value: {
+      advanceTimersByTime: (ms: number): void => {
+        vi.advanceTimersByTime(ms);
+      },
+    },
+  });
+}
 
 /**
  * Node 26 自带一个「需要 --localstorage-file 才可用」的全局 localStorage，
@@ -89,7 +105,13 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-// 首次启动开场默认标记为已看过；开场相关测试自行移除该键来复现「首次」。
+// 首次启动开场/游戏内动画默认标记为已看过；相关测试自行移除对应键来复现「首次」。
+// 系列短片默认 7 集都已看 + 应用篇旧键已看，使既有游戏/App 测试不会自动弹出系列推荐浮层；
+// 需要复现「首次」的测试显式调用 clearAllAnimationSeen() 清除 8 个键。
 beforeEach(() => {
   window.localStorage.setItem(INTRO_SEEN_KEY, '1');
+  window.localStorage.setItem(GAME_ANIMATION_SEEN_KEY, '1');
+  for (const id of SERIES_EPISODE_IDS) {
+    window.localStorage.setItem(seriesEpisodeSeenKey(id), '1');
+  }
 });

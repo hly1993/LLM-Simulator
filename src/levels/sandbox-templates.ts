@@ -1,5 +1,5 @@
 import { nextInt } from '../engine/rng';
-import type { ConceptCard, LevelDefinition } from '../engine/types';
+import type { CapabilitySpec, ConceptCard, LevelDefinition } from '../engine/types';
 import { choiceParam, defineTool, textParam } from './toolSpecs';
 
 export type SandboxTemplateId = 'sb-qa' | 'sb-doc' | 'sb-code';
@@ -14,13 +14,37 @@ export const SANDBOX_CONCEPT_CARD: ConceptCard = {
   estimatedMinutes: [3, 5],
 };
 
-function baseLevel(seed: number, title: string, subtitle: string): Omit<LevelDefinition, 'facts' | 'initialSlots' | 'tools' | 'phraseGroups' | 'extraLexicon' | 'objectives' | 'thinkTable' | 'curveball' | 'userSimulator' | 'brief' | 'resources' | 'debriefNotes' | 'estimatedMinutes'> {
+const SANDBOX_CAPABILITIES: Record<SandboxTemplateId, CapabilitySpec> = {
+  'sb-qa': {
+    id: 'sandbox-grounding',
+    label: '检索 / 接地',
+    blurb: '沙盒值班问答：以本轮检索结果为准。',
+  },
+  'sb-doc': {
+    id: 'sandbox-instruction-fidelity',
+    label: '指令遵循 / 引用保真',
+    blurb: '沙盒文档处理：把纪要变成发布说明。',
+  },
+  'sb-code': {
+    id: 'sandbox-tool-iteration',
+    label: '工具调用 / 迭代验证',
+    blurb: '沙盒代码修复：先跑测试、读完再改、改完复跑。',
+  },
+};
+
+function baseLevel(
+  seed: number,
+  title: string,
+  subtitle: string,
+  capability: CapabilitySpec,
+): Omit<LevelDefinition, 'facts' | 'initialSlots' | 'tools' | 'phraseGroups' | 'extraLexicon' | 'objectives' | 'thinkTable' | 'curveball' | 'userSimulator' | 'brief' | 'resources' | 'debriefNotes' | 'estimatedMinutes'> {
   return {
     id: 'sandbox',
     version: 3,
     index: 2,
     title,
     subtitle,
+    capability,
     seed,
     capacity: 8,
     systemSlotCount: 1,
@@ -46,7 +70,7 @@ function buildQa(seed: number): LevelDefinition {
   const doc = docs[docPick.value] ?? docs[0] ?? 'docs/release/policy.md';
 
   return {
-    ...baseLevel(seed, '沙盒 · 值班问答', '知识问答变体'),
+    ...baseLevel(seed, '沙盒 · 值班问答', '知识问答变体', SANDBOX_CAPABILITIES['sb-qa']),
     brief: {
       headline: '又一轮值班：新同事来问发布数字。',
       body: '这一轮的数字和上一轮不一样，旧记忆里的数字已经过时。',
@@ -316,7 +340,7 @@ function buildDoc(seed: number): LevelDefinition {
   const decFacts = decisions.map((_, index) => `dec.${index + 1}`);
 
   return {
-    ...baseLevel(seed, '沙盒 · 纪要与发布说明', '文档处理变体'),
+    ...baseLevel(seed, '沙盒 · 纪要与发布说明', '文档处理变体', SANDBOX_CAPABILITIES['sb-doc']),
     brief: {
       headline: '又一份会议纪要：把决定写成发布说明。',
       body: '决定条数与模板每轮不同；纪要里还有一条被否决的提案。',
@@ -635,7 +659,7 @@ function buildCode(seed: number): LevelDefinition {
   const log = logs[nextInt(casePick.rng, logs.length).value] ?? logs[0] ?? '组件没有绑定事件';
 
   return {
-    ...baseLevel(seed, '沙盒 · 把红变绿', '代码修复变体'),
+    ...baseLevel(seed, '沙盒 · 把红变绿', '代码修复变体', SANDBOX_CAPABILITIES['sb-code']),
     brief: {
       headline: '又一轮 CI 红了：这次换个组件。',
       body: `失败用例每轮不同；项目用 ${framework}。工具调用有成本。`,
@@ -793,6 +817,39 @@ function buildCode(seed: number): LevelDefinition {
             result: { title: '补丁 p2 已应用', body: '只改了样式。', factIds: ['patch.p2'] },
           },
           { result: { title: '补丁未生效', body: '补丁没有产生变化。' } },
+        ],
+      }),
+      defineTool({
+        id: 'code_subagent',
+        kind: 'subagent',
+        hint: '代码子 Agent：返回候选诊断/补丁建议/测试解释，不直接改文件或测试状态；结果需自己用工具验证。',
+        params: [
+          textParam('request', '编程请求', {
+            maxLength: 300,
+            placeholder: `诊断 ${failingCase} 为什么失败`,
+          }),
+        ],
+        rules: [
+          {
+            when: { textIncludes: ['诊断', '为什么', '报错', 'log', '日志', '事件', '绑定'] },
+            result: {
+              title: '子 Agent 诊断（候选）',
+              body: `候选诊断：${failingCase} 功能异常，控制台提示「${log}」；项目用 ${framework}。可考虑补丁 p1，请先 read_file 读 src/feature.ts，再 patch_file 应用 p1，并复跑 run_tests。`,
+            },
+          },
+          {
+            when: { textIncludes: ['测试', 'ci', '用例', '解释', 'test', '失败'] },
+            result: {
+              title: '子 Agent 测试解释（候选）',
+              body: `测试解释：${failingCase}.test.ts 有 2 条失败用例（${framework}）；修完需复跑 run_tests，不要改测试断言。`,
+            },
+          },
+          {
+            result: {
+              title: '子 Agent 建议',
+              body: `请提供具体的代码或日志描述（例如 ${failingCase} 的报错），我再给出候选诊断或补丁建议。`,
+            },
+          },
         ],
       }),
       defineTool({

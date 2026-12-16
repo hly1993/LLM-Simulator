@@ -26,6 +26,7 @@ export const CONFIDENCE = {
   write_file: 8,
   ask_user: 6,
   patch_file: 6,
+  code_subagent: 0,
   send_message: 4,
   deploy_release: 6,
   build_index: 8,
@@ -54,6 +55,7 @@ export const TOOL_COST: Record<ToolId, number> = {
   write_file: 50,
   run_tests: 60,
   patch_file: 50,
+  code_subagent: 120,
   send_message: 40,
   deploy_release: 80,
   build_index: 40,
@@ -61,19 +63,20 @@ export const TOOL_COST: Record<ToolId, number> = {
   view_chunk: 10,
 };
 
-/** 工具解锁关卡（规格 §7.1）：到第 N 关才可用。 */
+/** 工具解锁阈值：通关第 N 关后解锁（0=初始可用）。单一来源；profile.unlockedTools 与 levels 共用。 */
 export const TOOL_UNLOCK: Record<ToolId, number> = {
-  search_docs: 1,
-  ask_user: 1,
-  read_file: 2,
-  write_file: 2,
-  run_tests: 3,
-  patch_file: 3,
-  send_message: 4,
-  deploy_release: 5,
-  build_index: 6,
-  vector_search: 6,
-  view_chunk: 6,
+  search_docs: 0,
+  ask_user: 0,
+  read_file: 1,
+  write_file: 1,
+  run_tests: 2,
+  patch_file: 2,
+  code_subagent: 2,
+  send_message: 3,
+  deploy_release: 4,
+  build_index: 5,
+  vector_search: 5,
+  view_chunk: 5,
 };
 
 export const TOOL_ORDER: ToolId[] = [
@@ -83,6 +86,7 @@ export const TOOL_ORDER: ToolId[] = [
   'write_file',
   'run_tests',
   'patch_file',
+  'code_subagent',
   'send_message',
   'deploy_release',
   'build_index',
@@ -97,6 +101,7 @@ export const TOOL_LABELS: Record<ToolId, string> = {
   write_file: '写文件',
   run_tests: '运行测试',
   patch_file: '应用补丁',
+  code_subagent: '代码子 Agent',
   send_message: '发送消息',
   deploy_release: '发布上线',
   build_index: '建立索引',
@@ -117,14 +122,14 @@ export const REJECTION_TEXT: Record<string, string> = {
   steps_exhausted: '步数已经用尽。',
   invalid_target: '这个目标不可用。',
   invalid_option: '选项不可用或缺少参数。',
-  tool_unavailable: '当前关卡没有这个工具。',
+  tool_unavailable: '这个工具还没有挂载。',
   empty_message: '至少要写一句话才能说出口。',
   memory_full: '记忆便签已满，无法再整理。',
   nothing_to_compress: '没有可整理的槽位。',
   message_too_long: '这段话太长了（上限 400 字），说完一件事就够。',
   schema_violation: '工具参数不符合 schema：这次调用没有发生，不花 token、不计步。',
   unknown_tool: '没有这个工具。',
-  tool_locked: '这个工具还没解锁。',
+  tool_locked: '这个工具在本关不可用（未支持或未解锁）。',
 };
 
 export const BADGE_ORDER: BadgeId[] = [

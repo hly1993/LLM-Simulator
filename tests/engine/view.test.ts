@@ -11,6 +11,7 @@ describe('deriveView（v2）', () => {
   it('未聚焦遮蔽信任/正文；聚焦后揭示', () => {
     const state = createGame(testLevel());
     const before = deriveView(state);
+    expect(before.mountedTools).toEqual(state.mountedTools);
     const slot = before.slots.find((item) => item.id === 'usr-1');
     expect(slot?.trust).toBe('unknown');
     expect(slot?.body).toBeNull();
@@ -35,15 +36,60 @@ describe('deriveView（v2）', () => {
     expect(view.slots).toHaveLength(state.context.slots.length);
   });
 
-  it('工具目录：11 个工具 + 锁定态', () => {
+  it('工具目录：12 个工具、新解锁阈值 + 锁定态（locked = 本关未提供）', () => {
     const view = deriveView(createGame(testLevel()));
-    expect(view.toolCatalog).toHaveLength(11);
-    const locked = view.toolCatalog.find((tool) => tool.id === 'deploy_release');
-    expect(locked?.locked).toBe(true);
-    expect(locked?.unlockLevel).toBe(5);
-    expect(view.toolCatalog.find((tool) => tool.id === 'read_file')?.locked).toBe(false);
-    expect(view.toolCatalog.find((tool) => tool.id === 'build_index')?.unlockLevel).toBe(6);
-    expect(view.toolCatalog.find((tool) => tool.id === 'build_index')?.locked).toBe(true);
+    expect(view.toolCatalog).toHaveLength(12);
+
+    const deploy = view.toolCatalog.find((tool) => tool.id === 'deploy_release');
+    expect(deploy?.locked).toBe(true);
+    expect(deploy?.unlockLevel).toBe(4);
+
+    const read = view.toolCatalog.find((tool) => tool.id === 'read_file');
+    expect(read?.locked).toBe(false);
+    expect(read?.unlockLevel).toBe(1);
+
+    const build = view.toolCatalog.find((tool) => tool.id === 'build_index');
+    expect(build?.unlockLevel).toBe(5);
+    expect(build?.locked).toBe(true);
+
+    // TOOL_UNLOCK 新阈值（通关第 N 关后解锁）全表。
+    const unlock = Object.fromEntries(
+      view.toolCatalog.map((tool) => [tool.id, tool.unlockLevel]),
+    );
+    expect(unlock).toEqual({
+      search_docs: 0,
+      ask_user: 0,
+      read_file: 1,
+      write_file: 1,
+      run_tests: 2,
+      patch_file: 2,
+      code_subagent: 2,
+      send_message: 3,
+      deploy_release: 4,
+      build_index: 5,
+      vector_search: 5,
+      view_chunk: 5,
+    });
+
+    // 夹具支持 read_file/run_tests/patch_file/code_subagent/send_message。
+    const subagent = view.toolCatalog.find((tool) => tool.id === 'code_subagent');
+    expect(subagent).toMatchObject({
+      label: '代码子 Agent',
+      tokens: 120,
+      locked: false,
+      unlockLevel: 2,
+    });
+    expect(view.toolCatalog.find((tool) => tool.id === 'send_message')?.locked).toBe(false);
+    expect(view.toolCatalog.find((tool) => tool.id === 'search_docs')?.locked).toBe(true);
+  });
+
+  it('GameView.mountedTools 反映本局挂载（显式 loadout）', () => {
+    const state = createGame(testLevel(), { mountedTools: ['read_file', 'code_subagent'] });
+    const view = deriveView(state);
+    expect(view.mountedTools).toEqual(['read_file', 'code_subagent']);
+    // 视图是拷贝：改视图不影响状态。
+    view.mountedTools.push('send_message');
+    expect(state.mountedTools).toEqual(['read_file', 'code_subagent']);
   });
 
   it('曲线球预警 / 触发 / 失效列表', () => {

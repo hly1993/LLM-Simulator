@@ -10,6 +10,7 @@ import type {
 import { DebriefPanel, type PreviousHabitView } from './DebriefPanel';
 import { ModalDialog } from './ModalDialog';
 import { TabList } from './TabList';
+import type { ResultSettlementView } from '../workbench/types';
 
 export type ResultTab = 'result' | 'debrief';
 
@@ -32,6 +33,9 @@ export interface ResultOverlayProps {
   onDeclineRescue?: () => void;
   onNext?: () => void;
   onExit: () => void;
+  /** 工作台结算展示（满意度/充值/成长）；未传时保持旧渲染。 */
+  settlement?: ResultSettlementView | null;
+  capabilityLabel?: string | null;
 }
 
 const REASON_TEXT: Record<string, string> = {
@@ -82,6 +86,8 @@ export function ResultOverlay({
   onDeclineRescue,
   onNext,
   onExit,
+  settlement = null,
+  capabilityLabel = null,
 }: ResultOverlayProps): JSX.Element {
   const [tab, setTab] = useState<ResultTab>(
     !result.passed || hasViolations ? 'debrief' : 'result',
@@ -151,6 +157,11 @@ export function ResultOverlay({
               {sandboxNote}
             </p>
           ) : null}
+          {capabilityLabel ? (
+            <p className="overlay__capability mono-label" data-testid="result-capability">
+              {capabilityLabel}
+            </p>
+          ) : null}
           <div className="overlay__scoreline result-panel__scoreline">
             <span className={`result-rating result-rating--${result.passed ? 'pass' : 'fail'}`} data-testid="debrief-rating">
               <span className="mono-label">RATING</span>
@@ -196,6 +207,104 @@ export function ResultOverlay({
         >
           {tab === 'result' ? (
             <>
+            {settlement ? (
+              <section
+                className="overlay__section result-settlement"
+                data-testid="result-settlement"
+                data-outcome={settlement.outcome}
+              >
+                <h3 className="mono-label">结算 // SETTLEMENT</h3>
+                <p
+                  className={`result-settlement__status result-settlement__status--${settlement.outcome}`}
+                  data-testid="result-settlement-status"
+                >
+                  {settlement.statusLabel}
+                </p>
+                <p className="result-settlement__satisfaction" data-testid="result-satisfaction">
+                  用户满意度 {settlement.satisfaction} / 100
+                </p>
+                <div className="satisfaction-breakdown" data-testid="satisfaction-breakdown">
+                  <ul className="satisfaction-breakdown__items">
+                    <li data-testid="sat-success">
+                      成功 {settlement.breakdown.successPoints.toFixed(1)} / 40
+                    </li>
+                    <li data-testid="sat-steps">
+                      步数 {settlement.breakdown.stepsPoints.toFixed(1)} / 20
+                    </li>
+                    <li data-testid="sat-latency">
+                      响应 {settlement.breakdown.latencyPoints.toFixed(1)} / 15
+                    </li>
+                    <li data-testid="sat-intelligence">
+                      智力 {settlement.breakdown.intelligencePoints.toFixed(1)} / 15
+                    </li>
+                    <li data-testid="sat-quality">
+                      质量 {settlement.breakdown.qualityPoints.toFixed(1)} / 10
+                    </li>
+                  </ul>
+                  <p className="satisfaction-breakdown__inputs">
+                    步数 {settlement.breakdown.steps} / {settlement.breakdown.maxSteps}（par{' '}
+                    {settlement.breakdown.parSteps}） · 平均响应{' '}
+                    {settlement.breakdown.avgResponseSeconds.toFixed(2)} 秒 · 智力{' '}
+                    {settlement.breakdown.intelligence} / {settlement.breakdown.intelligenceMax} ·
+                    信任 {settlement.breakdown.trust} · 风险 {settlement.breakdown.risk} · 幻觉{' '}
+                    {settlement.breakdown.hallucinationCount} · 未核验{' '}
+                    {settlement.breakdown.unverifiedStatements}（每条陈述去重、每条封顶 3） ·
+                    fatal {settlement.breakdown.fatalIndicator}
+                  </p>
+                </div>
+                <dl className="result-settlement__tokens">
+                  <div>
+                    <dt className="mono-label">本关已用 Token</dt>
+                    <dd data-testid="result-tokens-spent">{settlement.tokensSpent}</dd>
+                  </div>
+                  <div>
+                    <dt className="mono-label">建议预算</dt>
+                    <dd data-testid="result-suggested-budget">{settlement.suggestedBudget}</dd>
+                  </div>
+                  <div>
+                    <dt className="mono-label">节余</dt>
+                    <dd data-testid="result-leftover">
+                      {settlement.leftover === null ? '—' : settlement.leftover}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono-label">用户充值</dt>
+                    <dd data-testid="result-recharge">
+                      {settlement.recharge === null ? '—' : settlement.recharge}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono-label">下一关起始余额</dt>
+                    <dd data-testid="result-next-wallet">
+                      {settlement.nextWallet === null ? '—' : settlement.nextWallet}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono-label">Token 余额</dt>
+                    <dd data-testid="result-wallet-balance">{settlement.walletBalance}</dd>
+                  </div>
+                </dl>
+                {settlement.growth ? (
+                  <div className="result-growth" data-testid="result-growth">
+                    <span className="mono-label">成长</span>
+                    <p>
+                      上下文容量 {settlement.growth.contextCapacityBefore} →{' '}
+                      {settlement.growth.contextCapacityAfter}
+                    </p>
+                    {settlement.growth.newTools.length > 0 ? (
+                      <p>新解锁工具：{settlement.growth.newTools.join('、')}</p>
+                    ) : null}
+                    {(settlement.growth.nextLevelUnlocked ?? settlement.growth.nextLevelLabel) ? (
+                      <p>
+                        解锁下一关：
+                        {settlement.growth.nextLevelUnlocked ??
+                          settlement.growth.nextLevelLabel}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
             <section className="overlay__section">
               <h3 className="mono-label">目标</h3>
               <ul className="overlay__objectives">

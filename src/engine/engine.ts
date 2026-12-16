@@ -4,6 +4,7 @@ import { evaluateBadges, updateBadges } from './badges';
 import { EVENT_LIMIT } from './constants';
 import { applyCurveball, nextCurveball } from './curveball';
 import { evaluate } from './evaluate';
+import { isDelayedAction, responseBaseSecondsForAction } from './responseTime';
 import { createRunId } from './runId';
 import { evictOldest, slotFromInitial } from './slots';
 import { applyUserTurn, nextUserTurn } from './userPolicy';
@@ -16,6 +17,7 @@ import type {
   GameState,
   LevelDefinition,
   RejectionCode,
+  ToolId,
 } from './types';
 
 function trimEvents(events: GameEvent[]): GameEvent[] {
@@ -33,21 +35,47 @@ export function snapshotOf(state: GameState): GameSnapshot {
 /** 从关卡定义创建一局游戏。seed 覆盖 level.seed 并写进 state.rng。 */
 export function createGame(level: LevelDefinition, options?: CreateGameOptions): GameState {
   const seed = (options?.seed ?? level.seed) >>> 0;
-  const capacity = options?.expert ? Math.min(6, level.capacity) : level.capacity;
+  const requestedCapacity = options?.contextCapacity;
+  const capacity =
+    requestedCapacity !== undefined && Number.isFinite(requestedCapacity) && requestedCapacity >= 0
+      ? requestedCapacity
+      : level.capacity;
   let slots = level.initialSlots.map((slot) => slotFromInitial(slot, 0));
   while (slots.length > capacity) {
-    slots = evictOldest({ capacity, slots, nextSlotSeq: slots.length + 1 }).context.slots;
+    const { context, evicted } = evictOldest({
+      capacity,
+      slots,
+      nextSlotSeq: slots.length + 1,
+    });
+    // 只剩系统槽时 evictOldest 不会淘汰任何槽：停止循环，避免容量极小时的死循环。
+    if (evicted.length === 0) break;
+    slots = context.slots;
   }
   const resources = level.resources;
   const firstUserSlot = level.initialSlots.find((slot) => slot.source === 'user');
+  // 挂载工具只记录在状态顶层，不进入 context.slots（不参与淘汰）。
+  const supportedToolIds = new Set<ToolId>(level.tools.map((tool) => tool.id));
+  const requestedMounted = options?.mountedTools ?? level.tools.map((tool) => tool.id);
+  const mountedTools: ToolId[] = [];
+  for (const id of requestedMounted) {
+    if (supportedToolIds.has(id) && !mountedTools.includes(id)) mountedTools.push(id);
+  }
+  const requestedTokenLimit = options?.tokenLimit;
+  const tokenLimit =
+    requestedTokenLimit !== undefined &&
+    Number.isFinite(requestedTokenLimit) &&
+    requestedTokenLimit >= 0
+      ? requestedTokenLimit
+      : resources.tokenBudget;
 
   const state: GameState = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     // runId 是每局的 session 标识：默认随机生成，不再由固定 seed 派生（避免同日/同关共享限流桶）。
     runId: options?.runId ?? createRunId(level.id),
     levelId: level.id,
     levelVersion: level.version,
     level,
+    mountedTools,
     status: 'playing',
     endCause: null,
     step: 0,
@@ -57,6 +85,7 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       attentionMax: resources.attention,
       tokensSpent: 0,
       tokenBudget: resources.tokenBudget,
+      tokenLimit,
       confidence: resources.confidenceStart,
       trust: resources.trustStart,
       risk: resources.riskStart,
@@ -98,6 +127,8 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       speakCount: 0,
       totalChars: 0,
       focusCount: 0,
+      responseBaseSeconds: 0,
+      responseActions: 0,
     },
     undo: { used: options?.expert === true, count: 0, snapshot: null },
     rescueUsed: false,
@@ -134,6 +165,15 @@ export function applyAction(state: GameState, action: Action): ActionResult {
 
   const next = outcome.state;
   const actionEvents = [...outcome.events];
+
+  // 响应统计：成功应用（含运行时工具失败）的延迟动作累加；拒绝/schema/即时动作不计。
+  if (isDelayedAction(action)) {
+    next.stats = {
+      ...next.stats,
+      responseBaseSeconds: next.stats.responseBaseSeconds + responseBaseSecondsForAction(action),
+      responseActions: next.stats.responseActions + 1,
+    };
+  }
 
   if (action.kind !== 'submit') {
     next.undo = { ...next.undo, snapshot: snapshotOf(state) };

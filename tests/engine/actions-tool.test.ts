@@ -42,6 +42,10 @@ describe('工具调用：schema 错误', () => {
     expect(result.ok).toBe(false);
     expect(result.rejection).toBe('tool_locked');
     expect(result.state.step).toBe(0);
+    expect(result.state.events.find((event) => event.type === 'action_rejected')).toMatchObject({
+      code: 'tool_locked',
+      detail: '本关不支持「发送消息」。',
+    });
   });
 });
 

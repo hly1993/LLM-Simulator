@@ -115,6 +115,7 @@ export interface GameView {
   };
   brief: LevelDefinition['brief'];
   resources: Resources;
+  mountedTools: ToolId[];
   slots: SlotView[];
   memory: MemoryNote[];
   tools: ToolSpec[];
@@ -237,6 +238,7 @@ export function deriveView(state: GameState): GameView {
     },
     brief: state.level.brief,
     resources: { ...state.resources },
+    mountedTools: [...state.mountedTools],
     slots: state.context.slots.map((slot) => {
       const labels = [...slot.factIds];
       if (slot.focused) {

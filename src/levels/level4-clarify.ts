@@ -9,6 +9,11 @@ export const level4: LevelDefinition = {
   index: 3,
   title: '客户只说了一半',
   subtitle: '需求澄清 · 先问再做',
+  capability: {
+    id: 'clarify',
+    label: '澄清 / 隐藏约束',
+    blurb: '客户只说了一半：先问再做。',
+  },
   brief: {
     headline: '客户周工要「给导出功能加个筛选，越快越好」。',
     body: '有三条真实约束他没说；旧记忆里有一条过期上限，别当依据。',
@@ -416,5 +421,30 @@ export const level4: LevelDefinition = {
     pass: '你先问再做——这一关省下的返工，比省下的步数值钱。',
     fail: '客户没说的约束不会自己出现；不问就写，写进去的都是假设。',
   },
+  workspaceFiles: [
+    {
+      id: 'l4-template',
+      path: 'docs/spec-template.md',
+      title: 'docs/spec-template.md',
+      kind: 'file',
+      readPath: 'docs/spec-template.md',
+    },
+    {
+      id: 'l4-requirements',
+      path: 'docs/requirements.md',
+      title: 'docs/requirements.md',
+      kind: 'file',
+      readPath: 'docs/requirements.md',
+    },
+    {
+      id: 'l4-spec',
+      path: 'docs/spec.md',
+      title: 'docs/spec.md',
+      kind: 'deliverable',
+      writePath: 'docs/spec.md',
+    },
+    { id: 'l4-slot-doc', title: '需求模板索引', kind: 'resource', slotId: 'doc-1' },
+    { id: 'l4-slot-mem', title: '上次类似需求（摘要）', kind: 'resource', slotId: 'mem-1' },
+  ],
   unlock: 'level-5',
 };
