@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-12-16T01:11:58.951Z",
+  "checks": {
+    "caption1024": {
+      "minHeight": 84,
+      "maxHeight": 84,
+      "perScene": {
+        "input": [
+          84
+        ],
+        "tokenize": [
+          84
+        ],
+        "vision": [
+          84
+        ],
+        "fuse": [
+          84
+        ],
+        "prefill": [
+          84
+        ],
+        "decode": [
+          84
+        ],
+        "output": [
+          84
+        ]
+      },
+      "clipped": 0,
+      "maxScrollWidth": 1024,
+      "maxLines": 2
+    },
+    "realClick1024": {
+      "nextButton": {
+        "x": 248,
+        "y": 716.59375,
+        "top": 697.59375,
+        "bottom": 735.59375,
+        "innerH": 768
+      },
+      "afterNextClick": {
+        "sceneId": "output",
+        "t": 0,
+        "playing": false,
+        "scrollY": 90
+      },
+      "afterPrefillTabClick": {
+        "sceneId": "prefill",
+        "t": 0,
+        "playing": false
+      }
+    },
+    "reduced1024": {
+      "scrollW": 1024,
+      "innerW": 1024,
+      "scrollH": 1000,
+      "controls": {
+        "left": 24,
+        "right": 1000,
+        "top": 788,
+        "bottom": 826
+      },
+      "kids": [
+        {
+          "id": "btn-play",
+          "left": 24,
+          "right": 100,
+          "top": 788,
+          "bottom": 826,
+          "hidden": false
+        },
+        {
+          "id": "btn-prev",
+          "left": 108,
+          "right": 196,
+          "top": 788,
+          "bottom": 826,
+          "hidden": false
+        },
+        {
+          "id": "btn-next",
+          "left": 204,
+          "right": 292,
+          "top": 788,
+          "bottom": 826,
+          "hidden": false
+        },
+        {
+          "id": "btn-replay",
+          "left": 300,
+          "right": 375,
+          "top": 788,
+          "bottom": 826,
+          "hidden": false
+        },
+        {
+          "id": "btn-speed",
+          "left": 383,
+          "right": 464,
+          "top": 788,
+          "bottom": 826,
+          "hidden": false
+        },
+        {
+          "id": "time-readout",
+          "left": 747,
+          "right": 840,
+          "top": 798,
+          "bottom": 816,
+          "hidden": false
+        },
+        {
+          "id": "reduced-hint",
+          "left": 848,
+          "right": 1000,
+          "top": 793,
+          "bottom": 821,
+          "hidden": false
+        }
+      ],
+      "overlaps": [],
+      "hintHidden": false,
+      "playDisabled": true,
+      "time": "24.0 / 24.0 s"
+    },
+    "fold": {
+      "at1600x1000": {
+        "innerH": 1000,
+        "scrollH": 1182,
+        "stage": {
+          "top": 85,
+          "bottom": 958
+        },
+        "caption": {
+          "top": 970,
+          "bottom": 1054
+        },
+        "tabs": {
+          "top": 1066,
+          "bottom": 1102
+        },
+        "controls": {
+          "top": 1112,
+          "bottom": 1150
+        }
+      },
+      "at1024x768": {
+        "innerH": 768,
+        "scrollH": 858,
+        "stage": {
+          "top": 85,
+          "bottom": 634
+        },
+        "caption": {
+          "top": 646,
+          "bottom": 730
+        },
+        "tabs": {
+          "top": 742,
+          "bottom": 778
+        },
+        "controls": {
+          "top": 788,
+          "bottom": 826
+        }
+      }
+    }
+  }
+}

@@ -452,7 +452,7 @@ export function LlmAnimationScreen({
                     {pad2(episode.order)}
                   </span>
                   <span className="llm-anim-series__episode-short">{episode.short}</span>
-                  <span className="llm-anim-series__episode-meta">30 秒</span>
+                  <span className="llm-anim-series__episode-meta">{episode.duration} 秒</span>
                   <span className="llm-anim-series__episode-status">
                     {state === 'locked' ? '锁定' : seen ? '已看' : '未看'}
                   </span>
@@ -687,10 +687,11 @@ export function LlmAnimationScreen({
           <div className="llm-anim-series__detail-head">
             <div className="llm-anim-series__detail-info">
               <h2 className="llm-anim-series__detail-title">{selectedEpisode.title}</h2>
-              <p className="llm-anim-series__detail-meta mono-label">
+              <p className="llm-anim-series__detail-meta mono-label" data-testid="series-detail-meta">
                 <span>概念 {pad2(selectedEpisode.order)} / 07</span>
                 <span>{selectedEpisode.conceptTag}</span>
-                <span>30 秒</span>
+                <span>{selectedEpisode.duration} 秒</span>
+                <span>{selectedEpisode.scenes.length} 幕</span>
                 <span>{conceptSeen ? '已看' : '未看'}</span>
               </p>
               <p className="llm-anim-series__tagline">{selectedEpisode.tagline}</p>

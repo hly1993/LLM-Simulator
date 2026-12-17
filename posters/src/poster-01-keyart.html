@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Poster 01 — Agent Internals 2.0 Key Art</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .poster { width: 1200px; height: 1800px; }
+
+  .hero { position: relative; }
+
+  .title {
+    position: relative;
+    margin-top: 14px;
+    font-size: 160px;
+  }
+  .title .l { display: block; }
+  .title .ver {
+    position: absolute;
+    right: 0;
+    top: 2px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 78%;
+    font-variation-settings: 'wdth' 78, 'wght' 700;
+    font-size: 138px;
+    line-height: 0.82;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(70, 214, 228, 0.78);
+    letter-spacing: -0.01em;
+  }
+
+  .cnrow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(110, 160, 220, 0.18);
+  }
+  .cntitle {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--amber);
+  }
+  .cnmeta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--faint);
+  }
+
+  .hook { margin-top: 20px; }
+  .hook p {
+    font-weight: 900;
+    font-size: 52px;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+    color: #f2f7ff;
+  }
+  .hook em {
+    font-style: normal;
+    color: var(--amber);
+  }
+  .hook .h2line em { color: var(--cyan); }
+
+  .lede {
+    margin-top: 13px;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--dim);
+    letter-spacing: 0.01em;
+  }
+  .lede b { color: var(--text); font-weight: 600; }
+
+  /* ── Workbench anatomy ─────────────────────────────── */
+  .wb { margin-top: 14px; }
+  .wb .shot-media { height: 618px; }
+  .wb .shot-bar { height: 32px; font-size: 10.5px; }
+
+  /* ── Features + CTA ────────────────────────────────── */
+  .feats {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .feat { padding: 14px 16px 16px; border-left: 1px solid var(--line); }
+  .feat:first-child { border-left: 0; padding-left: 0; }
+  .feat .fnum {
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 82%;
+    font-size: 42px;
+    line-height: 1;
+    color: var(--cyan);
+  }
+  .feat .fnum--range { font-size: 39px; letter-spacing: -0.01em; }
+  .feat:nth-child(2) .fnum { color: var(--amber); }
+  .feat:nth-child(3) .fnum { color: var(--purple); }
+  .feat:nth-child(4) .fnum { color: var(--green); }
+  .feat .ftitle { margin-top: 7px; font-size: 15.5px; font-weight: 700; color: var(--text); }
+  .feat .fdesc { margin-top: 5px; font-size: 11.5px; line-height: 1.6; color: var(--faint); }
+
+  .cta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 14px 22px;
+    border: 1px solid rgba(245, 164, 60, 0.38);
+    background: linear-gradient(90deg, rgba(245, 164, 60, 0.11), rgba(245, 164, 60, 0.02) 62%, transparent);
+  }
+  .cta .prompt {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--amber);
+  }
+  .cta .cta-text { font-size: 23px; font-weight: 800; letter-spacing: 0.01em; color: #f2f7ff; }
+  .cta .cta-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  .foot-rail b { color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="frame"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+
+  <div class="rail">
+    <div><b>AGENT INTERNALS</b>&nbsp;&nbsp;//&nbsp;&nbsp;FIELD POSTER 01 / 05</div>
+    <div class="rail-right">
+      <span><span class="led">●</span>&nbsp; AGENT OS 2.0 — NOMINAL</span>
+      <span>CONTEXT 10–16</span>
+      <span>12 TOOLS</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <section class="hero">
+      <p class="kicker">聊天中心 Agent 工作台<span class="sep">/</span>CHAT-CENTER WORKBENCH</p>
+      <h1 class="display title">
+        <span class="l">AGENT</span>
+        <span class="l">INTERNALS</span>
+        <span class="ver">2.0</span>
+      </h1>
+      <div class="cnrow">
+        <span class="cntitle">《Agent 内部 2.0》</span>
+        <span class="cnmeta">SIX TASKS · 10–16 CONTEXT · 12 TOOLS</span>
+      </div>
+      <div class="hook">
+        <p>你扮演 <em>LLM</em>。</p>
+        <p class="h2line"><em>真实 LLM</em> 扮演你的用户。</p>
+      </div>
+      <p class="lede">
+        在 <b>10–16 格</b>（随通关成长，挂载工具也占格）会被挤掉的上下文窗口里看资料、挂载工具、用 JSON 调工具、打字回话；<br>
+        每一回合都有「之前 → 之后」的<b>效果卡</b>，交卷后有满意度 / Token 结算、复盘与习惯建议。
+      </p>
+    </section>
+
+    <section class="wb">
+      <div class="shot">
+        <div class="shot-bar">
+          <span><span class="leds"><i></i><i></i><i></i></span><b>WORKBENCH</b>&nbsp;&nbsp;//&nbsp;&nbsp;聊天中心 Agent 工作台 · OP-01</span>
+          <span>准备阶段挂载工具 · 每件占 1 格 · 进关后固定</span>
+        </div>
+        <div class="shot-media">
+          <img src="../assets/wb-prep-mounted.png" alt="Agent 内部 2.0 聊天中心 Agent 工作台准备阶段：左列文件与上下文（挂载工具固定卡）、中央任务简报与对话、右列 12 个工具、底部属性区">
+          <span class="zone zone--cyan" style="left:1%;top:12.1%;width:18.75%;height:87.7%"><i class="zone-tag">01</i></span>
+          <span class="zone zone--amber" style="left:20.5%;top:12.1%;width:56.25%;height:87.7%"><i class="zone-tag">02</i></span>
+          <span class="zone zone--purple" style="left:77.25%;top:11.6%;width:21.75%;height:88.2%"><i class="zone-tag">03</i></span>
+        </div>
+        <div class="attrbar">
+          <div class="ab ab--lead">
+            <span class="zone-tag">04</span>
+            <span class="ab-name">属性区<small>ATTRIBUTES</small></span>
+          </div>
+          <div class="ab"><span class="k">上下文 CONTEXT</span><span class="v"><em>10</em> <i>→</i> 16</span></div>
+          <div class="ab"><span class="k">推理速度 SPEED</span><span class="v">1.0x</span></div>
+          <div class="ab"><span class="k">智力 INTELLIGENCE</span><span class="v">0–13</span></div>
+          <div class="ab"><span class="k">Token 钱包</span><span class="v">500 起</span></div>
+          <div class="ab"><span class="k">满意度</span><span class="v">0–100</span></div>
+        </div>
+      </div>
+      <div class="anatomy">
+        <div class="an an--cyan">
+          <div class="an-t"><b>01</b>文件与上下文</div>
+          <div class="an-d">10–16 格；挂载工具占 1 格、不可淘汰</div>
+        </div>
+        <div class="an an--amber">
+          <div class="an-t"><b>02</b>聊天 + 5 个动作</div>
+          <div class="an-d">聚焦观察 / 思考 / 说话 / 调用工具 / 记忆整理</div>
+        </div>
+        <div class="an an--purple">
+          <div class="an-t"><b>03</b>工具区</div>
+          <div class="an-d">12 个 JSON 工具；准备阶段挂载，进关后固定</div>
+        </div>
+        <div class="an an--green">
+          <div class="an-t"><b>04</b>属性区</div>
+          <div class="an-d">Token 500 起 · 充值 300 + 2×满意度 · 跨关结转</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feats">
+      <div class="feat">
+        <div class="fnum">06</div>
+        <div class="ftitle">个真实任务</div>
+        <div class="fdesc">问答 → 文档 → 代码<br>→ 澄清 → 交付 → 检索（+ 沙盒）</div>
+      </div>
+      <div class="feat">
+        <div class="fnum">12</div>
+        <div class="ftitle">个 JSON 工具</div>
+        <div class="fdesc">含代码子 Agent；按通关解锁<br>准备阶段挂载 · schema 校验</div>
+      </div>
+      <div class="feat">
+        <div class="fnum">07</div>
+        <div class="ftitle">集机制短片 + 应用篇</div>
+        <div class="fdesc">每集 46–54 秒（目标 45–60）<br>5–6 幕示意图 · 应用篇 7 幕读图</div>
+      </div>
+      <div class="feat">
+        <div class="fnum fnum--range">10–16</div>
+        <div class="ftitle">格上下文</div>
+        <div class="fdesc">初始 10，每通关 +1，上限 16<br>挂载工具占 1 格、不可淘汰</div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <span class="prompt">▸_</span>
+      <span class="cta-text">打开浏览器，坐到模型的位置上。</span>
+      <span class="cta-meta">6 个真实任务 + 沙盒 · 12 个工具 · 7 集机制短片 + 应用篇<br>无 key / 断网也能完整玩</span>
+    </section>
+
+    <div class="foot-rail">
+      <span><b>浏览器教学游戏</b> · 打开即玩 · 无 key 也能完整玩</span>
+      <span>AGENT INTERNALS 2.0&nbsp;&nbsp;//&nbsp;&nbsp;2026</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

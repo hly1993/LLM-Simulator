@@ -1,0 +1,106 @@
+{
+  "ua": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/109.0.5414.120 Safari/537.36",
+  "uaData": null,
+  "titleScreen": {
+    "title": "Agent 内部 2.0 · AGENT INTERNALS",
+    "ok": true,
+    "bundle": [
+      "http://192.168.1.94:8787/assets/index-DW9PCuzo.js"
+    ]
+  },
+  "cssSupport": {
+    "colorMix": false,
+    "mask": false,
+    "webkitMask": true,
+    "has": true
+  },
+  "titleMask": {
+    "webkitMaskImage": "radial-gradient(circle at 50% 40%, rgb(0, 0, 0) 0%, rgba(0, 0, 0, 0) 72%)"
+  },
+  "titleMetrics": {
+    "iw": 1280,
+    "sw": 1280,
+    "bw": 1280
+  },
+  "concept": {
+    "tag": "DIALOG",
+    "open": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "focusInside": true,
+    "focusText": "开始DEPLOY"
+  },
+  "tabCycle": [
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报"
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTE"
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "开始DEPLOY"
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报"
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTE"
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "开始DEPLOY"
+    }
+  ],
+  "game1280": {
+    "iw": 1280,
+    "sw": 1263,
+    "bw": 1263,
+    "console": true,
+    "reduce": "false"
+  },
+  "game1024": {
+    "iw": 1024,
+    "sw": 1007,
+    "bw": 1007,
+    "warning": "none"
+  },
+  "preview": {
+    "draft": "灰度比例是 5%。",
+    "preview": "识别为：\n灰度比例是 5%（无依据）\n\n识别为 1 条断言",
+    "feedback": "有断言没有依据：先检索或聚焦对应来源。"
+  },
+  "ime": {
+    "before": "步骤 0/8 · TKN 0/160 · ATT 4/4",
+    "after": {
+      "step": "步骤 0/8 · TKN 0/160 · ATT 4/4",
+      "draft": "灰度比例是 5%。"
+    }
+  },
+  "afterSend": {
+    "step": "步骤 1/8 · TKN 11/160 · ATT 4/4",
+    "effect": true,
+    "rows": 3
+  },
+  "help": {
+    "exists": true,
+    "tag": "DIALOG",
+    "open": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "focusInside": true
+  },
+  "helpClosed": true,
+  "errors": [],
+  "errorCount": 0
+}

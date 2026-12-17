@@ -1,0 +1,135 @@
+{
+  "version": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/109.0.5414.165 Safari/537.36 Edg/109.0.1518.140",
+  "title": "Agent 内部 2.0 · AGENT INTERNALS",
+  "titleScreen": true,
+  "introSkipped": true,
+  "cssSupport": {
+    "colorMix": false,
+    "mask": false,
+    "webkitMask": true,
+    "has": true
+  },
+  "titleMask": {
+    "webkitMaskImage": "radial-gradient(circle at 50% 40%, rgb(0, 0, 0) 0%, rgba(0, 0, 0, 0) 72%)"
+  },
+  "initialTitleMetrics": {
+    "iw": 1280,
+    "sw": 1280,
+    "bw": 1280
+  },
+  "llmOff": true,
+  "conceptDialog": {
+    "tag": "DIALOG",
+    "open": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "focusInside": true,
+    "focusTestId": "brief-deploy"
+  },
+  "conceptTabCycle": [
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报"
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTERN"
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "开始DEPLOY"
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报"
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTERN"
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "开始DEPLOY"
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报"
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTERN"
+    }
+  ],
+  "gameScreen": {
+    "console": true,
+    "effect": true,
+    "step": "步骤 0/8 · TKN 0/160 · ATT 4/4",
+    "reduce": "false"
+  },
+  "gameMetrics1280": {
+    "iw": 1280,
+    "sw": 1263,
+    "bw": 1263
+  },
+  "gameMetrics1024": {
+    "iw": 1024,
+    "sw": 1007,
+    "bw": 1007,
+    "warning": "none"
+  },
+  "preview": {
+    "draft": "灰度比例是 5%。",
+    "feedback": "有断言没有依据：先检索或聚焦对应来源。",
+    "step": "步骤 0/8 · TKN 0/160 · ATT 4/4"
+  },
+  "imeBefore": "步骤 0/8 · TKN 0/160 · ATT 4/4",
+  "imeAfter": {
+    "step": "步骤 0/8 · TKN 0/160 · ATT 4/4",
+    "draft": "灰度比例是 5%。"
+  },
+  "afterSend": {
+    "step": "步骤 1/8 · TKN 11/160 · ATT 4/4",
+    "effectRows": 3,
+    "effectHeadline": "你说了 0 条有依据的话",
+    "result": false
+  },
+  "helpDialog": {
+    "exists": true,
+    "tag": "DIALOG",
+    "open": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "focusInside": true,
+    "focusText": "关闭"
+  },
+  "helpBlocksBackground": {
+    "selectedBefore": "3◉说话组稿输出，可能幻觉",
+    "selectedNow": "3◉说话组稿输出，可能幻觉",
+    "submitHint": false
+  },
+  "helpClosedByQuestion": true,
+  "conceptManualClick": "ok",
+  "conceptFocusReturn": {
+    "dialogGone": true,
+    "activeText": "概念",
+    "activeTag": "BUTTON"
+  },
+  "toolTab": {
+    "selected": "true",
+    "panel": "tabpanel"
+  },
+  "localStorageKeys": [
+    "llm-agent-sim/intro-seen",
+    "llm-agent-sim/save"
+  ],
+  "consoleErrors": [],
+  "errorCount": 0
+}

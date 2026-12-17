@@ -76,11 +76,18 @@ function clip(text: string, max: number): string {
  * 确定性本地建议（无 key / 服务不可达 / 超时 时的回退）：
  * 只从**已接地事实**生成，永远合法、永远不联网。
  */
-export function localSuggestions(req: SuggestReplyRequest): Suggestion[] {
+export function localSuggestions(req: SuggestReplyRequest, offset = 0): Suggestion[] {
   const maxChars = Math.max(20, Math.min(200, req.constraints.maxChars));
+  const facts = req.groundedFacts;
   const suggestions: Suggestion[] = [];
-  for (const fact of req.groundedFacts) {
-    if (suggestions.length >= req.constraints.k) break;
+  if (facts.length === 0) return suggestions;
+  const start =
+    Number.isFinite(offset)
+      ? ((Math.trunc(offset) % facts.length) + facts.length) % facts.length
+      : 0;
+  for (let step = 0; step < facts.length && suggestions.length < req.constraints.k; step += 1) {
+    const fact = facts[(start + step) % facts.length];
+    if (!fact) continue;
     const sentence = `我按「${fact.label}」来回复。`;
     if (sentence.length <= maxChars) {
       suggestions.push({

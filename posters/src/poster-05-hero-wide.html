@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Poster 05 — Agent Internals 2.0 Wide Hero</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .poster { width: 1920px; height: 1080px; }
+  .rail { top: 44px; left: 64px; right: 64px; }
+  .content { top: 102px; bottom: 42px; }
+
+  .hero { position: relative; flex: 1; min-height: 0; }
+  .left { position: absolute; left: 0; top: 6px; width: 780px; }
+
+  .left .title {
+    position: relative;
+    margin-top: 14px;
+    font-size: 178px;
+    line-height: 0.82;
+  }
+  .left .title .l { display: block; }
+  .left .title .ver {
+    position: absolute;
+    left: 492px;
+    top: 0;
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 78%;
+    font-variation-settings: 'wdth' 78, 'wght' 700;
+    font-size: 152px;
+    line-height: 0.82;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(70, 214, 228, 0.78);
+  }
+
+  .cnrow {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(110, 160, 220, 0.18);
+  }
+  .cntitle { font-size: 27px; font-weight: 700; color: var(--amber); }
+  .cnmeta {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: var(--faint);
+    margin-left: auto;
+  }
+
+  .hook { margin-top: 20px; }
+  .hook p {
+    font-weight: 900;
+    font-size: 50px;
+    line-height: 1.26;
+    letter-spacing: -0.01em;
+    color: #f2f7ff;
+  }
+  .hook em { font-style: normal; color: var(--amber); }
+  .hook .h2line em { color: var(--cyan); }
+
+  .lede { margin-top: 13px; font-size: 16px; line-height: 1.75; color: var(--dim); }
+  .lede b { color: var(--text); font-weight: 600; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chips .chip { padding: 8px 13px; font-size: 11.5px; }
+
+  .right { position: absolute; left: 812px; right: 0; top: 0; height: 100%; }
+
+  .main-shot {
+    position: absolute;
+    left: 40px;
+    top: 6px;
+    width: 940px;
+  }
+  .main-shot .shot-bar { height: 32px; font-size: 10.5px; }
+  .main-shot .shot-media { height: 588px; }
+
+  .anim-shot {
+    position: absolute;
+    left: 420px;
+    top: 396px;
+    width: 556px;
+    transform: rotate(-1.1deg);
+    transform-origin: 100% 100%;
+  }
+  .anim-shot .shot {
+    box-shadow:
+      0 0 0 1px rgba(4, 7, 13, 0.9),
+      0 40px 90px rgba(0, 0, 0, 0.78),
+      0 0 80px rgba(245, 164, 60, 0.12);
+    border-color: rgba(245, 164, 60, 0.5);
+  }
+  .anim-shot .shot-bar { height: 30px; font-size: 10px; border-bottom-color: rgba(245, 164, 60, 0.32); }
+  .anim-shot .shot-media { height: 285px; }
+
+  .tag {
+    position: absolute;
+    left: 44px;
+    top: 662px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border: 1px solid rgba(245, 164, 60, 0.42);
+    background: rgba(8, 12, 22, 0.86);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+    z-index: 5;
+  }
+  .tag b { color: var(--amber); font-weight: 600; }
+
+  /* Bottom feature rail */
+  .feats-wide {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-top: 10px;
+  }
+  .fw { padding: 12px 20px 14px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+  .fw:first-child { border-left: 0; padding-left: 0; }
+  .fw .frow { display: flex; align-items: baseline; gap: 8px; }
+  .fw .fn {
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 84%;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--cyan);
+  }
+  .fw:nth-child(2) .fn { color: var(--amber); }
+  .fw:nth-child(3) .fn { color: var(--purple); }
+  .fw:nth-child(4) .fn { color: var(--green); }
+  .fw:nth-child(5) .fn { color: var(--warn); font-family: var(--cjk); font-weight: 900; font-size: 25px; }
+  .fw .ft { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .fw .fd { font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; color: var(--faint); line-height: 1.55; }
+
+  .foot-rail { margin-top: 10px; padding-top: 0; border-top: 0; }
+  .foot-rail b { color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="frame"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+
+  <div class="rail">
+    <div><b>AGENT INTERNALS</b>&nbsp;&nbsp;//&nbsp;&nbsp;FIELD POSTER 05 / 05 · WIDE HERO</div>
+    <div class="rail-right">
+      <span><span class="led">●</span>&nbsp; AGENT OS 2.0 — NOMINAL</span>
+      <span>CONTEXT 10–16</span>
+      <span>12 TOOLS</span>
+      <span>6 REAL TASKS</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="hero">
+      <div class="left">
+        <p class="kicker">聊天中心 Agent 工作台<span class="sep">/</span>CHAT-CENTER WORKBENCH</p>
+        <h1 class="display title">
+          <span class="l">AGENT</span>
+          <span class="l">INTERNALS</span>
+          <span class="ver">2.0</span>
+        </h1>
+        <div class="cnrow">
+          <span class="cntitle">《Agent 内部 2.0》</span>
+          <span class="cnmeta">SIX TASKS · 10–16 CONTEXT · 12 TOOLS</span>
+        </div>
+        <div class="hook">
+          <p>你扮演 <em>LLM</em>。</p>
+          <p class="h2line"><em>真实 LLM</em> 扮演你的用户。</p>
+        </div>
+        <p class="lede">
+          在 <b>10–16 格</b>（随通关成长，挂载工具也占格）会被挤掉的上下文窗口里看资料、<br>
+          挂载工具、用 JSON 调工具、打字回话；每一回合都有「之前 → 之后」的效果卡，<br>
+          交卷后有满意度 / Token 结算、复盘与习惯建议。
+        </p>
+        <div class="chips">
+          <span class="chip"><span class="mark">06</span><b>个真实任务</b> + 无尽夜班沙盒</span>
+          <span class="chip"><span class="mark">12</span><b>个 JSON 工具</b>（含代码子 Agent）· schema 校验</span>
+          <span class="chip"><span class="mark">07</span><b>集机制短片</b>（46–54s）+ 应用篇 · 5–6 幕示意图</span>
+          <span class="chip"><span class="mark">◆</span><b>无 key / 断网</b>也能完整玩</span>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="shot main-shot">
+          <div class="shot-bar">
+            <span><span class="leds"><i></i><i></i><i></i></span><b>GAMEPLAY</b>&nbsp;&nbsp;//&nbsp;&nbsp;OP-01 值班问答 · 聊天中心 Agent 工作台</span>
+            <span>RUNNING · 5 动作</span>
+          </div>
+          <div class="shot-media">
+            <img src="../assets/wb-playing.png" alt="Agent 内部 2.0 聊天中心 Agent 工作台运行阶段：5 个动作、聊天、上下文 6/10、已挂载工具与底部属性区">
+          </div>
+        </div>
+        <div class="shot anim-shot">
+          <div class="shot-bar">
+            <span><span class="leds"><i></i><i></i><i></i></span><b>LLM FOUNDATIONS</b>&nbsp;&nbsp;//&nbsp;&nbsp;07 集机制短片 · KV Cache</span>
+            <span>EP 07 · 54s · 6 幕</span>
+          </div>
+          <div class="shot-media">
+            <img src="../assets/anim-e07-kvcache.png" alt="第 7 集 KV Cache 与自回归生成 第 3 幕：复用旧列、只写新列">
+          </div>
+        </div>
+        <span class="tag"><b>REAL LLM</b> 出演用户 · 计分 100% 确定性</span>
+      </div>
+    </div>
+
+    <div class="feats-wide">
+      <div class="fw">
+        <div class="frow"><span class="fn">06</span><span class="ft">个真实任务</span></div>
+        <div class="fd">问答 → 文档 → 代码 → 澄清 → 交付 → 检索<br>外加无尽夜班沙盒</div>
+      </div>
+      <div class="fw">
+        <div class="frow"><span class="fn">10–16</span><span class="ft">格上下文窗口</span></div>
+        <div class="fd">初始 10，每通关 +1，上限 16<br>挂载工具占 1 格；满了淘汰最旧的非固定依据</div>
+      </div>
+      <div class="fw">
+        <div class="frow"><span class="fn">12</span><span class="ft">个 JSON 工具</span></div>
+        <div class="fd">含代码子 Agent；按主线通关解锁<br>准备阶段挂载 · schema 校验；参数错不计步</div>
+      </div>
+      <div class="fw">
+        <div class="frow"><span class="fn">07</span><span class="ft">集机制短片 + 应用篇</span></div>
+        <div class="fd">每集 46–54 秒（目标 45–60）· 5–6 幕示意图<br>应用篇 · 多模态读图 7 幕动态<br>全动画总览页 · 9 个播放器 · 离线可开</div>
+      </div>
+      <div class="fw">
+        <div class="frow"><span class="fn">无 key</span><span class="ft">自动回退</span></div>
+        <div class="fd">断网 / 超时 / 限流同样回退<br>关卡、计分、复盘完全一致</div>
+      </div>
+    </div>
+
+    <div class="foot-rail">
+      <span><b>浏览器教学游戏</b> · 打开即玩 · Chrome / Edge / Firefox · 桌面 ≥1024px</span>
+      <span>AGENT INTERNALS 2.0&nbsp;&nbsp;//&nbsp;&nbsp;2026</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

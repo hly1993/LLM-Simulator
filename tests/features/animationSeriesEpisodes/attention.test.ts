@@ -3,18 +3,31 @@ import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
-import attention from '../../../src/features/animation-series/episodes/attention';
-import { createConceptRenderer } from '../../../src/features/animation-series/conceptRenderer';
+import attentionShim from '../../../src/features/animation-series/episodes/attention';
+import attention from '../../../src/features/animation-series/mechanism/episodes/attention';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
-import { buildConceptTimeline } from '../../../src/features/animation-series/timeline';
-import type {
-  ConceptSceneId,
-  ConceptTimeline,
-  SeriesEpisode,
-} from '../../../src/features/animation-series/types';
-import { asCanvasContext, createMockContext } from '../../helpers/canvasMock';
+import {
+  buildConceptTimeline,
+  validateMechanismEpisode,
+} from '../../../src/features/animation-series/timeline';
+import {
+  forbiddenApiViolations,
+  nonTextOpSummary,
+  probeSceneDraw,
+  textPolicyViolations,
+} from '../../helpers/mechanismProbe';
 
-const expected: SeriesEpisode = {
+const MODULE_PATH = join(
+  cwd(),
+  'src',
+  'features',
+  'animation-series',
+  'mechanism',
+  'episodes',
+  'attention.ts',
+);
+
+const EXPECTED_META = {
   order: 1,
   id: 'attention',
   title: '注意力机制：模型如何“看重点”',
@@ -22,342 +35,227 @@ const expected: SeriesEpisode = {
   conceptTag: '注意力机制 · Attention',
   tagline: '按相关度打分，再对信息加权求和。',
   keywords: ['注意力', 'Attention', 'Query', 'Key', 'Value', 'softmax', '权重', '加权求和', '看重点'],
-  duration: 30,
-  script: {
-    hook: {
-      kicker: '#01 · 注意力机制',
-      title: '模型该看哪儿？',
-      question: '一句话里，每个词该向谁“取信息”？',
-      tags: ['Query / Key / Value', '按相关度加权'],
-    },
-    breakdown: {
-      title: '三步算出注意力',
-      steps: [
-        { label: '打分', detail: '用 Query 和每个 Key 做点积，得到相关性分数。', tone: 'attention' },
-        { label: '归一化', detail: '分数过 softmax，变成和为 1 的注意力权重。', tone: 'text' },
-        { label: '汇总', detail: '用权重对 Value 加权求和，得到这一位置的输出。', tone: 'value' },
-      ],
-    },
-    contrast: {
-      title: '平均地看 vs 按相关度看',
-      badLabel: '平均地看',
-      badItems: ['每个词一视同仁', '重点被背景信息冲淡'],
-      goodLabel: '按相关度看',
-      goodItems: ['相关词获得更高权重', '信息按需汇入当前位置'],
-    },
-    takeaway: {
-      title: '一句话记住',
-      line: '注意力 = 按相关度，对信息加权求和。',
-      bullets: [
-        'Query 找相关，Key 被打分，Value 被汇总',
-        'softmax 把分数变成和为 1 的权重',
-        '权重高代表更相关，不是绝对正确',
-      ],
-      conceptTag: '注意力机制 · Attention',
-      callout: '模型读长文时，靠它决定“看哪一段”。',
-    },
-  },
+} as const;
+
+const EXPECTED_SCENES: readonly (readonly [string, string, string, number, string])[] = [
+  ['tokens-qkv', '词元与 Q/K/V', '词元', 10, 'tokens-qkv'],
+  ['qk-scores', 'Q 与 K 打分', '打分', 9, 'qk-scores'],
+  ['softmax-weights', 'softmax 权重', '权重', 10, 'softmax-weights'],
+  ['weighted-sum', 'V 的加权汇合', '汇合', 9, 'weighted-sum'],
+  ['uniform-vs-attention', '平均 vs 重点', '对比', 8, 'uniform-vs-attention'],
+  ['attention-formula', '动作公式', '公式', 7, 'attention-formula'],
+];
+
+const CAPTION_TERMS = [
+  'Q',
+  'K',
+  'V',
+  '点积',
+  'softmax',
+  '权重',
+  '加权求和',
+  '均匀',
+  '平均',
+  '注意力',
+  '1.00',
+  '矩阵',
+] as const;
+
+const SCENE_CAPTION_TERMS: Record<string, readonly string[]> = {
+  'tokens-qkv': ['Q', 'K', 'V', '猫', '追', '狗'],
+  'qk-scores': ['点积', '2.1', '0.7', '1.4', '弧线'],
+  'softmax-weights': ['3×3', 'softmax', '1.00', '0.57', '0.14', '0.29'],
+  'weighted-sum': ['V', '混合节点', '加权求和', '新'],
+  'uniform-vs-attention': ['均匀', '平均', '注意力'],
+  'attention-formula': ['QKᵀ', 'softmax', '×V', '加权求和'],
 };
 
-function episodeSourcePath(): string {
-  return join(cwd(), 'src', 'features', 'animation-series', 'episodes', 'attention.ts');
+const REQUIRED_LABELS: Record<string, readonly string[]> = {
+  'tokens-qkv': ['Q', 'K', 'V', '猫', '追', '狗'],
+  'qk-scores': ['Q', 'K', 'Q·K', '2.1', '0.7', '1.4', '0.57', '0.14', '0.29', '猫', '追', '狗'],
+  'softmax-weights': ['softmax', '3×3', '1.00', '0.57', '0.14', '0.29', '猫', '追', '狗'],
+  'weighted-sum': ['V', '0.57', '0.14', '0.29', 'Σ', '追′', '猫', '追', '狗'],
+  'uniform-vs-attention': ['均匀', '注意力', 'V′', '猫', '追', '狗'],
+  'attention-formula': ['QKᵀ', 'softmax', '×V', 'Q', 'K', 'V', '输出'],
+};
+
+function hasLabel(texts: readonly string[], label: string): boolean {
+  const needle = label.toUpperCase();
+  return texts.some((text) => text.toUpperCase().includes(needle));
 }
 
-function drawSceneTerminal(
-  timeline: ConceptTimeline,
-  sceneId: ConceptSceneId,
-  reduced = false,
-): string[] {
-  const sceneIndex = timeline.scenes.findIndex((scene) => scene.id === sceneId);
-  const scene = timeline.scenes[sceneIndex];
-  if (!scene) throw new Error(`未找到场景：${sceneId}`);
-  const renderer = createConceptRenderer(timeline);
-  const ctx = createMockContext();
-  renderer.drawFrame(asCanvasContext(ctx), {
-    sceneId,
-    sceneIndex,
-    t: scene.duration,
-    reduced,
-  });
-  return ctx.__texts;
-}
-
-describe('第 01 集 attention：元数据与脚本', () => {
-  it('固定元数据与 §3.2 第 01 集逐字一致', () => {
-    expect(attention.order).toBe(1);
-    expect(attention.id).toBe('attention');
-    expect(attention.title).toBe('注意力机制：模型如何“看重点”');
-    expect(attention.short).toBe('注意力');
-    expect(attention.conceptTag).toBe('注意力机制 · Attention');
-    expect(attention.tagline).toBe('按相关度打分，再对信息加权求和。');
-    expect(attention.keywords).toEqual([
-      '注意力',
-      'Attention',
-      'Query',
-      'Key',
-      'Value',
-      'softmax',
-      '权重',
-      '加权求和',
-      '看重点',
-    ]);
-    expect(attention.keywords).toContain('softmax');
-    expect(attention.duration).toBe(30);
-    expect(attention).toEqual(expected);
-  });
-
-  it('SERIES_EPISODES[0] 即本集对象，骨架占位已被替换', () => {
+describe('第 01 集 attention：元数据与场景表锁定', () => {
+  it('元数据逐项沿用旧值，时长 53s，注册为第 1 集且旧 shim 指向本模块', () => {
+    expect(attention.order).toBe(EXPECTED_META.order);
+    expect(attention.id).toBe(EXPECTED_META.id);
+    expect(attention.title).toBe(EXPECTED_META.title);
+    expect(attention.short).toBe(EXPECTED_META.short);
+    expect(attention.conceptTag).toBe(EXPECTED_META.conceptTag);
+    expect(attention.tagline).toBe(EXPECTED_META.tagline);
+    expect(attention.keywords).toEqual([...EXPECTED_META.keywords]);
+    expect(attention.duration).toBe(53);
     expect(SERIES_EPISODES[0]).toBe(attention);
-    expect(SERIES_EPISODES[0]).toEqual(expected);
-    const source = readFileSync(episodeSourcePath(), 'utf8');
-    expect(source).not.toContain('脚本占位');
-    expect(source).not.toContain('待对应剧集作者替换');
+    expect(attentionShim).toBe(attention);
   });
 
-  it('script 四幕字段与 §3.3 第 01 集逐字一致（含 tone 与标点）', () => {
-    expect(attention.script).toEqual(expected.script);
-    expect(attention.script.hook).toEqual({
-      kicker: '#01 · 注意力机制',
-      title: '模型该看哪儿？',
-      question: '一句话里，每个词该向谁“取信息”？',
-      tags: ['Query / Key / Value', '按相关度加权'],
-    });
-    expect(attention.script.breakdown.title).toBe('三步算出注意力');
-    expect(attention.script.breakdown.steps).toEqual([
-      { label: '打分', detail: '用 Query 和每个 Key 做点积，得到相关性分数。', tone: 'attention' },
-      { label: '归一化', detail: '分数过 softmax，变成和为 1 的注意力权重。', tone: 'text' },
-      { label: '汇总', detail: '用权重对 Value 加权求和，得到这一位置的输出。', tone: 'value' },
-    ]);
-    expect(attention.script.contrast).toEqual({
-      title: '平均地看 vs 按相关度看',
-      badLabel: '平均地看',
-      badItems: ['每个词一视同仁', '重点被背景信息冲淡'],
-      goodLabel: '按相关度看',
-      goodItems: ['相关词获得更高权重', '信息按需汇入当前位置'],
-    });
-    expect(attention.script.takeaway).toEqual({
-      title: '一句话记住',
-      line: '注意力 = 按相关度，对信息加权求和。',
-      bullets: [
-        'Query 找相关，Key 被打分，Value 被汇总',
-        'softmax 把分数变成和为 1 的权重',
-        '权重高代表更相关，不是绝对正确',
-      ],
-      conceptTag: '注意力机制 · Attention',
-      callout: '模型读长文时，靠它决定“看哪一段”。',
-    });
-    expect(attention.script.takeaway.line).toBe('注意力 = 按相关度，对信息加权求和。');
+  it('6 镜场景表（id/title/short/duration/visual）与契约一致', () => {
+    expect(attention.scenes).toHaveLength(6);
+    expect(attention.scenes.map((scene) => [scene.id, scene.title, scene.short, scene.duration, scene.visual])).toEqual(
+      EXPECTED_SCENES.map((row) => [...row]),
+    );
+  });
+
+  it('validateMechanismEpisode 通过，时间线总时长 53s 且确定性', () => {
+    expect(validateMechanismEpisode(attention)).toEqual([]);
+    const first = buildConceptTimeline(attention);
+    const second = buildConceptTimeline(attention);
+    expect(first.totalDuration).toBe(53);
+    expect(first.scenes.map((scene) => scene.number)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(second).toEqual(first);
   });
 });
 
-describe('第 01 集 attention：共享时间线', () => {
-  const timeline = buildConceptTimeline(attention);
-
-  it('4 幕顺序/时长/标题正确且字幕连续覆盖、摘要非空', () => {
-    expect(timeline.episodeId).toBe('attention');
-    expect(timeline.order).toBe(1);
-    expect(timeline.title).toBe(attention.title);
-    expect(timeline.conceptTag).toBe('注意力机制 · Attention');
-    expect(timeline.totalDuration).toBe(30);
-    expect(timeline.scenes.map((scene) => scene.id)).toEqual([
-      'hook',
-      'breakdown',
-      'contrast',
-      'takeaway',
-    ]);
-    expect(timeline.scenes.map((scene) => scene.duration)).toEqual([6, 10, 8, 6]);
-    expect(timeline.scenes.map((scene) => scene.title)).toEqual([
-      '模型该看哪儿？',
-      '三步算出注意力',
-      '平均地看 vs 按相关度看',
-      '一句话记住',
-    ]);
-    for (const scene of timeline.scenes) {
+describe('第 01 集 attention：字幕与摘要', () => {
+  it('每景 2–4 条字幕连续覆盖、摘要非空，全片覆盖核心术语', () => {
+    const timeline = buildConceptTimeline(attention);
+    for (const scene of attention.scenes) {
       expect(scene.summary.trim().length).toBeGreaterThan(0);
-      expect(scene.captions.length).toBeGreaterThan(0);
+      expect(scene.captions.length).toBeGreaterThanOrEqual(2);
+      expect(scene.captions.length).toBeLessThanOrEqual(4);
       expect(scene.captions[0]?.from).toBe(0);
       expect(scene.captions[scene.captions.length - 1]?.to).toBe(scene.duration);
       scene.captions.forEach((caption, index) => {
         expect(caption.to).toBeGreaterThan(caption.from);
         expect(caption.text.trim().length).toBeGreaterThan(0);
+        expect(caption.text).not.toContain('占位');
         if (index > 0) {
           expect(scene.captions[index - 1]?.to).toBe(caption.from);
         }
       });
+      expect(scene.summary).not.toContain('占位');
     }
-  });
-
-  it('hook 字幕与摘要含核心问题、概念标签与两个标签', () => {
-    const hook = timeline.scenes[0];
-    expect(hook).toBeDefined();
-    if (!hook) return;
-    const joined = hook.captions.map((caption) => caption.text).join('\n');
-    expect(hook.captions[0]?.text).toBe('#01 · 注意力机制：一句话里，每个词该向谁“取信息”？');
-    expect(joined).toContain('一句话里，每个词该向谁“取信息”？');
-    expect(joined).toContain('注意力机制 · Attention');
-    expect(joined).toContain('Query / Key / Value');
-    expect(joined).toContain('按相关度加权');
-    expect(hook.summary).toContain('一句话里，每个词该向谁“取信息”？');
-    expect(hook.summary).toContain('注意力机制 · Attention');
-  });
-
-  it('breakdown 字幕与摘要含三个步骤的 label 与 detail', () => {
-    const breakdown = timeline.scenes[1];
-    expect(breakdown).toBeDefined();
-    if (!breakdown) return;
-    const joined = breakdown.captions.map((caption) => caption.text).join('\n');
-    attention.script.breakdown.steps.forEach((step, index) => {
-      expect(breakdown.captions[index]?.text).toBe(`${index + 1}. ${step.label}：${step.detail}`);
-      expect(joined).toContain(step.label);
-      expect(joined).toContain(step.detail);
-      expect(breakdown.summary).toContain(step.label);
-      expect(breakdown.summary).toContain(step.detail);
-    });
-    expect(joined).toContain('softmax');
-  });
-
-  it('contrast 字幕与摘要含坏/好标签与条目', () => {
-    const contrast = timeline.scenes[2];
-    expect(contrast).toBeDefined();
-    if (!contrast) return;
-    const bad = contrast.captions[0]?.text ?? '';
-    const good = contrast.captions[1]?.text ?? '';
-    expect(bad).toContain('平均地看');
-    expect(bad).toContain('每个词一视同仁');
-    expect(bad).toContain('重点被背景信息冲淡');
-    expect(good).toContain('按相关度看');
-    expect(good).toContain('相关词获得更高权重');
-    expect(good).toContain('信息按需汇入当前位置');
-    for (const text of [
-      '平均地看',
-      '每个词一视同仁',
-      '重点被背景信息冲淡',
-      '按相关度看',
-      '相关词获得更高权重',
-      '信息按需汇入当前位置',
-    ]) {
-      expect(contrast.summary).toContain(text);
+    const corpus = timeline.scenes
+      .map((scene) => `${scene.summary}\n${scene.captions.map((caption) => caption.text).join('\n')}`)
+      .join('\n')
+      .toUpperCase();
+    for (const term of CAPTION_TERMS) {
+      expect(corpus).toContain(term.toUpperCase());
     }
-  });
-
-  it('takeaway 字幕与摘要含 line、3 个 bullets 与 callout', () => {
-    const takeaway = timeline.scenes[3];
-    expect(takeaway).toBeDefined();
-    if (!takeaway) return;
-    const joined = takeaway.captions.map((caption) => caption.text).join('\n');
-    expect(joined).toContain('注意力 = 按相关度，对信息加权求和。');
-    for (const bullet of attention.script.takeaway.bullets) {
-      expect(joined).toContain(bullet);
-      expect(takeaway.summary).toContain(bullet);
+    for (const scene of timeline.scenes) {
+      const sceneCorpus = `${scene.summary}\n${scene.captions
+        .map((caption) => caption.text)
+        .join('\n')}`.toUpperCase();
+      for (const term of SCENE_CAPTION_TERMS[scene.id] ?? []) {
+        expect(sceneCorpus, `${scene.id} 应包含术语 ${term}`).toContain(term.toUpperCase());
+      }
     }
-    expect(joined).toContain('模型读长文时，靠它决定“看哪一段”。');
-    expect(takeaway.summary).toContain('注意力 = 按相关度，对信息加权求和。');
-    expect(takeaway.summary).toContain('模型读长文时，靠它决定“看哪一段”。');
   });
 });
 
-describe('第 01 集 attention：概念渲染器终态文本', () => {
+describe('第 01 集 attention：逐景机制画面', () => {
   const timeline = buildConceptTimeline(attention);
 
-  it('hook 终态绘制 kicker/title/question/两个 tags 与公共层', () => {
-    const texts = drawSceneTerminal(timeline, 'hook');
-    expect(texts).toContain('#01 · 注意力机制');
-    expect(texts).toContain('模型该看哪儿？');
-    expect(texts).toContain('一句话里，每个词该向谁“取信息”？');
-    expect(texts).toContain('Query / Key / Value');
-    expect(texts).toContain('按相关度加权');
-    expect(texts).toContain('LLM 基础概念 · 01 / 07');
-    expect(texts).toContain('注意力机制 · Attention');
-    expect(texts).toContain('01 / 04 · 引入');
-    expect(texts).toContain('教学示意 · 非真实模型参数 · 每个短片只讲一个概念');
-  });
+  for (const scene of timeline.scenes) {
+    it(`${scene.id}：时间变化/文字规则/终态图元/关键短标签/reduced/确定性`, () => {
+      const t25 = 0.25 * scene.duration;
+      const t65 = 0.65 * scene.duration;
+      const probe25 = probeSceneDraw(attention, scene, t25);
+      const probe65 = probeSceneDraw(attention, scene, t65);
+      const probeEnd = probeSceneDraw(attention, scene, scene.duration);
+      const probeStart = probeSceneDraw(attention, scene, 0);
+      const probeReduced = probeSceneDraw(attention, scene, scene.duration, { reduced: true });
 
-  it('breakdown 终态绘制标题与 3 个步骤 label/detail', () => {
-    const texts = drawSceneTerminal(timeline, 'breakdown');
-    expect(texts).toContain('三步算出注意力');
-    for (const step of attention.script.breakdown.steps) {
-      expect(texts).toContain(step.label);
-      expect(texts).toContain(step.detail);
+      for (const [name, probe] of [
+        ['t=0', probeStart],
+        ['0.25d', probe25],
+        ['0.65d', probe65],
+        ['t=d', probeEnd],
+        ['reduced t=d', probeReduced],
+      ] as const) {
+        expect(textPolicyViolations(probe.textRecords), `${scene.id} ${name} 文本规则`).toEqual([]);
+        expect(probe.texts.every((text) => !text.includes('…')), `${scene.id} ${name} 无省略号`).toBe(true);
+        expect(probe.texts, `${scene.id} ${name} 摘要不整句上画布`).not.toContain(scene.summary);
+        expect(probe.texts.join('\n'), `${scene.id} ${name} 摘要不整句上画布`).not.toContain(scene.summary);
+        for (const caption of scene.captions) {
+          expect(probe.texts, `${scene.id} ${name} 字幕不整句上画布`).not.toContain(caption.text);
+        }
+      }
+
+      // 随时间变化：三处采样摘要两两不同
+      expect(new Set([probe25.nonTextDigest, probe65.nonTextDigest, probeEnd.nonTextDigest]).size, `${scene.id} 时间采样`).toBe(3);
+      expect(probe25.nonTextDigest).not.toBe(probeEnd.nonTextDigest);
+
+      // 终态非文本操作 ≥20 且 ≥3 类
+      const endSummary = nonTextOpSummary(probeEnd.nonTextOps);
+      expect(endSummary.count, `${scene.id} 终态非文本操作数`).toBeGreaterThanOrEqual(20);
+      expect(endSummary.kinds.length, `${scene.id} 终态图元类别`).toBeGreaterThanOrEqual(3);
+      const reducedSummary = nonTextOpSummary(probeReduced.nonTextOps);
+      expect(reducedSummary.count, `${scene.id} reduced 终态非文本操作数`).toBeGreaterThanOrEqual(20);
+      expect(reducedSummary.kinds.length, `${scene.id} reduced 终态图元类别`).toBeGreaterThanOrEqual(3);
+
+      // 终态与 reduced 终态：必读短标签
+      for (const label of REQUIRED_LABELS[scene.id] ?? []) {
+        expect(hasLabel(probeEnd.texts, label), `${scene.id} 终态缺少 ${label}`).toBe(true);
+        expect(hasLabel(probeReduced.texts, label), `${scene.id} reduced 终态缺少 ${label}`).toBe(true);
+      }
+
+      // 同输入二次绘制确定性
+      const probeAgain = probeSceneDraw(attention, scene, scene.duration);
+      expect(probeAgain.texts).toEqual(probeEnd.texts);
+      expect(probeAgain.textRecords).toEqual(probeEnd.textRecords);
+      expect(probeAgain.nonTextOps).toEqual(probeEnd.nonTextOps);
+      const probe65Again = probeSceneDraw(attention, scene, t65);
+      expect(probe65Again.textRecords).toEqual(probe65.textRecords);
+      expect(probe65Again.nonTextOps).toEqual(probe65.nonTextOps);
+    });
+  }
+
+  it('全集终态短标签覆盖 Q/K/V/softmax/QKᵀ/1.00 与 猫/追/狗', () => {
+    const allTerminal: string[] = [];
+    for (const scene of timeline.scenes) {
+      const probe = probeSceneDraw(attention, scene, scene.duration);
+      allTerminal.push(...probe.texts);
     }
-    expect(texts).toContain('02 / 04 · 拆解');
-  });
-
-  it('contrast 终态绘制标题与坏/好标签及条目', () => {
-    const texts = drawSceneTerminal(timeline, 'contrast');
-    expect(texts).toContain('平均地看 vs 按相关度看');
-    expect(texts).toContain('平均地看');
-    expect(texts).toContain('每个词一视同仁');
-    expect(texts).toContain('重点被背景信息冲淡');
-    expect(texts).toContain('按相关度看');
-    expect(texts).toContain('相关词获得更高权重');
-    expect(texts).toContain('信息按需汇入当前位置');
-    expect(texts).toContain('03 / 04 · 对比');
-  });
-
-  it('takeaway 终态绘制 line、3 个 bullets、callout 与 conceptTag', () => {
-    const texts = drawSceneTerminal(timeline, 'takeaway');
-    expect(texts).toContain('一句话记住');
-    expect(texts).toContain('注意力 = 按相关度，对信息加权求和。');
-    for (const bullet of attention.script.takeaway.bullets) {
-      expect(texts).toContain(bullet);
+    for (const label of ['Q', 'K', 'V', 'softmax', 'QKᵀ', '1.00', '猫', '追', '狗']) {
+      expect(hasLabel(allTerminal, label), `全片终态缺少 ${label}`).toBe(true);
     }
-    expect(texts).toContain('模型读长文时，靠它决定“看哪一段”。');
-    expect(texts).toContain('注意力机制 · Attention');
-    expect(texts.filter((text) => text === '注意力机制 · Attention').length).toBeGreaterThanOrEqual(2);
-    expect(texts).toContain('04 / 04 · 总结');
-  });
-
-  it('reduced 静态终态仍包含四幕关键文本', () => {
-    expect(drawSceneTerminal(timeline, 'hook', true)).toContain('模型该看哪儿？');
-    expect(drawSceneTerminal(timeline, 'breakdown', true)).toContain(
-      '用权重对 Value 加权求和，得到这一位置的输出。',
-    );
-    expect(drawSceneTerminal(timeline, 'contrast', true)).toContain('信息按需汇入当前位置');
-    expect(drawSceneTerminal(timeline, 'takeaway', true)).toContain(
-      '权重高代表更相关，不是绝对正确',
-    );
   });
 });
 
-describe('第 01 集 attention：搜索命中', () => {
-  it('注意力 / softmax / Attention 均命中 attention', () => {
-    expect(filterSeriesEpisodes('注意力').map((episode) => episode.id)).toContain('attention');
-    expect(filterSeriesEpisodes('softmax').map((episode) => episode.id)).toContain('attention');
-    expect(filterSeriesEpisodes('Attention').map((episode) => episode.id)).toContain('attention');
-  });
-});
+describe('第 01 集 attention：静态约束与搜索', () => {
+  const source = readFileSync(MODULE_PATH, 'utf8');
 
-describe('第 01 集 attention：剧集文件静态约束与接口', () => {
-  const source = readFileSync(episodeSourcePath(), 'utf8');
-
-  it('纯数据字面量：只导入 SeriesEpisode 类型并默认导出', () => {
-    const importLines = source
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.startsWith('import '));
-    expect(importLines).toEqual(["import type { SeriesEpisode } from '../types';"]);
-    expect(source.match(/^export /gm) ?? []).toHaveLength(1);
-    expect(source).toContain('export default episode;');
-    expect(source).not.toContain('function ');
-    expect(source).not.toContain('=>');
+  it('无随机/墙钟/网络/存储/rAF，仅从 ../../types 与 ../kit 导入', () => {
+    expect(forbiddenApiViolations(source)).toEqual([]);
+    const specs = [...source.matchAll(/from\s+['"]([^'"]+)['"]/gu)].map((match) => match[1]);
+    expect(specs.length).toBeGreaterThan(0);
+    for (const spec of specs) {
+      expect(['../../types', '../kit', '../theme']).toContain(spec);
+    }
+    expect(source).not.toMatch(/from\s+['"][^'"]*episodes[^'"]*['"]/u);
   });
 
-  it('不含随机/墙钟/本地存储/网络调用与占位文案', () => {
-    const forbidden = [
-      'Math.random',
-      'Date.now',
-      'new Date(',
-      'localStorage',
-      'sessionStorage',
-      'fetch(',
-      'XMLHttpRequest',
-      'WebSocket',
-      'setTimeout',
-      'setInterval',
-      '脚本占位',
-    ];
-    for (const token of forbidden) {
-      expect(source.includes(token), `attention.ts 不应包含 ${token}`).toBe(false);
+  it('无占位/旧四幕模板标记', () => {
+    for (const marker of ['占位', '待绘制', 'TODO', 'FIXME']) {
+      expect(source, `不应包含 ${marker}`).not.toContain(marker);
+    }
+    for (const legacy of [
+      'ConceptEpisodeScript',
+      'ConceptStep',
+      'ConceptTone',
+      'CONCEPT_SCENE_IDS',
+      'CONCEPT_SCENE_DURATIONS',
+      'CONCEPT_TOTAL_DURATION',
+      'script:',
+    ]) {
+      expect(source, `不应包含 ${legacy}`).not.toContain(legacy);
+    }
+    expect(source).not.toMatch(/\b(hook|breakdown|contrast|takeaway)\b/u);
+  });
+
+  it('既有搜索关键词命中本集', () => {
+    for (const keyword of EXPECTED_META.keywords) {
+      expect(filterSeriesEpisodes(keyword).map((episode) => episode.id), `关键词 ${keyword}`).toContain('attention');
     }
   });
 });

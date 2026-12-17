@@ -76,7 +76,7 @@ npm run dev
 - **右列**（`aside aria-label="工具"`）：准备阶段显示工具库（名称、普通/子 Agent 标记、Token 成本、基础响应秒数、schema 摘要、挂载开关与占用说明、锁定原因、已选数/动态容量/剩余格、起始 Token/速度/智力、「开始任务」）；容量满时未挂载工具禁用并提示「上下文已满：先卸载其他工具」；运行阶段只读，显示已挂载工具（固定卡、schema、调用按钮）、工具库只读状态、调用历史与 L6 候选答案面板（`VectorCandidates`）。
 - **底部属性区**（`footer aria-label="属性"`，全宽始终可见）：第一行玩家属性（上下文 `x/y`、推理速度 `1.0x`、智力 `n/13`、Token 余额/本关可用/上限/建议预算、上次满意度）；第二行本局资源（注意力、步数、Token 已用/建议、把握、信任、风险）与事件时间线抽屉。
 - **结果弹层**（「本局结果 / 复盘」两页签）：本局结果新增结算区块（状态、满意度与 5 项构成、已用/建议预算、节余/用户充值/下一关起始/Token 余额、成长：上下文容量/新解锁工具/下一关）；复盘保留原指标、习惯承诺与徽章。默认页签：合格且无违规 →「本局结果」；失败/有违规 →「复盘」（结算区块在「本局结果」页签内，切换即可见）。
-- **响应式与无障碍**：1600×1000 与 1024×768 保持三栏 + 底部属性区，均无横向溢出、左右列内部滚动；`<1024px` 仅静态提示；`<main>` 唯一、左右列为 `aside`、底部为 `footer[aria-label="属性"]`；动作页签、工具挂载、文件读取入口均为原生按钮/复选框；原有组件（ChatPanel、SlotGrid/SlotCard、ToolJsonEditor、MemoryEditor/MemoryPanel、EffectWindow、BriefPanel、ResultOverlay/DebriefPanel、ConceptCard、GameAnimationModal、BadgeStrip、EventTimeline、VectorCandidates、ResourceBar 等）继续复用；原左侧 PipelineRail/顶栏遥测/右侧原位效果窗已移除或降级。
+- **响应式与无障碍**：1600×1000 与 1024×768 保持三栏 + 底部属性区，均无横向溢出、左右列内部滚动；浏览器内容高度低于 760px 时自动改为整页纵向滚动（输入区最多占中央 50%），避免矮视口把聊天/效果流挤到不可见；`<1024px` 仅静态提示；`<main>` 唯一、左右列为 `aside`、底部为 `footer[aria-label="属性"]`；动作页签、工具挂载、文件读取入口均为原生按钮/复选框；原有组件（ChatPanel、SlotGrid/SlotCard、ToolJsonEditor、MemoryEditor/MemoryPanel、EffectWindow、BriefPanel、ResultOverlay/DebriefPanel、ConceptCard、GameAnimationModal、BadgeStrip、EventTimeline、VectorCandidates、ResourceBar 等）继续复用；原左侧 PipelineRail/顶栏遥测/右侧原位效果窗已移除或降级。
 
 ### 2. 准备阶段与工具挂载
 
@@ -179,24 +179,27 @@ npm run dev
 
 ## LLM 基础概念短片系列（推理动画）
 
-标题页与关卡选择的「推理动画」按钮（入口文案与 `data-testid="open-llm-animation"` 不变）打开**系列主页**：7 集 30 秒基础概念短片，每集只讲透一个基础概念，每集 4 幕（引入 6s → 拆解 10s → 对比 8s → 总结 6s），共享模板与确定性 Canvas 渲染（逻辑 1600×900）。既有「多模态读图」7 幕 108 秒动画保留为系列内**独立应用篇**。查看动画不会写存档、不调用记录/迁移逻辑，返回时回到来源屏（标题页 / 关卡选择）。
+标题页与关卡选择的「推理动画」按钮（入口文案与 `data-testid="open-llm-animation"` 不变）打开**系列主页**：7 集基础概念短片，每集只讲透一个基础概念，已从旧的「30 秒 / 4 幕动态文字卡」重做为 **45–60 秒（实际 46–54 秒）、每集 5–6 镜的图形化机制示意图**：Q/K/V 向量条、注意力分数与权重弧线、3×3 热力矩阵、多头网络、Transformer 塔/Block 积木、正弦位置波、向量空间、LayerNorm 直方图、残差旁路、KV Cache 网格与自回归循环等。画布只保留短标签、数字与符号，句级解释在字幕条与隐藏场景摘要中；共享机制图形原语与每集独立分镜/绘制模块、确定性 Canvas 渲染（逻辑 1600×900，无随机/墙钟/网络/存储）。既有「多模态读图」7 幕动画保留为系列内**独立应用篇**（画面同样重做为图形优先的机制示意图，保留 7 幕流程、动态编辑/上传/预设与动态时长，默认 108 秒，不压入 45–60 秒）。查看动画不会写存档、不调用记录/迁移逻辑，返回时回到来源屏（标题页 / 关卡选择）。
 
-| # | 剧集 id | 标题 | 短标签 | 解锁条件 |
-|---|---|---|---|---|
-| 01 | `attention` | 注意力机制：模型如何“看重点” | 注意力 | 默认解锁 |
-| 02 | `self-attention` | 自注意力与多头注意力：词与词互相打分 | 自注意力 | 通关 `level-1` |
-| 03 | `transformer` | Transformer 架构：一层层堆起来的积木 | Transformer | 通关 `level-2` |
-| 04 | `tokens-embeddings` | 词元与嵌入：文字怎样变成向量 | 词元与嵌入 | 通关 `level-3` |
-| 05 | `positional-encoding` | 位置编码：词序从哪里来 | 位置编码 | 通关 `level-4` |
-| 06 | `ffn-residual-layernorm` | 前馈网络、残差与层归一化：每层的加工与稳定器 | 前馈与残差 | 通关 `level-5` |
-| 07 | `kv-cache-generation` | KV Cache 与自回归生成：一个词一个词往外蹦 | KV Cache | 通关 `level-6` |
+| # | 剧集 id | 标题 | 短标签 | 时长 | 幕数 | 解锁条件 |
+|---|---|---|---|---|---|---|
+| 01 | `attention` | 注意力机制：模型如何“看重点” | 注意力 | 53 秒 | 6 幕 | 默认解锁 |
+| 02 | `self-attention` | 自注意力与多头注意力：词与词互相打分 | 自注意力 | 53 秒 | 6 幕 | 通关 `level-1` |
+| 03 | `transformer` | Transformer 架构：一层层堆起来的积木 | Transformer | 53 秒 | 6 幕 | 通关 `level-2` |
+| 04 | `tokens-embeddings` | 词元与嵌入：文字怎样变成向量 | 词元与嵌入 | 47 秒 | 5 幕 | 通关 `level-3` |
+| 05 | `positional-encoding` | 位置编码：词序从哪里来 | 位置编码 | 46 秒 | 5 幕 | 通关 `level-4` |
+| 06 | `ffn-residual-layernorm` | 前馈网络、残差与层归一化：每层的加工与稳定器 | 前馈与残差 | 52 秒 | 6 幕 | 通关 `level-5` |
+| 07 | `kv-cache-generation` | KV Cache 与自回归生成：一个词一个词往外蹦 | KV Cache | 54 秒 | 6 幕 | 通关 `level-6` |
+
+7 集总时长依次为 53 / 53 / 53 / 47 / 46 / 52 / 54 秒，分幕数为 6 / 6 / 6 / 5 / 5 / 6 / 6；每集场景 id（`data-scene-id`）与锁定场景表一一对应（如 E01：`tokens-qkv` → `qk-scores` → `softmax-weights` → `weighted-sum` → `uniform-vs-attention` → `attention-formula`）。
 
 - **逐集硬解锁**：第 1 集始终解锁；第 k 集（k=2..7）需在主线通关 `level-(k-1)`（`progress.best[level].stars ≥ 1`）。解锁数量 = `min(7, 1 + 已通关剧情关数量)`（0 星/失败不计、重复通关只算一次、不读取 `progress.unlocked`）；锁定集在系列主页与游戏内浮层中 `disabled` 并可见显示 `解锁条件`（如 `通关第 2 关解锁`）。解锁状态不额外持久化，重置存档后自动回到仅第 1 集解锁。
 - **按集已看**：记录在独立 localStorage 键 `llm-agent-sim/animation-series-seen/<id>='1'`，不写入 `SaveFile`/`prefs`；旧键 `llm-agent-sim/game-animation-seen='1'` 保留并只表示**应用篇已看**（不参与 7 集进度、不满足任何集已看、不抑制新的系列推荐）。系列主页进度显示 `已解锁 N / 7 · 已看 M / 7`（应用篇不计入）。点击已解锁概念集立即写该集已看；概念播放器播放结束写当前集已看；页面加载/默认选中不写已看。标题页「重置存档」调用 `clearAllAnimationSeen()` 清除旧键与全部 7 个按集键。
-- **独立应用篇 · 多模态读图**：位于 7 集目录下方，标注「应用篇 · 不计入 7 集进度」，不受解锁限制、不受搜索过滤、始终可看；显示 `已看`/`未看`（读旧键）。选中后保留既有 7 幕动画（月夜灯塔 / 橘猫窗台预设）、编辑文案与本地图片上传（`image/*`、≤5 MB、仅本地）、校验、生成并播放/取消、恢复当前演示图片与状态行；点击应用篇入口或播放结束写旧键。概念集不显示预设/编辑/上传。
+- **独立应用篇 · 多模态读图**：位于 7 集目录下方，标注「应用篇 · 不计入 7 集进度」，不受解锁限制、不受搜索过滤、始终可看；显示 `已看`/`未看`（读旧键）。选中后保留既有 7 幕动画（月夜灯塔 / 橘猫窗台预设；7 幕语义 `input → tokenize → vision → fuse → prefill → decode → output` 不变，画面重做为图形优先的机制示意图，长解释移入字幕条与摘要），并保留编辑文案与本地图片上传（`image/*`、≤5 MB、仅本地）、校验、生成并播放/取消、恢复当前演示图片与状态行；点击应用篇入口或播放结束写旧键。概念集不显示预设/编辑/上传。应用篇保留动态时长，不压入 45–60 秒：默认灯塔/橘猫 108 秒，自定义回答 M 个 token 时总时长 `87 + 1.75 × M` 秒（如 7 token → 99.25 秒、1 token → 88.75 秒），场景时长、解码步数与 KV 读数随之重算。
 - **搜索**：系列主页与游戏内浮层各有「搜索剧集」输入框（`type="search"`），按 id/编号/标题/短标签/概念标签/简介/关键词做本地 AND 子串匹配（大小写不敏感，多个空白分隔词同时满足）；空的查询显示全部 7 集；状态区 `role="status"` 显示 `共 7 集`/`找到 N 集`/`没有匹配「…」的剧集`，无结果有独立空态；锁定集在结果中仍可见、禁用并显示解锁条件；搜索不改变解锁/已看/当前选中/播放进度；清空搜索后焦点回到输入框；搜索框聚焦时动画快捷键（`Space`/`←`/`→`/`R`）不生效。
-- **概念短片播放器**：4 幕分幕按钮、播放/暂停、上一幕/下一幕、重播、速度循环 `0.5 → 1 → 1.5 → 2`、时间读数、字幕条（`aria-live="polite"`）与隐藏场景摘要；根节点暴露 `data-anim-kind="concept"`、`data-episode-id` 与 7 个 `data-*` 状态属性。焦点在组件内/body 时 `Space` 播放暂停、`←`/`→` 切幕、`R` 重播；输入框/搜索框聚焦时不拦截。系统 `prefers-reduced-motion: reduce` 或存档 `prefs.reduceMotion` 开启时，系列主页与播放器初始为终态静帧（无 rAF、按钮显示「播放动效」），只有显式点击播放按钮才在本会话退出 reduced 并播放，不写回偏好；游戏内浮层/关卡内还会把 `quickMode` 视为减弱动态（见下）。
-- **组件与数据**：共享模块在 `src/features/animation-series/`（`types.ts`、`timeline.ts`、`progress.ts`、`search.ts`、`conceptController.ts`、`conceptRenderer.ts`、`ConceptEpisodePlayer.tsx`）；7 集固定数据拆为 `episodes/<id>.ts`（默认导出 `SeriesEpisode`，纯数据字面量），由 `episodes/index.ts` 按固定顺序注册。系列内容固定，不提供编辑/上传/预设或视频导出；全部为「教学示意 · 非真实模型参数」。
+- **概念短片播放器**：5–6 幕分幕按钮（分幕数与场景 id 来自每集机制分镜，与契约场景表一一对应）、播放/暂停、上一幕/下一幕、重播、速度循环 `0.5 → 1 → 1.5 → 2`、时间读数、字幕条（`aria-live="polite"`）与隐藏场景摘要；根节点暴露 `data-anim-kind="concept"`、`data-episode-id` 与 7 个 `data-*` 状态属性。焦点在组件内/body 时 `Space` 播放暂停、`←`/`→` 切幕、`R` 重播；输入框/搜索框聚焦时不拦截。系统 `prefers-reduced-motion: reduce` 或存档 `prefs.reduceMotion` 开启时，系列主页与播放器初始为终态静帧（无 rAF、按钮显示「播放动效」），只有显式点击播放按钮才在本会话退出 reduced 并播放，不写回偏好；游戏内浮层/关卡内还会把 `quickMode` 视为减弱动态（见下）。
+- **组件与数据**：共享模块在 `src/features/animation-series/`（`types.ts`、`timeline.ts`、`progress.ts`、`search.ts`、`conceptController.ts`、`conceptRenderer.ts`、`ConceptEpisodePlayer.tsx` 与 `mechanism/`：`theme.ts` 主题色、`kit.ts` 机制图形原语、`chrome.ts` 舞台框/页眉/页脚、`renderer.ts` 机制渲染器）；7 集机制分镜与专属绘制模块为 `mechanism/episodes/<id>.ts`（默认导出 `SeriesEpisode`，含 5–6 景 `visual` 与 `drawScene`，只依赖 `../../types` 与 `../kit`），由 `episodes/index.ts` 按固定顺序注册；旧 `episodes/<id>.ts` 仅保留一行转发 shim。画布只画机制图与短标签/数字/符号，句级解释放在 `captions`（字幕）与 `summary`（隐藏摘要）；无随机/墙钟/网络/存储，`prefers-reduced-motion` 终态与普通终态一致。系列内容固定，不提供编辑/上传/预设或视频导出；全部为「教学示意 · 非真实模型参数」。
+- **全部动画总览页**：`standalone/all-animations.html` 是可直接双击（`file://`）打开的单文件离线网页，一页集中展示 7 集基础概念短片与「多模态读图」应用篇的 2 个预设（月夜灯塔 / 橘猫窗台），共 9 个播放器；默认暂停，提供「全部播放 / 全部暂停」，每个播放器保留分幕、字幕、速度与重播控件，键盘快捷键仅作用于聚焦的播放器。概念卡显示各集真实时长与幕数（数据推导），应用篇卡显示动态编译的幕数与时长；无外链、无网络请求、0 控制台错误。源码在 `standalone/all-animations.src/`（React + 现有播放器组件），用 `node scripts/build-all-animations.mjs` 重建（CSS/JS 内联；本机需先把 TEMP/TMP 重定向到工作区）；原有 `standalone/llm-process-animation.html` 未修改。
 
 ### 闯关中的系列浮层与手动重看
 
@@ -221,7 +224,7 @@ npm run dev
 
 ### 组件复用
 
-应用篇（多模态读图）组件位于 `src/features/llm-animation/`（公开 API、数据、控制器严格类型；Canvas 迁移文件内部允许 `@ts-nocheck`）：
+应用篇（多模态读图）组件位于 `src/features/llm-animation/`（公开 API、数据、控制器严格类型；7 幕图形渲染在 `appGraphRenderer.ts`，复用 `mechanism/theme.ts` + `mechanism/kit.ts` 的机制图形原语；`lighthouseArt.ts` 负责程序化月夜灯塔插画；`renderer.ts` 为兼容转发层；数据管线与组件接口不变）：
 
 ```tsx
 import { useRef } from 'react';
@@ -360,7 +363,7 @@ import { SERIES_EPISODES } from './features/animation-series/episodes';
 - `prefers-reduced-motion: reduce` 或快速模式通过根节点 `data-reduce-motion="true"` 关闭差异行动画与徽章闪动。
 - 系列主页/概念播放器/应用篇/游戏内浮层：`Space` 播放/暂停、`←`/`→` 切幕、`R` 重播（仅焦点在组件内或 body、且不在输入框/外部交互控件时；搜索框聚焦时输入不会触发切幕/播放；原生按钮的 Space 保留原生激活）；分幕按钮与原生按钮可用键盘激活；reduced 下需点击「播放动效」或聚焦播放按钮按 Enter/Space 才退出静帧；浮层打开时游戏全局快捷键停用，关闭（按钮或 `Esc`）后恢复并将焦点归还触发入口；系列主页唯一 `h1`，详情/浮层标题为 `h2`，播放器场景标题为 `h3`；搜索框有 `<label>`、搜索状态区 `role="status"`/`aria-live="polite"`、锁定剧集有可见解锁条件。
 - 浏览器目标：桌面 Chrome/Edge ≥109 与 Firefox ≥115 ESR（Win7 最后支持版本）；CSS 不使用 `color-mix()` / `:has()`，遮罩与滚动条带 `-webkit-` 回退。
-- 工作台响应式：≥1024px 保持三栏（左侧文件/上下文、中央聊天、右侧工具）+ 底部属性区（1600×1000 与 1024×768 已实机截图验收；左右列内部滚动、无横向溢出）；<1024px 仅静态提示，不做移动端布局。
+- 工作台响应式：≥1024px 保持三栏（左侧文件/上下文、中央聊天、右侧工具）+ 底部属性区（1600×1000 与 1024×768 已实机截图验收；左右列内部滚动、无横向溢出）；浏览器内容高度低于 760px 时整页纵向滚动、输入区最多占中央 50%，避免聊天/效果流被挤占；<1024px 仅静态提示，不做移动端布局。
 - 工作台等待与弹层：真实等待期显示 `role="status" aria-live="polite"` 的响应中进度并锁定输入/动作/提交/撤回/槽位/工具；完成后焦点回到当前编辑器首控件；结果弹层、概念卡、动画浮层沿用既有焦点陷阱、`Esc` 关闭与归还焦点。
 
 ---
@@ -401,13 +404,15 @@ npm run start          # 用 tsx 起本地服务
 
 ## 已知限制与未验证项
 
+> QA 证据说明：仓库跟踪 `.superpowers/sdd/` 下的报告、契约、结构化结果与可复跑脚本；体积较大的截图与原始日志仅保留本地，不随仓库分发。
+
 - 自动化测试全部注入假 `fetch`，不发起真实外网请求。2026-12-15 已在 Win7 实机通过局域网对真实 provider 做过冒烟验证：`/api/simulate-user` 成功返回 live 文本，`/api/suggest-reply` 在提示词限定「逐字引用事实 label + 允许模板」后成功返回 live 建议；真实 provider 的行为仍可能随模型/端点变化，配置变更后建议重跑冒烟验证。
 - `/api/debrief` 未实现（`capabilities.debrief=false`，返回 501）；复盘文案由客户端确定性生成。
 - 应用本身不做登录鉴权 / 多用户隔离 / HTTPS / 云端存档；服务端默认只听 `127.0.0.1`，内置无鉴权。公网部署示例见 `deploy/cloud/README.md`（Nginx Basic Auth 终止 TLS 并反代到 `127.0.0.1:8787`，本地手动执行，不在 CI 自动发布）。
 - 不做移动端布局（<1024px 仅静态提示）、多语言、真实代码执行/文件系统/网络检索；所有工具结果都是关卡声明的模拟结果。
 - 词表的否定判定按「同一分句内、命中前 6 个字符」生效；跨分句引用需要作者用 `extraLexicon` 明确写法。
 - 效果窗「差异行」的微动效只在 CSS 层实现；`prefers-reduced-motion` 的正向路径已测，动画的视觉节奏需人工确认。
-- 基础概念短片为固定内容：不提供编辑/上传/预设/视频导出/TTS；全部文字、数字与画面为教学示意（「教学示意 · 非真实模型参数」），不代表真实模型参数。7 集固定每集 30 秒/4 幕；搜索仅本地子串/关键词过滤，不做跨语言同义扩展，不持久化搜索历史。
+- 基础概念短片为固定内容：不提供编辑/上传/预设/视频导出/TTS；全部文字、数字与画面为教学示意（「教学示意 · 非真实模型参数」），不代表真实模型参数。7 集固定为 53/53/53/47/46/52/54 秒、6/6/6/5/5/6/6 镜的机制示意图（均落在 45–60 秒）；搜索仅本地子串/关键词过滤，不做跨语言同义扩展，不持久化搜索历史。
 - 应用篇（多模态读图）的文案与图片只存在内存，不写存档、刷新后恢复默认；不支持远程图片 URL 或跨刷新保留。自定义场景使用自动生成的字幕/摘要/示意注意力与通用 patch 标签；默认灯塔保留 v1 手写内容。所有 token / KV / 注意力数字均为教学示意。
 - 已看标记只保存在本机浏览器 localStorage（旧键 `game-animation-seen` 仅映射应用篇；7 个按集键 `animation-series-seen/<id>`），不写存档；清除浏览器存储或隐私模式下会回到未看（读失败安全降级，不抛错）。解锁由存档 `progress.best` 实时推导，不写入存档。
 - 系列主页、应用篇与游戏内系列浮层已在 1600×1000 与 1024×768 真实浏览器（Edge headless + CDP）截图验收：1600×1000 下系列主页（编辑器关闭）与游戏内系列浮层初始打开即一屏完整可见（系列主页顶栏/搜索/7 集目录/应用篇/详情/画布/字幕/分幕/控件/页脚与浮层标题/当前集/关闭/搜索/剧集 chips/播放控件均在视口内，浮层无内部滚动）；1024×768 允许系列主页纵向滚动、浮层初始仍完整在视口内；编辑器打开时允许纵向滚动；全程无横向溢出。宽度 <1024px 未纳入正式保证范围，但编辑器在 ≤1100px 自动单列收拢。
@@ -427,6 +432,7 @@ npm run start          # 用 tsx 起本地服务
 - 多模态推理动画（游戏内）设计规格：`docs/superpowers/specs/2026-12-16-llm-animation-game-integration-design.md`
 - 多模态推理动画（游戏内）实施计划：`docs/superpowers/plans/2026-12-16-llm-animation-game-integration.md`
 - LLM 基础概念短片系列设计规格：`docs/superpowers/specs/2026-12-16-animation-series-design.md`；实施计划：`docs/superpowers/plans/2026-12-16-animation-series.md`；QA 证据：`.superpowers/sdd/animation-series/qa/`（`qa-results.json` + 截图 + 门禁日志）与 `.superpowers/sdd/animation-series/qa-report.md`
+- 图形化推理动画重做（机制示意图版）设计规格：`docs/superpowers/specs/2026-12-16-graphical-animation-redesign-design.md`；实施计划：`docs/superpowers/plans/2026-12-16-graphical-animation-redesign.md`；跨流契约：`.superpowers/sdd/graphical-animation-redesign/contracts.md`；QA 证据：`.superpowers/sdd/graphical-animation-redesign/qa/`（`qa-results.json`、逐集/系列页/浮层/应用篇/总览页截图、门禁日志）与 `.superpowers/sdd/graphical-animation-redesign/qa-report.md`
 - 多模态推理动画（游戏内）验收证据：`.superpowers/sdd/llm-animation-game-integration/qa/`；闯关自动浮层验收证据：`.superpowers/sdd/game-animation-auto-overlay/qa/`；独立版说明：`standalone/README.md`
 - 闯关自动浮层设计规格：`docs/superpowers/specs/2026-12-16-game-animation-auto-overlay-design.md`；实施计划：`docs/superpowers/plans/2026-12-16-game-animation-auto-overlay.md`
 - 服务端契约（权威）：`shared/api.ts`；客户端镜像：`src/llm/contract.ts`

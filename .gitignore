@@ -31,5 +31,6 @@ pnpm-debug.log*
 dist-win7/
 dist-win7.zip
 
-# 团队过程证据与截图不进入公开仓库（保留本地）
-.superpowers/
+# 团队过程证据：报告/契约/结构化结果/QA 脚本纳入版本控制，截图与原始日志保留本地
+.superpowers/*
+!.superpowers/sdd/

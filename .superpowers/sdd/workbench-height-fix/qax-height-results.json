@@ -1,0 +1,1139 @@
+{
+  "meta": {
+    "startedAt": "2026-12-17T03:41:01.416Z",
+    "host": "192.168.1.212",
+    "browser": "QiAnXin 1.1.45966.52 / Chrome 102.0.5005.200"
+  },
+  "cases": {
+    "1024x637": {
+      "viewport": [
+        1024,
+        637
+      ],
+      "top": {
+        "viewport": [
+          1024,
+          637
+        ],
+        "screen": [
+          1024,
+          768
+        ],
+        "doc": [
+          1007,
+          1181
+        ],
+        "warningH": 0,
+        "workbench": {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1007,
+          "h": 1181,
+          "bottom": 1181,
+          "scrollH": 1181,
+          "clientH": 1181,
+          "overflowY": "visible",
+          "display": "grid"
+        },
+        "center": {
+          "sel": ".wb-center",
+          "x": 220,
+          "y": 89,
+          "w": 547,
+          "h": 982,
+          "bottom": 1071,
+          "scrollH": 982,
+          "clientH": 982,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "stream": {
+          "sel": ".wb-stream",
+          "x": 220,
+          "y": 174,
+          "w": 547,
+          "h": 350,
+          "bottom": 524,
+          "scrollH": 350,
+          "clientH": 350,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chat": {
+          "sel": ".wb-stream .chat",
+          "x": 220,
+          "y": 174,
+          "w": 545,
+          "h": 187,
+          "bottom": 361,
+          "scrollH": 185,
+          "clientH": 185,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chatList": {
+          "sel": ".wb-stream .chat__list",
+          "x": 233,
+          "y": 228,
+          "w": 519,
+          "h": 120,
+          "bottom": 348,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "dock": {
+          "sel": ".wb-input-dock",
+          "x": 220,
+          "y": 532,
+          "w": 547,
+          "h": 539,
+          "bottom": 1071,
+          "scrollH": 537,
+          "clientH": 537,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "editor": {
+          "sel": ".wb-editor",
+          "x": 229,
+          "y": 604,
+          "w": 529,
+          "h": 458,
+          "bottom": 1062,
+          "scrollH": 458,
+          "clientH": 458,
+          "overflowY": "visible",
+          "display": "block"
+        },
+        "footer": {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 1075,
+          "w": 991,
+          "h": 102,
+          "bottom": 1177,
+          "scrollH": 102,
+          "clientH": 102,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "topbar": {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 991,
+          "h": 81,
+          "bottom": 85,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "left": {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 89,
+          "w": 208,
+          "h": 982,
+          "bottom": 1071,
+          "scrollH": 982,
+          "clientH": 982,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "right": {
+          "sel": ".wb-right",
+          "x": 771,
+          "y": 89,
+          "w": 228,
+          "h": 982,
+          "bottom": 1071,
+          "scrollH": 982,
+          "clientH": 982,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index ",
+        "clipped": [
+          {
+            "id": "workbench",
+            "cls": "game-layout workbench"
+          },
+          {
+            "id": "workbench-left",
+            "cls": "wb-left"
+          },
+          {
+            "id": "slot-bay",
+            "cls": "panel slot-grid"
+          },
+          {
+            "id": "slot-sys-1",
+            "cls": "slot slot--system"
+          },
+          {
+            "id": "slot-usr-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "slot-doc-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "slot-mem-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "memory-panel",
+            "cls": "panel wb-memory"
+          },
+          {
+            "id": "memory-toggle",
+            "cls": "btn btn--tiny btn--ghost"
+          },
+          {
+            "id": "workbench-center",
+            "cls": "wb-center"
+          },
+          {
+            "id": "input-dock",
+            "cls": "wb-input-dock"
+          }
+        ]
+      },
+      "bottom": {
+        "scrollY": 544,
+        "maxScroll": 544,
+        "docH": 1181
+      }
+    },
+    "1280x637": {
+      "viewport": [
+        1280,
+        637
+      ],
+      "top": {
+        "viewport": [
+          1280,
+          637
+        ],
+        "screen": [
+          1024,
+          768
+        ],
+        "doc": [
+          1263,
+          1173
+        ],
+        "warningH": 0,
+        "workbench": {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1263,
+          "h": 1173,
+          "bottom": 1173,
+          "scrollH": 1173,
+          "clientH": 1173,
+          "overflowY": "visible",
+          "display": "grid"
+        },
+        "center": {
+          "sel": ".wb-center",
+          "x": 268,
+          "y": 119,
+          "w": 703,
+          "h": 952,
+          "bottom": 1071,
+          "scrollH": 952,
+          "clientH": 952,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "stream": {
+          "sel": ".wb-stream",
+          "x": 268,
+          "y": 168,
+          "w": 703,
+          "h": 324,
+          "bottom": 492,
+          "scrollH": 324,
+          "clientH": 324,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chat": {
+          "sel": ".wb-stream .chat",
+          "x": 268,
+          "y": 168,
+          "w": 701,
+          "h": 187,
+          "bottom": 355,
+          "scrollH": 185,
+          "clientH": 185,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chatList": {
+          "sel": ".wb-stream .chat__list",
+          "x": 281,
+          "y": 222,
+          "w": 675,
+          "h": 120,
+          "bottom": 342,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "dock": {
+          "sel": ".wb-input-dock",
+          "x": 268,
+          "y": 500,
+          "w": 703,
+          "h": 571,
+          "bottom": 1071,
+          "scrollH": 569,
+          "clientH": 569,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "editor": {
+          "sel": ".wb-editor",
+          "x": 277,
+          "y": 605,
+          "w": 685,
+          "h": 458,
+          "bottom": 1062,
+          "scrollH": 458,
+          "clientH": 458,
+          "overflowY": "visible",
+          "display": "block"
+        },
+        "footer": {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1079,
+          "w": 1239,
+          "h": 82,
+          "bottom": 1161,
+          "scrollH": 82,
+          "clientH": 82,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "topbar": {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1239,
+          "h": 103,
+          "bottom": 111,
+          "scrollH": 101,
+          "clientH": 101,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "left": {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 119,
+          "w": 248,
+          "h": 952,
+          "bottom": 1071,
+          "scrollH": 952,
+          "clientH": 952,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "right": {
+          "sel": ".wb-right",
+          "x": 978,
+          "y": 119,
+          "w": 273,
+          "h": 952,
+          "bottom": 1071,
+          "scrollH": 952,
+          "clientH": 952,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 ",
+        "clipped": [
+          {
+            "id": "workbench",
+            "cls": "game-layout workbench"
+          },
+          {
+            "id": "workbench-left",
+            "cls": "wb-left"
+          },
+          {
+            "id": "slot-bay",
+            "cls": "panel slot-grid"
+          },
+          {
+            "id": "slot-sys-1",
+            "cls": "slot slot--system"
+          },
+          {
+            "id": "slot-usr-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "slot-doc-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "slot-mem-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "memory-panel",
+            "cls": "panel wb-memory"
+          },
+          {
+            "id": "memory-toggle",
+            "cls": "btn btn--tiny btn--ghost"
+          },
+          {
+            "id": "workbench-center",
+            "cls": "wb-center"
+          },
+          {
+            "id": "input-dock",
+            "cls": "wb-input-dock"
+          }
+        ]
+      },
+      "bottom": {
+        "scrollY": 536,
+        "maxScroll": 536,
+        "docH": 1173
+      }
+    },
+    "1366x650": {
+      "viewport": [
+        1366,
+        650
+      ],
+      "top": {
+        "viewport": [
+          1366,
+          650
+        ],
+        "screen": [
+          1024,
+          768
+        ],
+        "doc": [
+          1349,
+          1157
+        ],
+        "warningH": 0,
+        "workbench": {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1349,
+          "h": 1157,
+          "bottom": 1157,
+          "scrollH": 1157,
+          "clientH": 1157,
+          "overflowY": "visible",
+          "display": "grid"
+        },
+        "center": {
+          "sel": ".wb-center",
+          "x": 285,
+          "y": 119,
+          "w": 753,
+          "h": 936,
+          "bottom": 1055,
+          "scrollH": 936,
+          "clientH": 936,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "stream": {
+          "sel": ".wb-stream",
+          "x": 285,
+          "y": 168,
+          "w": 753,
+          "h": 324,
+          "bottom": 492,
+          "scrollH": 324,
+          "clientH": 324,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chat": {
+          "sel": ".wb-stream .chat",
+          "x": 285,
+          "y": 168,
+          "w": 751,
+          "h": 187,
+          "bottom": 355,
+          "scrollH": 185,
+          "clientH": 185,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chatList": {
+          "sel": ".wb-stream .chat__list",
+          "x": 298,
+          "y": 222,
+          "w": 725,
+          "h": 120,
+          "bottom": 342,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "dock": {
+          "sel": ".wb-input-dock",
+          "x": 285,
+          "y": 500,
+          "w": 753,
+          "h": 555,
+          "bottom": 1055,
+          "scrollH": 553,
+          "clientH": 553,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "editor": {
+          "sel": ".wb-editor",
+          "x": 294,
+          "y": 588,
+          "w": 735,
+          "h": 458,
+          "bottom": 1046,
+          "scrollH": 458,
+          "clientH": 458,
+          "overflowY": "visible",
+          "display": "block"
+        },
+        "footer": {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1063,
+          "w": 1325,
+          "h": 82,
+          "bottom": 1145,
+          "scrollH": 82,
+          "clientH": 82,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "topbar": {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1325,
+          "h": 103,
+          "bottom": 111,
+          "scrollH": 101,
+          "clientH": 101,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "left": {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 119,
+          "w": 265,
+          "h": 936,
+          "bottom": 1055,
+          "scrollH": 936,
+          "clientH": 936,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "right": {
+          "sel": ".wb-right",
+          "x": 1046,
+          "y": 119,
+          "w": 292,
+          "h": 936,
+          "bottom": 1055,
+          "scrollH": 936,
+          "clientH": 936,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 ",
+        "clipped": [
+          {
+            "id": "workbench",
+            "cls": "game-layout workbench"
+          },
+          {
+            "id": "workbench-left",
+            "cls": "wb-left"
+          },
+          {
+            "id": "slot-bay",
+            "cls": "panel slot-grid"
+          },
+          {
+            "id": "slot-usr-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-doc-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "slot-mem-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "memory-panel",
+            "cls": "panel wb-memory"
+          },
+          {
+            "id": "memory-toggle",
+            "cls": "btn btn--tiny btn--ghost"
+          },
+          {
+            "id": "workbench-center",
+            "cls": "wb-center"
+          },
+          {
+            "id": "input-dock",
+            "cls": "wb-input-dock"
+          },
+          {
+            "id": "input-panel",
+            "cls": "wb-input-panel"
+          },
+          {
+            "id": "suggestions",
+            "cls": "suggestions"
+          },
+          {
+            "id": "suggestions-source",
+            "cls": "suggestions__status"
+          },
+          {
+            "id": "suggestion-local-1",
+            "cls": "suggestions__item"
+          }
+        ]
+      },
+      "bottom": {
+        "scrollY": 507,
+        "maxScroll": 507,
+        "docH": 1157
+      }
+    },
+    "1024x768": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "top": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "screen": [
+          1024,
+          768
+        ],
+        "doc": [
+          1024,
+          768
+        ],
+        "warningH": 0,
+        "workbench": {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 768,
+          "bottom": 768,
+          "scrollH": 894,
+          "clientH": 768,
+          "overflowY": "hidden",
+          "display": "grid"
+        },
+        "center": {
+          "sel": ".wb-center",
+          "x": 224,
+          "y": 89,
+          "w": 557,
+          "h": 569,
+          "bottom": 658,
+          "scrollH": 569,
+          "clientH": 569,
+          "overflowY": "hidden",
+          "display": "flex"
+        },
+        "stream": {
+          "sel": ".wb-stream",
+          "x": 224,
+          "y": 174,
+          "w": 557,
+          "h": 192,
+          "bottom": 365,
+          "scrollH": 255,
+          "clientH": 192,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "chat": {
+          "sel": ".wb-stream .chat",
+          "x": 224,
+          "y": 174,
+          "w": 538,
+          "h": 140,
+          "bottom": 314,
+          "scrollH": 173,
+          "clientH": 138,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chatList": {
+          "sel": ".wb-stream .chat__list",
+          "x": 237,
+          "y": 228,
+          "w": 512,
+          "h": 120,
+          "bottom": 348,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "dock": {
+          "sel": ".wb-input-dock",
+          "x": 224,
+          "y": 373,
+          "w": 557,
+          "h": 285,
+          "bottom": 658,
+          "scrollH": 537,
+          "clientH": 283,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "editor": {
+          "sel": ".wb-editor",
+          "x": 233,
+          "y": 445,
+          "w": 522,
+          "h": 458,
+          "bottom": 903,
+          "scrollH": 458,
+          "clientH": 458,
+          "overflowY": "visible",
+          "display": "block"
+        },
+        "footer": {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 662,
+          "w": 1008,
+          "h": 102,
+          "bottom": 764,
+          "scrollH": 102,
+          "clientH": 102,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "topbar": {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 1008,
+          "h": 81,
+          "bottom": 85,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "left": {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 89,
+          "w": 212,
+          "h": 569,
+          "bottom": 658,
+          "scrollH": 945,
+          "clientH": 569,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "right": {
+          "sel": ".wb-right",
+          "x": 784,
+          "y": 89,
+          "w": 232,
+          "h": 569,
+          "bottom": 658,
+          "scrollH": 569,
+          "clientH": 569,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index ",
+        "clipped": [
+          {
+            "id": "slot-bay",
+            "cls": "panel slot-grid"
+          },
+          {
+            "id": "slot-usr-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-doc-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "slot-mem-1",
+            "cls": "slot"
+          },
+          {
+            "id": "slot-led",
+            "cls": "slot__led slot__led--unknown"
+          },
+          {
+            "id": "slot-trust",
+            "cls": "slot__trust"
+          },
+          {
+            "id": "slot-tokens",
+            "cls": "slot__tokens"
+          },
+          {
+            "id": "memory-panel",
+            "cls": "panel wb-memory"
+          },
+          {
+            "id": "memory-toggle",
+            "cls": "btn btn--tiny btn--ghost"
+          },
+          {
+            "id": "input-panel",
+            "cls": "wb-input-panel"
+          },
+          {
+            "id": "composer-input",
+            "cls": "composer__input"
+          },
+          {
+            "id": "composer-count",
+            "cls": "mono-label"
+          },
+          {
+            "id": "claim-preview",
+            "cls": "composer__preview"
+          }
+        ]
+      },
+      "bottom": {
+        "scrollY": 0,
+        "maxScroll": 0,
+        "docH": 768
+      }
+    },
+    "1600x900": {
+      "viewport": [
+        1600,
+        900
+      ],
+      "top": {
+        "viewport": [
+          1600,
+          900
+        ],
+        "screen": [
+          1024,
+          768
+        ],
+        "doc": [
+          1600,
+          900
+        ],
+        "warningH": 0,
+        "workbench": {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "bottom": 900,
+          "scrollH": 969,
+          "clientH": 900,
+          "overflowY": "hidden",
+          "display": "grid"
+        },
+        "center": {
+          "sel": ".wb-center",
+          "x": 335,
+          "y": 119,
+          "w": 898,
+          "h": 681,
+          "bottom": 800,
+          "scrollH": 681,
+          "clientH": 681,
+          "overflowY": "hidden",
+          "display": "flex"
+        },
+        "stream": {
+          "sel": ".wb-stream",
+          "x": 335,
+          "y": 168,
+          "w": 898,
+          "h": 283,
+          "bottom": 452,
+          "scrollH": 283,
+          "clientH": 283,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "chat": {
+          "sel": ".wb-stream .chat",
+          "x": 335,
+          "y": 168,
+          "w": 896,
+          "h": 151,
+          "bottom": 319,
+          "scrollH": 173,
+          "clientH": 149,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "chatList": {
+          "sel": ".wb-stream .chat__list",
+          "x": 348,
+          "y": 222,
+          "w": 870,
+          "h": 120,
+          "bottom": 342,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "dock": {
+          "sel": ".wb-input-dock",
+          "x": 335,
+          "y": 460,
+          "w": 898,
+          "h": 340,
+          "bottom": 800,
+          "scrollH": 525,
+          "clientH": 338,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "editor": {
+          "sel": ".wb-editor",
+          "x": 344,
+          "y": 548,
+          "w": 863,
+          "h": 430,
+          "bottom": 978,
+          "scrollH": 430,
+          "clientH": 430,
+          "overflowY": "visible",
+          "display": "block"
+        },
+        "footer": {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 808,
+          "w": 1576,
+          "h": 80,
+          "bottom": 888,
+          "scrollH": 80,
+          "clientH": 80,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "topbar": {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1576,
+          "h": 103,
+          "bottom": 111,
+          "scrollH": 101,
+          "clientH": 101,
+          "overflowY": "visible",
+          "display": "flex"
+        },
+        "left": {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 119,
+          "w": 315,
+          "h": 681,
+          "bottom": 800,
+          "scrollH": 817,
+          "clientH": 681,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "right": {
+          "sel": ".wb-right",
+          "x": 1241,
+          "y": 119,
+          "w": 347,
+          "h": 681,
+          "bottom": 800,
+          "scrollH": 681,
+          "clientH": 681,
+          "overflowY": "auto",
+          "display": "flex"
+        },
+        "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 ",
+        "clipped": [
+          {
+            "id": "slot-mem-1",
+            "cls": "slot"
+          },
+          {
+            "id": "memory-panel",
+            "cls": "panel wb-memory"
+          },
+          {
+            "id": "input-panel",
+            "cls": "wb-input-panel"
+          },
+          {
+            "id": "composer-count",
+            "cls": "mono-label"
+          },
+          {
+            "id": "claim-preview",
+            "cls": "composer__preview"
+          }
+        ]
+      },
+      "bottom": {
+        "scrollY": 0,
+        "maxScroll": 0,
+        "docH": 900
+      }
+    }
+  },
+  "errors": []
+}

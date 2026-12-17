@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-12-16T01:35:56.754Z",
+  "totals": {
+    "passed": 15,
+    "failed": 0,
+    "total": 15
+  },
+  "results": [
+    {
+      "id": "S01",
+      "name": "Embedded #llm-anim-data deep-equals spec §7.7",
+      "status": "passed",
+      "detail": "deepStrictEqual=true; outputTokens=O01,O02,O03,O04,O05,O06,O07,O08,O09,O10,O11,O12"
+    },
+    {
+      "id": "S02",
+      "name": "Prompt/tokenize/sequence/patch/output/attention invariants (independent recompute)",
+      "status": "passed",
+      "detail": "prompt14 tokens11 patches16 seq29 output12(17 chars) attention12 sums=1.00 kv174/246 scenes7 durations ok captions=39"
+    },
+    {
+      "id": "S03",
+      "name": "Single-file constraints: standalone/ only 2 files; size <= 300KB",
+      "status": "passed",
+      "detail": "files=README.md,llm-process-animation.html html=185214 bytes readme=60219 bytes"
+    },
+    {
+      "id": "S04",
+      "name": "Zero external refs / network APIs / nondeterministic APIs (regex)",
+      "status": "passed",
+      "detail": "0 hits over 26 patterns"
+    },
+    {
+      "id": "S05",
+      "name": "Fixed disclaimer strings still present verbatim",
+      "status": "passed",
+      "detail": "10 strings found"
+    },
+    {
+      "id": "S06",
+      "name": "HTML skeleton: lang zh-CN, [A]-[F] order, IIFE, unique h1, DOM ids, 7 tabs, 12 buttons",
+      "status": "passed",
+      "detail": "6 sections, 7 tabs, 5 controls, 1 h1"
+    },
+    {
+      "id": "S07",
+      "name": "t4 feature markers present in HTML (init schedule / optIn / pause hint / viewport fit / O· display)",
+      "status": "passed",
+      "detail": "14 markers found"
+    },
+    {
+      "id": "S08",
+      "name": "README 12 required sections + t4 behavior keywords + routes + limitations",
+      "status": "passed",
+      "detail": "12 sections + 22 keywords + iframe/React/postMessage"
+    },
+    {
+      "id": "S09",
+      "name": "README has no stale absolute \"default reduce=true\" claims (conditional/historical only)",
+      "status": "passed",
+      "detail": "0 stale absolute claims; conditional + historical wording present"
+    },
+    {
+      "id": "S10",
+      "name": "Deliverable docs (spec/plan/README/task 1-4 reports) have no pending markers",
+      "status": "passed",
+      "detail": "0 pending markers in 7 docs"
+    },
+    {
+      "id": "S11",
+      "name": "Plan tasks 1-6 + V1-V3 intact; spec 44 AC inventory intact",
+      "status": "passed",
+      "detail": "plan ok; AC count=44"
+    },
+    {
+      "id": "S12",
+      "name": "Git: only design docs + standalone/ untracked; no protected paths modified",
+      "status": "passed",
+      "detail": "?? docs/superpowers/plans/2026-12-16-llm-multimodal-animation.md ; ?? docs/superpowers/specs/2026-12-16-llm-multimodal-animation-design.md ; ?? standalone/"
+    },
+    {
+      "id": "S13",
+      "name": "QA originals (task-3 report, qa/, qa-tools top-level) untouched by t4",
+      "status": "passed",
+      "detail": "task-3-report + qa(50 png) + qa-tools untouched (mtimes < task-4 report)"
+    },
+    {
+      "id": "S14",
+      "name": "Sizes consistent with task-4 report (HTML 185,214; README 60,219) and artifact inventory",
+      "status": "passed",
+      "detail": "html=185214 readme=60219 polishPng=66 + interactive-evidence.json"
+    },
+    {
+      "id": "S15",
+      "name": "README references t4 behavior docs consistently with code strings",
+      "status": "passed",
+      "detail": "5 behavior strings consistent"
+    }
+  ]
+}

@@ -39,10 +39,10 @@ describe('概念卡与动画浮层（§6.2 / §8.8）', () => {
     expect(actions.onConceptSeen).toHaveBeenCalledTimes(2);
   });
 
-  it('动画浮层自动推荐首次：打开不写已看，关闭后写已看并调用 onAnimationSeen', () => {
+  it('动画浮层自动推荐首次：打开不写已看，关闭后写已看并调用 onAnimationSeen', async () => {
     clearAllAnimationSeen();
     const { actions } = renderWorkbench(makePlayingVm());
-    const modal = screen.getByTestId('game-animation-modal');
+    const modal = await screen.findByTestId('game-animation-modal');
     expect(modal).toHaveAttribute('open');
     expect(hasSeenEpisode('attention')).toBe(false);
     expect(hasSeenGameAnimation()).toBe(false);
@@ -62,10 +62,10 @@ describe('概念卡与动画浮层（§6.2 / §8.8）', () => {
     expect(actions.onAnimationSeen).not.toHaveBeenCalled();
   });
 
-  it('forcedConcept 与动画浮层排队：不双开，动画关闭后再弹概念卡', () => {
+  it('forcedConcept 与动画浮层排队：不双开，动画关闭后再弹概念卡', async () => {
     clearAllAnimationSeen();
     const { actions } = renderWorkbench(makePlayingVm({ forcedConcept: true }));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.queryByTestId('concept-card')).toBeNull();
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
@@ -75,11 +75,11 @@ describe('概念卡与动画浮层（§6.2 / §8.8）', () => {
     expect(actions.onConceptSeen).toHaveBeenCalled();
   });
 
-  it('手动「推理动画」入口打开浮层，关闭调用 onAnimationSeen', () => {
+  it('手动「推理动画」入口打开浮层，关闭调用 onAnimationSeen', async () => {
     const { actions } = renderWorkbench(makePlayingVm());
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
     fireEvent.click(screen.getByTestId('open-game-animation'));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
     expect(actions.onAnimationSeen).toHaveBeenCalled();

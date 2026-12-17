@@ -59,6 +59,41 @@ describe('TitleScreen：习惯趋势', () => {
 });
 
 
+describe('TitleScreen：重置存档确认', () => {
+  it('点击后先显示确认对话框；取消不重置，确认才调用 onReset', () => {
+    const onReset = vi.fn();
+    render(
+      <TitleScreen
+        progress={emptyProgress()}
+        prefs={defaultPrefs()}
+        hasRun={false}
+        notice={null}
+        onStart={() => undefined}
+        onLevels={() => undefined}
+        onContinue={() => undefined}
+        onReset={onReset}
+        onReplayIntro={() => undefined}
+        onToggleLlmAssist={() => undefined}
+        onToggleDetail={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '重置存档' }));
+    const dialog = screen.getByRole('dialog', { name: '重置存档？' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByRole('button', { name: '取消' })).toHaveFocus();
+    expect(onReset).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '取消' }));
+    expect(screen.queryByRole('dialog', { name: '重置存档？' })).toBeNull();
+    expect(onReset).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '重置存档' }));
+    fireEvent.click(screen.getByRole('button', { name: '确认重置' }));
+    expect(screen.queryByRole('dialog', { name: '重置存档？' })).toBeNull();
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('TitleScreen：快速模式', () => {
   it('快速模式开关可切换', () => {
     const onToggleQuick = vi.fn();

@@ -7,7 +7,7 @@ import {
   type ConceptAnimationState,
   type ConceptController,
 } from './conceptController';
-import { createConceptRenderer } from './conceptRenderer';
+import { createMechanismRenderer } from './mechanism/renderer';
 import { buildConceptTimeline } from './timeline';
 import type { ConceptSceneId, ConceptTimeline, SeriesEpisode } from './types';
 
@@ -106,7 +106,7 @@ function resolveInitialConfig(
   const speed = isAnimationSpeed(props.speed) ? props.speed : (1 as AnimationSpeed);
   return {
     sceneIndex: 0,
-    t: reduced ? firstScene.duration : 0,
+    t: reduced ? (firstScene?.duration ?? 0) : 0,
     playing: Boolean(props.autoplay) && !reduced,
     speed,
     reduced,
@@ -135,7 +135,7 @@ export function ConceptEpisodePlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [timeline],
   );
-  const initialScene = timeline.scenes[initial.sceneIndex] ?? timeline.scenes[0];
+  const initialScene = timeline.scenes[initial.sceneIndex] ?? timeline.scenes[0]!;
   // 合成事件对 <button disabled> 使用 VDOM props 判断是否派发点击，因此分幕索引走 React state。
   const [currentSceneIndex, setCurrentSceneIndex] = useState(initial.sceneIndex);
   const initialCaption = conceptCaptionAt(initialScene, initial.t);
@@ -194,7 +194,7 @@ export function ConceptEpisodePlayer({
     const timelineNow = timeline;
     const scenesNow = timelineNow.scenes;
     const initialNow = resolveInitialConfig(timelineNow, { autoplay, reduced, speed });
-    const renderer = createConceptRenderer(timelineNow);
+    const renderer = createMechanismRenderer(episode, timelineNow);
 
     const controller = createConceptController({
       timeline: timelineNow,
@@ -239,7 +239,7 @@ export function ConceptEpisodePlayer({
     }
 
     function syncDom(st: ConceptAnimationState): void {
-      const scene = scenesNow[st.sceneIndex] ?? scenesNow[0];
+      const scene = scenesNow[st.sceneIndex] ?? scenesNow[0]!;
       setAttr(rootEl, 'data-scene-id', st.sceneId);
       setAttr(rootEl, 'data-scene-index', String(st.sceneIndex + 1));
       setAttr(rootEl, 'data-t', st.t.toFixed(2));

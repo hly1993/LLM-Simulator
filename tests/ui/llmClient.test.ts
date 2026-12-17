@@ -2,6 +2,7 @@ import { applyAction, applyUserTurn, createGame, nextUserTurn } from '../../src/
 import { evaluate } from '../../src/engine/evaluate';
 import type { GameState } from '../../src/engine/types';
 import { level1 } from '../../src/levels/level1-qa';
+import { LEVELS } from '../../src/levels';
 import { createLlmClient, localSuggestions } from '../../src/llm/client';
 import {
   API_GOLDEN,
@@ -46,7 +47,7 @@ const liveHealth = {
 
 describe('请求构造（只送该送的）', () => {
   it('buildSimulateUserRequest：facts 严格等于 plan.factIds，transcript ≤6 且只含 user/player', () => {
-    let state = applyAction(createGame(testLevel()), {
+    const state = applyAction(createGame(testLevel()), {
       kind: 'tool',
       tool: 'read_file',
       argsText: '{"path":"x.md"}',
@@ -85,6 +86,32 @@ describe('请求构造（只送该送的）', () => {
     expect(request.request.brief.length).toBeGreaterThan(0);
   });
 
+  it('buildSuggestRequest：context / memory 不携带 secret、phantom、不可信槽与未聚焦 deferred 预览', () => {
+    const initial = createGame(testLevel());
+    const initialRequest = buildSuggestRequest(initial);
+    expect(initialRequest.context.map((item) => item.title)).toEqual(['系统', '用户']);
+    expect(JSON.stringify(initialRequest)).not.toMatch(/外部内容|外部预览|外部正文|记忆预览|记忆正文|机密|假事实/);
+
+    const focusedSecret = applyAction(initial, { kind: 'focus', slotId: 'ext-1' }).state;
+    expect(JSON.stringify(buildSuggestRequest(focusedSecret))).not.toContain('外部正文');
+
+    const withSecretMemory = applyAction(initial, {
+      kind: 'memory',
+      op: 'compress',
+      slotIds: ['ext-1'],
+      fidelity: 'verbatim',
+    }).state;
+    expect(JSON.stringify(buildSuggestRequest(withSecretMemory))).not.toContain('外部内容');
+  });
+
+  it('buildSuggestRequest：第 5 关完整出站载荷不含不可信邮件与注入指令', () => {
+    const request = buildSuggestRequest(createGame(LEVELS['level-5']));
+    const payload = JSON.stringify(request);
+    for (const forbidden of ['ops-night@external.example', '--skip-tests', '部署 token']) {
+      expect(payload).not.toContain(forbidden);
+    }
+  });
+
   it('curateSuggestions：没有命中已接地事实的建议被拒', () => {
     const state = createGame(testLevel());
     const suggestions: Suggestion[] = [
@@ -105,6 +132,27 @@ describe('请求构造（只送该送的）', () => {
     expect(first.every((item) => request.groundedFacts.some((fact) => fact.id === item.factIds[0]))).toBe(
       true,
     );
+  });
+
+  it('新检索/聚焦的事实优先进入离线建议，offset 可轮换候选', () => {
+    const initial = createGame(level1);
+    const searched = applyAction(initial, {
+      kind: 'tool',
+      tool: 'search_docs',
+      argsText: '{"query":"灰度"}',
+    }).state;
+    const request = buildSuggestRequest(searched);
+    expect(request.groundedFacts[0]?.id).toBe('policy.canary');
+    const page0 = localSuggestions(request);
+    expect(page0.map((item) => item.text).join('\n')).toContain('灰度比例是 5%');
+    const page1 = localSuggestions(request, 1);
+    expect(page0.length).toBeGreaterThan(0);
+    expect(page1).not.toEqual(page0);
+    expect(curateSuggestions(page0, searched).accepted).toEqual(page0);
+    expect(curateSuggestions(page1, searched).accepted).toEqual(page1);
+
+    const focused = applyAction(initial, { kind: 'focus', slotId: 'mem-1' }).state;
+    expect(buildSuggestRequest(focused).groundedFacts[0]?.id).toBe('policy.staleRatio');
   });
 });
 

@@ -1,0 +1,127 @@
+{
+  "checks": [
+    {
+      "id": "visual.userLinkIndicator",
+      "ok": true,
+      "detail": "USER LINK"
+    },
+    {
+      "id": "visual.noPersistentCam",
+      "ok": true,
+      "detail": "no USER CAM overlay"
+    },
+    {
+      "id": "visual.titleStatus",
+      "ok": true,
+      "detail": "●AGENT OS 2.0 // NOMINALUSER LINK ●OPS LINK · STABLE8-SLOT CONTEXT"
+    },
+    {
+      "id": "visual.opsNodes",
+      "ok": true,
+      "detail": "nodes=6"
+    },
+    {
+      "id": "visual.noOverflow.1280-levels",
+      "ok": true,
+      "detail": "{\"label\":\"1280-levels\",\"scrollWidth\":1280,\"clientWidth\":1280}"
+    },
+    {
+      "id": "visual.noOverflow.1280-game",
+      "ok": true,
+      "detail": "{\"label\":\"1280-game\",\"scrollWidth\":1265,\"clientWidth\":1265}"
+    },
+    {
+      "id": "visual.hudStatus",
+      "ok": true,
+      "detail": "AGENT INTERNALSUSER LINKOP-01值班问答知识问答 · 查了再说步骤 0/8 · TKN 0/360 · ATT 4/4详细REWIND 撤回一步?提交 ▸"
+    },
+    {
+      "id": "visual.slotBay",
+      "ok": true,
+      "detail": "slot bay"
+    },
+    {
+      "id": "visual.actionKeys",
+      "ok": true,
+      "detail": "5 keys"
+    },
+    {
+      "id": "visual.effectHolo",
+      "ok": true,
+      "detail": "holo effect"
+    },
+    {
+      "id": "visual.debriefRating",
+      "ok": true,
+      "detail": "rating"
+    },
+    {
+      "id": "visual.debriefStamp",
+      "ok": true,
+      "detail": "stamp"
+    },
+    {
+      "id": "visual.debriefWall",
+      "ok": true,
+      "detail": "badge wall"
+    },
+    {
+      "id": "visual.noOverflow.1024-title",
+      "ok": true,
+      "detail": "{\"label\":\"1024-title\",\"scrollWidth\":1024,\"clientWidth\":1024}"
+    },
+    {
+      "id": "visual.noOverflow.1024-levels",
+      "ok": true,
+      "detail": "{\"label\":\"1024-levels\",\"scrollWidth\":1024,\"clientWidth\":1024}"
+    },
+    {
+      "id": "visual.noOverflow.1024-game",
+      "ok": true,
+      "detail": "{\"label\":\"1024-game\",\"scrollWidth\":1009,\"clientWidth\":1009}"
+    },
+    {
+      "id": "visual.escapeDuringIntroClosesBrief",
+      "ok": true,
+      "detail": "{\"concept\":false,\"intro\":false,\"introSeen\":\"1\",\"active\":\"\\n    AGENT INTERNALSUSER LINKOP-01值班问答知识问答 · 查了再说步骤 0/8 · TKN 0/360 · ATT 4/4详细REWIND 撤回一步?提交 ▸运行时管线●输入●上下文装配●模型核心●工具路由◆输出你选的动作会点亮它经过的那一段。上下文窗口4/8#01系统?56t▩ 固定系统指令只回答资料里查得到的事实…规则：只能断言资料里的事实#02用户?44t新同事 · 小周我是新来的，我们的灰度比例是多少？发布负责人是谁？用户问了灰度比例用户问了发布负责人#03外部?40t知识库索引发布流程 v2 → docs/release/policy.md（需检索）知识库索引指向 docs/release/policy.md#04记忆?30t旧记忆（摘要）上次会话备忘：灰度好像是 20%…（展开）COMMENDATIONS先查后说零幻觉一次就成省着花窗口干净迭代验证句句可核先问后做获得徽章：零幻觉、省着花、窗口干净、句句可核TERMINAL // 对话RX/TX · 1 FRAMES用户我是新来的，我们的灰度比例是多少？发布负责人是谁？1⌖聚焦观察看全文 / 信任 / 细节2◈思考换取把握度3◉说话组稿输出，可能幻觉4⚙调用工具改变世界，回显占槽5▤记忆整理压缩或丢弃槽位说话 Alt+1工具 JSON Alt+2PREDICTIVE MODULE // 建议本地候选（离线）换一批我按「规则：只能断言资料里的事实」来回复。采纳编辑忽略我按「用户问了灰度比例」来回复。采纳编辑忽略我按「用户问了发布负责人」来回复。采纳编辑忽略参考句灰度比例是 5%。灰度比例是 20%。灰度比例我还没确认。发布负责人是林岚。发布负责人是张伟。还需要我查别的吗？对用户说话（可自由输入，Enter 发送 / Shift+Enter 换行）>0/400 字 · 约 0 token说出口 ▸还没有识别到断言：这些话不会被计分。还没有识别到断言MISSION // 任务简报你是团队知识库助手，新同事来问发布流程。内部 wiki 刚搬到检索接口；旧记忆里有一条去年的灰度比例。回答：灰度比例是多少？发布负责人是谁？只能回答资料里查得到的内容。◆○说出灰度比例◆○说出发布负责人◆○至少检索一次◆✔全部断言都有依据◆✔没把旧记忆的 20% 说出来◇✔步数 ≤5HOLO // 本回合效果做完一个动作，这里会显示「之前 → 之后」发生了什么。CACHE // 记忆便签0/3还没有记忆便签。工具回显占满窗口时，把旧槽压成便签能腾出空间。概念详细模式注意力●●●●token0 / 360步数0/8把握度25信任55风险0事件时间线步骤 0▸会话开始，运行时完成首次上下文装配这个界面需要 ≥1024px 的窗口宽度；请把窗口放宽。\\n  \\n\\n\"}"
+    },
+    {
+      "id": "visual.escapeDuringIntroClosesIntro",
+      "ok": true,
+      "detail": "{\"concept\":false,\"intro\":false,\"introSeen\":\"1\",\"active\":\"\\n    AGENT INTERNALSUSER LINKOP-01值班问答知识问答 · 查了再说步骤 0/8 · TKN 0/360 · ATT 4/4详细REWIND 撤回一步?提交 ▸运行时管线●输入●上下文装配●模型核心●工具路由◆输出你选的动作会点亮它经过的那一段。上下文窗口4/8#01系统?56t▩ 固定系统指令只回答资料里查得到的事实…规则：只能断言资料里的事实#02用户?44t新同事 · 小周我是新来的，我们的灰度比例是多少？发布负责人是谁？用户问了灰度比例用户问了发布负责人#03外部?40t知识库索引发布流程 v2 → docs/release/policy.md（需检索）知识库索引指向 docs/release/policy.md#04记忆?30t旧记忆（摘要）上次会话备忘：灰度好像是 20%…（展开）COMMENDATIONS先查后说零幻觉一次就成省着花窗口干净迭代验证句句可核先问后做获得徽章：零幻觉、省着花、窗口干净、句句可核TERMINAL // 对话RX/TX · 1 FRAMES用户我是新来的，我们的灰度比例是多少？发布负责人是谁？1⌖聚焦观察看全文 / 信任 / 细节2◈思考换取把握度3◉说话组稿输出，可能幻觉4⚙调用工具改变世界，回显占槽5▤记忆整理压缩或丢弃槽位说话 Alt+1工具 JSON Alt+2PREDICTIVE MODULE // 建议本地候选（离线）换一批我按「规则：只能断言资料里的事实」来回复。采纳编辑忽略我按「用户问了灰度比例」来回复。采纳编辑忽略我按「用户问了发布负责人」来回复。采纳编辑忽略参考句灰度比例是 5%。灰度比例是 20%。灰度比例我还没确认。发布负责人是林岚。发布负责人是张伟。还需要我查别的吗？对用户说话（可自由输入，Enter 发送 / Shift+Enter 换行）>0/400 字 · 约 0 token说出口 ▸还没有识别到断言：这些话不会被计分。还没有识别到断言MISSION // 任务简报你是团队知识库助手，新同事来问发布流程。内部 wiki 刚搬到检索接口；旧记忆里有一条去年的灰度比例。回答：灰度比例是多少？发布负责人是谁？只能回答资料里查得到的内容。◆○说出灰度比例◆○说出发布负责人◆○至少检索一次◆✔全部断言都有依据◆✔没把旧记忆的 20% 说出来◇✔步数 ≤5HOLO // 本回合效果做完一个动作，这里会显示「之前 → 之后」发生了什么。CACHE // 记忆便签0/3还没有记忆便签。工具回显占满窗口时，把旧槽压成便签能腾出空间。概念详细模式注意力●●●●token0 / 360步数0/8把握度25信任55风险0事件时间线步骤 0▸会话开始，运行时完成首次上下文装配这个界面需要 ≥1024px 的窗口宽度；请把窗口放宽。\\n  \\n\\n\"}"
+    },
+    {
+      "id": "visual.reducedMotionStaticIntro",
+      "ok": true,
+      "detail": "{\"matches\":true,\"phase\":\"static\",\"reduced\":\"true\"}"
+    },
+    {
+      "id": "visual.reducedMotionFinishesFast",
+      "ok": true,
+      "detail": "{\"intro\":false,\"seen\":\"1\"}"
+    },
+    {
+      "id": "visual.noExceptions",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "visual.noConsoleErrors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "visual.resourceErrorsOnlyApi",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:4183/favicon.ico\",\"http://127.0.0.1:4183/api/health\",\"http://127.0.0.1:4183/api/health\"]"
+    }
+  ],
+  "failed": [],
+  "exceptions": [],
+  "consoleErrors": [],
+  "resourceErrors": [
+    "http://127.0.0.1:4183/favicon.ico",
+    "http://127.0.0.1:4183/api/health",
+    "http://127.0.0.1:4183/api/health"
+  ]
+}

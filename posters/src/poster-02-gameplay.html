@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Poster 02 — Agent Internals 2.0 Gameplay</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .poster { width: 1200px; height: 1800px; }
+
+  .head { position: relative; }
+  .head h1 { margin-top: 14px; font-size: 132px; line-height: 1.03; }
+  .head h1 .row2 { display: block; }
+  .head h1 .rdot { color: var(--red); }
+
+  .head-side {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    width: 330px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 2;
+    letter-spacing: 0.12em;
+    color: var(--faint);
+  }
+  .head-side b { color: var(--dim); font-weight: 600; }
+  .head-side .big {
+    display: block;
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 78%;
+    font-size: 82px;
+    line-height: 0.9;
+    letter-spacing: 0;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 92, 87, 0.68);
+    margin-bottom: 4px;
+  }
+
+  .lede {
+    margin-top: 14px;
+    max-width: 1000px;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--dim);
+  }
+  .lede b { color: var(--text); font-weight: 600; }
+
+  .shot-wrap { position: relative; margin-top: 18px; }
+  .main-shot .shot-bar { height: 32px; font-size: 10.5px; }
+  .main-shot .shot-media { height: 670px; }
+
+  .pin {
+    position: absolute;
+    z-index: 6;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: #06101a;
+    box-shadow:
+      0 0 0 4px rgba(8, 12, 22, 0.88),
+      0 0 0 5px rgba(110, 160, 220, 0.35),
+      0 0 22px rgba(0, 0, 0, 0.5);
+  }
+  .pin.p1 { left: 1.1%; top: 38.2%; background: var(--cyan); }
+  .pin.p2 { left: 1.1%; top: 91.2%; background: var(--amber); }
+  .pin.p3 { left: 20.5%; top: 72.2%; background: var(--green); }
+  .pin.p4 { left: 20.5%; top: 34.4%; background: var(--purple); }
+
+  /* ── Wait-state detail strip (zoomed from wb-subagent-wait) ── */
+  .waitshot { margin-top: 10px; }
+  .waitshot .shot-bar { height: 30px; font-size: 10.5px; border-bottom-color: rgba(245, 164, 60, 0.32); }
+  .waitshot .shot { border-color: rgba(245, 164, 60, 0.42); }
+  .wait-band {
+    position: relative;
+    height: 55px;
+    overflow: hidden;
+    background: #0b111f;
+  }
+  .wait-band img {
+    position: absolute;
+    left: -400px;
+    top: -362px;
+    width: 1906px;
+    height: auto;
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 12px;
+  }
+  .note {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    padding: 10px 16px 11px;
+    border-top: 1px solid rgba(110, 160, 220, 0.18);
+    border-left: 1px solid rgba(110, 160, 220, 0.14);
+  }
+  .note:first-child { border-left: 0; padding-left: 0; }
+  .note .n {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #06101a;
+  }
+  .note:nth-child(1) .n { background: var(--cyan); }
+  .note:nth-child(2) .n { background: var(--amber); }
+  .note:nth-child(3) .n { background: var(--green); }
+  .note:nth-child(4) .n { background: var(--purple); }
+  .note h3 { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: 0.01em; line-height: 1.35; }
+  .note h3 span {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--faint);
+  }
+  .note p { margin-top: 5px; font-size: 11.5px; line-height: 1.62; color: var(--dim); }
+  .note p b { color: var(--text); font-weight: 600; }
+
+  .mech {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .mech > div { padding: 14px 18px 15px; border-left: 1px solid var(--line); }
+  .mech > div:first-child { border-left: 0; padding-left: 0; }
+  .mech .mh {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .mech > div:nth-child(2) .mh { color: var(--cyan); }
+  .mech > div:nth-child(3) .mh { color: var(--green); }
+  .mech > div:nth-child(4) .mh { color: var(--purple); }
+  .mech .mt { margin-top: 7px; font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .mech .md { margin-top: 6px; font-size: 11.5px; line-height: 1.62; color: var(--dim); }
+  .mech .md code {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text);
+  }
+
+  .proof {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 16px;
+    padding: 14px 22px;
+    border: 1px solid rgba(70, 214, 228, 0.32);
+    background: linear-gradient(90deg, rgba(70, 214, 228, 0.09), transparent 70%);
+  }
+  .proof .mark {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+  .proof .pt { font-size: 19px; font-weight: 800; color: #f2f7ff; letter-spacing: 0.01em; }
+  .proof .pt em { font-style: normal; color: var(--amber); }
+  .proof .pd {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+    color: var(--dim);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .foot-rail b { color: var(--dim); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="frame"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+
+  <div class="rail">
+    <div><b>AGENT INTERNALS</b>&nbsp;&nbsp;//&nbsp;&nbsp;FIELD POSTER 02 / 05</div>
+    <div class="rail-right">
+      <span><span class="led">●</span>&nbsp; GAMEPLAY — MECHANICS</span>
+      <span>EVERY TURN HAS A COST</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <section class="head">
+      <p class="kicker">玩 法 机 制<span class="sep">/</span>EVERY TURN HAS A COST</p>
+      <h1 class="cjk-display">每一步，<span class="row2">都有<span class="rdot">代价</span>。</span></h1>
+      <div class="head-side">
+        <span class="big">12</span>
+        <b>TOOLS</b> · 含代码子 Agent<br>
+        起始 Token <b>500</b> · 上下文 <b>10→16</b><br>
+        速度 <b>1.0x</b> · 智力 <b>0–13</b><br>
+        L1：<b>8</b> 步 · <b>4</b> 点注意力 · 建议 <b>160</b> token
+      </div>
+      <p class="lede">
+        打字回话、用 JSON 调工具、在会被挤掉的窗口里看资料。每个动作都在花预算；<br>
+        <b>工具要挂载、响应有真实等待</b>；每一回合都有「之前 → 之后」的效果卡。
+      </p>
+    </section>
+
+    <div class="shot-wrap">
+      <div class="shot main-shot">
+        <div class="shot-bar">
+          <span><span class="leds"><i></i><i></i><i></i></span>AGENT INTERNALS&nbsp;&nbsp;//&nbsp;&nbsp;<b>OP-01 值班问答</b></span>
+          <span>RUNNING · 聊天中心工作台</span>
+        </div>
+        <div class="shot-media">
+          <img src="../assets/wb-playing.png" alt="Agent 内部 2.0 聊天中心 Agent 工作台运行阶段：左列文件与上下文 6/10、中央 5 个动作与聊天、右列已挂载工具、底部属性区">
+          <span class="pin p1">1</span>
+          <span class="pin p2">2</span>
+          <span class="pin p3">3</span>
+          <span class="pin p4">4</span>
+        </div>
+      </div>
+
+      <div class="shot waitshot">
+        <div class="shot-bar">
+          <span><span class="leds"><i></i><i></i><i></i></span><b>WAIT STATE</b>&nbsp;&nbsp;//&nbsp;&nbsp;响应中 · 调用工具 · 代码子 Agent</span>
+          <span>OP-03 把红变绿 · 预计 3.0 秒</span>
+        </div>
+        <div class="wait-band">
+          <img src="../assets/wb-subagent-wait.png" alt="代码子 Agent 真实等待：响应中 · 调用工具 · 代码子 Agent · 预计 3.0 秒">
+        </div>
+      </div>
+    </div>
+
+    <section class="notes">
+      <div class="note">
+        <span class="n">1</span>
+        <div>
+          <h3>10–16 格上下文<span>CONTEXT WINDOW</span></h3>
+          <p>初始 10，每通关 +1，上限 16。挂载工具占 1 格、固定不可淘汰；满了淘汰最旧的非固定证据槽——<b>被挤掉的依据就没了</b>。</p>
+        </div>
+      </div>
+      <div class="note">
+        <span class="n">2</span>
+        <div>
+          <h3>每一步都有价格<span>BUDGET &amp; WAIT</span></h3>
+          <p>步数、Token、注意力都是预算：schema 写错不计步、不花 Token，运行时失败照样计步扣费。<b>说话 0.6s · 思考 0.9s · 工具 0.5–3.0s</b> 真实等待。</p>
+        </div>
+      </div>
+      <div class="note">
+        <span class="n">3</span>
+        <div>
+          <h3>说话要接地<span>GROUNDING</span></h3>
+          <p>输入时实时标出断言 / 未核验。上下文里没有的，说了就是<b>幻觉</b>——判定由确定性词表完成。</p>
+        </div>
+      </div>
+      <div class="note">
+        <span class="n">4</span>
+        <div>
+          <h3>效果卡：Before → After<span>HOLO</span></h3>
+          <p>事实账本、资源 delta、目标变化、上下文增删 / 淘汰、用户反应，全来自前后状态差；<b>结算有满意度 / Token 结转</b>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mech">
+      <div>
+        <div class="mh">JSON TOOLS</div>
+        <div class="mt">12 个工具，含代码子 Agent</div>
+        <div class="md">按主线通关数解锁；准备阶段挂载、每件占 1 格。schema 卡 + 模板示例 + 内联报错。</div>
+      </div>
+      <div>
+        <div class="mh">CODE SUBAGENT</div>
+        <div class="mt">代码子 Agent · 3.0s</div>
+        <div class="md"><code>code_subagent</code>：120 token / 3.0s / 1 步；返回候选诊断、补丁建议、测试解释；不改世界、不自动通关。</div>
+      </div>
+      <div>
+        <div class="mh">SETTLEMENT</div>
+        <div class="mt">满意度与 Token 结算</div>
+        <div class="md">满意度 0–100 = 通过 40 + 步数 20 + 响应 15 + 智力 15 + 质量 10；首次合格充值 300 + 2×满意度（300–500），Token 跨关结转；失败 / 练习不结算。</div>
+      </div>
+      <div>
+        <div class="mh">AUTOPSY / SECOND CHANCE</div>
+        <div class="mt">验尸报告 · 撤回 · 徽章</div>
+        <div class="md">失败验尸报告；撤回一步（token 退 50%、步数不退，每局一次）；8 个习惯徽章，不加分。</div>
+      </div>
+    </section>
+
+    <section class="proof">
+      <span class="mark">DETERMINISTIC SCORING</span>
+      <span class="pt">真实 LLM 只负责说得像人，<em>永远不参与计分</em>。</span>
+      <span class="pd">无 key / 断网 / 超时 → 自动回退<br>关卡、计分、星级、复盘完全一致</span>
+    </section>
+
+    <div class="foot-rail">
+      <span><b>浏览器教学游戏</b> · 计分可复现 · 复盘可追溯</span>
+      <span>AGENT INTERNALS 2.0&nbsp;&nbsp;//&nbsp;&nbsp;2026</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

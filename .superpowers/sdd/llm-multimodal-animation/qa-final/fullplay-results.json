@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-16T01:39:38.462Z",
+  "mode": "default open (no params) with emulated prefers-reduced-motion: no-preference; rAF time-warp +100ms/frame",
+  "startState": {
+    "sceneId": "input",
+    "sceneIndex": 0,
+    "t": 0.8,
+    "playing": true,
+    "reduced": false,
+    "domT": "0.80",
+    "domPlaying": "true",
+    "btnLabel": "暂停",
+    "btnMode": "playing",
+    "pauseHint": "false"
+  },
+  "timeline": [
+    {
+      "wallMs": 445,
+      "sceneId": "input",
+      "t": 2.1,
+      "playing": true,
+      "btn": "暂停"
+    },
+    {
+      "wallMs": 1954,
+      "sceneId": "tokenize",
+      "t": 1.2,
+      "playing": true,
+      "btn": "暂停"
+    },
+    {
+      "wallMs": 4239,
+      "sceneId": "vision",
+      "t": 0.9,
+      "playing": true,
+      "btn": "暂停"
+    },
+    {
+      "wallMs": 6875,
+      "sceneId": "fuse",
+      "t": 0.7,
+      "playing": true,
+      "btn": "暂停"
+    },
+    {
+      "wallMs": 8956,
+      "sceneId": "prefill",
+      "t": 1.2,
+      "playing": true,
+      "btn": "暂停"
+    },
+    {
+      "wallMs": 12187,
+      "sceneId": "decode",
+      "t": 0.8,
+      "playing": true,
+      "btn": "暂停"
+    },
+    {
+      "wallMs": 16157,
+      "sceneId": "output",
+      "t": 0.6,
+      "playing": true,
+      "btn": "暂停"
+    }
+  ],
+  "midDecodeSample": {
+    "wallMs": 14246,
+    "sceneId": "decode",
+    "sceneIndex": 5,
+    "t": 13.1,
+    "playing": true,
+    "reduced": false,
+    "domT": "13.10",
+    "domPlaying": "true",
+    "btnLabel": "暂停",
+    "btnMode": "playing",
+    "pauseHint": "false"
+  },
+  "endState": {
+    "sceneId": "output",
+    "sceneIndex": 6,
+    "t": 14,
+    "playing": false,
+    "reduced": false,
+    "domT": "14.00",
+    "domPlaying": "false",
+    "btnLabel": "重播",
+    "btnMode": "ended",
+    "pauseHint": "false"
+  },
+  "reachedEndNoInteraction": true,
+  "rafAfterEnd650ms": 0,
+  "wallMs": 19241,
+  "consoleErrors": [],
+  "exceptions": [],
+  "remoteRequests": []
+}

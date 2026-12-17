@@ -2,302 +2,299 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
-import { createConceptRenderer } from '../../../src/features/animation-series/conceptRenderer';
+import shim from '../../../src/features/animation-series/episodes/ffn-residual-layernorm';
+import episode from '../../../src/features/animation-series/mechanism/episodes/ffn-residual-layernorm';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
-import episode from '../../../src/features/animation-series/episodes/ffn-residual-layernorm';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
-import { buildConceptTimeline } from '../../../src/features/animation-series/timeline';
-import type {
-  ConceptEpisodeScript,
-  ConceptSceneId,
-  ConceptTimeline,
-  SeriesEpisode,
-} from '../../../src/features/animation-series/types';
-import { asCanvasContext, createMockContext } from '../../helpers/canvasMock';
+import { buildConceptTimeline, validateMechanismEpisode } from '../../../src/features/animation-series/timeline';
+import {
+  forbiddenApiViolations,
+  nonTextOpSummary,
+  probeSceneDraw,
+  textPolicyViolations,
+} from '../../helpers/mechanismProbe';
 
-const EXPECTED_SCRIPT: ConceptEpisodeScript = {
-  hook: {
-    kicker: '#06 · 前馈网络 · 残差 · 层归一化',
-    title: '一层里除了注意力还有什么？',
-    question: '注意力之后，每个位置还会被怎么处理？',
-    tags: ['FFN', 'Residual / LayerNorm'],
-  },
-  breakdown: {
-    title: '加工 + 稳定',
-    steps: [
-      { label: '前馈加工', detail: '先升维、过激活函数、再降维，逐位置做非线性变换。', tone: 'output' },
-      { label: '残差捷径', detail: '把子层输入直接加到输出上：x + 子层(x)。', tone: 'value' },
-      { label: '层归一化', detail: '对每个位置的向量做归一化，让数值保持稳定。', tone: 'text' },
-    ],
-  },
-  contrast: {
-    title: '没有稳定器 vs 有稳定器',
-    badLabel: '硬堆深网络',
-    badItems: ['梯度难传，深层易训不动', '激活值越堆越大或越跑越偏'],
-    goodLabel: '残差 + LayerNorm',
-    goodItems: ['捷径让梯度和信息容易回流', '归一化把数值拉回稳定区间'],
-  },
-  takeaway: {
-    title: '一句话记住',
-    line: '注意力混合信息，FFN 加工信息，残差与归一化保驾护航。',
-    bullets: [
-      'FFN 对每个位置独立做非线性加工',
-      '残差：输出 = 输入 + 子层(输入)',
-      'LayerNorm：按位置把向量归一化',
-    ],
-    conceptTag: '前馈网络 · 残差 · LayerNorm',
-    callout: '没有它们，深层的 Transformer 很难训起来。',
-  },
-};
-
-const EXPECTED_KEYWORDS = [
-  '前馈网络',
-  'FFN',
-  'MLP',
-  '残差',
-  'Residual',
-  '层归一化',
-  'LayerNorm',
-  '归一化',
-  '稳定训练',
+const EXPECTED_SCENES: ReadonlyArray<[string, string, string, number, string]> = [
+  ['enter-sublayer', '进入子层', '进入', 8, 'enter-sublayer'],
+  ['layernorm-dist', 'LayerNorm', '归一化', 10, 'layernorm-dist'],
+  ['ffn-expand', 'FFN 展宽收缩', 'FFN', 9, 'ffn-expand'],
+  ['residual-merge', '残差汇合', '残差汇合', 9, 'residual-merge'],
+  ['stability-compare', '有无稳定器', '对比', 9, 'stability-compare'],
+  ['wrap-up', '收束', '收束', 7, 'wrap-up'],
 ];
 
-function drawScene(
-  timeline: ConceptTimeline,
-  sceneId: ConceptSceneId,
-  t: number,
-): string[] {
-  const renderer = createConceptRenderer(timeline);
-  const ctx = createMockContext();
-  const sceneIndex = timeline.scenes.findIndex((scene) => scene.id === sceneId);
-  renderer.drawFrame(asCanvasContext(ctx), {
-    sceneId,
-    sceneIndex,
-    t,
-    reduced: false,
-  });
-  return ctx.__texts;
+const SOURCE = readFileSync(
+  join(cwd(), 'src', 'features', 'animation-series', 'mechanism', 'episodes', 'ffn-residual-layernorm.ts'),
+  'utf8',
+);
+
+function sceneOf(sceneId: string) {
+  const scene = buildConceptTimeline(episode).scenes.find((item) => item.id === sceneId);
+  if (!scene) throw new Error(`未知场景 ${sceneId}`);
+  return scene;
 }
 
-describe('第 06 集 · 前馈网络、残差与层归一化：元数据锁定', () => {
-  it('元数据与规格 §3.2 第 06 行逐字一致', () => {
+function probeAt(sceneId: string, t: number, reduced = false) {
+  return probeSceneDraw(episode, sceneOf(sceneId), t, { reduced });
+}
+
+function hasLabel(texts: readonly string[], label: string): boolean {
+  const target = label.trim().toLowerCase();
+  return texts.some((text) => text.trim().toLowerCase() === target);
+}
+
+function countLabel(texts: readonly string[], label: string): number {
+  const target = label.trim().toLowerCase();
+  return texts.filter((text) => text.trim().toLowerCase() === target).length;
+}
+
+const SCENE_TERMINAL_LABELS: Record<string, readonly string[]> = {
+  'enter-sublayer': ['x', 'Attention', '自注意力', 'Attn(x)', '旁路', '+'],
+  'layernorm-dist': ['x', 'LN(x)', 'LayerNorm', 'μ', 'σ'],
+  'ffn-expand': ['x', 'FFN', 'y', '展宽', '收缩'],
+  'residual-merge': ['x', 'FFN', 'MLP', '旁路', '⊕', 'LN', 'LayerNorm', 'y', '下一层'],
+  'stability-compare': [
+    '无残差',
+    '无 LayerNorm',
+    '有残差+LN',
+    '衰减',
+    '范围',
+    '漂出',
+    '稳定',
+    'L1',
+    'L5',
+    'μ',
+  ],
+  'wrap-up': ['x', 'Attn', 'LN', 'FFN', '⊕', '旁路', 'y'],
+};
+
+const REQUIRED_TERMS = [
+  '子层',
+  'Attention',
+  'LayerNorm',
+  '均值',
+  '方差',
+  '展宽',
+  '收缩',
+  '激活',
+  '残差',
+  '旁路',
+  '⊕',
+  '相加',
+  '稳定',
+  '对比',
+  'FFN',
+  'LN',
+  'Attn',
+];
+
+describe('第 06 集 前馈·残差·层归一化：元数据锁定', () => {
+  it('元数据沿用旧值，duration 为 52，注册表第 6 项即本集', () => {
     expect(episode.order).toBe(6);
     expect(episode.id).toBe('ffn-residual-layernorm');
+    expect(episode.duration).toBe(52);
     expect(episode.title).toBe('前馈网络、残差与层归一化：每层的加工与稳定器');
     expect(episode.short).toBe('前馈与残差');
     expect(episode.conceptTag).toBe('前馈网络 · 残差 · LayerNorm');
     expect(episode.tagline).toBe('FFN 加工每个位置，残差与 LayerNorm 让深层网络稳得住。');
-    expect(episode.duration).toBe(30);
-    expect([...episode.keywords]).toEqual(EXPECTED_KEYWORDS);
-    expect(episode.keywords).toContain('FFN');
-    expect(episode.keywords).toContain('Residual');
-    expect(episode.keywords).toContain('LayerNorm');
-  });
-
-  it('注册表第 6 项即本集对象，占位脚本已全部替换', () => {
-    const registered: SeriesEpisode | undefined = SERIES_EPISODES[5];
-    expect(registered).toBeDefined();
-    expect(registered?.id).toBe('ffn-residual-layernorm');
-    expect(registered?.order).toBe(6);
-    expect(registered).toEqual(episode);
-    expect(JSON.stringify(episode)).not.toContain('脚本占位');
-    expect(JSON.stringify(episode)).not.toContain('待对应剧集作者替换');
-  });
-});
-
-describe('第 06 集 · 前馈网络、残差与层归一化：脚本锁定', () => {
-  it('script 与规格 §3.3 第 06 集全部字段逐字一致', () => {
-    expect(episode.script).toEqual(EXPECTED_SCRIPT);
-    expect(episode.script.hook.kicker).toBe('#06 · 前馈网络 · 残差 · 层归一化');
-    expect(episode.script.hook.title).toBe('一层里除了注意力还有什么？');
-    expect(episode.script.hook.question).toBe('注意力之后，每个位置还会被怎么处理？');
-    expect(episode.script.hook.tags).toEqual(['FFN', 'Residual / LayerNorm']);
-    expect(episode.script.breakdown.title).toBe('加工 + 稳定');
-    expect(episode.script.breakdown.steps).toHaveLength(3);
-    expect(episode.script.breakdown.steps.map((step) => step.label)).toEqual([
-      '前馈加工',
-      '残差捷径',
+    expect([...episode.keywords]).toEqual([
+      '前馈网络',
+      'FFN',
+      'MLP',
+      '残差',
+      'Residual',
       '层归一化',
+      'LayerNorm',
+      '归一化',
+      '稳定训练',
     ]);
-    expect(episode.script.breakdown.steps.map((step) => step.tone)).toEqual([
-      'output',
-      'value',
-      'text',
-    ]);
-    expect(episode.script.contrast).toEqual(EXPECTED_SCRIPT.contrast);
-    expect(episode.script.takeaway.title).toBe('一句话记住');
-    expect(episode.script.takeaway.line).toBe('注意力混合信息，FFN 加工信息，残差与归一化保驾护航。');
-    expect(episode.script.takeaway.bullets).toEqual([
-      'FFN 对每个位置独立做非线性加工',
-      '残差：输出 = 输入 + 子层(输入)',
-      'LayerNorm：按位置把向量归一化',
-    ]);
-    expect(episode.script.takeaway.conceptTag).toBe('前馈网络 · 残差 · LayerNorm');
-    expect(episode.script.takeaway.callout).toBe('没有它们，深层的 Transformer 很难训起来。');
+    expect(SERIES_EPISODES[5]).toBe(episode);
+    expect(shim).toBe(episode);
+    expect(SERIES_EPISODES.filter((item) => item.id === 'ffn-residual-layernorm')).toHaveLength(1);
   });
 
-  it('所有脚本字符串非空且与元数据 conceptTag 一致', () => {
-    const { script } = episode;
-    const strings = [
-      script.hook.kicker,
-      script.hook.title,
-      script.hook.question,
-      ...script.hook.tags,
-      script.breakdown.title,
-      ...script.breakdown.steps.flatMap((step) => [step.label, step.detail]),
-      script.contrast.title,
-      script.contrast.badLabel,
-      ...script.contrast.badItems,
-      script.contrast.goodLabel,
-      ...script.contrast.goodItems,
-      script.takeaway.title,
-      script.takeaway.line,
-      ...script.takeaway.bullets,
-      script.takeaway.conceptTag,
-      script.takeaway.callout,
-    ];
-    for (const value of strings) {
-      expect(value.length).toBeGreaterThan(0);
+  it('源文件已整文件替换：无占位标记，仅导入 ../../types 与 ../kit', () => {
+    for (const marker of ['占位', '待绘制', 'TODO', '@ts-nocheck']) {
+      expect(SOURCE.includes(marker), `不应包含 ${marker}`).toBe(false);
     }
-    expect(script.takeaway.conceptTag).toBe(episode.conceptTag);
+    const imports = [...SOURCE.matchAll(/from\s+'([^']+)'/gu)].map((match) => match[1]);
+    expect(imports.length).toBeGreaterThanOrEqual(1);
+    for (const specifier of imports) {
+      expect(specifier === '../../types' || specifier === '../kit', `非法导入 ${specifier}`).toBe(true);
+    }
+    expect(SOURCE).toContain('export default episode');
   });
 });
 
-describe('第 06 集 · 时间线字幕与摘要', () => {
-  const timeline = buildConceptTimeline(episode);
+describe('第 06 集 前馈·残差·层归一化：场景表与时间线', () => {
+  it('6 镜 52s，场景表逐项等于契约 §5 锁定值', () => {
+    expect(episode.scenes).toHaveLength(6);
+    expect(
+      episode.scenes.map((scene) => [scene.id, scene.title, scene.short, scene.duration, scene.visual]),
+    ).toEqual(EXPECTED_SCENES.map((row) => [...row]));
+    expect(episode.scenes.reduce((sum, scene) => sum + scene.duration, 0)).toBe(52);
+    expect(episode.duration).toBe(52);
+  });
 
-  it('4 幕时长 [6,10,8,6] 总长 30，字幕连续覆盖、摘要非空', () => {
+  it('validateMechanismEpisode 返回空数组；时间线 totalDuration 为 52、number 为 1..6、两次构建深相等', () => {
+    expect(validateMechanismEpisode(episode)).toEqual([]);
+    const timeline = buildConceptTimeline(episode);
     expect(timeline.episodeId).toBe('ffn-residual-layernorm');
     expect(timeline.order).toBe(6);
     expect(timeline.title).toBe(episode.title);
-    expect(timeline.short).toBe('前馈与残差');
-    expect(timeline.conceptTag).toBe('前馈网络 · 残差 · LayerNorm');
-    expect(timeline.totalDuration).toBe(30);
-    expect(timeline.scenes.map((scene) => scene.id)).toEqual([
-      'hook',
-      'breakdown',
-      'contrast',
-      'takeaway',
-    ]);
-    expect(timeline.scenes.map((scene) => scene.duration)).toEqual([6, 10, 8, 6]);
-    for (const scene of timeline.scenes) {
-      expect(scene.summary.length).toBeGreaterThan(0);
-      expect(scene.captions[0]?.from).toBe(0);
-      expect(scene.captions[scene.captions.length - 1]?.to).toBe(scene.duration);
+    expect(timeline.short).toBe(episode.short);
+    expect(timeline.conceptTag).toBe(episode.conceptTag);
+    expect(timeline.totalDuration).toBe(52);
+    expect(timeline.scenes.map((scene) => scene.number)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(timeline.scenes.map((scene) => scene.id)).toEqual(EXPECTED_SCENES.map((row) => row[0]));
+    expect(buildConceptTimeline(episode)).toEqual(timeline);
+  });
+
+  it('每景 2–4 条字幕连续覆盖 [0, duration)，摘要非空', () => {
+    for (const scene of buildConceptTimeline(episode).scenes) {
+      expect(scene.summary.trim().length, scene.id).toBeGreaterThan(0);
+      expect(scene.captions.length, scene.id).toBeGreaterThanOrEqual(2);
+      expect(scene.captions.length, scene.id).toBeLessThanOrEqual(4);
+      expect(scene.captions[0]?.from, scene.id).toBe(0);
+      expect(scene.captions[scene.captions.length - 1]?.to, scene.id).toBe(scene.duration);
       scene.captions.forEach((caption, index) => {
-        expect(caption.to).toBeGreaterThan(caption.from);
-        expect(caption.text.length).toBeGreaterThan(0);
+        expect(caption.to, `${scene.id}#${index}`).toBeGreaterThan(caption.from);
+        expect(caption.text.trim().length, `${scene.id}#${index}`).toBeGreaterThan(0);
         if (index > 0) {
-          expect(scene.captions[index - 1]?.to).toBe(caption.from);
+          expect(scene.captions[index - 1]?.to, `${scene.id}#${index}`).toBe(caption.from);
         }
       });
     }
   });
 
-  it('各幕字幕与摘要包含本集关键文本', () => {
-    const [hook, breakdown, contrast, takeaway] = timeline.scenes;
-    const { script } = episode;
-
-    const hookText = hook.captions.map((caption) => caption.text).join('\n');
-    expect(hookText).toContain('注意力之后，每个位置还会被怎么处理？');
-    expect(hookText).toContain('#06 · 前馈网络 · 残差 · 层归一化');
-    expect(hookText).toContain('前馈网络 · 残差 · LayerNorm');
-    expect(hookText).toContain('FFN');
-    expect(hookText).toContain('Residual / LayerNorm');
-    expect(hook.summary).toContain('注意力之后，每个位置还会被怎么处理？');
-    expect(hook.summary).toContain('前馈网络 · 残差 · LayerNorm');
-
-    const breakdownText = breakdown.captions.map((caption) => caption.text).join('\n');
-    for (const step of script.breakdown.steps) {
-      expect(breakdownText).toContain(step.label);
-      expect(breakdownText).toContain(step.detail);
-      expect(breakdown.summary).toContain(step.label);
-      expect(breakdown.summary).toContain(step.detail);
-    }
-    expect(breakdownText).toContain('先升维、过激活函数、再降维，逐位置做非线性变换。');
-    expect(breakdownText).toContain('把子层输入直接加到输出上：x + 子层(x)。');
-    expect(breakdownText).toContain('对每个位置的向量做归一化，让数值保持稳定。');
-
-    const contrastText = contrast.captions.map((caption) => caption.text).join('\n');
-    expect(contrastText).toContain('硬堆深网络');
-    expect(contrastText).toContain('梯度难传，深层易训不动');
-    expect(contrastText).toContain('激活值越堆越大或越跑越偏');
-    expect(contrastText).toContain('残差 + LayerNorm');
-    expect(contrastText).toContain('捷径让梯度和信息容易回流');
-    expect(contrastText).toContain('归一化把数值拉回稳定区间');
-    for (const item of [...script.contrast.badItems, ...script.contrast.goodItems]) {
-      expect(contrast.summary).toContain(item);
-    }
-
-    const takeawayText = takeaway.captions.map((caption) => caption.text).join('\n');
-    expect(takeawayText).toContain('注意力混合信息，FFN 加工信息，残差与归一化保驾护航。');
-    for (const bullet of script.takeaway.bullets) {
-      expect(takeawayText).toContain(bullet);
-      expect(takeaway.summary).toContain(bullet);
-    }
-    expect(takeawayText).toContain('没有它们，深层的 Transformer 很难训起来。');
-    expect(takeaway.summary).toContain('注意力混合信息，FFN 加工信息，残差与归一化保驾护航。');
-    expect(takeaway.summary).toContain('没有它们，深层的 Transformer 很难训起来。');
-  });
-});
-
-describe('第 06 集 · 渲染器终态关键文本', () => {
-  const timeline = buildConceptTimeline(episode);
-  const { script } = episode;
-
-  it('hook 终态绘制 kicker、标题、问题与两个标签', () => {
-    const texts = drawScene(timeline, 'hook', 6);
-    expect(texts).toContain(script.hook.kicker);
-    expect(texts).toContain(script.hook.title);
-    expect(texts).toContain(script.hook.question);
-    expect(texts).toContain(script.hook.tags[0]);
-    expect(texts).toContain(script.hook.tags[1]);
-  });
-
-  it('breakdown 终态绘制标题、3 个步骤 label 与 detail 及 tone 对应语义', () => {
-    const texts = drawScene(timeline, 'breakdown', 10);
-    expect(texts).toContain(script.breakdown.title);
-    for (const step of script.breakdown.steps) {
-      expect(texts).toContain(step.label);
-      expect(texts).toContain(step.detail);
-    }
-    expect(script.breakdown.steps.map((step) => step.tone)).toEqual(['output', 'value', 'text']);
-  });
-
-  it('contrast 终态绘制 bad/good 标签与全部条目', () => {
-    const texts = drawScene(timeline, 'contrast', 8);
-    expect(texts).toContain(script.contrast.title);
-    expect(texts).toContain(script.contrast.badLabel);
-    expect(texts).toContain(script.contrast.goodLabel);
-    for (const item of [...script.contrast.badItems, ...script.contrast.goodItems]) {
-      expect(texts).toContain(item);
-    }
-  });
-
-  it('takeaway 终态绘制关键句、3 条要点、conceptTag 与 callout', () => {
-    const texts = drawScene(timeline, 'takeaway', 6);
-    expect(texts).toContain(script.takeaway.line);
-    for (const bullet of script.takeaway.bullets) {
-      expect(texts).toContain(bullet);
-    }
-    expect(texts).toContain(script.takeaway.conceptTag);
-    expect(texts).toContain(script.takeaway.callout);
-    expect(texts.filter((text) => text === episode.conceptTag).length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('每幕终态都含系列公共层文本（顶部集数/概念标签/教学声明）', () => {
-    for (const scene of timeline.scenes) {
-      const texts = drawScene(timeline, scene.id, scene.duration);
-      const all = texts.join('\n');
-      expect(texts).toContain('LLM 基础概念 · 06 / 07');
-      expect(texts).toContain('前馈网络 · 残差 · LayerNorm');
-      expect(all).toContain('教学示意 · 非真实模型参数 · 每个短片只讲一个概念');
+  it('全部字幕与摘要合起来覆盖核心机制术语', () => {
+    const corpus = buildConceptTimeline(episode)
+      .scenes.map((scene) => `${scene.summary}\n${scene.captions.map((caption) => caption.text).join('\n')}`)
+      .join('\n')
+      .toLowerCase();
+    for (const term of REQUIRED_TERMS) {
+      expect(corpus, `缺少术语 ${term}`).toContain(term.toLowerCase());
     }
   });
 });
 
-describe('第 06 集 · 搜索与静态约束', () => {
-  it('filterSeriesEpisodes 按残差 / LayerNorm / FFN 命中本集', () => {
+describe('第 06 集 前馈·残差·层归一化：逐景机制画面', () => {
+  for (const [sceneId] of EXPECTED_SCENES) {
+    describe(`场景 ${sceneId}`, () => {
+      const scene = sceneOf(sceneId);
+      const duration = scene.duration;
+
+      it('终态：非文本操作 ≥20 且 ≥3 类图元、文字规则/安全区通过、无省略号、无字幕/摘要整句', () => {
+        const probe = probeAt(sceneId, duration);
+        const summary = nonTextOpSummary(probe.nonTextOps);
+        expect(summary.count, `${sceneId} 非文本操作数`).toBeGreaterThanOrEqual(20);
+        expect(summary.kinds.length, `${sceneId} 图元类别`).toBeGreaterThanOrEqual(3);
+        expect(textPolicyViolations(probe.textRecords), `${sceneId} 文字规则`).toEqual([]);
+        for (const record of probe.textRecords) {
+          expect(record.text, `${sceneId} 不应截断`).not.toContain('…');
+        }
+        for (const caption of scene.captions) {
+          expect(probe.texts, `${sceneId} 字幕不得整句上画布`).not.toContain(caption.text);
+        }
+        expect(probe.texts, `${sceneId} 摘要不得上画布`).not.toContain(scene.summary);
+        expect(probe.texts.join('\n'), `${sceneId} 摘要不得上画布`).not.toContain(scene.summary);
+      });
+
+      it('终态出现契约关键短标签', () => {
+        const probe = probeAt(sceneId, duration);
+        for (const label of SCENE_TERMINAL_LABELS[sceneId] ?? []) {
+          expect(hasLabel(probe.texts, label), `${sceneId} 缺少短标签「${label}」`).toBe(true);
+        }
+      });
+
+      it('随时间变化：25%/65%/终态三处非文本操作摘要两两不同', () => {
+        const early = probeAt(sceneId, duration * 0.25);
+        const mid = probeAt(sceneId, duration * 0.65);
+        const end = probeAt(sceneId, duration);
+        expect(early.nonTextDigest, `${sceneId} 25% vs 65%`).not.toBe(mid.nonTextDigest);
+        expect(mid.nonTextDigest, `${sceneId} 65% vs 终态`).not.toBe(end.nonTextDigest);
+        expect(early.nonTextDigest, `${sceneId} 25% vs 终态`).not.toBe(end.nonTextDigest);
+      });
+
+      it('同输入二次绘制完全确定', () => {
+        const a = probeAt(sceneId, duration * 0.65);
+        const b = probeAt(sceneId, duration * 0.65);
+        expect(b.texts).toEqual(a.texts);
+        expect(b.textRecords).toEqual(a.textRecords);
+        expect(b.nonTextOps).toEqual(a.nonTextOps);
+      });
+
+      it('reduced 终态与普通终态内容一致并保留全部必读短标签', () => {
+        const normal = probeAt(sceneId, duration, false);
+        const reduced = probeAt(sceneId, duration, true);
+        expect(reduced.texts).toEqual(normal.texts);
+        expect(reduced.nonTextOps).toEqual(normal.nonTextOps);
+        expect(textPolicyViolations(reduced.textRecords)).toEqual([]);
+        for (const label of SCENE_TERMINAL_LABELS[sceneId] ?? []) {
+          expect(hasLabel(reduced.texts, label), `${sceneId} reduced 缺少「${label}」`).toBe(true);
+        }
+      });
+
+      it('t=0 与幕内中段可安全绘制且文字规则通过', () => {
+        for (const t of [0, duration * 0.5]) {
+          const probe = probeAt(sceneId, t);
+          expect(probe.nonTextDigest.length, `${sceneId} t=${t}`).toBeGreaterThan(0);
+          expect(textPolicyViolations(probe.textRecords), `${sceneId} t=${t}`).toEqual([]);
+          for (const record of probe.textRecords) {
+            expect(record.text, `${sceneId} t=${t} 不应截断`).not.toContain('…');
+          }
+        }
+      });
+    });
+  }
+
+  it('enter-sublayer / residual-merge / wrap-up：⊕ 相加节点与残差旁路短标签出现', () => {
+    const merge = probeAt('residual-merge', 9);
+    expect(countLabel(merge.texts, '⊕')).toBeGreaterThanOrEqual(1);
+    expect(hasLabel(merge.texts, '旁路')).toBe(true);
+    const wrap = probeAt('wrap-up', 7);
+    expect(countLabel(wrap.texts, '⊕')).toBeGreaterThanOrEqual(2);
+    expect(countLabel(wrap.texts, 'LN')).toBeGreaterThanOrEqual(2);
+    expect(countLabel(wrap.texts, '旁路')).toBeGreaterThanOrEqual(2);
+  });
+
+  it('layernorm-dist：分布柱与 μ/σ 指针在归一化后变化（终态与中段不同）', () => {
+    const mid = probeAt('layernorm-dist', 10 * 0.65);
+    const end = probeAt('layernorm-dist', 10);
+    expect(mid.nonTextDigest).not.toBe(end.nonTextDigest);
+    expect(hasLabel(end.texts, 'μ')).toBe(true);
+    expect(hasLabel(end.texts, 'σ')).toBe(true);
+  });
+
+  it('stability-compare：三个对比面板与衰减/漂出/稳定短标签在终态同时存在', () => {
+    const end = probeAt('stability-compare', 9);
+    for (const label of ['无残差', '无 LayerNorm', '有残差+LN', '衰减', '漂出', '稳定']) {
+      expect(hasLabel(end.texts, label), `缺少「${label}」`).toBe(true);
+    }
+  });
+});
+
+describe('第 06 集 前馈·残差·层归一化：静态约束与搜索', () => {
+  it('源码不含随机/墙钟/网络/存储/定时器/rAF 与旧四幕模板标记', () => {
+    expect(forbiddenApiViolations(SOURCE)).toEqual([]);
+    const legacy = [
+      /CONCEPT_SCENE_IDS/,
+      /CONCEPT_SCENE_DURATIONS/,
+      /CONCEPT_TOTAL_DURATION/,
+      /\bConceptTone\b/,
+      /\bConceptStep\b/,
+      /\bConceptEpisodeScript\b/,
+      /['"](?:hook|breakdown|contrast|takeaway)['"]/,
+      /\bscript\s*:/,
+    ];
+    for (const pattern of legacy) {
+      expect(pattern.test(SOURCE), `命中旧模板标记 ${String(pattern)}`).toBe(false);
+    }
+    expect(SOURCE).not.toMatch(/from\s+'\.\.\/episodes\//u);
+    expect(SOURCE).not.toMatch(/from\s+'\.\/[^']+\.ts'/u);
+  });
+
+  it('搜索兼容：残差/LayerNorm/FFN/层归一化/Residual/FFN LayerNorm 命中本集', () => {
     expect(filterSeriesEpisodes('残差').map((item) => item.id)).toContain('ffn-residual-layernorm');
     expect(filterSeriesEpisodes('LayerNorm').map((item) => item.id)).toContain(
       'ffn-residual-layernorm',
@@ -312,27 +309,5 @@ describe('第 06 集 · 搜索与静态约束', () => {
     expect(filterSeriesEpisodes('FFN LayerNorm').map((item) => item.id)).toContain(
       'ffn-residual-layernorm',
     );
-  });
-
-  it('剧集文件是纯数据，不含随机/墙钟/存储/网络调用', () => {
-    const source = readFileSync(
-      join(cwd(), 'src', 'features', 'animation-series', 'episodes', 'ffn-residual-layernorm.ts'),
-      'utf8',
-    );
-    const forbidden = [
-      'Math.random',
-      'Date.now',
-      'new Date(',
-      'localStorage',
-      'sessionStorage',
-      'fetch(',
-      'XMLHttpRequest',
-      'WebSocket',
-    ];
-    for (const token of forbidden) {
-      expect(source.includes(token), `剧集文件不应包含 ${token}`).toBe(false);
-    }
-    expect(source).not.toContain('脚本占位');
-    expect(source).toContain('export default episode');
   });
 });

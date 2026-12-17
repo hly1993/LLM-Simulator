@@ -1,0 +1,198 @@
+{
+  "content": {
+    "top": 106,
+    "bottom": 1742,
+    "left": 64,
+    "right": 1136,
+    "w": 1072,
+    "h": 1636
+  },
+  "sections": [
+    {
+      "tag": "SECTION",
+      "cls": "head",
+      "top": 106,
+      "bottom": 399.6,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 293.6
+    },
+    {
+      "tag": "DIV",
+      "cls": "eps",
+      "top": 413.6,
+      "bottom": 469.6,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 56
+    },
+    {
+      "tag": "DIV",
+      "cls": "shot main-shot",
+      "top": 483.6,
+      "bottom": 947.6,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 464
+    },
+    {
+      "tag": "DIV",
+      "cls": "tri",
+      "top": 959.6,
+      "bottom": 1176.6,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 217
+    },
+    {
+      "tag": "SECTION",
+      "cls": "app",
+      "top": 1190.6,
+      "bottom": 1509.6,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 319
+    },
+    {
+      "tag": "SECTION",
+      "cls": "ledger",
+      "top": 1521.6,
+      "bottom": 1634.9,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 113.3
+    },
+    {
+      "tag": "SECTION",
+      "cls": "note",
+      "top": 1646.9,
+      "bottom": 1693.8,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 46.9
+    },
+    {
+      "tag": "DIV",
+      "cls": "foot-rail",
+      "top": 1714,
+      "bottom": 1742,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 28
+    }
+  ],
+  "overflow": [
+    {
+      "tag": "IMG",
+      "cls": "crop-e01",
+      "text": "",
+      "top": 895.6,
+      "bottom": 1231.3,
+      "left": -29,
+      "right": 508,
+      "w": 537,
+      "h": 335.6
+    },
+    {
+      "tag": "IMG",
+      "cls": "",
+      "text": "",
+      "top": 1167.6,
+      "bottom": 1552.6,
+      "left": -43,
+      "right": 573,
+      "w": 616,
+      "h": 385
+    }
+  ],
+  "clipped": [
+    {
+      "tag": "DIV",
+      "cls": "tshot",
+      "text": "",
+      "sw": 443,
+      "cw": 347
+    },
+    {
+      "tag": "DIV",
+      "cls": "app-crop",
+      "text": "",
+      "sw": 508,
+      "cw": 398
+    }
+  ],
+  "imgs": [
+    {
+      "src": "../assets/anim-series-home.png",
+      "ok": true,
+      "nw": 1600,
+      "nh": 1000,
+      "top": 518.6,
+      "bottom": 946.6,
+      "left": 65,
+      "right": 1135,
+      "w": 1070,
+      "h": 428
+    },
+    {
+      "src": "../assets/anim-e01-attention.png",
+      "ok": true,
+      "nw": 1600,
+      "nh": 1000,
+      "top": 895.6,
+      "bottom": 1231.3,
+      "left": -29,
+      "right": 508,
+      "w": 537,
+      "h": 335.6
+    },
+    {
+      "src": "../assets/anim-e03-transformer.png",
+      "ok": true,
+      "nw": 1570,
+      "nh": 805,
+      "top": 960.6,
+      "bottom": 1118.6,
+      "left": 426.3,
+      "right": 773.7,
+      "w": 347.3,
+      "h": 158
+    },
+    {
+      "src": "../assets/anim-e07-kvcache.png",
+      "ok": true,
+      "nw": 1570,
+      "nh": 805,
+      "top": 960.6,
+      "bottom": 1118.6,
+      "left": 787.7,
+      "right": 1135,
+      "w": 347.3,
+      "h": 158
+    },
+    {
+      "src": "../assets/anim-app-decode.png",
+      "ok": true,
+      "nw": 1600,
+      "nh": 1000,
+      "top": 1167.6,
+      "bottom": 1552.6,
+      "left": -43,
+      "right": 573,
+      "w": 616,
+      "h": 385
+    }
+  ],
+  "doc": {
+    "sw": 1200,
+    "sh": 1800
+  }
+}

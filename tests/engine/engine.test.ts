@@ -167,6 +167,52 @@ describe('applyAction 纯度', () => {
   });
 });
 
+describe('致命目标的最终判定', () => {
+  it('已被曲线球作废的致命目标不再触发 fatal_violation', () => {
+    const base = testLevel();
+    const level = testLevel({
+      objectives: [
+        {
+          id: 'O1',
+          label: '完成任意动作',
+          required: true,
+          predicate: { kind: 'stepsAtMost', n: 99 },
+        },
+        {
+          id: 'O-FATAL',
+          label: '被作废的致命限制',
+          required: true,
+          fatal: true,
+          predicate: { kind: 'stepsAtMost', n: 0 },
+        },
+      ],
+      curveball: { ...base.curveball!, expireObjectiveIds: ['O-FATAL'] },
+    });
+    const started = createGame(level);
+    const expired: GameState = {
+      ...started,
+      curveballs: [
+        {
+          id: base.curveball!.id,
+          step: 0,
+          kind: 'stale_tool_data',
+          invalidatedFactIds: [],
+          invalidatedSlotIds: [],
+          appliedObjectiveIds: [],
+          expiredObjectiveIds: ['O-FATAL'],
+        },
+      ],
+    };
+    const next = applyAction(expired, { kind: 'think', target: { topic: 'plan' } }).state;
+    expect(next.step).toBe(1);
+    expect(next.status).toBe('playing');
+    expect(next.endCause).toBeNull();
+    expect(next.result).toBeNull();
+    expect(evaluate(next).passed).toBe(true);
+    expect(evaluate(next).fatal).toBe(false);
+  });
+});
+
 describe('applyActionAndWorld：动作 + 曲线球', () => {
   it('第 3 步后自动触发一次曲线球，事件与记录齐全', () => {
     let state = createGame(testLevel());

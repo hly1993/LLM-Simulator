@@ -1,277 +1,267 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join } from 'node:path';
+import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
-import { createConceptRenderer } from '../../../src/features/animation-series/conceptRenderer';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
-import selfAttention from '../../../src/features/animation-series/episodes/self-attention';
+import selfAttentionShim from '../../../src/features/animation-series/episodes/self-attention';
+import selfAttention from '../../../src/features/animation-series/mechanism/episodes/self-attention';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
-import { buildConceptTimeline } from '../../../src/features/animation-series/timeline';
-import type {
-  ConceptEpisodeScript,
-  ConceptSceneId,
-  ConceptTimeline,
-} from '../../../src/features/animation-series/types';
-import { asCanvasContext, createMockContext } from '../../helpers/canvasMock';
+import {
+  buildConceptTimeline,
+  validateMechanismEpisode,
+} from '../../../src/features/animation-series/timeline';
+import {
+  forbiddenApiViolations,
+  nonTextOpSummary,
+  probeSceneDraw,
+  textPolicyViolations,
+} from '../../helpers/mechanismProbe';
 
-const expectedScript: ConceptEpisodeScript = {
-  hook: {
-    kicker: '#02 · 自注意力与多头注意力',
-    title: '谁在注意谁？',
-    question: '同一句话里，词与词之间怎么互相“看见”？',
-    tags: ['Self-Attention', 'Multi-Head'],
-  },
-  breakdown: {
-    title: '自注意力 + 多头',
-    steps: [
-      { label: '同一来源', detail: 'Q、K、V 全来自同一句话的同一批词元。', tone: 'text' },
-      { label: '互相关注', detail: '每个词给整句打分，再汇总整句的信息。', tone: 'attention' },
-      { label: '多头并行', detail: '多组 Q/K/V 各自算注意力，再拼接投影。', tone: 'value' },
-    ],
-  },
-  contrast: {
-    title: '单头 vs 多头',
-    badLabel: '只看一种关系',
-    badItems: ['所有词只按同一套权重汇总', '关系多了容易顾此失彼'],
-    goodLabel: '多头各看一面',
-    goodItems: ['不同头关注指代、搭配等关系', '拼接后信息更丰富'],
-  },
-  takeaway: {
-    title: '一句话记住',
-    line: '自注意力 = 同一序列里，词与词互相关注。',
-    bullets: ['Q/K/V 同源，才有“自”注意力', '每个头是一套独立的投影', '多头 = 并行多组视角再合并'],
-    conceptTag: '自注意力与多头注意力 · Self-Attention & Multi-Head',
-    callout: 'Transformer 每一层都靠它混合上下文。',
-  },
+const MODULE_PATH = join(
+  cwd(),
+  'src',
+  'features',
+  'animation-series',
+  'mechanism',
+  'episodes',
+  'self-attention.ts',
+);
+
+const EXPECTED_META = {
+  order: 2,
+  id: 'self-attention',
+  title: '自注意力与多头注意力：词与词互相打分',
+  short: '自注意力',
+  conceptTag: '自注意力与多头注意力 · Self-Attention & Multi-Head',
+  tagline: '同一句话里词与词互相关注，多组头并行看不同关系。',
+  keywords: ['自注意力', 'Self-Attention', '多头', 'Multi-Head', 'Q K V', '并行的头', '关系'],
+} as const;
+
+const EXPECTED_SCENES: readonly (readonly [string, string, string, number, string])[] = [
+  ['full-connect', '全连接', '全连接', 9, 'full-connect'],
+  ['score-matrix', '矩阵', '矩阵', 9, 'score-matrix'],
+  ['multi-head-split', '拆分多头', '分头', 10, 'multi-head-split'],
+  ['head-outputs', '每头的输出', '合并', 9, 'head-outputs'],
+  ['parallel-relations', '并行看关系', '并行', 9, 'parallel-relations'],
+  ['summary', '小结', '小结', 7, 'summary'],
+];
+
+const CAPTION_TERMS = [
+  '自注意力',
+  '全连接',
+  '5×5',
+  '分数矩阵',
+  '多头',
+  'head 1',
+  'head 2',
+  'head 3',
+  'concat',
+  '投影',
+  '并行',
+  '上下文',
+  '拼接',
+  '维度',
+  'Q',
+  'K',
+  'V',
+] as const;
+
+const SCENE_CAPTION_TERMS: Record<string, readonly string[]> = {
+  'full-connect': ['词元', '弧线', '环', '全连接'],
+  'score-matrix': ['5×5', '矩阵', '逐行点亮', '加粗', '互相打分'],
+  'multi-head-split': ['head 1', 'head 2', 'head 3', '相邻词', '动作搭配', '远距离', '多头注意力'],
+  'head-outputs': ['concat', '拼接', '投影', '维度 d', '三个头'],
+  'parallel-relations': ['原文', 'head 1', 'head 2', 'head 3', '彩色块', '上下文'],
+  summary: ['多头', '并行', 'concat', '上下文', '弧线'],
 };
 
-function draw(
-  timeline: ConceptTimeline,
-  sceneId: ConceptSceneId,
-  t: number,
-  reduced = false,
-): string[] {
-  const renderer = createConceptRenderer(timeline);
-  const ctx = createMockContext();
-  const sceneIndex = timeline.scenes.findIndex((scene) => scene.id === sceneId);
-  renderer.drawFrame(asCanvasContext(ctx), { sceneId, sceneIndex, t, reduced });
-  return ctx.__texts;
+const REQUIRED_LABELS: Record<string, readonly string[]> = {
+  'full-connect': ['自注意力', '猫', '追', '狗', '在', '跑'],
+  'score-matrix': ['5×5', '猫', '追', '狗', '在', '跑'],
+  'multi-head-split': ['5×5', 'head 1', 'head 2', 'head 3', '猫', '追', '狗', '在', '跑'],
+  'head-outputs': ['head 1', 'head 2', 'head 3', 'concat', '3d', 'd', '投影', '输出'],
+  'parallel-relations': ['head 1', 'head 2', 'head 3', '猫', '追', '狗', '在', '跑'],
+  summary: ['concat', '上下文', 'head 1', 'head 2', 'head 3', '猫', '追', '狗', '在', '跑'],
+};
+
+function hasLabel(texts: readonly string[], label: string): boolean {
+  const needle = label.toUpperCase();
+  return texts.some((text) => text.toUpperCase().includes(needle));
 }
 
-describe('第 02 集元数据与脚本（AC-EP-02）', () => {
-  it('元数据与规格逐字一致，且已注册为第 2 集', () => {
-    expect(selfAttention.order).toBe(2);
-    expect(selfAttention.id).toBe('self-attention');
-    expect(selfAttention.title).toBe('自注意力与多头注意力：词与词互相打分');
-    expect(selfAttention.short).toBe('自注意力');
-    expect(selfAttention.conceptTag).toBe('自注意力与多头注意力 · Self-Attention & Multi-Head');
-    expect(selfAttention.tagline).toBe('同一句话里词与词互相关注，多组头并行看不同关系。');
-    expect(selfAttention.keywords).toEqual([
-      '自注意力',
-      'Self-Attention',
-      '多头',
-      'Multi-Head',
-      'Q K V',
-      '并行的头',
-      '关系',
-    ]);
-    expect(selfAttention.duration).toBe(30);
-
-    // 注册表第 2 项就是本集默认导出对象（骨架占位已被完整替换）。
-    expect(SERIES_EPISODES).toHaveLength(7);
+describe('第 02 集 self-attention：元数据与场景表锁定', () => {
+  it('元数据逐项沿用旧值，时长 53s，注册为第 2 集且旧 shim 指向本模块', () => {
+    expect(selfAttention.order).toBe(EXPECTED_META.order);
+    expect(selfAttention.id).toBe(EXPECTED_META.id);
+    expect(selfAttention.title).toBe(EXPECTED_META.title);
+    expect(selfAttention.short).toBe(EXPECTED_META.short);
+    expect(selfAttention.conceptTag).toBe(EXPECTED_META.conceptTag);
+    expect(selfAttention.tagline).toBe(EXPECTED_META.tagline);
+    expect(selfAttention.keywords).toEqual([...EXPECTED_META.keywords]);
+    expect(selfAttention.duration).toBe(53);
     expect(SERIES_EPISODES[1]).toBe(selfAttention);
-    expect(SERIES_EPISODES.find((episode) => episode.id === 'self-attention')).toBe(selfAttention);
+    expect(selfAttentionShim).toBe(selfAttention);
   });
 
-  it('script 四幕全部字段与规格逐字一致', () => {
-    expect(selfAttention.script).toEqual(expectedScript);
-    expect(selfAttention.script.takeaway.line).toBe('自注意力 = 同一序列里，词与词互相关注。');
-    expect(selfAttention.script.takeaway.callout).toBe('Transformer 每一层都靠它混合上下文。');
+  it('6 镜场景表（id/title/short/duration/visual）与契约一致', () => {
+    expect(selfAttention.scenes).toHaveLength(6);
+    expect(
+      selfAttention.scenes.map((scene) => [scene.id, scene.title, scene.short, scene.duration, scene.visual]),
+    ).toEqual(EXPECTED_SCENES.map((row) => [...row]));
+  });
+
+  it('validateMechanismEpisode 通过，时间线总时长 53s 且确定性', () => {
+    expect(validateMechanismEpisode(selfAttention)).toEqual([]);
+    const first = buildConceptTimeline(selfAttention);
+    const second = buildConceptTimeline(selfAttention);
+    expect(first.totalDuration).toBe(53);
+    expect(first.scenes.map((scene) => scene.number)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(second).toEqual(first);
   });
 });
 
-describe('第 02 集时间线关键文本（AC-EP-02）', () => {
-  const timeline = buildConceptTimeline(selfAttention);
-  const [hook, breakdown, contrast, takeaway] = timeline.scenes;
-  const script = selfAttention.script;
-
-  it('4 幕 [6,10,8,6] 总长 30，字幕连续覆盖且摘要非空', () => {
-    expect(timeline.totalDuration).toBe(30);
-    expect(timeline.episodeId).toBe('self-attention');
-    expect(timeline.scenes.map((scene) => scene.id)).toEqual([
-      'hook',
-      'breakdown',
-      'contrast',
-      'takeaway',
-    ]);
-    expect(timeline.scenes.map((scene) => scene.duration)).toEqual([6, 10, 8, 6]);
-    expect(timeline.scenes.map((scene) => scene.title)).toEqual([
-      script.hook.title,
-      script.breakdown.title,
-      script.contrast.title,
-      script.takeaway.title,
-    ]);
-    for (const scene of timeline.scenes) {
-      expect(scene.summary.length).toBeGreaterThan(0);
-      expect(scene.captions.length).toBeGreaterThan(0);
+describe('第 02 集 self-attention：字幕与摘要', () => {
+  it('每景 2–4 条字幕连续覆盖、摘要非空，全片覆盖核心术语', () => {
+    const timeline = buildConceptTimeline(selfAttention);
+    for (const scene of selfAttention.scenes) {
+      expect(scene.summary.trim().length).toBeGreaterThan(0);
+      expect(scene.captions.length).toBeGreaterThanOrEqual(2);
+      expect(scene.captions.length).toBeLessThanOrEqual(4);
       expect(scene.captions[0]?.from).toBe(0);
       expect(scene.captions[scene.captions.length - 1]?.to).toBe(scene.duration);
       scene.captions.forEach((caption, index) => {
-        expect(caption.text.length).toBeGreaterThan(0);
         expect(caption.to).toBeGreaterThan(caption.from);
+        expect(caption.text.trim().length).toBeGreaterThan(0);
+        expect(caption.text).not.toContain('占位');
         if (index > 0) {
           expect(scene.captions[index - 1]?.to).toBe(caption.from);
         }
       });
+      expect(scene.summary).not.toContain('占位');
     }
-  });
-
-  it('hook 字幕含 kicker/question/conceptTag/tags，摘要含问题与概念标签', () => {
-    const hookTexts = hook?.captions.map((caption) => caption.text) ?? [];
-    expect(hookTexts.join('\n')).toContain(script.hook.kicker);
-    expect(hookTexts.join('\n')).toContain(script.hook.question);
-    expect(hookTexts).toContain(`本集只讲一个概念：${script.takeaway.conceptTag}。`);
-    expect(hookTexts.join('\n')).toContain(script.hook.tags[0]);
-    expect(hookTexts.join('\n')).toContain(script.hook.tags[1]);
-    expect(hook?.summary).toContain(script.hook.question);
-    expect(hook?.summary).toContain(script.takeaway.conceptTag);
-  });
-
-  it('breakdown 字幕含 3 个步骤 label/detail', () => {
-    expect(breakdown?.captions.map((caption) => caption.text)).toEqual([
-      `1. ${script.breakdown.steps[0].label}：${script.breakdown.steps[0].detail}`,
-      `2. ${script.breakdown.steps[1].label}：${script.breakdown.steps[1].detail}`,
-      `3. ${script.breakdown.steps[2].label}：${script.breakdown.steps[2].detail}`,
-    ]);
-    for (const step of script.breakdown.steps) {
-      expect(breakdown?.summary).toContain(step.label);
-      expect(breakdown?.summary).toContain(step.detail);
+    const corpus = timeline.scenes
+      .map((scene) => `${scene.summary}\n${scene.captions.map((caption) => caption.text).join('\n')}`)
+      .join('\n')
+      .toUpperCase();
+    for (const term of CAPTION_TERMS) {
+      expect(corpus).toContain(term.toUpperCase());
     }
-  });
-
-  it('contrast 字幕含 bad/good 标签与全部条目', () => {
-    const contrastTexts = contrast?.captions.map((caption) => caption.text) ?? [];
-    const all = contrastTexts.join('\n');
-    expect(all).toContain(script.contrast.badLabel);
-    expect(all).toContain(script.contrast.goodLabel);
-    for (const item of [...script.contrast.badItems, ...script.contrast.goodItems]) {
-      expect(all).toContain(item);
-      expect(contrast?.summary).toContain(item);
+    for (const scene of timeline.scenes) {
+      const sceneCorpus = `${scene.summary}\n${scene.captions
+        .map((caption) => caption.text)
+        .join('\n')}`.toUpperCase();
+      for (const term of SCENE_CAPTION_TERMS[scene.id] ?? []) {
+        expect(sceneCorpus, `${scene.id} 应包含术语 ${term}`).toContain(term.toUpperCase());
+      }
     }
-    expect(contrastTexts[0]).toBe(`${script.contrast.badLabel}：${script.contrast.badItems.join('；')}。`);
-    expect(contrastTexts[1]).toBe(`${script.contrast.goodLabel}：${script.contrast.goodItems.join('；')}。`);
-  });
-
-  it('takeaway 字幕含 line、3 个 bullets 与 callout', () => {
-    const takeawayTexts = takeaway?.captions.map((caption) => caption.text) ?? [];
-    expect(takeawayTexts[0]).toBe(script.takeaway.line);
-    expect(takeawayTexts[1]).toBe(`记住三点：${script.takeaway.bullets.join('；')}。`);
-    expect(takeawayTexts[2]).toBe(script.takeaway.callout);
-    expect(takeaway?.summary).toContain(script.takeaway.line);
-    for (const bullet of script.takeaway.bullets) {
-      expect(takeaway?.summary).toContain(bullet);
-    }
-    expect(takeaway?.summary).toContain(script.takeaway.callout);
   });
 });
 
-describe('第 02 集渲染器终态关键文本（AC-EP-02）', () => {
+describe('第 02 集 self-attention：逐景机制画面', () => {
   const timeline = buildConceptTimeline(selfAttention);
-  const script = selfAttention.script;
 
-  it('顶部栏显示集数 02 / 07 与本集概念标签', () => {
+  for (const scene of timeline.scenes) {
+    it(`${scene.id}：时间变化/文字规则/终态图元/关键短标签/reduced/确定性`, () => {
+      const t25 = 0.25 * scene.duration;
+      const t65 = 0.65 * scene.duration;
+      const probe25 = probeSceneDraw(selfAttention, scene, t25);
+      const probe65 = probeSceneDraw(selfAttention, scene, t65);
+      const probeEnd = probeSceneDraw(selfAttention, scene, scene.duration);
+      const probeStart = probeSceneDraw(selfAttention, scene, 0);
+      const probeReduced = probeSceneDraw(selfAttention, scene, scene.duration, { reduced: true });
+
+      for (const [name, probe] of [
+        ['t=0', probeStart],
+        ['0.25d', probe25],
+        ['0.65d', probe65],
+        ['t=d', probeEnd],
+        ['reduced t=d', probeReduced],
+      ] as const) {
+        expect(textPolicyViolations(probe.textRecords), `${scene.id} ${name} 文本规则`).toEqual([]);
+        expect(probe.texts.every((text) => !text.includes('…')), `${scene.id} ${name} 无省略号`).toBe(true);
+        expect(probe.texts, `${scene.id} ${name} 摘要不整句上画布`).not.toContain(scene.summary);
+        expect(probe.texts.join('\n'), `${scene.id} ${name} 摘要不整句上画布`).not.toContain(scene.summary);
+        for (const caption of scene.captions) {
+          expect(probe.texts, `${scene.id} ${name} 字幕不整句上画布`).not.toContain(caption.text);
+        }
+      }
+
+      expect(
+        new Set([probe25.nonTextDigest, probe65.nonTextDigest, probeEnd.nonTextDigest]).size,
+        `${scene.id} 时间采样`,
+      ).toBe(3);
+      expect(probe25.nonTextDigest).not.toBe(probeEnd.nonTextDigest);
+
+      const endSummary = nonTextOpSummary(probeEnd.nonTextOps);
+      expect(endSummary.count, `${scene.id} 终态非文本操作数`).toBeGreaterThanOrEqual(20);
+      expect(endSummary.kinds.length, `${scene.id} 终态图元类别`).toBeGreaterThanOrEqual(3);
+      const reducedSummary = nonTextOpSummary(probeReduced.nonTextOps);
+      expect(reducedSummary.count, `${scene.id} reduced 终态非文本操作数`).toBeGreaterThanOrEqual(20);
+      expect(reducedSummary.kinds.length, `${scene.id} reduced 终态图元类别`).toBeGreaterThanOrEqual(3);
+
+      for (const label of REQUIRED_LABELS[scene.id] ?? []) {
+        expect(hasLabel(probeEnd.texts, label), `${scene.id} 终态缺少 ${label}`).toBe(true);
+        expect(hasLabel(probeReduced.texts, label), `${scene.id} reduced 终态缺少 ${label}`).toBe(true);
+      }
+
+      const probeAgain = probeSceneDraw(selfAttention, scene, scene.duration);
+      expect(probeAgain.texts).toEqual(probeEnd.texts);
+      expect(probeAgain.textRecords).toEqual(probeEnd.textRecords);
+      expect(probeAgain.nonTextOps).toEqual(probeEnd.nonTextOps);
+      const probe65Again = probeSceneDraw(selfAttention, scene, t65);
+      expect(probe65Again.textRecords).toEqual(probe65.textRecords);
+      expect(probe65Again.nonTextOps).toEqual(probe65.nonTextOps);
+    });
+  }
+
+  it('全集终态短标签覆盖 猫/追/狗/在/跑、head 1/2/3、concat 与 5×5', () => {
+    const allTerminal: string[] = [];
     for (const scene of timeline.scenes) {
-      const texts = draw(timeline, scene.id, scene.duration);
-      const all = texts.join('\n');
-      expect(texts).toContain('LLM 基础概念 · 02 / 07');
-      expect(all).toContain(selfAttention.conceptTag);
-      expect(texts).toContain(scene.title);
-      expect(all).toContain('教学示意 · 非真实模型参数 · 每个短片只讲一个概念');
+      const probe = probeSceneDraw(selfAttention, scene, scene.duration);
+      allTerminal.push(...probe.texts);
+    }
+    for (const label of ['猫', '追', '狗', '在', '跑', 'head 1', 'head 2', 'head 3', 'concat', '5×5']) {
+      expect(hasLabel(allTerminal, label), `全片终态缺少 ${label}`).toBe(true);
     }
   });
+});
 
-  it('hook 终态含问题与两个标签', () => {
-    const texts = draw(timeline, 'hook', 6);
-    expect(texts).toContain(script.hook.kicker);
-    expect(texts).toContain(script.hook.question);
-    expect(texts).toContain(script.hook.tags[0]);
-    expect(texts).toContain(script.hook.tags[1]);
+describe('第 02 集 self-attention：静态约束与搜索', () => {
+  const source = readFileSync(MODULE_PATH, 'utf8');
+
+  it('无随机/墙钟/网络/存储/rAF，仅从 ../../types 与 ../kit 导入', () => {
+    expect(forbiddenApiViolations(source)).toEqual([]);
+    const specs = [...source.matchAll(/from\s+['"]([^'"]+)['"]/gu)].map((match) => match[1]);
+    expect(specs.length).toBeGreaterThan(0);
+    for (const spec of specs) {
+      expect(['../../types', '../kit', '../theme']).toContain(spec);
+    }
+    expect(source).not.toMatch(/from\s+['"][^'"]*episodes[^'"]*['"]/u);
   });
 
-  it('breakdown 终态含 3 个步骤 label 与 detail', () => {
-    const texts = draw(timeline, 'breakdown', 10);
-    for (const step of script.breakdown.steps) {
-      expect(texts).toContain(step.label);
-      expect(texts).toContain(step.detail);
+  it('无占位/旧四幕模板标记', () => {
+    for (const marker of ['占位', '待绘制', 'TODO', 'FIXME']) {
+      expect(source, `不应包含 ${marker}`).not.toContain(marker);
     }
+    for (const legacy of [
+      'ConceptEpisodeScript',
+      'ConceptStep',
+      'ConceptTone',
+      'CONCEPT_SCENE_IDS',
+      'CONCEPT_SCENE_DURATIONS',
+      'CONCEPT_TOTAL_DURATION',
+      'script:',
+    ]) {
+      expect(source, `不应包含 ${legacy}`).not.toContain(legacy);
+    }
+    expect(source).not.toMatch(/\b(hook|breakdown|contrast|takeaway)\b/u);
   });
 
-  it('contrast 终态含 bad/good 标签与全部条目', () => {
-    const texts = draw(timeline, 'contrast', 8);
-    expect(texts).toContain(script.contrast.badLabel);
-    expect(texts).toContain(script.contrast.goodLabel);
-    for (const item of script.contrast.badItems) {
-      expect(texts).toContain(item);
-    }
-    for (const item of script.contrast.goodItems) {
-      expect(texts).toContain(item);
-    }
-  });
-
-  it('takeaway 终态含 line、3 个 bullets、conceptTag 与 callout', () => {
-    const texts = draw(timeline, 'takeaway', 6);
-    expect(texts).toContain(script.takeaway.line);
-    for (const bullet of script.takeaway.bullets) {
-      expect(texts).toContain(bullet);
-    }
-    expect(texts).toContain(script.takeaway.callout);
-    expect(texts.filter((text) => text === selfAttention.conceptTag).length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('reduced 终态与普通终态文本一致', () => {
-    for (const scene of timeline.scenes) {
-      expect(draw(timeline, scene.id, scene.duration, true)).toEqual(
-        draw(timeline, scene.id, scene.duration, false),
+  it('既有搜索关键词命中本集', () => {
+    for (const keyword of EXPECTED_META.keywords) {
+      expect(filterSeriesEpisodes(keyword).map((episode) => episode.id), `关键词 ${keyword}`).toContain(
+        'self-attention',
       );
     }
-  });
-});
-
-describe('第 02 集搜索命中（AC-EP-02）', () => {
-  it("filterSeriesEpisodes('多头') 与 filterSeriesEpisodes('Self-Attention') 命中 self-attention", () => {
-    expect(filterSeriesEpisodes('多头').map((episode) => episode.id)).toContain('self-attention');
-    expect(filterSeriesEpisodes('Self-Attention').map((episode) => episode.id)).toContain(
-      'self-attention',
-    );
-    expect(filterSeriesEpisodes('自注意力').map((episode) => episode.id)).toContain('self-attention');
-  });
-});
-
-describe('第 02 集文件静态约束', () => {
-  const source = readFileSync(
-    resolve(process.cwd(), 'src/features/animation-series/episodes/self-attention.ts'),
-    'utf8',
-  );
-
-  it('不含随机/墙钟/存储/网络调用，且无占位文案', () => {
-    const forbidden = [
-      'Math.random',
-      'Date.now',
-      'new Date(',
-      'localStorage',
-      'sessionStorage',
-      'fetch(',
-      'XMLHttpRequest',
-      'WebSocket',
-      '占位',
-    ];
-    for (const token of forbidden) {
-      expect(source.includes(token), `self-attention.ts 不应包含 ${token}`).toBe(false);
-    }
-  });
-
-  it('为纯数据剧集文件：不 import 其它剧集，仅默认导出本集对象', () => {
-    expect(source).not.toMatch(/from '\.\//);
-    expect(source).toMatch(/export default episode;/);
-    expect(source).toContain("from '../types'");
   });
 });

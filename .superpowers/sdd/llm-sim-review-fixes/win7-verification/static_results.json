@@ -1,0 +1,22 @@
+{
+  "offlineTitle": {
+    "title": "Agent 内部 2.0 · AGENT INTERNALS",
+    "titleScreen": true,
+    "htmlLen": 360
+  },
+  "apiHealth": 404,
+  "offlineGame": {
+    "step": "步骤 1/8 · TKN 11/160 · ATT 4/4",
+    "effect": true,
+    "effectText": "HOLO // 本回合效果 · 第 1 步\nSPEAK\n你说了 0 条有依据的话\n信任\n25\n→\n30\n(+5)\n↑\n交付良好\ntoken\n0\n→\n11\n(+11)\n↑\n上下文\n4/8\n→\n5/8\n(+1)\n↑\n\n信任 25 升到 30，token 0 升到 11，上下文 4/8 升到 5/8\n\n输出\n\n你好\n\n用户反",
+    "result": false
+  },
+  "errors": [
+    {
+      "m": "Log.entryAdded",
+      "t": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:8080/api/health"
+    }
+  ],
+  "errorCount": 1
+}

@@ -1,0 +1,339 @@
+{
+  "generatedAt": "2026-12-16T01:44:43.436Z",
+  "edgeUserDataDir": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\edge-qa-final-suite-1797385416085",
+  "totals": {
+    "passed": 54,
+    "failed": 0,
+    "total": 54
+  },
+  "consoleErrors": [],
+  "exceptions": [],
+  "remoteRequests": [],
+  "requestCount": 83,
+  "results": [
+    {
+      "id": "F01-01",
+      "name": "No params under emulated no-preference: real autoplay advances; button 暂停; first click pauses",
+      "status": "passed",
+      "detail": "t0=0.18 t+1.25s=1.45 firstClickPaused=true frozenAt=1.47"
+    },
+    {
+      "id": "F01-02",
+      "name": "No params: first body Space pauses (no double-tap needed)",
+      "status": "passed",
+      "detail": "paused at t=0.53; resumed t=0.97"
+    },
+    {
+      "id": "F01-03",
+      "name": "?reduced=0 (only reduced param) auto-plays and advances",
+      "status": "passed",
+      "detail": "t 0.17 -> 1.43"
+    },
+    {
+      "id": "F01-04",
+      "name": "?reduced=0&scene=prefill&paused=0 auto-plays; ?paused=0 (no reduced) auto-plays under no-preference",
+      "status": "passed",
+      "detail": "prefill t=1.15 / t=0.98"
+    },
+    {
+      "id": "F01-05",
+      "name": "decode tail 23.8 with paused=0 auto-crosses into output without skipping",
+      "status": "passed",
+      "detail": "decode 23.8 -> output t=1.00 playing"
+    },
+    {
+      "id": "F01-06",
+      "name": "window.__LLM_ANIM__.play() while already playing does not create a second loop; pause leaves 0 rAF; play resumes single loop",
+      "status": "passed",
+      "detail": "rAF 1s=61; paused=0; play 500ms=33"
+    },
+    {
+      "id": "F01-07",
+      "name": "End state: output 13.6 plays to 14, stops, button 重播; rAF residue 0 after end",
+      "status": "passed",
+      "detail": "t=14, playing=false, 重播, rAF=0"
+    },
+    {
+      "id": "F01-08",
+      "name": "Paused at decode end + play -> enters output t=0 playing (button rule)",
+      "status": "passed",
+      "detail": "output t=0.18"
+    },
+    {
+      "id": "F01-09",
+      "name": "Pause/resume via button from paused URL still works (t advances / freezes)",
+      "status": "passed",
+      "detail": "7.35 -> 7.83 frozen"
+    },
+    {
+      "id": "OPT-01",
+      "name": "Reduced initial (?reduced=1): static, no rAF, opt-in button enabled with new label/aria, hint visible, CSS transitions off",
+      "status": "passed",
+      "detail": "t=10.00, btn=播放动效 enabled, aria ok, hint ok, rAF=0, transitions=0s"
+    },
+    {
+      "id": "OPT-02",
+      "name": "Reduced initial from emulated system reduce (no params): static input t=10, no rAF, opt-in UI",
+      "status": "passed",
+      "detail": "system reduce -> input t=10 static, opt-in UI, rAF=0"
+    },
+    {
+      "id": "OPT-03",
+      "name": "Reduced manual tabs / prev / next / replay still show terminal static frames and never opt in",
+      "status": "passed",
+      "detail": "input=10 tokenize=14 vision=16 fuse=12 prefill=18 decode=24 output=14"
+    },
+    {
+      "id": "OPT-04",
+      "name": "Reduced explicit t (t=5 / t=21.6) static; play() no-op; body Space no-op; R/Arrow stay reduced terminal",
+      "status": "passed",
+      "detail": "play()/Space no-op; R/Arrow static; t=21.60 static"
+    },
+    {
+      "id": "OPT-05",
+      "name": "Real mouse click on 「播放动效」 at decode end (t=24): opts in, moves to output t=0 playing; no URL/hash write",
+      "status": "passed",
+      "detail": "decode t=24 -> output t=0.48 playing; reduced=false; hint hidden; URL unchanged"
+    },
+    {
+      "id": "OPT-06",
+      "name": "Opt-in at input end (?reduced=1, t=10) -> tokenize t=0 playing",
+      "status": "passed",
+      "detail": "tokenize t=0.53 playing"
+    },
+    {
+      "id": "OPT-07",
+      "name": "Opt-in at last scene end (?reduced=1&scene=output, t=14) -> input t=0 playing (replay rule)",
+      "status": "passed",
+      "detail": "input t=0.53 playing"
+    },
+    {
+      "id": "OPT-08",
+      "name": "Opt-in at explicit t=5 continues from t=5 in decode (>=5, <6.5)",
+      "status": "passed",
+      "detail": "decode t=5.58 playing"
+    },
+    {
+      "id": "OPT-09",
+      "name": "Opt-in at explicit t=21.6 continues; terminal hold stays in decode (22.5-24.0); crosses into output at decode t=24.0",
+      "status": "passed",
+      "detail": "decode 21.6 -> terminal hold inside decode -> output t=0.57 playing (crossing at decode t=24.0)"
+    },
+    {
+      "id": "OPT-10",
+      "name": "Opt-in via focused #btn-play + native Space; and focused + native Enter (fresh reduced page)",
+      "status": "passed",
+      "detail": "focused Space & Enter each opt-in with 1 click"
+    },
+    {
+      "id": "OPT-11",
+      "name": "After opt-in: normal pause/play button + Space work, reduced stays false; refresh (?reduced=1) returns to reduced static (no persistence, no URL write)",
+      "status": "passed",
+      "detail": "post-opt-in normal controls; refresh -> reduced static (t=5, URL explicit), URL unchanged"
+    },
+    {
+      "id": "OPT-12",
+      "name": "Programmatic play() and body Space remain no-op in reduced; button DOM click is the opt-in path (not handled by play())",
+      "status": "passed",
+      "detail": "play()/Space/goTo keep reduced; opt-in only via #btn-play activation"
+    },
+    {
+      "id": "OPT-13",
+      "name": "?reduced=0 overrides emulated system reduce (auto-play & paused variants)",
+      "status": "passed",
+      "detail": "reduced=0 wins over emulated reduce; autoplay + paused verified"
+    },
+    {
+      "id": "OPT-14",
+      "name": "Media query change while playing (no URL reduced): reduce pauses and returns opt-in UI; click opt-in resumes; second reduce pauses again; opt-in again works; back to no-preference keeps paused",
+      "status": "passed",
+      "detail": "playing->reduce pause at t=0.70->optIn->reduce pause->optIn; back no-preference no autoplay"
+    },
+    {
+      "id": "OPT-15",
+      "name": "?reduced=1 only decides initial state: after opt-in, media->reduce does NOT re-enter reduced (URL explicit)",
+      "status": "passed",
+      "detail": "explicit reduced=1: opt-in persists across media change"
+    },
+    {
+      "id": "OPT-16",
+      "name": "Reduced hint/button/UI text and aria consistent; normal mode hint hidden & label 播放",
+      "status": "passed",
+      "detail": "reduced UI ok; no pause-hint text in reduced canvas"
+    },
+    {
+      "id": "F03-01",
+      "name": "Normal paused at t=0 (URL paused=1): data-pause-hint=true + hint text drawn on canvas; no overlap (position 800,556)",
+      "status": "passed",
+      "detail": "hint drawn; data-pause-hint=true"
+    },
+    {
+      "id": "F03-02",
+      "name": "Hint disappears after play starts; does not appear when paused at t>0",
+      "status": "passed",
+      "detail": "hint hidden while playing and paused t=0.63"
+    },
+    {
+      "id": "F03-03",
+      "name": "Paused mid-scene tab click & Arrow keys to t=0 -> hint true/drawn; pause-hint flag syncs",
+      "status": "passed",
+      "detail": "tab/arrow/next paused -> t=0 hint true & drawn"
+    },
+    {
+      "id": "F03-04",
+      "name": "goTo(scene, 0) shows hint; goTo(scene, t>0) hides; reduced t=0 never shows hint; playing URL never shows",
+      "status": "passed",
+      "detail": "goTo t=0 hint; t>0 no; reduced t=0 no; playing no"
+    },
+    {
+      "id": "F03-05",
+      "name": "End state & paused-at-scene-end have no pause hint; flag consistent through transitions",
+      "status": "passed",
+      "detail": "no hint at ends; flag transitions consistent"
+    },
+    {
+      "id": "F05-01",
+      "name": "Data outputTokens remain O01–O12; #scene-summary has no O·; spec JSON equality (page side)",
+      "status": "passed",
+      "detail": "data ids O01..O12; summary/caption unchanged (no O·)"
+    },
+    {
+      "id": "F05-02",
+      "name": "Canvas decode terminal: output row + box A/B use O·01..O·12 (fillText audit); no bare O01..O12 drawn",
+      "status": "passed",
+      "detail": "row 12 ids present; boxA=[\"O·11「夜海」\"] boxB=[\"O·12「。」\"]; bare ids=0"
+    },
+    {
+      "id": "F05-03",
+      "name": "Canvas decode step 12 b: focus list + box A use O· display form for output targets",
+      "status": "passed",
+      "detail": "focus list O·01/O·04/O·07/O·09/O·10/O·11 + box A O·11; bare ids=0"
+    },
+    {
+      "id": "F05-04",
+      "name": "Canvas output scene: sentence IDs + QA cards use O·01..O·12; includes card line strings",
+      "status": "passed",
+      "detail": "sentence 12 ids + both card lines in O· form; bare ids=0"
+    },
+    {
+      "id": "F05-05",
+      "name": "No bare output IDs drawn in any scene 01-05 (fillText audit) and 06/07 captions unaffected",
+      "status": "passed",
+      "detail": "5 scenes clean"
+    },
+    {
+      "id": "F05-06",
+      "name": "Display ID glyph width fits slots/labels (canvas measureText audit): O·01 <= 07 slot ID width & single-token spacing",
+      "status": "passed",
+      "detail": "18px O·01=39.6px, O·11=39.6px; slot=84; 07 single-token pitch=58.0px > id width (gap 18.4px)"
+    },
+    {
+      "id": "F04-01",
+      "name": "1600x1000 via CDP: full shell above the fold, 16:9 stage, all 12 controls clickable at scrollY=0 (real mouse)",
+      "status": "passed",
+      "detail": "stage 1328x747 @136,73; caption 828-902; tabs 910-942; controls 950-984; scrollH=1000; real clicks at scrollY=0 ok"
+    },
+    {
+      "id": "F04-02",
+      "name": "1024x768 via CDP: full shell above the fold, no scroll, 16:9 stage, real clicks at scrollY=0",
+      "status": "passed",
+      "detail": "stage 987x555 @19,45; caption 606-676; tabs 682-714; controls 720-754; scrollH=768; real clicks scrollY=0 ok"
+    },
+    {
+      "id": "F04-03",
+      "name": "1600x1320 keeps full-width stage; 1600x1000 / 1024x768 stage widths approx README table",
+      "status": "passed",
+      "detail": "1600x1320 full width; 1600x1000 & 1024x768 widths match README table"
+    },
+    {
+      "id": "REG-01",
+      "name": "URL landing exact + caption/aria/DOM sync: ?reduced=0&scene=decode&t=7.35&paused=1",
+      "status": "passed",
+      "detail": "t=7.35, title=06 · 自回归解码, caption ok"
+    },
+    {
+      "id": "REG-02",
+      "name": "URL fallbacks/clamps/case-insensitivity: nope/-5 -> input 0; t=999 -> 24.00; scene=7; uppercase; t=abc; only t=5; invalid scene -> input",
+      "status": "passed",
+      "detail": "all URL cases ok"
+    },
+    {
+      "id": "REG-03",
+      "name": "All 39 spec captions + per-scene title/counter/summary/canvas aria/tab + pause-hint flags (spec-driven)",
+      "status": "passed",
+      "detail": "scenes=7 captions=39"
+    },
+    {
+      "id": "REG-04",
+      "name": "Handle API contract: frozen/keys/version/no leaks; goTo/RangeError/getState/play/pause/setSpeed",
+      "status": "passed",
+      "detail": "frozen, 5 methods + version, no leaks, 12 RangeErrors, snapshot 11 fields"
+    },
+    {
+      "id": "REG-05",
+      "name": "Keyboard regression: Space body, Space focused button single click, arrows, R, modifiers, repeat, input ignore, boundaries",
+      "status": "passed",
+      "detail": "Space/arrows/R/modifiers/repeat/input/boundaries ok"
+    },
+    {
+      "id": "REG-06",
+      "name": "Tab order + focus-visible (12 focusables) unchanged",
+      "status": "passed",
+      "detail": "12 focusables in order; solid 2px rgb(245,164,60) / 2px"
+    },
+    {
+      "id": "REG-07",
+      "name": "A11Y semantics: lang/h1/canvas role/describedby/summary sr-only/caption live/aria-current/12 native buttons/aria labels",
+      "status": "passed",
+      "detail": "semantics ok; 12 native buttons; aria-current=fuse"
+    },
+    {
+      "id": "REG-08",
+      "name": "Contrast tokens unchanged & >= 4.5; CSS vars match spec",
+      "status": "passed",
+      "detail": "text=15.35 dim=6.81 textToken=7.36 imageToken=12.54 attention=9.73 output=11.38"
+    },
+    {
+      "id": "REG-09",
+      "name": "live region discipline: caption updates once per beat, not per frame; title/summary untouched while playing",
+      "status": "passed",
+      "detail": "caption within-beat=0 cross-beat=1; title/summary=0; data-t 14->64"
+    },
+    {
+      "id": "REG-10",
+      "name": "Determinism: paused frame dataURL identical over time and after scene switch away/back",
+      "status": "passed",
+      "detail": "dataURL identical x3; length=644310"
+    },
+    {
+      "id": "REG-11",
+      "name": "DPR=2 at 1600x1000: canvas = frame x2, fits, aspect preserved; no console errors so far",
+      "status": "passed",
+      "detail": "canvas=2656x1494, frame=1328x747, scrollH=1000"
+    },
+    {
+      "id": "REG-12",
+      "name": "Resize roundtrip while paused (1600x1000 -> 1024x768 -> 1600x1000): state/scene/t preserved, stage refits",
+      "status": "passed",
+      "detail": "frame 1328 -> 987 -> 1328; state t=7.35 preserved"
+    },
+    {
+      "id": "REG-13",
+      "name": "Speed cycle & keyboard Space/arrow/R unaffected by t4 changes (button cycle + data-speed)",
+      "status": "passed",
+      "detail": "速度 ×1.5,速度 ×2,速度 ×0.5,速度 ×1"
+    },
+    {
+      "id": "REG-14",
+      "name": "Reduced speed button still works (affects opt-in playback speed only; no static change)",
+      "status": "passed",
+      "detail": "reduced speed clickable; static unaffected"
+    },
+    {
+      "id": "REG-15",
+      "name": "No console errors / exceptions across entire suite; no remote requests (all file:)",
+      "status": "passed",
+      "detail": "consoleErrors=0 exceptions=0 requests=83 protocols=file"
+    }
+  ]
+}

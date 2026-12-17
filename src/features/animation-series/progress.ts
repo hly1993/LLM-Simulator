@@ -1,7 +1,6 @@
 import { LEVEL_ORDER } from '../../levels';
 import type { Progress } from '../../storage/save';
-import { SERIES_EPISODES } from './episodes';
-import type { SeriesEpisode, SeriesEpisodeId } from './types';
+import { SERIES_EPISODE_IDS, type SeriesEpisode, type SeriesEpisodeId } from './types';
 
 /** 已通关的剧情关数量（只统计 LEVEL_ORDER 中 best.stars >= 1 的关卡，0–6）。 */
 export function clearedStoryLevelCount(progress: Progress): number {
@@ -37,9 +36,9 @@ export function nextRecommendedEpisodeId(
   unlockedCount: number,
   hasSeen: (id: SeriesEpisodeId) => boolean,
 ): SeriesEpisodeId | null {
-  for (const episode of SERIES_EPISODES) {
-    if (episode.order > unlockedCount) continue;
-    if (!hasSeen(episode.id)) return episode.id;
+  for (const [index, id] of SERIES_EPISODE_IDS.entries()) {
+    if (index + 1 > unlockedCount) continue;
+    if (!hasSeen(id)) return id;
   }
   return null;
 }

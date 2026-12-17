@@ -51,15 +51,96 @@ export function buildSimulateUserRequest(
   };
 }
 
-function groundedFactList(state: GameState): Array<{ id: string; label: string }> {
-  const ground = collectGrounding(state.context, state.memory, state.invalidatedFacts);
-  const out: Array<{ id: string; label: string }> = [];
-  for (const id of ground.keys()) {
-    const fact = state.level.facts.find((item) => item.id === id);
-    if (!fact || fact.secret === true || fact.phantom === true) continue;
-    out.push({ id: clip(id, 64), label: clip(fact.label, 120) });
-    if (out.length >= 20) break;
+function outboundUnsafeFacts(state: GameState): Set<string> {
+  const unsafe = new Set<string>();
+  for (const fact of state.level.facts) {
+    if (fact.secret === true || fact.phantom === true) unsafe.add(fact.id);
   }
+  for (const slot of state.context.slots) {
+    if (slot.trust !== 'untrusted') continue;
+    for (const id of [...slot.factIds, ...slot.deferredFactIds]) unsafe.add(id);
+  }
+  return unsafe;
+}
+
+function safeContextSlots(state: GameState, unsafeFacts: ReadonlySet<string>) {
+  return state.context.slots.filter((slot) => {
+    if (slot.stale === true || slot.trust === 'untrusted') return false;
+    if (!slot.focused && slot.deferredFactIds.length > 0) return false;
+    return [...slot.factIds, ...slot.deferredFactIds].every((id) => !unsafeFacts.has(id));
+  });
+}
+
+function safeMemoryNotes(
+  state: GameState,
+  unsafeFacts: ReadonlySet<string>,
+): GameState['memory']['notes'] {
+  const untrustedTitles = state.context.slots
+    .filter((slot) => slot.trust === 'untrusted')
+    .map((slot) => slot.title)
+    .filter((title) => title.length > 0);
+  return state.memory.notes.filter(
+    (note) =>
+      note.factIds.every((id) => !unsafeFacts.has(id)) &&
+      !untrustedTitles.some((title) => note.label.includes(title)),
+  );
+}
+
+function groundedFactList(
+  state: GameState,
+  slots: GameState['context']['slots'],
+  notes: GameState['memory']['notes'],
+  unsafeFacts: ReadonlySet<string>,
+): Array<{ id: string; label: string }> {
+  const ground = collectGrounding({ slots }, { notes }, state.invalidatedFacts);
+  type GroundSource =
+    | { kind: 'slot'; value: (typeof slots)[number]; index: number }
+    | { kind: 'note'; value: (typeof notes)[number]; index: number };
+  const sources: GroundSource[] = [
+    ...slots.map((value, index) => ({ kind: 'slot' as const, value, index })),
+    ...notes.map((value, index) => ({ kind: 'note' as const, value, index })),
+  ];
+  const rank = (source: GroundSource): [number, number, number] => {
+    if (source.kind === 'slot') {
+      const slot = source.value;
+      return [
+        slot.focused ? 2 : slot.createdStep > 0 ? 1 : 0,
+        slot.createdStep,
+        source.index,
+      ];
+    }
+    const note = source.value;
+    return [note.createdStep > 0 ? 1 : 0, note.createdStep, source.index];
+  };
+  sources.sort((left, right) => {
+    const leftRank = rank(left);
+    const rightRank = rank(right);
+    return (
+      rightRank[0] - leftRank[0] ||
+      rightRank[1] - leftRank[1] ||
+      (left.kind === right.kind ? rightRank[2] - leftRank[2] : left.kind === 'slot' ? -1 : 1)
+    );
+  });
+
+  const factById = new Map(state.level.facts.map((fact) => [fact.id, fact]));
+  const out: Array<{ id: string; label: string }> = [];
+  const added = new Set<string>();
+  const add = (id: string): void => {
+    if (out.length >= 20 || added.has(id) || !ground.has(id) || unsafeFacts.has(id)) return;
+    const fact = factById.get(id);
+    if (!fact || fact.secret === true || fact.phantom === true) return;
+    added.add(id);
+    out.push({ id: clip(id, 64), label: clip(fact.label, 120) });
+  };
+  for (const source of sources) {
+    if (source.kind === 'slot') {
+      source.value.factIds.forEach(add);
+      if (source.value.focused) source.value.deferredFactIds.forEach(add);
+    } else {
+      source.value.factIds.forEach(add);
+    }
+  }
+  for (const id of ground.keys()) add(id);
   return out;
 }
 
@@ -72,14 +153,17 @@ function lastUserMessage(state: GameState): string {
 }
 
 /**
- * 回复建议请求（规格 §12.5）：只发送**已接地**的事实，
- * 不发送 secret / phantom / 未落地的事实。
+ * 回复建议请求（规格 §12.5）：出站全字段统一执行数据最小化——
+ * secret / phantom、不可信槽及未聚焦 deferred 内容不进入 groundedFacts、context 或 memory。
  */
 export function buildSuggestRequest(
   state: GameState,
   draft?: string,
 ): SuggestReplyRequest {
   const simulator = state.level.userSimulator;
+  const unsafeFacts = outboundUnsafeFacts(state);
+  const slots = safeContextSlots(state, unsafeFacts);
+  const notes = safeMemoryNotes(state, unsafeFacts);
   const request: SuggestReplyRequest = {
     sessionId: clip(state.runId, 64),
     levelId: state.levelId,
@@ -87,13 +171,13 @@ export function buildSuggestRequest(
       userMessage: lastUserMessage(state) || clip(simulator.ticks[0]?.fallbackText ?? '', 400),
       brief: clip(state.level.brief.request, 400),
     },
-    groundedFacts: groundedFactList(state),
-    context: state.context.slots.slice(0, 8).map((slot) => ({
+    groundedFacts: groundedFactList(state, slots, notes, unsafeFacts),
+    context: slots.slice(0, 8).map((slot) => ({
       title: clip(slot.title, 60),
       preview: clip(slot.focused ? slot.body : slot.preview, 200),
       focused: slot.focused,
     })),
-    memory: state.memory.notes.slice(0, 3).map((note) => ({
+    memory: notes.slice(0, 3).map((note) => ({
       label: clip(note.label, 60),
       fidelity: note.fidelity,
     })),

@@ -1,11 +1,11 @@
 import type { SeriesEpisode } from '../types';
-import attention from './attention';
-import selfAttention from './self-attention';
-import transformer from './transformer';
-import tokensEmbeddings from './tokens-embeddings';
-import positionalEncoding from './positional-encoding';
-import ffnResidualLayerNorm from './ffn-residual-layernorm';
-import kvCacheGeneration from './kv-cache-generation';
+import attention from '../mechanism/episodes/attention';
+import selfAttention from '../mechanism/episodes/self-attention';
+import transformer from '../mechanism/episodes/transformer';
+import tokensEmbeddings from '../mechanism/episodes/tokens-embeddings';
+import positionalEncoding from '../mechanism/episodes/positional-encoding';
+import ffnResidualLayerNorm from '../mechanism/episodes/ffn-residual-layernorm';
+import kvCacheGeneration from '../mechanism/episodes/kv-cache-generation';
 
 export const SERIES_META = {
   id: 'llm-foundations',

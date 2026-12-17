@@ -1,6 +1,9 @@
 import { isAnimationSpeed } from '../llm-animation/controller';
 import type { AnimationSpeed } from '../llm-animation/types';
+import { conceptCaptionAt } from './timeline';
 import type { ConceptSceneData, ConceptSceneId, ConceptTimeline } from './types';
+
+export { conceptCaptionAt };
 
 export interface ConceptInitialState {
   sceneIndex: number;
@@ -54,18 +57,6 @@ export interface ConceptController {
 function clampTime(t: number, duration: number): number {
   if (!Number.isFinite(t)) return 0;
   return Math.min(Math.max(t, 0), duration);
-}
-
-/** 当前幕在 t 时刻显示的字幕：区间左闭右开；t >= duration 取最后一条；空缺回退最后一条/空串。 */
-export function conceptCaptionAt(scene: ConceptSceneData, t: number): string {
-  const captions = scene.captions;
-  const last = captions[captions.length - 1];
-  if (!last) return '';
-  if (t >= scene.duration) return last.text;
-  for (const caption of captions) {
-    if (t >= caption.from && t < caption.to) return caption.text;
-  }
-  return last.text;
 }
 
 /**

@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConceptEpisodePlayer } from '../../src/features/animation-series/ConceptEpisodePlayer';
 import { SERIES_EPISODES } from '../../src/features/animation-series/episodes';
-import { buildConceptTimeline } from '../../src/features/animation-series/timeline';
+import { buildConceptTimeline, conceptCaptionAt } from '../../src/features/animation-series/timeline';
 import { installCanvasMock, type CanvasMockHandle } from '../helpers/canvasMock';
 
 const episode = SERIES_EPISODES[0];
@@ -56,14 +56,19 @@ function rootEl(): HTMLElement {
   return screen.getByTestId('llm-anim');
 }
 
-describe('ConceptEpisodePlayer：默认渲染与静态壳', () => {
-  it('渲染概念播放器结构、可访问属性与 4 个分幕；autoplay 唯一 rAF；无编辑/上传/预设', () => {
+function canvasTexts(): string[] {
+  const canvas = screen.getByTestId('concept-anim-canvas') as HTMLCanvasElement;
+  return canvasMock.getContextFor(canvas).__texts;
+}
+
+describe('ConceptEpisodePlayer：默认渲染与静态壳（6 景机制分镜）', () => {
+  it('渲染概念播放器结构、可访问属性与 6 个分幕；autoplay 唯一 rAF；无编辑/上传/预设', () => {
     render(<ConceptEpisodePlayer episode={episode} autoplay headingLevel={3} />);
     const root = rootEl();
     expect(root).toHaveAttribute('data-testid', 'llm-anim');
     expect(root).toHaveAttribute('data-anim-kind', 'concept');
     expect(root).toHaveAttribute('data-episode-id', 'attention');
-    expect(root).toHaveAttribute('data-scene-id', 'hook');
+    expect(root).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(root).toHaveAttribute('data-scene-index', '1');
     expect(root).toHaveAttribute('data-t', '0.00');
     expect(root).toHaveAttribute('data-playing', 'true');
@@ -75,7 +80,7 @@ describe('ConceptEpisodePlayer：默认渲染与静态壳', () => {
     expect(root.className).toContain('llm-anim--concept');
     expect(frameQueue.size).toBe(1);
 
-    const scene0 = timeline.scenes[0];
+    const scene0 = timeline.scenes[0]!;
     const canvas = screen.getByTestId('concept-anim-canvas');
     expect(canvas.tagName).toBe('CANVAS');
     expect(canvas).toHaveAttribute('role', 'img');
@@ -96,22 +101,33 @@ describe('ConceptEpisodePlayer：默认渲染与静态壳', () => {
     const title = screen.getByRole('heading', { level: 3 });
     expect(title).toHaveTextContent(`01 · ${scene0.title}`);
     expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('01 / 04');
+    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('01 / 06');
     expect(screen.getByTestId('concept-anim-scene-title')).toBe(title);
 
     const tabs = screen.getAllByRole('button', { name: /^跳到第 / });
-    expect(tabs).toHaveLength(4);
-    expect(tabs[0]).toHaveAttribute('data-scene', 'hook');
+    expect(tabs).toHaveLength(6);
+    expect(tabs.map((tab) => tab.getAttribute('data-scene'))).toEqual(
+      timeline.scenes.map((scene) => scene.id),
+    );
+    expect(tabs[0]).toHaveAttribute('data-scene', 'tokens-qkv');
     expect(tabs[0]).toHaveAttribute('aria-current', 'step');
     expect(tabs[1]).not.toHaveAttribute('aria-current');
     expect(tabs[0]).toHaveTextContent('01');
-    expect(tabs[0]).toHaveTextContent('引入');
+    expect(tabs[0]).toHaveTextContent('词元');
     expect(tabs[1]).toHaveTextContent('02');
-    expect(tabs[1]).toHaveTextContent('拆解');
+    expect(tabs[1]).toHaveTextContent('打分');
     expect(tabs[2]).toHaveTextContent('03');
-    expect(tabs[2]).toHaveTextContent('对比');
+    expect(tabs[2]).toHaveTextContent('权重');
     expect(tabs[3]).toHaveTextContent('04');
-    expect(tabs[3]).toHaveTextContent('总结');
+    expect(tabs[3]).toHaveTextContent('汇合');
+    expect(tabs[4]).toHaveTextContent('05');
+    expect(tabs[4]).toHaveTextContent('对比');
+    expect(tabs[5]).toHaveTextContent('06');
+    expect(tabs[5]).toHaveTextContent('公式');
+    // 旧四幕分幕 id 不再出现。
+    for (const legacyId of ['hook', 'breakdown', 'takeaway']) {
+      expect(document.querySelector(`[data-scene="${legacyId}"]`)).toBeNull();
+    }
 
     const playButton = screen.getByRole('button', { name: '暂停播放（空格）' });
     expect(playButton).toHaveTextContent('暂停');
@@ -123,7 +139,7 @@ describe('ConceptEpisodePlayer：默认渲染与静态壳', () => {
     expect(screen.getByRole('button', { name: '播放速度 1 倍，点击切换为 1.5 倍' })).toHaveTextContent(
       '速度 ×1',
     );
-    expect(screen.getByText('0.0 / 6.0 s')).toBeInTheDocument();
+    expect(screen.getByText('0.0 / 10.0 s')).toBeInTheDocument();
     const hint = screen.getByText('减弱动态：手动分幕 · 可点播放动效');
     expect(hint).not.toBeVisible();
 
@@ -133,16 +149,22 @@ describe('ConceptEpisodePlayer：默认渲染与静态壳', () => {
     expect(screen.queryByTestId('llm-anim-image-notice')).toBeNull();
     expect(screen.queryByTestId('llm-anim-preset-lighthouse')).toBeNull();
 
-    const ctx = canvasMock.getContextFor(canvas as HTMLCanvasElement);
-    expect(ctx.__texts.join('\n')).not.toContain('已暂停');
-    expect(ctx.__texts).toContain(episode.script.hook.question);
+    const texts = canvasTexts();
+    const all = texts.join('\n');
+    expect(all).not.toContain('已暂停');
+    expect(texts).toContain('LLM 基础概念 · 01 / 07');
+    expect(texts).toContain(episode.conceptTag);
+    // 说明句只进 DOM：画布不绘制整句字幕/摘要。
+    expect(texts).not.toContain(scene0.captions[0]?.text);
+    expect(texts).not.toContain(scene0.summary);
+    expect(all).not.toContain('一句话记住');
   });
 
   it('className 追加到根节点；headingLevel 默认 2', () => {
     render(<ConceptEpisodePlayer episode={episode} className="extra-class" />);
     expect(rootEl().className).toBe('llm-anim llm-anim--concept extra-class');
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      `01 · ${timeline.scenes[0].title}`,
+      `01 · ${timeline.scenes[0]!.title}`,
     );
   });
 
@@ -170,8 +192,7 @@ describe('ConceptEpisodePlayer：默认渲染与静态壳', () => {
     expect(root).toHaveAttribute('data-pause-hint', 'true');
     expect(frameQueue.size).toBe(0);
     expect(screen.getByRole('button', { name: '开始播放（空格）' })).toHaveTextContent('播放');
-    const ctx = canvasMock.getContextFor(screen.getByTestId('concept-anim-canvas') as HTMLCanvasElement);
-    expect(ctx.__texts).toContain('已暂停 · 按空格或点播放继续');
+    expect(canvasTexts()).toContain('已暂停 · 按空格或点播放继续');
 
     fireEvent.click(screen.getByRole('button', { name: '开始播放（空格）' }));
     expect(root).toHaveAttribute('data-playing', 'true');
@@ -183,15 +204,15 @@ describe('ConceptEpisodePlayer：默认渲染与静态壳', () => {
 describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
   it('分幕 tab / 上一幕 / 下一幕 / 方向键切幕；标题、字幕、摘要、aria-current、canvas aria-label 同步', () => {
     render(<ConceptEpisodePlayer episode={episode} headingLevel={3} />);
-    const scene0 = timeline.scenes[0];
-    const second = timeline.scenes[1];
+    const scene0 = timeline.scenes[0]!;
+    const second = timeline.scenes[1]!;
     fireEvent.click(screen.getByRole('button', { name: `跳到第 2 幕：${second.title}` }));
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'breakdown');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'qk-scores');
     expect(rootEl()).toHaveAttribute('data-scene-index', '2');
     expect(rootEl()).toHaveAttribute('data-t', '0.00');
     expect(rootEl()).toHaveAttribute('data-pause-hint', 'true');
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(`02 · ${second.title}`);
-    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('02 / 04');
+    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('02 / 06');
     expect(screen.getByTestId('concept-anim-caption')).toHaveTextContent(second.captions[0]?.text ?? '');
     expect(screen.getByTestId('concept-anim-summary')).toHaveTextContent(second.summary);
     expect(screen.getByTestId('concept-anim-canvas')).toHaveAttribute(
@@ -207,17 +228,19 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: '下一幕（→）' }));
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'contrast');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'softmax-weights');
     fireEvent.click(screen.getByRole('button', { name: '上一幕（←）' }));
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'breakdown');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'qk-scores');
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'contrast');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'softmax-weights');
     fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'breakdown');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'qk-scores');
 
-    const last = timeline.scenes[3];
-    fireEvent.click(screen.getByRole('button', { name: `跳到第 4 幕：${last.title}` }));
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'takeaway');
+    const last = timeline.scenes[5]!;
+    fireEvent.click(screen.getByRole('button', { name: `跳到第 6 幕：${last.title}` }));
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'attention-formula');
+    expect(rootEl()).toHaveAttribute('data-scene-index', '6');
+    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('06 / 06');
     expect(screen.getByRole('button', { name: '下一幕（→）' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: `跳到第 1 幕：${scene0.title}` }));
     expect(screen.getByRole('button', { name: '上一幕（←）' })).toBeDisabled();
@@ -236,7 +259,7 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     advanceFrames(0, 2);
     expect(rootEl()).toHaveAttribute('data-t', '0.10');
     expect(rootEl()).toHaveAttribute('data-pause-hint', 'false');
-    expect(screen.getByText('0.1 / 6.0 s')).toBeInTheDocument();
+    expect(screen.getByText('0.1 / 10.0 s')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '暂停播放（空格）' }));
     expect(rootEl()).toHaveAttribute('data-playing', 'false');
@@ -258,9 +281,9 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
 
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'contrast');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'softmax-weights');
     fireEvent.keyDown(document.body, { key: 'r' });
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
     expect(rootEl()).toHaveAttribute('data-t', '0.00');
     expect(frameQueue.size).toBe(1);
@@ -296,15 +319,18 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     expect(frameQueue.size).toBe(1);
     expect(rootEl()).toHaveAttribute('data-speed', '2');
 
-    // 151 帧：首帧建立基准 + 150 帧 × 0.2s = 30s。
-    advanceFrames(0, 151);
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'takeaway');
-    expect(rootEl()).toHaveAttribute('data-t', '6.00');
+    // 6 景 53s：首帧建立基准 + 265 帧 × 0.2s = 53s。
+    advanceFrames(0, 266);
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'attention-formula');
+    expect(rootEl()).toHaveAttribute('data-scene-index', '6');
+    expect(rootEl()).toHaveAttribute('data-t', '7.00');
     expect(rootEl()).toHaveAttribute('data-playing', 'false');
     expect(onSceneChange.mock.calls.map((call) => call[0])).toEqual([
-      'breakdown',
-      'contrast',
-      'takeaway',
+      'qk-scores',
+      'softmax-weights',
+      'weighted-sum',
+      'uniform-vs-attention',
+      'attention-formula',
     ]);
     expect(onEnd).toHaveBeenCalledTimes(1);
     expect(frameQueue.size).toBe(0);
@@ -317,7 +343,7 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     expect(frameQueue.size).toBe(0);
 
     fireEvent.click(playBtn);
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
     expect(rootEl()).toHaveAttribute('data-t', '0.00');
     expect(frameQueue.size).toBe(1);
@@ -329,7 +355,7 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     fireEvent.keyDown(document.body, { key: 'ArrowRight', metaKey: true });
     fireEvent.keyDown(document.body, { key: 'r', altKey: true });
     fireEvent.keyDown(document.body, { key: ' ', isComposing: true });
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(rootEl()).toHaveAttribute('data-playing', 'false');
     expect(frameQueue.size).toBe(0);
   });
@@ -348,7 +374,7 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     fireEvent.keyDown(input, { key: 'ArrowRight' });
     fireEvent.keyDown(input, { key: ' ' });
     fireEvent.keyDown(input, { key: 'r' });
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(rootEl()).toHaveAttribute('data-playing', 'false');
     expect(frameQueue.size).toBe(0);
 
@@ -356,7 +382,7 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     expect(fireEvent.keyDown(externalButton, { key: 'ArrowRight' })).toBe(true);
     expect(fireEvent.keyDown(externalButton, { key: ' ' })).toBe(true);
     expect(fireEvent.keyDown(externalButton, { key: 'r' })).toBe(true);
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(rootEl()).toHaveAttribute('data-playing', 'false');
     expect(frameQueue.size).toBe(0);
 
@@ -369,7 +395,7 @@ describe('ConceptEpisodePlayer：控制、分幕与键盘', () => {
     expect(frameQueue.size).toBe(1);
 
     fireEvent.keyDown(screen.getByTestId('concept-anim-scene-title'), { key: 'ArrowRight' });
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'breakdown');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'qk-scores');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
 
     fireEvent.keyDown(document.body, { key: ' ' });
@@ -405,16 +431,18 @@ describe('ConceptEpisodePlayer：reduced 显式 opt-in', () => {
     const root = rootEl();
     expect(root).toHaveAttribute('data-reduced', 'true');
     expect(root).toHaveAttribute('data-playing', 'false');
-    expect(root).toHaveAttribute('data-t', '6.00');
+    expect(root).toHaveAttribute('data-t', '10.00');
     expect(root).toHaveAttribute('data-pause-hint', 'false');
     expect(frameQueue.size).toBe(0);
     const playButton = screen.getByRole('button', { name: '播放动效（覆盖减弱动态偏好）' });
     expect(playButton).toHaveTextContent('播放动效');
     expect(playButton).toHaveAttribute('data-mode', 'reduced');
     expect(screen.getByText('减弱动态：手动分幕 · 可点播放动效')).toBeVisible();
-    const ctx = canvasMock.getContextFor(screen.getByTestId('concept-anim-canvas') as HTMLCanvasElement);
-    expect(ctx.__texts.join('\n')).not.toContain('已暂停');
-    expect(ctx.__texts).toContain(episode.script.hook.question);
+    const texts = canvasTexts();
+    expect(texts.join('\n')).not.toContain('已暂停');
+    expect(texts).toContain('LLM 基础概念 · 01 / 07');
+    const scene0 = timeline.scenes[0]!;
+    expect(texts).not.toContain(scene0.summary);
 
     fireEvent.keyDown(document.body, { key: ' ' });
     expect(root).toHaveAttribute('data-playing', 'false');
@@ -425,7 +453,7 @@ describe('ConceptEpisodePlayer：reduced 显式 opt-in', () => {
     fireEvent.click(playButton);
     expect(root).toHaveAttribute('data-reduced', 'false');
     expect(root).toHaveAttribute('data-playing', 'true');
-    expect(root).toHaveAttribute('data-scene-id', 'breakdown');
+    expect(root).toHaveAttribute('data-scene-id', 'qk-scores');
     expect(root).toHaveAttribute('data-t', '0.00');
     expect(frameQueue.size).toBe(1);
     expect(onReducedChange).toHaveBeenLastCalledWith(false);
@@ -479,7 +507,7 @@ describe('ConceptEpisodePlayer：reduced 显式 opt-in', () => {
       render(<ConceptEpisodePlayer episode={episode} autoplay />);
       expect(rootEl()).toHaveAttribute('data-reduced', 'true');
       expect(rootEl()).toHaveAttribute('data-playing', 'false');
-      expect(rootEl()).toHaveAttribute('data-t', '6.00');
+      expect(rootEl()).toHaveAttribute('data-t', '10.00');
       expect(frameQueue.size).toBe(0);
       expect(listeners.length).toBeGreaterThan(0);
 
@@ -545,15 +573,16 @@ describe('ConceptEpisodePlayer：生命周期、切换与 aria-live', () => {
     rerender(<ConceptEpisodePlayer episode={second} autoplay />);
     expect(cancelSpy).toHaveBeenCalled();
     expect(rootEl()).toHaveAttribute('data-episode-id', 'self-attention');
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'full-connect');
     expect(rootEl()).toHaveAttribute('data-t', '0.00');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
     expect(frameQueue.size).toBe(1);
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      `01 · ${secondTimeline.scenes[0].title}`,
+      `01 · ${secondTimeline.scenes[0]!.title}`,
     );
+    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('01 / 06');
     expect(screen.getByTestId('concept-anim-summary')).toHaveTextContent(
-      secondTimeline.scenes[0].summary,
+      secondTimeline.scenes[0]!.summary,
     );
 
     act(() => {
@@ -574,9 +603,20 @@ describe('ConceptEpisodePlayer：生命周期、切换与 aria-live', () => {
 
   it('父组件重渲染且动画状态已推进时不改写字幕（保护 aria-live）', async () => {
     const { rerender } = render(<ConceptEpisodePlayer episode={episode} autoplay />);
-    advanceFrames(0, 28); // 首帧 + 27 × 0.1s = 2.7s → 进入 hook 第 2 条字幕
+    // 首帧 + 51 × 0.1s = 5.1s。字幕期望值按真实剧集数据推导（不依赖任何固定分界）：
+    // 用 conceptCaptionAt 取覆盖当前时刻的字幕条目，真实 E01 首景分界为 1.8/4.2/6.8s，5.1s 时位于第 3 条。
+    advanceFrames(0, 52);
+    const root = rootEl();
+    expect(root).toHaveAttribute('data-t', '5.10');
+    const advancedT = Number(root.getAttribute('data-t'));
+    const scene0 = timeline.scenes[0]!;
+    const expectedCaption = conceptCaptionAt(scene0, advancedT);
+    expect(expectedCaption.length).toBeGreaterThan(0);
+    expect(scene0.captions.find((item) => advancedT >= item.from && advancedT < item.to)?.text).toBe(
+      expectedCaption,
+    );
     const caption = screen.getByTestId('concept-anim-caption');
-    expect(caption.textContent).toBe(timeline.scenes[0].captions[1]?.text);
+    expect(caption.textContent).toBe(expectedCaption);
     const mutations: MutationRecord[] = [];
     const observer = new MutationObserver((records) => {
       mutations.push(...records);
@@ -586,7 +626,7 @@ describe('ConceptEpisodePlayer：生命周期、切换与 aria-live', () => {
       rerender(<ConceptEpisodePlayer episode={episode} autoplay />);
       await Promise.resolve();
     });
-    expect(caption.textContent).toBe(timeline.scenes[0].captions[1]?.text);
+    expect(caption.textContent).toBe(expectedCaption);
     expect(mutations).toHaveLength(0);
     observer.disconnect();
   });

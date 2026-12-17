@@ -1,0 +1,20 @@
+{
+  "llmAssistOn": true,
+  "bundle": [
+    "http://192.168.1.94:8787/assets/index-DW9PCuzo.js"
+  ],
+  "suggestionsSource": "来自真实 LLM",
+  "suggestions": [
+    "我按「用户问了灰度比例」来回复。",
+    "已确认：用户问了发布负责人。",
+    "关于「知识库索引指向 docs/release/policy.md」，我先按这个处理。"
+  ],
+  "suggestionItems": [
+    "suggestion-s1",
+    "suggestion-s2",
+    "suggestion-s3"
+  ],
+  "rejected": null,
+  "errors": [],
+  "errorCount": 0
+}

@@ -7,10 +7,15 @@ import {
   type ConceptInitialState,
 } from '../../src/features/animation-series/conceptController';
 import { SERIES_EPISODES } from '../../src/features/animation-series/episodes';
-import { buildConceptTimeline } from '../../src/features/animation-series/timeline';
-import type { ConceptSceneData } from '../../src/features/animation-series/types';
+import {
+  buildConceptTimeline,
+  conceptCaptionAt as timelineCaptionAt,
+} from '../../src/features/animation-series/timeline';
+import type { ConceptSceneData, ConceptTimeline } from '../../src/features/animation-series/types';
 
-const timeline = buildConceptTimeline(SERIES_EPISODES[0]);
+// E01 骨架（6 景 53s）与 E04 骨架（5 景 47s）本测试只依赖锁定的场景 id/时长/字幕结构，不依赖画面内容。
+const timeline: ConceptTimeline = buildConceptTimeline(SERIES_EPISODES[0]);
+const timeline5: ConceptTimeline = buildConceptTimeline(SERIES_EPISODES[3]);
 
 const defaultInitial: ConceptInitialState = {
   sceneIndex: 0,
@@ -51,9 +56,10 @@ afterEach(() => {
 function makeController(
   overrides: Partial<ConceptControllerOptions> = {},
   initial: Partial<ConceptInitialState> = {},
+  useTimeline: ConceptTimeline = timeline,
 ): ConceptController {
   const controller = createConceptController({
-    timeline,
+    timeline: useTimeline,
     initial: { ...defaultInitial, ...initial },
     onRender: overrides.onRender ?? vi.fn(),
     ...overrides,
@@ -69,6 +75,31 @@ function runFrames(ts: number): number {
   callbacks.forEach((cb) => cb(ts));
   return queue.size;
 }
+
+describe('时间线夹具：6 景 53s 与 5 景 47s', () => {
+  it('锁定场景 id/时长/数量/总长', () => {
+    expect(timeline.scenes.map((scene) => scene.id)).toEqual([
+      'tokens-qkv',
+      'qk-scores',
+      'softmax-weights',
+      'weighted-sum',
+      'uniform-vs-attention',
+      'attention-formula',
+    ]);
+    expect(timeline.scenes.map((scene) => scene.duration)).toEqual([10, 9, 10, 9, 8, 7]);
+    expect(timeline.scenes.map((scene) => scene.number)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(timeline.totalDuration).toBe(53);
+    expect(timeline5.scenes.map((scene) => scene.id)).toEqual([
+      'text-to-tokens',
+      'embedding-lookup',
+      'vector-space',
+      'sequence-matrix',
+      'wrap-up',
+    ]);
+    expect(timeline5.scenes.map((scene) => scene.duration)).toEqual([10, 10, 10, 9, 8]);
+    expect(timeline5.totalDuration).toBe(47);
+  });
+});
 
 describe('createConceptController：播放时钟', () => {
   it('初始 playing=true 立即调度唯一 rAF；首帧只建立基准；每帧最多推进 0.1×speed', () => {
@@ -144,6 +175,29 @@ describe('createConceptController：播放时钟', () => {
     expect(onRender.mock.calls.length).toBe(rendersBefore);
     expect(queue.size).toBe(0);
   });
+
+  it('5 景时间线：任意场景数均按幕推进（跨 4 次进入末幕 wrap-up）', () => {
+    const onSceneChange = vi.fn();
+    const controller = makeController({ onSceneChange }, {}, timeline5);
+    expect(controller.getState().sceneCount).toBe(5);
+    expect(controller.getState().totalDuration).toBe(47);
+    for (let i = 0; i < 4; i += 1) controller.next();
+    expect(controller.getState()).toMatchObject({ sceneId: 'wrap-up', sceneIndex: 4, sceneNumber: 5 });
+    expect(controller.getState().duration).toBe(8);
+    expect(onSceneChange.mock.calls.map((call) => call[0])).toEqual([
+      'embedding-lookup',
+      'vector-space',
+      'sequence-matrix',
+      'wrap-up',
+    ]);
+    controller.next();
+    expect(controller.getState().sceneId).toBe('wrap-up');
+    controller.goTo('wrap-up', 7.95);
+    controller.play();
+    runFrames(0);
+    runFrames(100);
+    expect(controller.getState()).toMatchObject({ sceneId: 'wrap-up', t: 8, playing: false });
+  });
 });
 
 describe('createConceptController：跨幕、终点与导航', () => {
@@ -151,31 +205,35 @@ describe('createConceptController：跨幕、终点与导航', () => {
     const onSceneChange = vi.fn();
     const onEnd = vi.fn();
     const controller = makeController({ onSceneChange, onEnd });
-    controller.goTo('hook', 5.95);
+    controller.goTo('tokens-qkv', 9.95);
     controller.play();
     expect(queue.size).toBe(1);
     runFrames(0);
     runFrames(100);
-    expect(controller.getState().sceneId).toBe('breakdown');
+    expect(controller.getState().sceneId).toBe('qk-scores');
     expect(controller.getState().playing).toBe(true);
     expect(controller.getState().t).toBeCloseTo(0.05, 9);
-    expect(onSceneChange).toHaveBeenLastCalledWith('breakdown');
+    expect(onSceneChange).toHaveBeenLastCalledWith('qk-scores');
 
     controller.pause();
-    controller.goTo('contrast', 7.95);
+    controller.goTo('softmax-weights', 9.95);
     controller.play();
     runFrames(0);
     runFrames(100);
-    expect(controller.getState().sceneId).toBe('takeaway');
+    expect(controller.getState().sceneId).toBe('weighted-sum');
     expect(controller.getState().t).toBeCloseTo(0.05, 9);
-    expect(onSceneChange).toHaveBeenLastCalledWith('takeaway');
+    expect(onSceneChange).toHaveBeenLastCalledWith('weighted-sum');
 
     controller.pause();
-    controller.goTo('takeaway', 5.95);
+    controller.goTo('attention-formula', 6.95);
     controller.play();
     runFrames(0);
     runFrames(100);
-    expect(controller.getState()).toMatchObject({ sceneId: 'takeaway', t: 6, playing: false });
+    expect(controller.getState()).toMatchObject({
+      sceneId: 'attention-formula',
+      t: 7,
+      playing: false,
+    });
     expect(onEnd).toHaveBeenCalledTimes(1);
     expect(queue.size).toBe(0);
     runFrames(200);
@@ -185,17 +243,17 @@ describe('createConceptController：跨幕、终点与导航', () => {
   it('play() 在末幕终点从头重播；在非末幕终点进入下一幕 t=0 播放', () => {
     const onSceneChange = vi.fn();
     const controller = makeController({ onSceneChange });
-    controller.goTo('takeaway', 6);
+    controller.goTo('attention-formula', 7);
     controller.play();
-    expect(controller.getState()).toMatchObject({ sceneId: 'hook', t: 0, playing: true });
-    expect(onSceneChange).toHaveBeenLastCalledWith('hook');
+    expect(controller.getState()).toMatchObject({ sceneId: 'tokens-qkv', t: 0, playing: true });
+    expect(onSceneChange).toHaveBeenLastCalledWith('tokens-qkv');
     expect(queue.size).toBe(1);
 
     controller.pause();
-    controller.goTo('hook', 6);
+    controller.goTo('tokens-qkv', 10);
     controller.play();
-    expect(controller.getState()).toMatchObject({ sceneId: 'breakdown', t: 0, playing: true });
-    expect(onSceneChange).toHaveBeenLastCalledWith('breakdown');
+    expect(controller.getState()).toMatchObject({ sceneId: 'qk-scores', t: 0, playing: true });
+    expect(onSceneChange).toHaveBeenLastCalledWith('qk-scores');
     expect(queue.size).toBe(1);
   });
 
@@ -204,60 +262,69 @@ describe('createConceptController：跨幕、终点与导航', () => {
     const controller = makeController({ onSceneChange });
     controller.next();
     expect(controller.getState()).toMatchObject({
-      sceneId: 'breakdown',
+      sceneId: 'qk-scores',
       sceneIndex: 1,
       sceneNumber: 2,
       t: 0,
       playing: false,
+      duration: 9,
     });
-    expect(onSceneChange).toHaveBeenLastCalledWith('breakdown');
+    expect(onSceneChange).toHaveBeenLastCalledWith('qk-scores');
     controller.prev();
-    expect(controller.getState().sceneId).toBe('hook');
+    expect(controller.getState().sceneId).toBe('tokens-qkv');
     controller.prev();
-    expect(controller.getState().sceneId).toBe('hook');
+    expect(controller.getState().sceneId).toBe('tokens-qkv');
+    for (let i = 0; i < 8; i += 1) controller.next();
+    expect(controller.getState().sceneId).toBe('attention-formula');
     controller.next();
-    controller.next();
-    controller.next();
-    expect(controller.getState().sceneId).toBe('takeaway');
-    controller.next();
-    expect(controller.getState().sceneId).toBe('takeaway');
+    expect(controller.getState().sceneId).toBe('attention-formula');
 
-    controller.selectScene('contrast');
+    controller.selectScene('softmax-weights');
     expect(controller.getState()).toMatchObject({
-      sceneId: 'contrast',
+      sceneId: 'softmax-weights',
       sceneIndex: 2,
       sceneNumber: 3,
       t: 0,
       playing: false,
-      duration: 8,
+      duration: 10,
     });
-    expect(onSceneChange).toHaveBeenLastCalledWith('contrast');
+    expect(onSceneChange).toHaveBeenLastCalledWith('softmax-weights');
 
     controller.play();
     controller.next();
-    expect(controller.getState()).toMatchObject({ sceneId: 'takeaway', t: 0, playing: true });
+    expect(controller.getState()).toMatchObject({ sceneId: 'weighted-sum', t: 0, playing: true });
     expect(queue.size).toBe(1);
     controller.pause();
     controller.next();
-    expect(controller.getState().sceneId).toBe('takeaway');
-    expect(() => controller.selectScene(5)).toThrow(RangeError);
+    expect(controller.getState().sceneId).toBe('uniform-vs-attention');
+    expect(() => controller.selectScene(7)).toThrow(RangeError);
     expect(() => controller.selectScene(0)).toThrow(RangeError);
-    expect(() => controller.selectScene('nope' as never)).toThrow(RangeError);
-    controller.selectScene(4);
-    expect(controller.getState().sceneId).toBe('takeaway');
+    expect(() => controller.selectScene('nope')).toThrow(RangeError);
+    controller.selectScene(6);
+    expect(controller.getState().sceneId).toBe('attention-formula');
 
     const reduced = makeController({}, { reduced: true, playing: false });
-    expect(reduced.getState()).toMatchObject({ sceneId: 'hook', t: 6, playing: false, reduced: true });
+    expect(reduced.getState()).toMatchObject({
+      sceneId: 'tokens-qkv',
+      t: 10,
+      playing: false,
+      reduced: true,
+    });
     reduced.next();
-    expect(reduced.getState()).toMatchObject({ sceneId: 'breakdown', t: 10, playing: false, reduced: true });
+    expect(reduced.getState()).toMatchObject({
+      sceneId: 'qk-scores',
+      t: 9,
+      playing: false,
+      reduced: true,
+    });
     reduced.prev();
-    expect(reduced.getState()).toMatchObject({ sceneId: 'hook', t: 6, playing: false });
-    reduced.selectScene('contrast');
-    expect(reduced.getState()).toMatchObject({ sceneId: 'contrast', t: 8, playing: false });
-    reduced.selectScene(4);
-    expect(reduced.getState()).toMatchObject({ sceneId: 'takeaway', t: 6, playing: false });
+    expect(reduced.getState()).toMatchObject({ sceneId: 'tokens-qkv', t: 10, playing: false });
+    reduced.selectScene('softmax-weights');
+    expect(reduced.getState()).toMatchObject({ sceneId: 'softmax-weights', t: 10, playing: false });
+    reduced.selectScene(6);
+    expect(reduced.getState()).toMatchObject({ sceneId: 'attention-formula', t: 7, playing: false });
     reduced.replay();
-    expect(reduced.getState()).toMatchObject({ sceneId: 'hook', t: 6, playing: false, reduced: true });
+    expect(reduced.getState()).toMatchObject({ sceneId: 'tokens-qkv', t: 10, playing: false });
     expect(queue.size).toBe(0);
   });
 
@@ -265,44 +332,44 @@ describe('createConceptController：跨幕、终点与导航', () => {
     const onSceneChange = vi.fn();
     const controller = makeController({ onSceneChange }, { playing: true });
     runFrames(0);
-    controller.goTo('contrast', 3.5);
+    controller.goTo('softmax-weights', 3.5);
     expect(controller.getState()).toEqual({
-      sceneId: 'contrast',
+      sceneId: 'softmax-weights',
       sceneIndex: 2,
       sceneNumber: 3,
-      sceneTitle: timeline.scenes[2].title,
+      sceneTitle: timeline.scenes[2]?.title,
       t: 3.5,
-      duration: 8,
+      duration: 10,
       playing: false,
       speed: 1,
       reduced: false,
-      sceneCount: 4,
-      totalDuration: 30,
+      sceneCount: 6,
+      totalDuration: 53,
     });
     expect(queue.size).toBe(0);
 
-    controller.goTo('hook', -3);
+    controller.goTo('tokens-qkv', -3);
     expect(controller.getState().t).toBe(0);
     controller.goTo(2, 999);
-    expect(controller.getState()).toMatchObject({ sceneId: 'breakdown', t: 10 });
-    controller.goTo('takeaway');
+    expect(controller.getState()).toMatchObject({ sceneId: 'qk-scores', t: 9 });
+    controller.goTo('attention-formula');
     expect(controller.getState().t).toBe(0);
 
-    for (const bad of ['nope', 0, 5, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    for (const bad of ['nope', 0, 7, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => controller.goTo(bad as never)).toThrow(RangeError);
     }
     for (const badT of [Number.NaN, Number.POSITIVE_INFINITY, '5' as never]) {
-      expect(() => controller.goTo('takeaway', badT)).toThrow(RangeError);
+      expect(() => controller.goTo('attention-formula', badT)).toThrow(RangeError);
     }
-    expect(controller.getState().sceneId).toBe('takeaway');
+    expect(controller.getState().sceneId).toBe('attention-formula');
 
     controller.play();
-    controller.goTo('takeaway', 3);
+    controller.goTo('attention-formula', 3);
     controller.play();
     controller.pause();
     controller.replay();
-    expect(controller.getState()).toMatchObject({ sceneId: 'hook', t: 0, playing: true });
-    expect(onSceneChange).toHaveBeenLastCalledWith('hook');
+    expect(controller.getState()).toMatchObject({ sceneId: 'tokens-qkv', t: 0, playing: true });
+    expect(onSceneChange).toHaveBeenLastCalledWith('tokens-qkv');
     expect(queue.size).toBe(1);
   });
 
@@ -313,20 +380,31 @@ describe('createConceptController：跨幕、终点与导航', () => {
     expect(() => {
       (snap as { t: number }).t = 99;
     }).toThrow(TypeError);
-    const contrast = timeline.scenes[2];
-    controller.goTo('contrast', 0);
-    expect(controller.getCaption()).toBe(contrast.captions[0]?.text);
-    controller.goTo('contrast', 4);
-    expect(controller.getCaption()).toBe(contrast.captions[1]?.text);
-    controller.goTo('contrast', 8);
-    expect(controller.getCaption()).toBe(contrast.captions[1]?.text);
+
+    const scene = timeline.scenes[2];
+    expect(scene).toBeDefined();
+    if (!scene) return;
+    const first = scene.captions[0];
+    const second = scene.captions[1];
+    const last = scene.captions[scene.captions.length - 1];
+    expect(first && second && last).toBeTruthy();
+    controller.goTo(scene.id, first?.from ?? 0);
+    expect(controller.getCaption()).toBe(first?.text);
+    controller.goTo(scene.id, second?.from ?? 0);
+    expect(controller.getCaption()).toBe(second?.text);
+    controller.goTo(scene.id, scene.duration);
+    expect(controller.getCaption()).toBe(last?.text);
   });
 
   it('非法初始被钳制到合法范围', () => {
     const controller = makeController({}, { sceneIndex: 99, t: 999, playing: false });
-    expect(controller.getState()).toMatchObject({ sceneId: 'takeaway', sceneIndex: 3, t: 6 });
+    expect(controller.getState()).toMatchObject({
+      sceneId: 'attention-formula',
+      sceneIndex: 5,
+      t: 7,
+    });
     const negative = makeController({}, { sceneIndex: -5, t: -10, playing: false });
-    expect(negative.getState()).toMatchObject({ sceneId: 'hook', sceneIndex: 0, t: 0 });
+    expect(negative.getState()).toMatchObject({ sceneId: 'tokens-qkv', sceneIndex: 0, t: 0 });
   });
 });
 
@@ -334,27 +412,27 @@ describe('createConceptController：reduced 与显式 opt-in', () => {
   it('reduced 初始：t 为首幕终态、playing=false、无 rAF；play/toggle no-op', () => {
     const controller = makeController({}, { reduced: true, playing: true });
     expect(controller.getState()).toMatchObject({
-      sceneId: 'hook',
-      t: 6,
+      sceneId: 'tokens-qkv',
+      t: 10,
       playing: false,
       reduced: true,
     });
     expect(queue.size).toBe(0);
     controller.play();
-    expect(controller.getState()).toMatchObject({ playing: false, reduced: true, t: 6 });
+    expect(controller.getState()).toMatchObject({ playing: false, reduced: true, t: 10 });
     controller.toggle();
-    expect(controller.getState()).toMatchObject({ playing: false, reduced: true, t: 6 });
+    expect(controller.getState()).toMatchObject({ playing: false, reduced: true, t: 10 });
     expect(queue.size).toBe(0);
 
     const initial: ConceptInitialState = {
       sceneIndex: 0,
-      t: 6,
+      t: 10,
       playing: false,
       speed: 1,
       reduced: true,
     };
     const explicit = makeController({}, initial);
-    expect(explicit.getState()).toMatchObject({ t: 6, playing: false, reduced: true });
+    expect(explicit.getState()).toMatchObject({ t: 10, playing: false, reduced: true });
   });
 
   it('optIn 退出 reduced 并开始播放；从幕末前进/末幕回第 1 幕；不重复启动', () => {
@@ -363,22 +441,27 @@ describe('createConceptController：reduced 与显式 opt-in', () => {
     const controller = makeController({ onReducedChange, onSceneChange }, { reduced: true, playing: true });
     controller.optIn();
     expect(controller.getState()).toMatchObject({
-      sceneId: 'breakdown',
+      sceneId: 'qk-scores',
       t: 0,
       playing: true,
       reduced: false,
     });
     expect(onReducedChange).toHaveBeenLastCalledWith(false);
-    expect(onSceneChange).toHaveBeenLastCalledWith('breakdown');
+    expect(onSceneChange).toHaveBeenLastCalledWith('qk-scores');
     expect(queue.size).toBe(1);
     controller.optIn();
     expect(queue.size).toBe(1);
 
     controller.setReduced(true);
-    controller.goTo('takeaway', 6);
+    controller.goTo('attention-formula', 7);
     controller.optIn();
-    expect(controller.getState()).toMatchObject({ sceneId: 'hook', t: 0, playing: true, reduced: false });
-    expect(onSceneChange).toHaveBeenLastCalledWith('hook');
+    expect(controller.getState()).toMatchObject({
+      sceneId: 'tokens-qkv',
+      t: 0,
+      playing: true,
+      reduced: false,
+    });
+    expect(onSceneChange).toHaveBeenLastCalledWith('tokens-qkv');
   });
 
   it('optIn 从当前幕中间继续播放并保持场景；setReduced(true) 停钟并暂停；setReduced(false) 不自动播放', () => {
@@ -390,7 +473,7 @@ describe('createConceptController：reduced 与显式 opt-in', () => {
     );
     controller.optIn();
     expect(controller.getState()).toMatchObject({
-      sceneId: 'contrast',
+      sceneId: 'softmax-weights',
       t: 3,
       playing: true,
       reduced: false,
@@ -412,23 +495,30 @@ describe('createConceptController：reduced 与显式 opt-in', () => {
   });
 });
 
-describe('conceptCaptionAt', () => {
-  const breakdown = timeline.scenes[1];
+describe('conceptCaptionAt（timeline 导出并可由 conceptController 复用）', () => {
+  const base = timeline.scenes[1] as ConceptSceneData;
 
   it('区间左闭右开；t >= duration 取最后一条', () => {
-    expect(conceptCaptionAt(breakdown, 0)).toBe(breakdown.captions[0]?.text);
-    expect(conceptCaptionAt(breakdown, 3.39)).toBe(breakdown.captions[0]?.text);
-    expect(conceptCaptionAt(breakdown, 3.4)).toBe(breakdown.captions[1]?.text);
-    expect(conceptCaptionAt(breakdown, 6.69)).toBe(breakdown.captions[1]?.text);
-    expect(conceptCaptionAt(breakdown, 6.7)).toBe(breakdown.captions[2]?.text);
-    expect(conceptCaptionAt(breakdown, 9.99)).toBe(breakdown.captions[2]?.text);
-    expect(conceptCaptionAt(breakdown, 10)).toBe(breakdown.captions[2]?.text);
-    expect(conceptCaptionAt(breakdown, 999)).toBe(breakdown.captions[2]?.text);
+    const scene: ConceptSceneData = {
+      ...base,
+      duration: 5,
+      captions: [
+        { from: 0, to: 2, text: 'A' },
+        { from: 2, to: 5, text: 'B' },
+      ],
+    };
+    expect(timelineCaptionAt).toBe(conceptCaptionAt);
+    expect(conceptCaptionAt(scene, 0)).toBe('A');
+    expect(conceptCaptionAt(scene, 1.99)).toBe('A');
+    expect(conceptCaptionAt(scene, 2)).toBe('B');
+    expect(conceptCaptionAt(scene, 4.99)).toBe('B');
+    expect(conceptCaptionAt(scene, 5)).toBe('B');
+    expect(conceptCaptionAt(scene, 999)).toBe('B');
   });
 
   it('区间空缺时回退最后一条；无字幕返回空串', () => {
     const gapScene: ConceptSceneData = {
-      ...breakdown,
+      ...base,
       duration: 5,
       captions: [
         { from: 0, to: 1, text: 'A' },
@@ -438,7 +528,7 @@ describe('conceptCaptionAt', () => {
     expect(conceptCaptionAt(gapScene, 0.5)).toBe('A');
     expect(conceptCaptionAt(gapScene, 1.5)).toBe('B');
     expect(conceptCaptionAt(gapScene, 4.5)).toBe('B');
-    const emptyScene: ConceptSceneData = { ...breakdown, captions: [] };
+    const emptyScene: ConceptSceneData = { ...base, captions: [] };
     expect(conceptCaptionAt(emptyScene, 0)).toBe('');
     expect(conceptCaptionAt(emptyScene, 99)).toBe('');
   });

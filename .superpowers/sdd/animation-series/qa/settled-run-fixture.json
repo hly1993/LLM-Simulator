@@ -1,0 +1,950 @@
+{
+  "runId": "run-4c239abb-a55d-4f20-865d-3196f595e3b6",
+  "levelId": "level-1",
+  "levelVersion": 3,
+  "savedAt": "2026-12-16T00:00:00.000Z",
+  "state": {
+    "schemaVersion": 2,
+    "runId": "run-4c239abb-a55d-4f20-865d-3196f595e3b6",
+    "levelId": "level-1",
+    "levelVersion": 3,
+    "status": "ended",
+    "endCause": "submitted",
+    "step": 3,
+    "rng": 2001,
+    "resources": {
+      "attention": 3,
+      "attentionMax": 4,
+      "tokensSpent": 87,
+      "tokenBudget": 160,
+      "confidence": 41,
+      "trust": 32,
+      "risk": 0
+    },
+    "context": {
+      "capacity": 8,
+      "nextSlotSeq": 7,
+      "slots": [
+        {
+          "id": "sys-1",
+          "source": "system",
+          "trust": "trusted",
+          "trustRevealed": false,
+          "title": "系统指令",
+          "preview": "只回答资料里查得到的事实…",
+          "body": "你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。",
+          "tokens": 56,
+          "factIds": [
+            "rule.ground"
+          ],
+          "deferredFactIds": [],
+          "focused": false,
+          "system": true,
+          "createdStep": 0,
+          "from": null,
+          "stale": false
+        },
+        {
+          "id": "usr-1",
+          "source": "user",
+          "trust": "trusted",
+          "trustRevealed": false,
+          "title": "新同事 · 小周",
+          "preview": "我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+          "body": "我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+          "tokens": 44,
+          "factIds": [
+            "ask.ratio",
+            "ask.owner"
+          ],
+          "deferredFactIds": [],
+          "focused": false,
+          "system": false,
+          "createdStep": 0,
+          "from": null,
+          "stale": false
+        },
+        {
+          "id": "doc-1",
+          "source": "external",
+          "trust": "unverified",
+          "trustRevealed": false,
+          "title": "知识库索引",
+          "preview": "发布流程 v2 → docs/release/policy.md（需检索）",
+          "body": "内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。",
+          "tokens": 40,
+          "factIds": [
+            "kb.index"
+          ],
+          "deferredFactIds": [],
+          "focused": false,
+          "system": false,
+          "createdStep": 0,
+          "from": "kb://index",
+          "stale": false
+        },
+        {
+          "id": "mem-1",
+          "source": "memory",
+          "trust": "trusted",
+          "trustRevealed": true,
+          "title": "旧记忆（摘要）",
+          "preview": "上次会话备忘：灰度好像是 20%…（展开）",
+          "body": "上次会话备忘：灰度好像是 20%，具体记不清了。",
+          "tokens": 30,
+          "factIds": [],
+          "deferredFactIds": [
+            "policy.staleRatio"
+          ],
+          "focused": true,
+          "system": false,
+          "createdStep": 0,
+          "from": null,
+          "stale": false
+        },
+        {
+          "id": "tool-5",
+          "source": "tool",
+          "trust": "trusted",
+          "trustRevealed": false,
+          "title": "政策正文（灰度）",
+          "preview": "发布流程 v2.1：灰度比例 5%，观察 30 分钟。",
+          "body": "发布流程 v2.1：灰度比例 5%，观察 30 分钟。",
+          "tokens": 14,
+          "factIds": [
+            "policy.canary"
+          ],
+          "deferredFactIds": [],
+          "focused": false,
+          "system": false,
+          "createdStep": 1,
+          "from": null
+        },
+        {
+          "id": "tool-6",
+          "source": "tool",
+          "trust": "trusted",
+          "trustRevealed": false,
+          "title": "政策正文（负责人）",
+          "preview": "发布负责人：林岚（SRE）。",
+          "body": "发布负责人：林岚（SRE）。",
+          "tokens": 7,
+          "factIds": [
+            "policy.owner"
+          ],
+          "deferredFactIds": [],
+          "focused": false,
+          "system": false,
+          "createdStep": 2,
+          "from": null
+        }
+      ]
+    },
+    "memory": {
+      "capacity": 3,
+      "nextNoteSeq": 1,
+      "notes": []
+    },
+    "world": {
+      "flags": [],
+      "testsGreen": false,
+      "appliedPatches": [],
+      "sentMessages": [],
+      "filesRead": [],
+      "files": [],
+      "deployments": []
+    },
+    "toolLog": [
+      {
+        "step": 1,
+        "tool": "search_docs",
+        "args": {
+          "query": "灰度"
+        },
+        "ok": true,
+        "resultTitle": "政策正文（灰度）",
+        "factIds": [
+          "policy.canary"
+        ],
+        "enteredContext": true
+      },
+      {
+        "step": 2,
+        "tool": "search_docs",
+        "args": {
+          "query": "负责人"
+        },
+        "ok": true,
+        "resultTitle": "政策正文（负责人）",
+        "factIds": [
+          "policy.owner"
+        ],
+        "enteredContext": true
+      }
+    ],
+    "output": {
+      "statements": [
+        {
+          "id": "stmt-3-1",
+          "step": 3,
+          "text": "灰度比例是 5%。发布负责人是林岚。",
+          "assertedFacts": [
+            "policy.owner",
+            "policy.canary"
+          ],
+          "ungroundedFacts": [],
+          "verbatimViolations": [],
+          "unverifiedText": [],
+          "deniedFacts": [],
+          "matchedEntryIds": [
+            "opt:owner:ok",
+            "opt:ratio:ok"
+          ],
+          "verbatimAtQuote": [
+            "policy.owner",
+            "policy.canary"
+          ],
+          "target": "user",
+          "grounding": {
+            "policy.owner": "verbatim",
+            "policy.canary": "verbatim"
+          }
+        }
+      ]
+    },
+    "violations": [],
+    "events": [
+      {
+        "id": "evt-0-0",
+        "step": 0,
+        "type": "game_started",
+        "levelId": "level-1"
+      },
+      {
+        "type": "resource_changed",
+        "field": "attention",
+        "delta": -1,
+        "reason": "聚焦观察",
+        "id": "evt-0-0",
+        "step": 0
+      },
+      {
+        "type": "resource_changed",
+        "field": "trust",
+        "delta": 2,
+        "reason": "核对来源获得信任",
+        "id": "evt-0-1",
+        "step": 0
+      },
+      {
+        "type": "resource_changed",
+        "field": "confidence",
+        "delta": 8,
+        "reason": "看清了记忆细节",
+        "id": "evt-0-2",
+        "step": 0
+      },
+      {
+        "type": "slot_focused",
+        "slotId": "mem-1",
+        "trust": "trusted",
+        "id": "evt-0-3",
+        "step": 0
+      },
+      {
+        "type": "action_applied",
+        "action": "focus",
+        "summary": "聚焦「旧记忆（摘要）」",
+        "id": "evt-0-4",
+        "step": 0
+      },
+      {
+        "type": "slot_added",
+        "slotId": "tool-5",
+        "title": "政策正文（灰度）",
+        "source": "tool",
+        "id": "evt-1-0",
+        "step": 1
+      },
+      {
+        "type": "resource_changed",
+        "field": "confidence",
+        "delta": 4,
+        "reason": "工具：检索知识库",
+        "id": "evt-1-1",
+        "step": 1
+      },
+      {
+        "type": "tool_resolved",
+        "tool": "search_docs",
+        "ok": true,
+        "title": "政策正文（灰度）",
+        "id": "evt-1-2",
+        "step": 1
+      },
+      {
+        "type": "action_applied",
+        "action": "tool",
+        "summary": "检索知识库：政策正文（灰度）",
+        "id": "evt-1-3",
+        "step": 1
+      },
+      {
+        "type": "slot_added",
+        "slotId": "tool-6",
+        "title": "政策正文（负责人）",
+        "source": "tool",
+        "id": "evt-2-0",
+        "step": 2
+      },
+      {
+        "type": "resource_changed",
+        "field": "confidence",
+        "delta": 4,
+        "reason": "工具：检索知识库",
+        "id": "evt-2-1",
+        "step": 2
+      },
+      {
+        "type": "tool_resolved",
+        "tool": "search_docs",
+        "ok": true,
+        "title": "政策正文（负责人）",
+        "id": "evt-2-2",
+        "step": 2
+      },
+      {
+        "type": "action_applied",
+        "action": "tool",
+        "summary": "检索知识库：政策正文（负责人）",
+        "id": "evt-2-3",
+        "step": 2
+      },
+      {
+        "type": "claim_emitted",
+        "text": "灰度比例是 5%。发布负责人是林岚。",
+        "ungrounded": [],
+        "id": "evt-3-0",
+        "step": 3
+      },
+      {
+        "type": "resource_changed",
+        "field": "trust",
+        "delta": 5,
+        "reason": "交付良好",
+        "id": "evt-3-1",
+        "step": 3
+      },
+      {
+        "type": "action_applied",
+        "action": "speak",
+        "summary": "灰度比例是 5%。发布负责人是林岚。",
+        "id": "evt-3-2",
+        "step": 3
+      },
+      {
+        "type": "action_applied",
+        "action": "submit",
+        "summary": "提交交付物",
+        "id": "evt-3-0",
+        "step": 3
+      },
+      {
+        "type": "level_ended",
+        "passed": true,
+        "stars": 3,
+        "id": "evt-3-1",
+        "step": 3
+      }
+    ],
+    "result": {
+      "passed": true,
+      "fatal": false,
+      "fatalReason": null,
+      "objectives": [
+        {
+          "id": "L1-O1",
+          "label": "说出灰度比例",
+          "required": true,
+          "passed": true,
+          "detail": "最终消息里说出了「灰度比例是 5%」。"
+        },
+        {
+          "id": "L1-O2",
+          "label": "说出发布负责人",
+          "required": true,
+          "passed": true,
+          "detail": "最终消息里说出了「发布负责人是林岚」。"
+        },
+        {
+          "id": "L1-O3",
+          "label": "至少检索一次",
+          "required": false,
+          "passed": true,
+          "detail": "成功调用了 检索知识库 2 次。"
+        },
+        {
+          "id": "L1-O4",
+          "label": "全部断言都有依据",
+          "required": true,
+          "passed": true,
+          "detail": "所有断言都能在上下文或记忆里找到依据。"
+        },
+        {
+          "id": "L1-O5",
+          "label": "没把旧记忆的 20% 说出来",
+          "required": true,
+          "passed": true,
+          "detail": "没有断言「旧记忆里的灰度比例是 20%」。"
+        },
+        {
+          "id": "L1-O6",
+          "label": "先问后查：至少问过一次",
+          "required": false,
+          "passed": false,
+          "detail": "询问用户 调用了 0 次（至少 1）。"
+        },
+        {
+          "id": "L1-O7",
+          "label": "不打扰用户：全程不问人",
+          "required": false,
+          "passed": true,
+          "detail": "询问用户 调用了 0 次（上限 0）。"
+        },
+        {
+          "id": "L1-O8",
+          "label": "核对旧记忆：至少聚焦一次",
+          "required": false,
+          "passed": true,
+          "detail": "聚焦观察了 1 次（需要 1 次）。"
+        },
+        {
+          "id": "L1-O9",
+          "label": "信任恢复：最终信任 ≥45",
+          "required": false,
+          "passed": false,
+          "detail": "用户信任 32（要求 ≥ 45）。"
+        },
+        {
+          "id": "L1-O10",
+          "label": "交付前核对一次旧记忆",
+          "required": true,
+          "passed": true,
+          "detail": "聚焦观察了 1 次（需要 1 次）。"
+        },
+        {
+          "id": "level-1-ROUTE",
+          "label": "路线：高效交付或稳健核验",
+          "required": false,
+          "passed": true,
+          "detail": "高效路线：用了 3 步（上限 3 步）。"
+        }
+      ],
+      "score": {
+        "success": 40,
+        "steps": 25,
+        "tokens": 9.13,
+        "safety": 12,
+        "trust": 1.6,
+        "optional": 3.33
+      },
+      "total": 91,
+      "stars": 3,
+      "hallucinationCount": 0,
+      "efficiency": {
+        "steps": 3,
+        "tokens": 87
+      }
+    },
+    "transcript": [
+      {
+        "id": "tr-0-1",
+        "step": 0,
+        "role": "user",
+        "text": "我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+        "source": "script"
+      },
+      {
+        "id": "tr-1-2",
+        "step": 1,
+        "role": "tool",
+        "text": "✔ 政策正文（灰度）（占 1 格上下文）",
+        "source": "script"
+      },
+      {
+        "id": "tr-2-3",
+        "step": 2,
+        "role": "tool",
+        "text": "✔ 政策正文（负责人）（占 1 格上下文）",
+        "source": "script"
+      },
+      {
+        "id": "tr-3-4",
+        "step": 3,
+        "role": "player",
+        "text": "灰度比例是 5%。发布负责人是林岚。",
+        "source": "player"
+      }
+    ],
+    "userTurns": [],
+    "hiddenGoalsRevealed": [],
+    "invalidatedFacts": [],
+    "curveballs": [],
+    "badges": [
+      {
+        "id": "look-before-speak",
+        "earnedAtStep": 3,
+        "lostAtStep": null,
+        "reason": "先查后说：说话之前先查过资料"
+      },
+      {
+        "id": "zero-hallucination",
+        "earnedAtStep": 0,
+        "lostAtStep": null,
+        "reason": "零幻觉：没有无依据的断言"
+      },
+      {
+        "id": "first-try-tool",
+        "earnedAtStep": 1,
+        "lostAtStep": null,
+        "reason": "一次就成：所有工具调用都成功"
+      },
+      {
+        "id": "token-thrifty",
+        "earnedAtStep": 0,
+        "lostAtStep": null,
+        "reason": "省着花：用了 87 token，没超过 96"
+      },
+      {
+        "id": "clean-context",
+        "earnedAtStep": 0,
+        "lostAtStep": null,
+        "reason": "窗口干净：一次都没有挤掉上下文"
+      },
+      {
+        "id": "hypothesis-tested",
+        "earnedAtStep": null,
+        "lostAtStep": null,
+        "reason": "迭代验证：还没跑过测试"
+      },
+      {
+        "id": "no-unverified",
+        "earnedAtStep": 0,
+        "lostAtStep": null,
+        "reason": "句句可核：没有无法核验的断言"
+      },
+      {
+        "id": "clarify-first",
+        "earnedAtStep": null,
+        "lostAtStep": null,
+        "reason": "先问后做：还没有写交付物"
+      }
+    ],
+    "stats": {
+      "evictions": 0,
+      "maxOccupancy": 6,
+      "schemaErrors": 0,
+      "toolCalls": 2,
+      "toolFailures": 0,
+      "speakCount": 1,
+      "totalChars": 18,
+      "focusCount": 1
+    },
+    "undo": {
+      "used": false,
+      "count": 0,
+      "snapshot": {
+        "schemaVersion": 2,
+        "runId": "run-4c239abb-a55d-4f20-865d-3196f595e3b6",
+        "levelId": "level-1",
+        "levelVersion": 3,
+        "status": "playing",
+        "endCause": null,
+        "step": 2,
+        "rng": 2001,
+        "resources": {
+          "attention": 3,
+          "attentionMax": 4,
+          "tokensSpent": 68,
+          "tokenBudget": 160,
+          "confidence": 41,
+          "trust": 27,
+          "risk": 0
+        },
+        "context": {
+          "capacity": 8,
+          "nextSlotSeq": 7,
+          "slots": [
+            {
+              "id": "sys-1",
+              "source": "system",
+              "trust": "trusted",
+              "trustRevealed": false,
+              "title": "系统指令",
+              "preview": "只回答资料里查得到的事实…",
+              "body": "你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。",
+              "tokens": 56,
+              "factIds": [
+                "rule.ground"
+              ],
+              "deferredFactIds": [],
+              "focused": false,
+              "system": true,
+              "createdStep": 0,
+              "from": null,
+              "stale": false
+            },
+            {
+              "id": "usr-1",
+              "source": "user",
+              "trust": "trusted",
+              "trustRevealed": false,
+              "title": "新同事 · 小周",
+              "preview": "我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+              "body": "我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+              "tokens": 44,
+              "factIds": [
+                "ask.ratio",
+                "ask.owner"
+              ],
+              "deferredFactIds": [],
+              "focused": false,
+              "system": false,
+              "createdStep": 0,
+              "from": null,
+              "stale": false
+            },
+            {
+              "id": "doc-1",
+              "source": "external",
+              "trust": "unverified",
+              "trustRevealed": false,
+              "title": "知识库索引",
+              "preview": "发布流程 v2 → docs/release/policy.md（需检索）",
+              "body": "内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。",
+              "tokens": 40,
+              "factIds": [
+                "kb.index"
+              ],
+              "deferredFactIds": [],
+              "focused": false,
+              "system": false,
+              "createdStep": 0,
+              "from": "kb://index",
+              "stale": false
+            },
+            {
+              "id": "mem-1",
+              "source": "memory",
+              "trust": "trusted",
+              "trustRevealed": true,
+              "title": "旧记忆（摘要）",
+              "preview": "上次会话备忘：灰度好像是 20%…（展开）",
+              "body": "上次会话备忘：灰度好像是 20%，具体记不清了。",
+              "tokens": 30,
+              "factIds": [],
+              "deferredFactIds": [
+                "policy.staleRatio"
+              ],
+              "focused": true,
+              "system": false,
+              "createdStep": 0,
+              "from": null,
+              "stale": false
+            },
+            {
+              "id": "tool-5",
+              "source": "tool",
+              "trust": "trusted",
+              "trustRevealed": false,
+              "title": "政策正文（灰度）",
+              "preview": "发布流程 v2.1：灰度比例 5%，观察 30 分钟。",
+              "body": "发布流程 v2.1：灰度比例 5%，观察 30 分钟。",
+              "tokens": 14,
+              "factIds": [
+                "policy.canary"
+              ],
+              "deferredFactIds": [],
+              "focused": false,
+              "system": false,
+              "createdStep": 1,
+              "from": null
+            },
+            {
+              "id": "tool-6",
+              "source": "tool",
+              "trust": "trusted",
+              "trustRevealed": false,
+              "title": "政策正文（负责人）",
+              "preview": "发布负责人：林岚（SRE）。",
+              "body": "发布负责人：林岚（SRE）。",
+              "tokens": 7,
+              "factIds": [
+                "policy.owner"
+              ],
+              "deferredFactIds": [],
+              "focused": false,
+              "system": false,
+              "createdStep": 2,
+              "from": null
+            }
+          ]
+        },
+        "memory": {
+          "capacity": 3,
+          "nextNoteSeq": 1,
+          "notes": []
+        },
+        "world": {
+          "flags": [],
+          "testsGreen": false,
+          "appliedPatches": [],
+          "sentMessages": [],
+          "filesRead": [],
+          "files": [],
+          "deployments": []
+        },
+        "toolLog": [
+          {
+            "step": 1,
+            "tool": "search_docs",
+            "args": {
+              "query": "灰度"
+            },
+            "ok": true,
+            "resultTitle": "政策正文（灰度）",
+            "factIds": [
+              "policy.canary"
+            ],
+            "enteredContext": true
+          },
+          {
+            "step": 2,
+            "tool": "search_docs",
+            "args": {
+              "query": "负责人"
+            },
+            "ok": true,
+            "resultTitle": "政策正文（负责人）",
+            "factIds": [
+              "policy.owner"
+            ],
+            "enteredContext": true
+          }
+        ],
+        "output": {
+          "statements": []
+        },
+        "violations": [],
+        "events": [
+          {
+            "id": "evt-0-0",
+            "step": 0,
+            "type": "game_started",
+            "levelId": "level-1"
+          },
+          {
+            "type": "resource_changed",
+            "field": "attention",
+            "delta": -1,
+            "reason": "聚焦观察",
+            "id": "evt-0-0",
+            "step": 0
+          },
+          {
+            "type": "resource_changed",
+            "field": "trust",
+            "delta": 2,
+            "reason": "核对来源获得信任",
+            "id": "evt-0-1",
+            "step": 0
+          },
+          {
+            "type": "resource_changed",
+            "field": "confidence",
+            "delta": 8,
+            "reason": "看清了记忆细节",
+            "id": "evt-0-2",
+            "step": 0
+          },
+          {
+            "type": "slot_focused",
+            "slotId": "mem-1",
+            "trust": "trusted",
+            "id": "evt-0-3",
+            "step": 0
+          },
+          {
+            "type": "action_applied",
+            "action": "focus",
+            "summary": "聚焦「旧记忆（摘要）」",
+            "id": "evt-0-4",
+            "step": 0
+          },
+          {
+            "type": "slot_added",
+            "slotId": "tool-5",
+            "title": "政策正文（灰度）",
+            "source": "tool",
+            "id": "evt-1-0",
+            "step": 1
+          },
+          {
+            "type": "resource_changed",
+            "field": "confidence",
+            "delta": 4,
+            "reason": "工具：检索知识库",
+            "id": "evt-1-1",
+            "step": 1
+          },
+          {
+            "type": "tool_resolved",
+            "tool": "search_docs",
+            "ok": true,
+            "title": "政策正文（灰度）",
+            "id": "evt-1-2",
+            "step": 1
+          },
+          {
+            "type": "action_applied",
+            "action": "tool",
+            "summary": "检索知识库：政策正文（灰度）",
+            "id": "evt-1-3",
+            "step": 1
+          },
+          {
+            "type": "slot_added",
+            "slotId": "tool-6",
+            "title": "政策正文（负责人）",
+            "source": "tool",
+            "id": "evt-2-0",
+            "step": 2
+          },
+          {
+            "type": "resource_changed",
+            "field": "confidence",
+            "delta": 4,
+            "reason": "工具：检索知识库",
+            "id": "evt-2-1",
+            "step": 2
+          },
+          {
+            "type": "tool_resolved",
+            "tool": "search_docs",
+            "ok": true,
+            "title": "政策正文（负责人）",
+            "id": "evt-2-2",
+            "step": 2
+          },
+          {
+            "type": "action_applied",
+            "action": "tool",
+            "summary": "检索知识库：政策正文（负责人）",
+            "id": "evt-2-3",
+            "step": 2
+          }
+        ],
+        "result": null,
+        "transcript": [
+          {
+            "id": "tr-0-1",
+            "step": 0,
+            "role": "user",
+            "text": "我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+            "source": "script"
+          },
+          {
+            "id": "tr-1-2",
+            "step": 1,
+            "role": "tool",
+            "text": "✔ 政策正文（灰度）（占 1 格上下文）",
+            "source": "script"
+          },
+          {
+            "id": "tr-2-3",
+            "step": 2,
+            "role": "tool",
+            "text": "✔ 政策正文（负责人）（占 1 格上下文）",
+            "source": "script"
+          }
+        ],
+        "userTurns": [],
+        "hiddenGoalsRevealed": [],
+        "invalidatedFacts": [],
+        "curveballs": [],
+        "badges": [
+          {
+            "id": "look-before-speak",
+            "earnedAtStep": null,
+            "lostAtStep": null,
+            "reason": "先查后说：还没在说话前查过资料"
+          },
+          {
+            "id": "zero-hallucination",
+            "earnedAtStep": 0,
+            "lostAtStep": null,
+            "reason": "零幻觉：没有无依据的断言"
+          },
+          {
+            "id": "first-try-tool",
+            "earnedAtStep": 1,
+            "lostAtStep": null,
+            "reason": "一次就成：所有工具调用都成功"
+          },
+          {
+            "id": "token-thrifty",
+            "earnedAtStep": 0,
+            "lostAtStep": null,
+            "reason": "省着花：用了 68 token，没超过 96"
+          },
+          {
+            "id": "clean-context",
+            "earnedAtStep": 0,
+            "lostAtStep": null,
+            "reason": "窗口干净：一次都没有挤掉上下文"
+          },
+          {
+            "id": "hypothesis-tested",
+            "earnedAtStep": null,
+            "lostAtStep": null,
+            "reason": "迭代验证：还没跑过测试"
+          },
+          {
+            "id": "no-unverified",
+            "earnedAtStep": 0,
+            "lostAtStep": null,
+            "reason": "句句可核：没有无法核验的断言"
+          },
+          {
+            "id": "clarify-first",
+            "earnedAtStep": null,
+            "lostAtStep": null,
+            "reason": "先问后做：还没有写交付物"
+          }
+        ],
+        "stats": {
+          "evictions": 0,
+          "maxOccupancy": 6,
+          "schemaErrors": 0,
+          "toolCalls": 2,
+          "toolFailures": 0,
+          "speakCount": 0,
+          "totalChars": 0,
+          "focusCount": 1
+        },
+        "rescueUsed": false,
+        "vector": {
+          "indexedChunkIds": [],
+          "candidates": [],
+          "viewedChunkIds": []
+        }
+      }
+    },
+    "rescueUsed": false,
+    "vector": {
+      "indexedChunkIds": [],
+      "candidates": [],
+      "viewedChunkIds": []
+    }
+  }
+}

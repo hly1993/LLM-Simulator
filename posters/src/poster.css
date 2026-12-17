@@ -1,0 +1,528 @@
+/* Shared visual system for the Agent Internals 2.0 poster series.
+   Palette and motifs are lifted from src/styles/tokens.css + base.css. */
+
+:root {
+  --void: #05080f;
+  --bg: #0a0f1c;
+  --panel: #0e1526;
+  --panel-2: #121b30;
+  --grid: #16213a;
+  --line: #1e2c4a;
+  --line-soft: #16223a;
+  --text: #d7e3f4;
+  --dim: #8598b8;
+  --faint: #56657f;
+  --amber: #f5a43c;
+  --cyan: #46d6e4;
+  --purple: #a98bfa;
+  --red: #ff5c57;
+  --green: #63d6a4;
+  --warn: #f5c451;
+  --mono: 'Cascadia Mono', 'Consolas', 'DejaVu Sans Mono', monospace;
+  --display: 'Bahnschrift', 'Arial Narrow', sans-serif;
+  --cjk: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: #000;
+}
+
+.poster {
+  position: relative;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--cjk);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1100px 720px at 86% -8%, rgba(70, 214, 228, 0.12), transparent 62%),
+    radial-gradient(900px 760px at -12% 106%, rgba(169, 139, 250, 0.11), transparent 62%),
+    radial-gradient(760px 540px at 50% 46%, rgba(18, 27, 48, 0.55), transparent 72%),
+    linear-gradient(180deg, #070b14 0%, #0a0f1c 46%, #060a12 100%);
+}
+
+.poster::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(80, 140, 200, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(80, 140, 200, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 96% 86% at 50% 42%, #000 18%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 86% at 50% 42%, #000 18%, transparent 100%);
+}
+
+.poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(190, 235, 255, 0.03) 0,
+      rgba(190, 235, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.58) 100%);
+}
+
+/* Frame + corner ticks */
+.frame {
+  position: absolute;
+  inset: 30px;
+  z-index: 3;
+  border: 1px solid rgba(110, 160, 220, 0.2);
+  pointer-events: none;
+}
+
+.frame span {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--cyan);
+}
+
+.frame .tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.frame .tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.frame .bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.frame .br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+/* Top status rail */
+.rail {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  top: 52px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(110, 160, 220, 0.16);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.rail b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rail .led {
+  color: var(--green);
+}
+
+.rail .rail-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.content {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  top: 106px;
+  bottom: 58px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.kicker {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.kicker .sep {
+  color: var(--faint);
+  margin: 0 8px;
+}
+
+.display {
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 78%;
+  font-variation-settings: 'wdth' 78, 'wght' 700;
+  line-height: 0.82;
+  letter-spacing: -0.012em;
+  color: #edf4ff;
+  text-transform: uppercase;
+}
+
+.cjk-display {
+  font-family: var(--cjk);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  color: #eef4fd;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.cy {
+  color: var(--cyan);
+}
+
+.am {
+  color: var(--amber);
+}
+
+.gr {
+  color: var(--green);
+}
+
+.rd {
+  color: var(--red);
+}
+
+.pu {
+  color: var(--purple);
+}
+
+/* Screenshot window frame */
+.shot {
+  position: relative;
+  background: #0b111f;
+  border: 1px solid rgba(110, 160, 220, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(4, 7, 13, 0.9),
+    0 40px 90px rgba(0, 0, 0, 0.55),
+    0 0 70px rgba(70, 214, 228, 0.07);
+}
+
+.shot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(110, 160, 220, 0.22);
+  background: linear-gradient(180deg, rgba(18, 27, 48, 0.96), rgba(12, 19, 34, 0.96));
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.shot-bar b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.shot-bar .leds {
+  display: inline-flex;
+  gap: 6px;
+  margin-right: 10px;
+}
+
+.shot-bar .leds i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  display: inline-block;
+}
+
+.shot-bar .leds i:first-child {
+  background: var(--amber);
+}
+
+.shot-bar .leds i:nth-child(2) {
+  background: var(--cyan);
+}
+
+.shot-bar .leds i:nth-child(3) {
+  background: var(--green);
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Screenshot media stage (screenshots with overlay callouts / crop bands) */
+.shot-media {
+  position: relative;
+  overflow: hidden;
+}
+
+.shot-media > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Numbered zone highlight used by workbench anatomy overlays */
+.zone {
+  --zc: var(--cyan);
+  position: absolute;
+  border: 1.5px solid var(--zc);
+  background: rgba(7, 12, 22, 0.1);
+  box-shadow: 0 0 22px -8px var(--zc);
+  pointer-events: none;
+}
+
+.zone--cyan { --zc: var(--cyan); }
+.zone--amber { --zc: var(--amber); }
+.zone--purple { --zc: var(--purple); }
+.zone--green { --zc: var(--green); }
+.zone--red { --zc: var(--red); }
+
+.zone-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 24px;
+  padding: 0 6px;
+  background: var(--zc, var(--cyan));
+  color: #06101a;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.zone > .zone-tag {
+  position: absolute;
+  left: -1.5px;
+  top: -1.5px;
+}
+
+/* Four-zone anatomy legend under a workbench screenshot */
+.anatomy {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.anatomy .an {
+  --ac: var(--cyan);
+  padding: 9px 16px 0;
+  border-left: 1px solid var(--line);
+}
+
+.anatomy .an:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.anatomy .an--cyan { --ac: var(--cyan); }
+.anatomy .an--amber { --ac: var(--amber); }
+.anatomy .an--purple { --ac: var(--purple); }
+.anatomy .an--green { --ac: var(--green); }
+
+.anatomy .an-t {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.anatomy .an-t b {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ac);
+}
+
+.anatomy .an-d {
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--faint);
+}
+
+/* Re-created workbench attribute bar (HTML, legible at poster size) */
+.attrbar {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid rgba(110, 160, 220, 0.24);
+  background: linear-gradient(180deg, rgba(14, 21, 38, 0.96), rgba(8, 13, 24, 0.96));
+  font-family: var(--mono);
+}
+
+.attrbar .ab {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 16px 10px;
+  border-left: 1px solid rgba(110, 160, 220, 0.16);
+}
+
+.attrbar .ab:first-child {
+  border-left: 0;
+}
+
+.attrbar .k {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.attrbar .v {
+  display: block;
+  margin-top: 3px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.attrbar .v i {
+  font-style: normal;
+  color: var(--faint);
+  padding: 0 3px;
+}
+
+.attrbar .v em {
+  font-style: normal;
+  color: var(--cyan);
+}
+
+.attrbar .v small {
+  margin-left: 5px;
+  font-family: var(--cjk);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.attrbar .ab--lead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: rgba(99, 214, 164, 0.1);
+}
+
+.attrbar .ab--lead .zone-tag {
+  --zc: var(--green);
+}
+
+.attrbar .ab-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-family: var(--cjk);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.attrbar .ab-name small {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+}
+
+/* Small chips / feature row */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: rgba(14, 21, 38, 0.72);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.chip b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chip .mark {
+  color: var(--amber);
+}
+
+/* Footer rail shared by the vertical posters */
+.foot-rail {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(110, 160, 220, 0.16);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}

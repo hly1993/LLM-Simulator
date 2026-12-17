@@ -55,6 +55,23 @@ describe('工程约束（规格 §15.3 / §15.4 / AC-V2-G-08）', () => {
     expect(pkg.devDependencies?.['@types/node']).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it('lint 门禁：脚本、React Hooks 规则与动画渲染器类型检查边界', () => {
+    expect(pkg.scripts?.lint).toBe('eslint .');
+    expect(pkg.devDependencies?.eslint).toMatch(/^\d+\.\d+\.\d+$/);
+    const eslintConfig = readRepoFile('eslint.config.js');
+    expect(eslintConfig).toContain('eslint-plugin-react-hooks');
+    expect(eslintConfig).toContain('react-hooks');
+    for (const file of [
+      'src/features/llm-animation/renderer.ts',
+      'src/features/llm-animation/appGraphRenderer.ts',
+      'src/features/animation-series/conceptRenderer.ts',
+    ]) {
+      const source = readRepoFile(file);
+      expect(source, file).not.toContain('@ts-nocheck');
+      expect(source, file).not.toContain('@ts-ignore');
+    }
+  });
+
   it('vite dev proxy：/api → 本地服务端口', () => {
     const viteConfig = readRepoFile('vite.config.ts');
     expect(viteConfig).toContain("'/api'");
@@ -75,6 +92,21 @@ describe('工程约束（规格 §15.3 / §15.4 / AC-V2-G-08）', () => {
     expect(readRepoFile('tsconfig.json')).toContain('tests/server');
     expect(readRepoFile('vitest.server.config.ts')).toContain("environment: 'node'");
     expect(readRepoFile('vitest.config.ts')).toContain("tests/server/**");
+  });
+
+  it('QA 文字证据与脚本纳入版本控制，截图与原始日志保留本地', () => {
+    const rootIgnore = readRepoFile('.gitignore');
+    expect(rootIgnore).toContain('.superpowers/*');
+    expect(rootIgnore).toContain('!.superpowers/sdd/');
+    expect(rootIgnore).not.toMatch(/^\.superpowers\/\s*$/m);
+    const evidenceIgnore = readRepoFile('.superpowers/sdd/.gitignore');
+    for (const pattern of ['!*/', '!*.md', '!*.json', '!*.mjs']) {
+      expect(evidenceIgnore).toContain(pattern);
+    }
+    expect(evidenceIgnore).not.toContain('!*.png');
+    expect(evidenceIgnore).not.toContain('!*.log');
+    const readme = readRepoFile('README.md');
+    expect(readme).toContain('截图与原始日志仅保留本地');
   });
 
   it('.env.example 键集合与规格 §12.2 一致', () => {

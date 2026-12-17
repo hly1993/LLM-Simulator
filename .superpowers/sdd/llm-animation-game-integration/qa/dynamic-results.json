@@ -1,0 +1,84 @@
+{
+  "states": {
+    "tokenize": {
+      "sceneId": "tokenize",
+      "t": "11.67",
+      "playing": "false",
+      "speed": "2",
+      "playing2": "播放",
+      "summary": "第 2 幕 文本分词：10 个字符经过 3 次示意合并，得到 7 个文本 token，编号 T01 至 T07，依次为 请、描述、图片、的、主要、内、容。",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍"
+    },
+    "vision": {
+      "sceneId": "vision",
+      "t": "13.43",
+      "playing": "false",
+      "speed": "2",
+      "playing2": "播放",
+      "summary": "第 3 幕 图像切块与视觉编码：月夜灯塔被切成 4×4 共 16 个 patch，编号 P01 至 P16，经 ViT 与投影层示意后得到 16 个图像 token，编号 I01 至 I16。",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍"
+    },
+    "fuse": {
+      "sceneId": "fuse",
+      "t": "10.43",
+      "playing": "false",
+      "speed": "2",
+      "playing2": "播放",
+      "summary": "第 4 幕 嵌入合流：2 个模板 token、7 个文本 token、16 个图像 token 共 25 个 token 按顺序排成一条序列：S01、T01 至 T07、I01 至 I16、S02，每个 token 对应一个嵌入向量。",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍"
+    },
+    "prefill": {
+      "sceneId": "prefill",
+      "t": "6.93",
+      "playing": "false",
+      "speed": "2",
+      "playing2": "播放",
+      "summary": "第 5 幕 预填充：25 个 token 一次并行通过 6 层示意网络，KV Cache 逐层填满，6 层 × 25 = 150 格；随后将用最后一个位置预测第一个回答 token。",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍"
+    },
+    "catDecode": {
+      "sceneId": "decode",
+      "t": "11.63",
+      "playing": "false",
+      "speed": "2",
+      "playing2": "播放",
+      "summary": "第 6 幕 自回归解码：共 12 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 KV；输出依次为 一只、橘猫、趴、在、窗台、，、望、着、窗外、的、满月、。，KV 由 168 格增至 240 格。",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍"
+    },
+    "oneTokenDecode": {
+      "sceneId": "decode",
+      "t": "3.62",
+      "playing": "false",
+      "speed": "1",
+      "playing2": "播放",
+      "summary": "第 6 幕 自回归解码：共 1 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 KV；输出依次为 猫，KV 由 114 格增至 120 格。",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍"
+    },
+    "oneTokenOutput": {
+      "sceneId": "output",
+      "t": "14.00",
+      "playing": "false",
+      "speed": "2",
+      "playing2": "重播",
+      "summary": "第 7 幕 输出还原：1 个输出 token 还原为句子「猫」，共 1 个字符。复盘：输入 19 个 token，预填充 1 次前向 6 层 114 格 KV，解码 1 步新增 6 格 KV 共 120 格。本动画为示意。",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍"
+    }
+  },
+  "consoleErrors": [],
+  "exceptions": [],
+  "logErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "externalRequests": [],
+  "requestCount": 122,
+  "ok": true,
+  "screenshots": [
+    "24-dynamic-tokenize-1600x1000.png",
+    "25-dynamic-vision-1600x1000.png",
+    "26-dynamic-fuse-1600x1000.png",
+    "27-dynamic-prefill-1600x1000.png",
+    "28-cat-decode-1600x1000.png",
+    "29-1token-decode-terminal-1600x1000.png",
+    "30-1token-output-1600x1000.png"
+  ]
+}

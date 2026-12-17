@@ -34,7 +34,7 @@ export function useSuggestions(options: UseSuggestionsOptions): UseSuggestions {
   const [rejected, setRejected] = useState<Suggestion[]>([]);
   const [source, setSource] = useState<UseSuggestions['source']>(null);
   const [dismissed, setDismissed] = useState<string[]>([]);
-  const [reloadTick, setReloadTick] = useState(0);
+  const [reloadState, setReloadState] = useState({ key: '', page: 0 });
   const seq = useRef(0);
 
   // 回合键：步数/用户轮 + 撤回计数 + 上下文/记忆/失效事实版本。
@@ -46,6 +46,7 @@ export function useSuggestions(options: UseSuggestionsOptions): UseSuggestions {
     .map((note) => `${note.id}:${note.fidelity}:${note.factIds.length}`)
     .join('|');
   const requestKey = `${state.step}:${state.userTurns.length}:${state.undo.count}:${contextKey}:${memoryKey}:${state.invalidatedFacts.join(',')}`;
+  const localPage = reloadState.key === requestKey ? reloadState.page : 0;
 
   // 新回合/撤回后清空「已忽略」：建议 id 会复用，不能永久隐藏下一回合的新内容（F-03）。
   useEffect(() => {
@@ -58,7 +59,7 @@ export function useSuggestions(options: UseSuggestionsOptions): UseSuggestions {
     const request = buildSuggestRequest(state, draft);
 
     const local = (): void => {
-      const curated = curateSuggestions(localSuggestions(request), state);
+      const curated = curateSuggestions(localSuggestions(request, localPage), state);
       if (currentSeq !== seq.current) return;
       setSuggestions(curated.accepted);
       setRejected(curated.rejected);
@@ -76,9 +77,13 @@ export function useSuggestions(options: UseSuggestionsOptions): UseSuggestions {
       .suggestReply(request)
       .then((result) => {
         if (currentSeq !== seq.current) return;
+        if (result.source === 'script') {
+          local();
+          return;
+        }
         const curated = curateSuggestions(result.suggestions, state);
         if (curated.accepted.length === 0) {
-          const fallback = curateSuggestions(localSuggestions(request), state);
+          const fallback = curateSuggestions(localSuggestions(request, localPage), state);
           setSuggestions(fallback.accepted);
           setRejected([...curated.rejected, ...fallback.rejected]);
           setSource('script');
@@ -95,7 +100,7 @@ export function useSuggestions(options: UseSuggestionsOptions): UseSuggestions {
       });
     // 只在「回合/用户轮」变化时刷新；草稿逐字变化不触发请求。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client, enabled, requestKey, reloadTick]);
+  }, [client, enabled, requestKey, reloadState]);
 
   const dismiss = useCallback((id: string): void => {
     setDismissed((current) => (current.includes(id) ? current : [...current, id]));
@@ -103,8 +108,11 @@ export function useSuggestions(options: UseSuggestionsOptions): UseSuggestions {
 
   const reload = useCallback((): void => {
     setDismissed([]);
-    setReloadTick((tick) => tick + 1);
-  }, []);
+    setReloadState((current) => ({
+      key: requestKey,
+      page: (current.key === requestKey ? current.page : 0) + 1,
+    }));
+  }, [requestKey]);
 
   return {
     status,

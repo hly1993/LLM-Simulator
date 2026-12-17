@@ -1,6 +1,8 @@
+import { useRef, useState } from 'react';
 import type { Prefs, Progress } from '../../storage/save';
 import { LEVELS } from '../../levels';
 import { HabitTrend } from '../components/HabitTrend';
+import { ModalDialog } from '../components/ModalDialog';
 
 export interface TitleScreenProps {
   progress: Progress;
@@ -42,6 +44,8 @@ export function TitleScreen({
   profileSummary = null,
   capabilityLabel = null,
 }: TitleScreenProps): JSX.Element {
+  const [resetOpen, setResetOpen] = useState(false);
+  const cancelResetRef = useRef<HTMLButtonElement>(null);
   const cleared = Object.values(progress.best).filter((best) => (best?.stars ?? 0) > 0).length;
   const levelOneCapability = LEVELS['level-1'].capability;
   const capabilityLine =
@@ -49,6 +53,7 @@ export function TitleScreen({
     (levelOneCapability ? `能力测试：${levelOneCapability.label}` : null);
 
   return (
+    <>
     <main className="screen screen--title" data-testid="title-screen">
       <div className="title__grid" aria-hidden="true" />
       <div className="title__status mono-label">
@@ -102,7 +107,7 @@ export function TitleScreen({
         <button type="button" className="btn" onClick={onContinue} disabled={!hasRun}>
           继续上次
         </button>
-        <button type="button" className="btn btn--ghost" onClick={onReset}>
+        <button type="button" className="btn btn--ghost" onClick={() => setResetOpen(true)}>
           重置存档
         </button>
       </div>
@@ -166,5 +171,43 @@ export function TitleScreen({
         无 key 也能完整玩：用户台词与建议会自动回退到确定性脚本。
       </p>
     </main>
+    {resetOpen ? (
+      <ModalDialog
+        className="overlay__panel confirm-dialog"
+        labelledBy="reset-confirm-title"
+        onClose={() => setResetOpen(false)}
+        initialFocusRef={cancelResetRef}
+        data-testid="reset-confirm-dialog"
+      >
+        <h2 id="reset-confirm-title" className="overlay__title">
+          重置存档？
+        </h2>
+        <p className="overlay__note">
+          将清除全部关卡进度、最佳成绩、Token 钱包、习惯承诺与已看标记，且无法撤销。
+        </p>
+        <div className="overlay__actions">
+          <button
+            ref={cancelResetRef}
+            type="button"
+            className="btn"
+            onClick={() => setResetOpen(false)}
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            className="btn btn--danger"
+            data-testid="confirm-reset"
+            onClick={() => {
+              setResetOpen(false);
+              onReset();
+            }}
+          >
+            确认重置
+          </button>
+        </div>
+      </ModalDialog>
+    ) : null}
+    </>
   );
 }

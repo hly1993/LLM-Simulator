@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-16T01:05:09.325Z",
+  "totals": {
+    "passed": 18,
+    "failed": 0,
+    "total": 18
+  },
+  "results": [
+    {
+      "id": "ST-01",
+      "name": "Embedded #llm-anim-data is valid JSON and deep-equals spec §7.7",
+      "status": "passed",
+      "detail": "deepStrictEqual=true"
+    },
+    {
+      "id": "ST-02",
+      "name": "Prompt: 14 chars, 11 text tokens, 3 merges cover all 14 chars",
+      "status": "passed",
+      "detail": "T01 这张 / T05 什么 / T09 哪里"
+    },
+    {
+      "id": "ST-03",
+      "name": "Patches 16 row-major + images 16 one-to-one at positions 13-28",
+      "status": "passed",
+      "detail": "16 P = 16 I, positions 13..28"
+    },
+    {
+      "id": "ST-04",
+      "name": "Templates 2 + sequence 29 order S01+T01..T11+I01..I16+S02",
+      "status": "passed",
+      "detail": "sequence 29"
+    },
+    {
+      "id": "ST-05",
+      "name": "Output 12 tokens O01-O12, concat sentence 17 chars",
+      "status": "passed",
+      "detail": "灯塔立在礁石上，塔顶的光扫过夜海。 / 17 chars"
+    },
+    {
+      "id": "ST-06",
+      "name": "Attention 12 rows: sums 1.00, two-decimal positive, descending, unique, causal",
+      "status": "passed",
+      "detail": "rows=1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00"
+    },
+    {
+      "id": "ST-07",
+      "name": "KV / step equations: 6x29=174; 174+12x6=246; output step +1; history 29+(s-1)",
+      "status": "passed",
+      "detail": "174 / 246 / 22.5"
+    },
+    {
+      "id": "ST-08",
+      "name": "Scenes 7, durations 10/14/16/12/18/24/14 sum 108, captions contiguous",
+      "status": "passed",
+      "detail": "captions=39"
+    },
+    {
+      "id": "ST-09",
+      "name": "Single file: standalone/ has only HTML + README; size <= 300KB",
+      "status": "passed",
+      "detail": "files=README.md,llm-process-animation.html size=177125"
+    },
+    {
+      "id": "ST-10",
+      "name": "Zero external refs / network APIs / nondeterministic APIs (regex)",
+      "status": "passed",
+      "detail": "0 hits over 26 patterns"
+    },
+    {
+      "id": "ST-11",
+      "name": "Fixed disclaimer strings present verbatim in HTML",
+      "status": "passed",
+      "detail": "10 strings found"
+    },
+    {
+      "id": "ST-12",
+      "name": "HTML skeleton: lang zh-CN, 6 sections [A]-[F] in order, IIFE, unique h1, DOM ids",
+      "status": "passed",
+      "detail": "6 sections, 7 tabs, 5 controls, 1 h1"
+    },
+    {
+      "id": "ST-13",
+      "name": "README covers 12 required sections + two embedding routes + limitations + disclaimer",
+      "status": "passed",
+      "detail": "12/12 sections + iframe + React + postMessage + limitations"
+    },
+    {
+      "id": "ST-14",
+      "name": "Deliverable docs contain no pending markers / empty placeholders",
+      "status": "passed",
+      "detail": "0 pending markers in 5 docs"
+    },
+    {
+      "id": "ST-15",
+      "name": "Plan file lists all tasks 1-6 and verification templates V1-V3",
+      "status": "passed",
+      "detail": "tasks 1-6 + V1-V3"
+    },
+    {
+      "id": "ST-16",
+      "name": "Git: no game source modified; only expected untracked deliverables",
+      "status": "passed",
+      "detail": "?? docs/superpowers/plans/2026-12-16-llm-multimodal-animation.md ; ?? docs/superpowers/specs/2026-12-16-llm-multimodal-animation-design.md ; ?? standalone/"
+    },
+    {
+      "id": "ST-17",
+      "name": "Spec AC inventory extracted (count + ids)",
+      "status": "passed",
+      "detail": "count=44: AC-DEL-01,AC-DEL-02,AC-DEL-03,AC-DEL-04,AC-DEL-05,AC-DEL-06,AC-SCI-01,AC-SCI-02,AC-SCI-03,AC-SCI-04,AC-SCI-05,AC-SCI-06,AC-SCI-07,AC-SCI-08,AC-SCI-09,AC-SCI-10,AC-VIS-01,AC-VIS-02,AC-VIS-03,AC-VIS-04,AC-VIS-05,AC-VIS-06,AC-VIS-07,AC-INT-01,AC-INT-02,AC-INT-03,AC-INT-04,AC-INT-05,AC-INT-06,AC-A11Y-01,AC-A11Y-02,AC-A11Y-03,AC-A11Y-04,AC-A11Y-05,AC-API-01,AC-API-02,AC-API-03,AC-API-04,AC-API-05,AC-API-06,AC-ROB-01,AC-ROB-02,AC-ROB-03,AC-EMB-01"
+    },
+    {
+      "id": "ST-18",
+      "name": "No external resource in README embeds? (informational: README references paths only)",
+      "status": "passed",
+      "detail": "README http(s) URLs: none"
+    }
+  ]
+}

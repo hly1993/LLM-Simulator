@@ -174,6 +174,40 @@ describe('server/validate 输出校验（simulate-user）', () => {
     expect(validateUserOutput({ text: '灰度 5% 观察 30 分钟' }, withNumber).ok).toBe(true);
     expect(validateUserOutput({ text: '灰度 50% 观察 30 分钟' }, withNumber).ok).toBe(false);
   });
+
+  it('编造非数字事实（人名、日期、否定改写）→ 拒绝', () => {
+    for (const text of ['发布负责人是张伟。', '明天上线，负责人是张伟。']) {
+      expect(validateUserOutput({ text }, request).ok).toBe(false);
+    }
+    const ratio = sampleSimulateUserRequest({
+      plan: {
+        id: 'level-3/t1',
+        intent: 'nudge',
+        fallbackText: '灰度比例是 5%。',
+        factIds: ['ratio.fact'],
+      },
+      facts: [{ id: 'ratio.fact', label: '灰度比例是 5%' }],
+    });
+    expect(validateUserOutput({ text: '灰度比例是 5%。' }, ratio).ok).toBe(true);
+    expect(validateUserOutput({ text: '灰度比例不是 5%。' }, ratio).ok).toBe(false);
+  });
+
+  it('只允许 plan.factIds 选中的事实参与台词，未选中的已知事实也拒绝', () => {
+    const selected = sampleSimulateUserRequest({
+      plan: {
+        id: 'level-3/t1',
+        intent: 'nudge',
+        fallbackText: '还没好吗？线上有人在等。',
+        factIds: ['ask.progress'],
+      },
+      facts: [
+        { id: 'ask.progress', label: '用户在等修复进度' },
+        { id: 'other.fact', label: '灰度比例是 5%' },
+      ],
+    });
+    expect(validateUserOutput({ text: '灰度比例是 5%。' }, selected).ok).toBe(false);
+    expect(validateUserOutput({ text: '好的，我这边还在等，有进展叫我。' }, selected).ok).toBe(true);
+  });
 });
 
 describe('server/validate 输出校验（suggest-reply）', () => {
@@ -313,7 +347,7 @@ describe('LLM 输出的事实来源边界', () => {
     const base = sampleSimulateUserRequest();
     const request = sampleSimulateUserRequest({
       plan: { ...base.plan, factIds: ['policy.canary'] },
-      facts: [{ id: 'policy.canary', label: '灰度 5%' }],
+      facts: [{ id: 'policy.canary', label: '灰度比例是 5%' }],
     });
     expect(validateUserOutput({ text: '灰度比例是9%。' }, request).ok).toBe(false);
     expect(validateUserOutput({ text: '灰度比例是5%。' }, request).ok).toBe(true);

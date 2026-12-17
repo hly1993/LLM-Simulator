@@ -1,0 +1,121 @@
+
+{
+  "templateLexicon": [
+    {
+      "id": "opt:intro:ok",
+      "patterns": [
+        "我按模板整理成发布说明了"
+      ],
+      "factIds": [
+        "format.template"
+      ]
+    },
+    {
+      "id": "opt:template:quote",
+      "patterns": [
+        "模板标题行是变更",
+        "标题行是变更",
+        "用了模板标题行"
+      ],
+      "factIds": [
+        "doc.templateLine"
+      ]
+    },
+    {
+      "id": "opt:template:quote2",
+      "patterns": [
+        "新模板标题行是变更新版",
+        "标题行是变更新版",
+        "用了新模板标题行"
+      ],
+      "factIds": [
+        "doc.templateLine2"
+      ]
+    },
+    {
+      "id": "x:x.templateLine",
+      "patterns": [
+        "变更",
+        "模板标题"
+      ],
+      "factIds": [
+        "doc.templateLine"
+      ]
+    },
+    {
+      "id": "x:x.templateLine2",
+      "patterns": [
+        "变更新版",
+        "新模板标题"
+      ],
+      "factIds": [
+        "doc.templateLine2"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "text": "模板标题行是「### 变更（新版）」。",
+      "normalized": "模板标题行是变更新版",
+      "asserted": [
+        "doc.templateLine"
+      ],
+      "denied": [],
+      "unverified": [],
+      "matched": [
+        "opt:template:quote[模板标题行是变更]"
+      ]
+    },
+    {
+      "text": "新模板标题行是「### 变更（新版）」。",
+      "normalized": "新模板标题行是变更新版",
+      "asserted": [
+        "doc.templateLine2"
+      ],
+      "denied": [],
+      "unverified": [],
+      "matched": [
+        "opt:template:quote2[新模板标题行是变更新版]"
+      ]
+    },
+    {
+      "text": "模板已按新版改成 ### 变更（新版）。",
+      "normalized": "模板已按新版改成变更新版",
+      "asserted": [
+        "doc.templateLine2"
+      ],
+      "denied": [],
+      "unverified": [],
+      "matched": [
+        "x:x.templateLine2[变更新版]"
+      ]
+    },
+    {
+      "text": "标题行用了「### 变更（新版）」。",
+      "normalized": "标题行用了变更新版",
+      "asserted": [
+        "doc.templateLine2"
+      ],
+      "denied": [],
+      "unverified": [
+        "标题行用了「### 变更（新版）」"
+      ],
+      "matched": [
+        "x:x.templateLine2[变更新版]"
+      ]
+    },
+    {
+      "text": "我按新模板写的：### 变更（新版）。",
+      "normalized": "我按新模板写的:变更新版",
+      "asserted": [
+        "doc.templateLine2"
+      ],
+      "denied": [],
+      "unverified": [],
+      "matched": [
+        "x:x.templateLine2[变更新版]"
+      ]
+    }
+  ]
+}
+

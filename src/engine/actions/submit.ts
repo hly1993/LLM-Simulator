@@ -2,16 +2,9 @@ import { evaluate } from '../evaluate';
 import type { GameEvent, GameState } from '../types';
 import { copyState, pushEvent, reject, type ActionOutcome } from './shared';
 
-/** 致命检查：既有致命违规，也有「一失败就结束」的致命目标（如泄密/越权）。 */
+/** 致命检查：与最终评测共用同一套活动目标与致命违规口径。 */
 export function hasFatalOutcome(state: GameState): boolean {
-  if (state.violations.some((violation) => violation.fatal)) return true;
-  return state.level.objectives.some(
-    (spec) => spec.fatal === true && !evaluateSingle(state, spec.id),
-  );
-}
-
-function evaluateSingle(state: GameState, objectiveId: string): boolean {
-  return evaluate(state).objectives.find((o) => o.id === objectiveId)?.passed ?? false;
+  return evaluate(state).fatal;
 }
 
 /**

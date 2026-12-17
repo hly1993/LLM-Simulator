@@ -1,0 +1,3567 @@
+{
+  "meta": {
+    "startedAt": "2026-12-16T16:03:22.227Z",
+    "scenario": "B/C/D-game",
+    "base": "http://127.0.0.1:5197/",
+    "viewports": [
+      "1600x1000",
+      "1024x768"
+    ],
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "browser": "Edge headless + CDP",
+    "checks": [
+      {
+        "name": "series: 唯一 h1 为系列标题、进度 已解锁 7 / 7 · 已看 0 / 7",
+        "pass": true
+      },
+      {
+        "name": "series: 7 集目录顺序/短标签/时长（53/53/53/47/46/52/54 秒）/可点击且未看",
+        "pass": true
+      },
+      {
+        "name": "series: 应用篇入口独立（7 幕 · 108 秒 / 未看 / 不计入 7 集进度）",
+        "pass": true
+      },
+      {
+        "name": "series: 默认选中第 1 集「注意力机制」，详情显示 53 秒 / 6 幕 / 概念 01 / 07",
+        "pass": true
+      },
+      {
+        "name": "series: 概念集无编辑器/上传入口；搜索框 type=search 且默认状态 共 7 集",
+        "pass": true
+      },
+      {
+        "name": "series: 第 1 集播放器 data-anim-kind=concept / episodeId / 6 个分幕 tab 与契约场景 id 一致",
+        "pass": true
+      },
+      {
+        "name": "series: 播放器字幕条 aria-live=polite 非空、场景标题/计数/摘要/画布 role=img 与 aria-label 有效",
+        "pass": true
+      },
+      {
+        "name": "series: 第 1 集画布已绘制机制图形（非空像素/多色/非纯背景）",
+        "pass": true
+      },
+      {
+        "name": "series 搜索: 「KV Cache」命中 1 集且应用篇仍可见、当前播放不变",
+        "pass": true
+      },
+      {
+        "name": "series 搜索: 搜索框聚焦时 → 不触发动画快捷键（场景不变）",
+        "pass": true
+      },
+      {
+        "name": "series 搜索: 无结果时有独立空态与中文状态且 0 个剧集按钮",
+        "pass": true
+      },
+      {
+        "name": "series 搜索: 清除搜索恢复 7 集、状态 共 7 集、焦点回到搜索框",
+        "pass": true
+      },
+      {
+        "name": "series 键盘: 聚焦播放器舞台后 Space 播放/暂停",
+        "pass": true
+      },
+      {
+        "name": "series 键盘: → 下一幕（02/06 qk-scores）、← 返回上一幕（01/06 tokens-qkv）",
+        "pass": true
+      },
+      {
+        "name": "series 键盘: R 从第 1 幕重播并播放",
+        "pass": true
+      },
+      {
+        "name": "series 速度按钮: 1 → 1.5 → 2 → 0.5 → 1 循环，按钮文案/aria 同步且不改变暂停态",
+        "pass": true
+      },
+      {
+        "name": "ep01 attention: 目录选择/已看/进度/详情（53 秒 · 6 幕）/分幕数据正确",
+        "pass": true
+      },
+      {
+        "name": "ep01 attention: 6 幕全部场景 id/标题/计数正确，字幕随时间变化，画布非空且帧间变化",
+        "pass": true
+      },
+      {
+        "name": "ep02 self-attention: 目录选择/已看/进度/详情（53 秒 · 6 幕）/分幕数据正确",
+        "pass": true
+      },
+      {
+        "name": "ep02 self-attention: 6 幕全部场景 id/标题/计数正确，字幕随时间变化，画布非空且帧间变化",
+        "pass": true
+      },
+      {
+        "name": "ep03 transformer: 目录选择/已看/进度/详情（53 秒 · 6 幕）/分幕数据正确",
+        "pass": true
+      },
+      {
+        "name": "ep03 transformer: 6 幕全部场景 id/标题/计数正确，字幕随时间变化，画布非空且帧间变化",
+        "pass": true
+      },
+      {
+        "name": "ep04 tokens-embeddings: 目录选择/已看/进度/详情（47 秒 · 5 幕）/分幕数据正确",
+        "pass": true
+      },
+      {
+        "name": "ep04 tokens-embeddings: 5 幕全部场景 id/标题/计数正确，字幕随时间变化，画布非空且帧间变化",
+        "pass": true
+      },
+      {
+        "name": "ep05 positional-encoding: 目录选择/已看/进度/详情（46 秒 · 5 幕）/分幕数据正确",
+        "pass": true
+      },
+      {
+        "name": "ep05 positional-encoding: 5 幕全部场景 id/标题/计数正确，字幕随时间变化，画布非空且帧间变化",
+        "pass": true
+      },
+      {
+        "name": "ep06 ffn-residual-layernorm: 目录选择/已看/进度/详情（52 秒 · 6 幕）/分幕数据正确",
+        "pass": true
+      },
+      {
+        "name": "ep06 ffn-residual-layernorm: 6 幕全部场景 id/标题/计数正确，字幕随时间变化，画布非空且帧间变化",
+        "pass": true
+      },
+      {
+        "name": "ep07 kv-cache-generation: 目录选择/已看/进度/详情（54 秒 · 6 幕）/分幕数据正确",
+        "pass": true
+      },
+      {
+        "name": "ep07 kv-cache-generation: 6 幕全部场景 id/标题/计数正确，字幕随时间变化，画布非空且帧间变化",
+        "pass": true
+      },
+      {
+        "name": "series: 播放完/点击 7 集后按集已看键全部写入，旧应用篇键未写入，进度 已看 7 / 7",
+        "pass": true
+      },
+      {
+        "name": "series: 浏览/播放概念短片不写存档（save 原文前后一致）",
+        "pass": true
+      },
+      {
+        "name": "series-1024: 无横向溢出、播放器/画布/6 个分幕 tab 均在视口内且无隐藏溢出",
+        "pass": true
+      },
+      {
+        "name": "series reduced: 初始静帧（reduced=true / playing=false / t=首幕终态 10.00 / 按钮「播放动效」/ 提示可见）",
+        "pass": true
+      },
+      {
+        "name": "series reduced: 点击「播放动效」后退出 reduced 并从下一幕播放",
+        "pass": true
+      },
+      {
+        "name": "series 偏好 reduceMotion: 系统 no-preference 时仍初始静帧（reduced=true / playing=false / 播放动效）",
+        "pass": true
+      },
+      {
+        "name": "modal 自动推荐: 进入关卡自动叠加浮层，推荐第 1 集注意力（6 幕 tokens-qkv），播放中，焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "modal 概念集: 无编辑/上传/预设入口，浮层在 1600×1000 内无横向溢出",
+        "pass": true
+      },
+      {
+        "name": "modal 搜索: 只过滤概念 chips（找到 1 集），不改变当前播放",
+        "pass": true
+      },
+      {
+        "name": "modal 搜索: 搜索框聚焦时 → 不切换动画场景",
+        "pass": true
+      },
+      {
+        "name": "modal 搜索: 无结果时状态中文提示、0 概念 chips、应用篇入口仍可用",
+        "pass": true
+      },
+      {
+        "name": "modal 切集: 第 2 集自注意力重挂载（6 幕 full-connect / 从头播放 / 焦点回到 .llm-anim__play）",
+        "pass": true
+      },
+      {
+        "name": "modal 应用篇: 7 幕（input..output）、月夜灯塔预设选中、播放中、无编辑/上传入口",
+        "pass": true
+      },
+      {
+        "name": "modal: 打开/切换期间不写已看（关闭前旧键与按集键均为空）",
+        "pass": true
+      },
+      {
+        "name": "modal 应用篇预设: 切橘猫重挂载（月夜灯塔→窗台上的橘猫 / cat 选中 / 从头播放 / 无编辑上传）",
+        "pass": true
+      },
+      {
+        "name": "modal 关闭（应用篇）: 只写旧键（应用篇已看），按集键不写，返回关卡不卸载游戏",
+        "pass": true
+      },
+      {
+        "name": "modal 进行阶段自动浮层（推荐第 1 集注意力）: 焦点在播放器按钮、关闭后按当前集写按集键",
+        "pass": true
+      },
+      {
+        "name": "modal 手动重开（进行阶段）: 推荐下一集未看第 2 集（6 幕 full-connect）、焦点在 .llm-anim__play、可再次打开",
+        "pass": true
+      },
+      {
+        "name": "modal Esc 关闭: 按当前展示第 2 集写按集键（第 1 集已由前一次自动浮层写入、其余不写、旧键保持），焦点归还「推理动画」按钮",
+        "pass": true
+      },
+      {
+        "name": "modal: 打开/关闭浮层不丢局内输入草稿",
+        "pass": true
+      },
+      {
+        "name": "modal reduced: 初始静帧（reduced=true / playing=false / t=10.00 / 播放动效）",
+        "pass": true
+      },
+      {
+        "name": "modal reduced: 点击「播放动效」后退出 reduced 并从下一幕播放",
+        "pass": true
+      },
+      {
+        "name": "modal reduced: Esc 关闭按当前第 1 集写按集键",
+        "pass": true
+      },
+      {
+        "name": "modal-1024: 无横向溢出、浮层/播放器在视口内、6 个分幕 tab 存在",
+        "pass": true
+      },
+      {
+        "name": "modal-1024 应用篇: 7 幕图形渲染、无横向溢出",
+        "pass": true
+      },
+      {
+        "name": "app: 应用篇入口选中并写旧键，h2 为应用篇标题，7 幕 input..output，月夜灯塔预设选中",
+        "pass": true
+      },
+      {
+        "name": "app: 进入应用篇写旧键但不写概念按集键，不写存档（save 无动画已看键）",
+        "pass": true
+      },
+      {
+        "name": "app decode: 月夜灯塔 12 步 / KV 174→246 读数与图形数据（应用篇动态数据未变）",
+        "pass": true
+      },
+      {
+        "name": "app: 月夜灯塔 7 幕全部渲染（场景时长/标题/字幕随时间变化/画布非空且帧间变化/末幕重播态）",
+        "pass": true
+      },
+      {
+        "name": "app 橘猫预设: 切换后重挂载从头播放，摘要/提示词/预设态更新且无编辑器",
+        "pass": true
+      },
+      {
+        "name": "app 橘猫预设: input 与 vision 画面像素非空（机制图渲染）",
+        "pass": true
+      },
+      {
+        "name": "app 编辑器: 打开显示当前月夜灯塔草稿/计数（14/14 字、17/24 字、12/12 token）/焦点在提问框/图片名月夜灯塔",
+        "pass": true
+      },
+      {
+        "name": "app 编辑器校验: 空提问/15 字/含空格/回答过长/13 token 分别给出中文错误并禁用应用",
+        "pass": true
+      },
+      {
+        "name": "app 编辑器校验: 合法草稿清除错误、计数 10/24 字 与 7/12 token、恢复可应用",
+        "pass": true
+      },
+      {
+        "name": "app 上传校验: 非图片提示「只支持图片文件」、>5MB 提示「5MB」并禁用应用；合法 PNG 显示预览/文件名（12 字截断 qa-upload-de）并恢复可应用",
+        "pass": true
+      },
+      {
+        "name": "app 上传: 「恢复当前演示图片」回到月夜灯塔（占位预览）",
+        "pass": true
+      },
+      {
+        "name": "app 上传: 重新选择合法图片后文件名（qa-upload-de）/预览恢复",
+        "pass": true
+      },
+      {
+        "name": "app 编辑器: 输入框聚焦时 → 不触发动画快捷切换",
+        "pass": true
+      },
+      {
+        "name": "app 自定义(7 token): 「生成并播放」关闭编辑器、重挂载从头播放、状态行/摘要更新、两个预设均未选中",
+        "pass": true
+      },
+      {
+        "name": "app 自定义(7 token) decode: 时长 0.0 / 15.3 s、共 7 步、KV 150→192、输出 token 列表正确",
+        "pass": true
+      },
+      {
+        "name": "app 自定义(7 token) decode: 画面渲染（非空像素）且读数随时间推进",
+        "pass": true
+      },
+      {
+        "name": "app 编辑器: 再次打开恢复为当前已应用自定义值（提问/回答/图片 qa-upload-de）",
+        "pass": true
+      },
+      {
+        "name": "app 编辑器: 单 token 草稿合法（1/24 字 · 1/12 token，可应用）",
+        "pass": true
+      },
+      {
+        "name": "app 单 token decode: 动态时长 0.0 / 4.8 s、共 1 步、KV 132→138（提示词 token 数同时变化）",
+        "pass": true
+      },
+      {
+        "name": "app 单 token decode: 画面渲染（非空像素）且读数在 4.8s 内推进",
+        "pass": true
+      },
+      {
+        "name": "app 取消: 不应用草稿、保持当前场景摘要、焦点回到编辑按钮",
+        "pass": true
+      },
+      {
+        "name": "app 预设恢复: 切回月夜灯塔后摘要/预设态恢复（lighthouse 选中）",
+        "pass": true
+      },
+      {
+        "name": "app 键盘: 聚焦舞台后 Space 播放/暂停、→/← 切换 7 幕",
+        "pass": true
+      },
+      {
+        "name": "app-1024: 无横向溢出、7 个分幕 tab 在视口内",
+        "pass": true
+      },
+      {
+        "name": "app-1024 编辑器: 无横向溢出且在视口内",
+        "pass": true
+      },
+      {
+        "name": "game events: 0 console error",
+        "pass": true
+      },
+      {
+        "name": "game events: 0 未捕获异常",
+        "pass": true
+      },
+      {
+        "name": "game events: 0 Log error 条目（排除 Vite dev 已知 /favicon.ico 404 资源噪声）",
+        "pass": true
+      },
+      {
+        "name": "game events: 0 失败响应（4xx/5xx；排除 /favicon.ico 404 噪声）",
+        "pass": true
+      },
+      {
+        "name": "game events: 0 非本地外部请求（全部请求仅 127.0.0.1:5197 开发服务）",
+        "pass": true
+      }
+    ],
+    "states": {
+      "seriesInitialDom": {
+        "h1": "LLM 基础概念短片系列",
+        "progress": "已解锁 7 / 7 · 已看 0 / 7",
+        "buttons": [
+          {
+            "testid": "series-episode-attention",
+            "meta": "53 秒",
+            "short": "注意力",
+            "state": "unseen",
+            "disabled": false,
+            "current": "true"
+          },
+          {
+            "testid": "series-episode-self-attention",
+            "meta": "53 秒",
+            "short": "自注意力",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "testid": "series-episode-transformer",
+            "meta": "53 秒",
+            "short": "Transformer",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "testid": "series-episode-tokens-embeddings",
+            "meta": "47 秒",
+            "short": "词元与嵌入",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "testid": "series-episode-positional-encoding",
+            "meta": "46 秒",
+            "short": "位置编码",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "testid": "series-episode-ffn-residual-layernorm",
+            "meta": "52 秒",
+            "short": "前馈与残差",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "testid": "series-episode-kv-cache-generation",
+            "meta": "54 秒",
+            "short": "KV Cache",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          }
+        ],
+        "appText": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕 · 108 秒未看",
+        "appState": "unseen",
+        "appCurrent": null,
+        "detailTitle": "注意力机制：模型如何“看重点”",
+        "detailMeta": "概念 01 / 07注意力机制 · Attention53 秒6 幕未看",
+        "h2s": [
+          "注意力机制：模型如何“看重点”"
+        ],
+        "fileInputs": 0,
+        "editor": false,
+        "searchStatus": "共 7 集",
+        "searchType": "search",
+        "searchLabel": "搜索剧集"
+      },
+      "seriesInitialRoot": {
+        "root": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "tokens-qkv",
+          "sceneIndex": "1",
+          "t": 0.8,
+          "tRaw": "0.80",
+          "playing": "true",
+          "reduced": "false",
+          "speed": "1",
+          "pauseHint": "false",
+          "tabCount": 6,
+          "tabScenes": [
+            "tokens-qkv",
+            "qk-scores",
+            "softmax-weights",
+            "weighted-sum",
+            "uniform-vs-attention",
+            "attention-formula"
+          ],
+          "tabRects": [
+            {
+              "x": 276,
+              "w": 64,
+              "right": 340
+            },
+            {
+              "x": 345,
+              "w": 64,
+              "right": 409
+            },
+            {
+              "x": 414,
+              "w": 64,
+              "right": 478
+            },
+            {
+              "x": 483,
+              "w": 64,
+              "right": 547
+            },
+            {
+              "x": 552,
+              "w": 64,
+              "right": 616
+            },
+            {
+              "x": 621,
+              "w": 64,
+              "right": 686
+            }
+          ],
+          "playText": "暂停",
+          "playMode": "playing",
+          "playAria": "暂停播放（空格）",
+          "speedText": "速度 ×1",
+          "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+          "caption": "先把句子切成词元：猫、追、狗，排成一行；每个词元都会投影出三组向量。",
+          "captionLive": "polite",
+          "sceneTitle": "01 · 词元与 Q/K/V",
+          "counter": "01 / 06",
+          "summary": "「猫」「追」「狗」三个词元先各自投影出三组向量：Q（查询）、K（键）和 V（值）。Q 与 K 用来计算相关度分数，V 承载将被加权汇合的内容。",
+          "timeText": "0.8 / 10.0 s",
+          "hint": {
+            "hidden": true,
+            "text": "减弱动态：手动分幕 · 可点播放动效"
+          },
+          "canvas": {
+            "width": 1049,
+            "height": 590,
+            "role": "img",
+            "ariaLabel": "第 1 幕 词元与 Q/K/V 示意画面"
+          },
+          "rect": {
+            "x": 276,
+            "y": 195,
+            "w": 1049,
+            "h": 702
+          }
+        },
+        "pixels": {
+          "w": 1049,
+          "h": 590,
+          "total": 17325,
+          "nonDarkRatio": 0.0336,
+          "brightRatio": 0.0043,
+          "colorBuckets": 71,
+          "hash": 2198057525
+        }
+      },
+      "episodes": [
+        {
+          "episode": "attention",
+          "order": 1,
+          "duration": 53,
+          "sceneCount": 6,
+          "sumSceneDur": 53,
+          "midOk": true,
+          "pixelsOk": true,
+          "captionChanges": 6,
+          "scenes": [
+            {
+              "i": 1,
+              "sid": "tokens-qkv",
+              "title": "词元与 Q/K/V",
+              "dur": 10,
+              "startCaption": "先把句子切成词元：猫、追、狗，排成一行；每个词元都会投影出三组向量。",
+              "startHash": 1494826785,
+              "startPixels": {
+                "nonDark": 0.0179,
+                "buckets": 55
+              },
+              "midT": 5.67,
+              "midCaption": "再看 K：键向量 K 像每个词的标签，等着被别的 Q 拿来打分。",
+              "midPixels": {
+                "nonDark": 0.0464,
+                "buckets": 110,
+                "hash": 3066191878
+              },
+              "early": {
+                "t": 1.2,
+                "caption": "先把句子切成词元：猫、追、狗，排成一行；每个词元都会投影出三组向量。"
+              }
+            },
+            {
+              "i": 2,
+              "sid": "qk-scores",
+              "title": "Q 与 K 打分",
+              "dur": 9,
+              "startCaption": "取「追」的 Q 向量，依次和每个词的 K 向量做点积，得到相关度分数。",
+              "startHash": 3327850826,
+              "startPixels": {
+                "nonDark": 0.0382,
+                "buckets": 87
+              },
+              "midT": 5.17,
+              "midCaption": "再扫到「狗」的 K，得到 1.4 分：分数越高，说明这对词越相关。",
+              "midPixels": {
+                "nonDark": 0.0722,
+                "buckets": 114,
+                "hash": 3865663150
+              },
+              "early": null
+            },
+            {
+              "i": 3,
+              "sid": "softmax-weights",
+              "title": "softmax 权重",
+              "dur": 10,
+              "startCaption": "把每个词对全句的分数排成矩阵，就得到一张 3×3 的分数矩阵；每一行对应一个词的打分。",
+              "startHash": 1697335811,
+              "startPixels": {
+                "nonDark": 0.02,
+                "buckets": 66
+              },
+              "midT": 5.7,
+              "midCaption": "归一化后得到注意力权重 0.57、0.14、0.29，合计 1.00，权重越大分到的注意力越多。",
+              "midPixels": {
+                "nonDark": 0.0566,
+                "buckets": 87,
+                "hash": 566079125
+              },
+              "early": null
+            },
+            {
+              "i": 4,
+              "sid": "weighted-sum",
+              "title": "V 的加权汇合",
+              "dur": 9,
+              "startCaption": "接下来用权重去汇合 V：权重决定每条信息通道的粗细，0.57、0.14、0.29 各走各的弧线。",
+              "startHash": 570460354,
+              "startPixels": {
+                "nonDark": 0.018,
+                "buckets": 56
+              },
+              "midT": 5.17,
+              "midCaption": "三条 V 向量沿着各自的弧线流入混合节点，权重越高的来源，贡献越大。",
+              "midPixels": {
+                "nonDark": 0.0495,
+                "buckets": 110,
+                "hash": 1842808457
+              },
+              "early": null
+            },
+            {
+              "i": 5,
+              "sid": "uniform-vs-attention",
+              "title": "平均 vs 重点",
+              "dur": 8,
+              "startCaption": "如果对三个词一视同仁、平均分配权重，混合出来的向量会灰扑扑、抓不住重点。",
+              "startHash": 2292688528,
+              "startPixels": {
+                "nonDark": 0.0183,
+                "buckets": 58
+              },
+              "midT": 4.67,
+              "midCaption": "换成分级的注意力权重，同样的三份 V 被按重点重新汇合，得到的向量更清晰、更有区分度。",
+              "midPixels": {
+                "nonDark": 0.0428,
+                "buckets": 85,
+                "hash": 70165605
+              },
+              "early": null
+            },
+            {
+              "i": 6,
+              "sid": "attention-formula",
+              "title": "动作公式",
+              "dur": 7,
+              "startCaption": "把整个过程压缩成一行动作：先用 Q 和 K 的转置矩阵相乘打分，得到 QKᵀ。",
+              "startHash": 441356946,
+              "startPixels": {
+                "nonDark": 0.0208,
+                "buckets": 69
+              },
+              "midT": 4.1,
+              "midCaption": "乘以 V 后得到加权输出，数据脉冲从 Q、K 流经权重，最后汇入输出向量。",
+              "midPixels": {
+                "nonDark": 0.0244,
+                "buckets": 97,
+                "hash": 1774544012
+              },
+              "early": null,
+              "end": {
+                "t": 7,
+                "playText": "重播",
+                "playMode": "ended",
+                "caption": "QKᵀ → softmax → ×V，三个积木依次点亮并收束：注意力就是对 V 按相关度加权求和。",
+                "pixels": {
+                  "nonDark": 0.0338,
+                  "buckets": 94,
+                  "hash": 3176375962
+                },
+                "seenKey": "1"
+              }
+            }
+          ],
+          "end": {
+            "playText": "重播",
+            "mode": "ended"
+          }
+        },
+        {
+          "episode": "self-attention",
+          "order": 2,
+          "duration": 53,
+          "sceneCount": 6,
+          "sumSceneDur": 53,
+          "midOk": true,
+          "pixelsOk": true,
+          "captionChanges": 6,
+          "scenes": [
+            {
+              "i": 1,
+              "sid": "full-connect",
+              "title": "全连接",
+              "dur": 9,
+              "startCaption": "把「猫追狗在跑」五个词元排成一行，准备好让它们互相打分。",
+              "startHash": 2955714626,
+              "startPixels": {
+                "nonDark": 0.0192,
+                "buckets": 51
+              },
+              "midT": 5.2,
+              "midCaption": "弧线逐词扫过：整张自注意力网络是全连接的，每个词都能直接看到其余所有词。",
+              "midPixels": {
+                "nonDark": 0.0739,
+                "buckets": 201,
+                "hash": 1165766060
+              },
+              "early": {
+                "t": 1.17,
+                "caption": "把「猫追狗在跑」五个词元排成一行，准备好让它们互相打分。"
+              }
+            },
+            {
+              "i": 2,
+              "sid": "score-matrix",
+              "title": "矩阵",
+              "dur": 9,
+              "startCaption": "把这五个词两两打分排成表格，就得到一张 5×5 的注意力分数矩阵，颜色越亮分数越高。",
+              "startHash": 3211750989,
+              "startPixels": {
+                "nonDark": 0.0201,
+                "buckets": 58
+              },
+              "midT": 5.2,
+              "midCaption": "矩阵逐行点亮：高亮某一行时，对应词元向其他词元发出的弧线会同步加粗。",
+              "midPixels": {
+                "nonDark": 0.0751,
+                "buckets": 132,
+                "hash": 1821683349
+              },
+              "early": null
+            },
+            {
+              "i": 3,
+              "sid": "multi-head-split",
+              "title": "拆分多头",
+              "dur": 10,
+              "startCaption": "把同一张 5×5 分数矩阵拆成三条平行的 head 通道，每个头都有自己的一套 Q、K、V 投影。",
+              "startHash": 771989907,
+              "startPixels": {
+                "nonDark": 0.0241,
+                "buckets": 80
+              },
+              "midT": 5.7,
+              "midCaption": "head 1 偏爱相邻词，head 2 关注动作搭配，head 3 盯住远距离的指代，三种颜色画出不同模式的弧线。",
+              "midPixels": {
+                "nonDark": 0.0638,
+                "buckets": 129,
+                "hash": 3589694342
+              },
+              "early": null
+            },
+            {
+              "i": 4,
+              "sid": "head-outputs",
+              "title": "每头的输出",
+              "dur": 9,
+              "startCaption": "三个头各自算完，得到三组输出向量，它们拼在一起就能取长补短。",
+              "startHash": 4089064051,
+              "startPixels": {
+                "nonDark": 0.0243,
+                "buckets": 71
+              },
+              "midT": 5.3,
+              "midCaption": "再经过一层投影，把长向量收束回原来的维度 d，方便下一层继续处理。",
+              "midPixels": {
+                "nonDark": 0.0435,
+                "buckets": 103,
+                "hash": 2080253472
+              },
+              "early": null
+            },
+            {
+              "i": 5,
+              "sid": "parallel-relations",
+              "title": "并行看关系",
+              "dur": 9,
+              "startCaption": "回到同一句原文，三个头同时在句子上画弧线；先看 head 1 的相邻词网络。",
+              "startHash": 1487054577,
+              "startPixels": {
+                "nonDark": 0.021,
+                "buckets": 73
+              },
+              "midT": 5.13,
+              "midCaption": "再切到 head 3：远距离的指代关系被连起来，三个头看到的重点并不相同。",
+              "midPixels": {
+                "nonDark": 0.0649,
+                "buckets": 147,
+                "hash": 1213078535
+              },
+              "early": null
+            },
+            {
+              "i": 6,
+              "sid": "summary",
+              "title": "小结",
+              "dur": 7,
+              "startCaption": "小结一下：同一句词元序列上，多头并行画出多组弧线，各自捕捉不同关系。",
+              "startHash": 2003191672,
+              "startPixels": {
+                "nonDark": 0.0198,
+                "buckets": 58
+              },
+              "midT": 4.17,
+              "midCaption": "每个头输出一组向量，经过 concat 节点合并成一条更长的向量。",
+              "midPixels": {
+                "nonDark": 0.0564,
+                "buckets": 137,
+                "hash": 623409666
+              },
+              "early": null,
+              "end": {
+                "t": 7,
+                "playText": "重播",
+                "playMode": "ended",
+                "caption": "多头注意力的要点：同一序列、多组视角并行计算，再拼接合并，让每个词都带上丰富的上下文。",
+                "pixels": {
+                  "nonDark": 0.0639,
+                  "buckets": 144,
+                  "hash": 1869631526
+                },
+                "seenKey": "1"
+              }
+            }
+          ],
+          "end": {
+            "playText": "重播",
+            "mode": "ended"
+          }
+        },
+        {
+          "episode": "transformer",
+          "order": 3,
+          "duration": 53,
+          "sceneCount": 6,
+          "sumSceneDur": 53,
+          "midOk": true,
+          "pixelsOk": true,
+          "captionChanges": 6,
+          "scenes": [
+            {
+              "i": 1,
+              "sid": "input-layer",
+              "title": "输入层",
+              "dur": 9,
+              "startCaption": "词元「猫」「追」「狗」从底部依次进入输入层。",
+              "startHash": 2277272374,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 57
+              },
+              "midT": 5.2,
+              "midCaption": "位置编码以细波纹叠加到每条嵌入向量上，标注先后顺序。",
+              "midPixels": {
+                "nonDark": 0.0548,
+                "buckets": 82,
+                "hash": 3336488698
+              },
+              "early": {
+                "t": 1.17,
+                "caption": "词元「猫」「追」「狗」从底部依次进入输入层。"
+              }
+            },
+            {
+              "i": 2,
+              "sid": "transformer-block",
+              "title": "一个 Block",
+              "dur": 10,
+              "startCaption": "推近一个 Block：输入向量先进入 Attention 子层，混合上下文信息。",
+              "startHash": 539974930,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 54
+              },
+              "midT": 5.8,
+              "midCaption": "接着进入 FFN 子层做非线性加工，再与它的输入相加并归一化。",
+              "midPixels": {
+                "nonDark": 0.0352,
+                "buckets": 101,
+                "hash": 958527398
+              },
+              "early": null
+            },
+            {
+              "i": 3,
+              "sid": "layer-stack",
+              "title": "堆叠",
+              "dur": 9,
+              "startCaption": "同样的 Block 逐层堆叠成 6 层示意塔，层间用上升箭头连接。",
+              "startHash": 2593911978,
+              "startPixels": {
+                "nonDark": 0.0181,
+                "buckets": 58
+              },
+              "midT": 5.13,
+              "midCaption": "同一组向量从 L1 开始逐层上升。",
+              "midPixels": {
+                "nonDark": 0.026,
+                "buckets": 73,
+                "hash": 2219661152
+              },
+              "early": null
+            },
+            {
+              "i": 4,
+              "sid": "output-head",
+              "title": "输出头",
+              "dur": 9,
+              "startCaption": "顶层向量进入 Linear 投影块，映射到词表大小的打分。",
+              "startHash": 2975585776,
+              "startPixels": {
+                "nonDark": 0.0186,
+                "buckets": 60
+              },
+              "midT": 5.2,
+              "midCaption": "logits 经 softmax 变成概率分布，最高的一根柱子被标出。",
+              "midPixels": {
+                "nonDark": 0.0425,
+                "buckets": 79,
+                "hash": 1885574688
+              },
+              "early": null
+            },
+            {
+              "i": 5,
+              "sid": "overview",
+              "title": "全景",
+              "dur": 9,
+              "startCaption": "缩小成完整结构图：词元先叠加位置，再送进重复堆叠的 N× Block。",
+              "startHash": 1702417700,
+              "startPixels": {
+                "nonDark": 0.018,
+                "buckets": 57
+              },
+              "midT": 5.27,
+              "midCaption": "脉冲沿全链路走一遍，概率最高的词元「猫」亮起，括号标出重复堆叠。",
+              "midPixels": {
+                "nonDark": 0.0472,
+                "buckets": 96,
+                "hash": 4286579709
+              },
+              "early": null
+            },
+            {
+              "i": 6,
+              "sid": "wrap-up",
+              "title": "收束",
+              "dur": 7,
+              "startCaption": "收束成一条主路径：向量从底部进入 6 层堆叠的 Block 塔。",
+              "startHash": 3996588851,
+              "startPixels": {
+                "nonDark": 0.0178,
+                "buckets": 56
+              },
+              "midT": 4.07,
+              "midCaption": "经过 N× Block 逐层加工后，向量从塔顶流出并向上送。",
+              "midPixels": {
+                "nonDark": 0.0238,
+                "buckets": 65,
+                "hash": 1175709780
+              },
+              "early": null,
+              "end": {
+                "t": 7,
+                "playText": "重播",
+                "playMode": "ended",
+                "caption": "Linear 把它变成概率并选出下一个 token「猫」，整个架构收束。",
+                "pixels": {
+                  "nonDark": 0.033,
+                  "buckets": 92,
+                  "hash": 1899232619
+                },
+                "seenKey": "1"
+              }
+            }
+          ],
+          "end": {
+            "playText": "重播",
+            "mode": "ended"
+          }
+        },
+        {
+          "episode": "tokens-embeddings",
+          "order": 4,
+          "duration": 47,
+          "sceneCount": 5,
+          "sumSceneDur": 47,
+          "midOk": true,
+          "pixelsOk": true,
+          "captionChanges": 5,
+          "scenes": [
+            {
+              "i": 1,
+              "sid": "text-to-tokens",
+              "title": "从文字到词元",
+              "dur": 10,
+              "startCaption": "文字先被切成一个个字符，再按 BPE 规则把常连在一起的字符合并。",
+              "startHash": 2736671174,
+              "startPixels": {
+                "nonDark": 0.0179,
+                "buckets": 54
+              },
+              "midT": 5.77,
+              "midCaption": "每个词元在词表里都有一个编号：T01、T02、T03；模型真正看到的是这些 ID。",
+              "midPixels": {
+                "nonDark": 0.0621,
+                "buckets": 104,
+                "hash": 2823204965
+              },
+              "early": {
+                "t": 1.3,
+                "caption": "文字先被切成一个个字符，再按 BPE 规则把常连在一起的字符合并。"
+              }
+            },
+            {
+              "i": 2,
+              "sid": "embedding-lookup",
+              "title": "查嵌入表",
+              "dur": 10,
+              "startCaption": "每个词元在词表里都有一个整数编号，比如 T01、T02、T03；这个编号就是它在嵌入表里的行号。",
+              "startHash": 2633851399,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 54
+              },
+              "midT": 5.67,
+              "midCaption": "拿着编号去嵌入表查表：把对应的那一行整行取出来，展开成一条向量。",
+              "midPixels": {
+                "nonDark": 0.1453,
+                "buckets": 99,
+                "hash": 2418343444
+              },
+              "early": null
+            },
+            {
+              "i": 3,
+              "sid": "vector-space",
+              "title": "向量空间",
+              "dur": 10,
+              "startCaption": "每个词元查表得到的向量，都落在向量空间里的一个点上。",
+              "startHash": 2541814829,
+              "startPixels": {
+                "nonDark": 0.0184,
+                "buckets": 54
+              },
+              "midT": 5.73,
+              "midCaption": "意思相近的词，向量也靠得近：比如「你好」和「您好」几乎挨在一起，相似度很高。",
+              "midPixels": {
+                "nonDark": 0.034,
+                "buckets": 69,
+                "hash": 75601090
+              },
+              "early": null
+            },
+            {
+              "i": 4,
+              "sid": "sequence-matrix",
+              "title": "序列矩阵",
+              "dur": 9,
+              "startCaption": "每个词元查表得到的向量，按顺序一行行排起来，就组成序列矩阵。",
+              "startHash": 1438085687,
+              "startPixels": {
+                "nonDark": 0.0186,
+                "buckets": 56
+              },
+              "midT": 5.3,
+              "midCaption": "每一行是一个词元，每一列是一个维度，从 d1 一直排到 d10。",
+              "midPixels": {
+                "nonDark": 0.1003,
+                "buckets": 89,
+                "hash": 440942385
+              },
+              "early": null
+            },
+            {
+              "i": 5,
+              "sid": "wrap-up",
+              "title": "收束",
+              "dur": 8,
+              "startCaption": "回顾这条链路：文字先被分词器切成词元，并各有一个编号。",
+              "startHash": 3960253524,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 55
+              },
+              "midT": 4.73,
+              "midCaption": "再用编号去查嵌入表，每个词元得到一条向量，维度是 d_model。",
+              "midPixels": {
+                "nonDark": 0.0625,
+                "buckets": 100,
+                "hash": 3334029711
+              },
+              "early": null,
+              "end": {
+                "t": 8,
+                "playText": "重播",
+                "playMode": "ended",
+                "caption": "把序列里所有向量排成序列矩阵，模型就有了可以计算的输入。",
+                "pixels": {
+                  "nonDark": 0.089,
+                  "buckets": 99,
+                  "hash": 1585259190
+                },
+                "seenKey": "1"
+              }
+            }
+          ],
+          "end": {
+            "playText": "重播",
+            "mode": "ended"
+          }
+        },
+        {
+          "episode": "positional-encoding",
+          "order": 5,
+          "duration": 46,
+          "sceneCount": 5,
+          "sumSceneDur": 46,
+          "midOk": true,
+          "pixelsOk": true,
+          "captionChanges": 5,
+          "scenes": [
+            {
+              "i": 1,
+              "sid": "order-lost",
+              "title": "顺序丢失",
+              "dur": 9,
+              "startCaption": "左边是「猫追狗」，右边是「狗追猫」；只靠注意力打分，两侧的弧线和权重完全一样。",
+              "startHash": 2120080130,
+              "startPixels": {
+                "nonDark": 0.0181,
+                "buckets": 51
+              },
+              "midT": 5.17,
+              "midCaption": "因为注意力本身不分先后，两个句子被装进同一个无序词袋，顺序信息丢失了。",
+              "midPixels": {
+                "nonDark": 0.038,
+                "buckets": 84,
+                "hash": 3355242037
+              },
+              "early": {
+                "t": 1.2,
+                "caption": "左边是「猫追狗」，右边是「狗追猫」；只靠注意力打分，两侧的弧线和权重完全一样。"
+              }
+            },
+            {
+              "i": 2,
+              "sid": "position-waves",
+              "title": "位置波",
+              "dur": 10,
+              "startCaption": "为了补回顺序，给每个位置准备一条不同频率的正弦波：位置 0、1、2、3 依次登场。",
+              "startHash": 2174066767,
+              "startPixels": {
+                "nonDark": 0.021,
+                "buckets": 63
+              },
+              "midT": 5.73,
+              "midCaption": "右侧的相位圆盘不断旋转，表示位置不同、相位就不同；sin 与 cos 交替给出坐标。",
+              "midPixels": {
+                "nonDark": 0.0383,
+                "buckets": 101,
+                "hash": 2062113130
+              },
+              "early": null
+            },
+            {
+              "i": 3,
+              "sid": "add-position",
+              "title": "加到词元上",
+              "dur": 10,
+              "startCaption": "把位置向量加到词元嵌入上：先看同一个词「猫」在位置 0 的嵌入向量与位置向量。",
+              "startHash": 641687556,
+              "startPixels": {
+                "nonDark": 0.03,
+                "buckets": 59
+              },
+              "midT": 5.77,
+              "midCaption": "再看同一个「猫」出现在位置 2：嵌入相同，但位置向量不同，逐格相加后的结果也不同。",
+              "midPixels": {
+                "nonDark": 0.0605,
+                "buckets": 108,
+                "hash": 2239797865
+              },
+              "early": null
+            },
+            {
+              "i": 4,
+              "sid": "order-restored",
+              "title": "顺序恢复",
+              "dur": 10,
+              "startCaption": "加上位置编码后再算注意力：同样两个句子，弧线的粗细开始因位置而不同。",
+              "startHash": 3753971671,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 51
+              },
+              "midT": 5.73,
+              "midCaption": "「猫」在前和在后的弧线权重不一样，位置信息改变了词与词之间的相关度。",
+              "midPixels": {
+                "nonDark": 0.0601,
+                "buckets": 100,
+                "hash": 1545361379
+              },
+              "early": null
+            },
+            {
+              "i": 5,
+              "sid": "wrap-up",
+              "title": "收束",
+              "dur": 7,
+              "startCaption": "收束一下：一个词元加上它所在位置的位置波，就得到一条带顺序的有序向量。",
+              "startHash": 3727453699,
+              "startPixels": {
+                "nonDark": 0.0197,
+                "buckets": 65
+              },
+              "midT": 4.03,
+              "midCaption": "同一个词放在位置 0 和位置 2，位置波不同，结果向量也不同，前后位置因此可区分。",
+              "midPixels": {
+                "nonDark": 0.0395,
+                "buckets": 97,
+                "hash": 4217812501
+              },
+              "early": null,
+              "end": {
+                "t": 7,
+                "playText": "重播",
+                "playMode": "ended",
+                "caption": "除了正弦位置编码，RoPE（旋转位置编码）等做法也会把位置写进表示，让注意力重新感知顺序。",
+                "pixels": {
+                  "nonDark": 0.0428,
+                  "buckets": 99,
+                  "hash": 4251497706
+                },
+                "seenKey": "1"
+              }
+            }
+          ],
+          "end": {
+            "playText": "重播",
+            "mode": "ended"
+          }
+        },
+        {
+          "episode": "ffn-residual-layernorm",
+          "order": 6,
+          "duration": 52,
+          "sceneCount": 6,
+          "sumSceneDur": 52,
+          "midOk": true,
+          "pixelsOk": true,
+          "captionChanges": 6,
+          "scenes": [
+            {
+              "i": 1,
+              "sid": "enter-sublayer",
+              "title": "进入子层",
+              "dur": 8,
+              "startCaption": "一个词元的向量条进入 Attention 子层，子层读出上下文并输出新向量。",
+              "startHash": 3478124484,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 55
+              },
+              "midT": 4.67,
+              "midCaption": "Attention 的输出向量走向相加节点，同时原始向量沿旁路绕过子层。",
+              "midPixels": {
+                "nonDark": 0.0398,
+                "buckets": 96,
+                "hash": 1387531001
+              },
+              "early": {
+                "t": 1.27,
+                "caption": "一个词元的向量条进入 Attention 子层，子层读出上下文并输出新向量。"
+              }
+            },
+            {
+              "i": 2,
+              "sid": "layernorm-dist",
+              "title": "LayerNorm",
+              "dur": 10,
+              "startCaption": "LayerNorm 先看这个向量的数值分布，算出均值 μ 和标准差 σ。",
+              "startHash": 3615308681,
+              "startPixels": {
+                "nonDark": 0.0193,
+                "buckets": 59
+              },
+              "midT": 5.7,
+              "midCaption": "柱形逐渐聚拢到标准范围内，均值指针归零、方差指针归一。",
+              "midPixels": {
+                "nonDark": 0.0683,
+                "buckets": 89,
+                "hash": 3073322385
+              },
+              "early": null
+            },
+            {
+              "i": 3,
+              "sid": "ffn-expand",
+              "title": "FFN 展宽收缩",
+              "dur": 9,
+              "startCaption": "向量进入 FFN，先横向展宽成多条隐藏维度柱。",
+              "startHash": 3385180265,
+              "startPixels": {
+                "nonDark": 0.0183,
+                "buckets": 56
+              },
+              "midT": 5.13,
+              "midCaption": "激活函数压低一部分柱子，只点亮被激活的隐藏维度。",
+              "midPixels": {
+                "nonDark": 0.0659,
+                "buckets": 82,
+                "hash": 2864440631
+              },
+              "early": null
+            },
+            {
+              "i": 4,
+              "sid": "residual-merge",
+              "title": "残差汇合",
+              "dur": 9,
+              "startCaption": "原始向量沿残差旁路的弧线绕过 FFN，FFN 只负责加工主路。",
+              "startHash": 2614404330,
+              "startPixels": {
+                "nonDark": 0.0189,
+                "buckets": 56
+              },
+              "midT": 5.27,
+              "midCaption": "相加结果再送进 LayerNorm 归一化，随后输出向量向上流出。",
+              "midPixels": {
+                "nonDark": 0.0286,
+                "buckets": 91,
+                "hash": 1685919297
+              },
+              "early": null
+            },
+            {
+              "i": 5,
+              "sid": "stability-compare",
+              "title": "有无稳定器",
+              "dur": 9,
+              "startCaption": "左边没有残差：信号沿层越传越细、越传越暗。",
+              "startHash": 1422259289,
+              "startPixels": {
+                "nonDark": 0.0186,
+                "buckets": 58
+              },
+              "midT": 5.2,
+              "midCaption": "中间没有 LayerNorm：数值尺度越漂越大，冲出安全范围。",
+              "midPixels": {
+                "nonDark": 0.1002,
+                "buckets": 103,
+                "hash": 1448637719
+              },
+              "early": null
+            },
+            {
+              "i": 6,
+              "sid": "wrap-up",
+              "title": "收束",
+              "dur": 7,
+              "startCaption": "整条子层链路收束成一条路径：x 经 Attn、相加和 LN，再进入 FFN。",
+              "startHash": 3025627354,
+              "startPixels": {
+                "nonDark": 0.0184,
+                "buckets": 57
+              },
+              "midT": 4.1,
+              "midCaption": "两个残差旁路持续保留，分别绕过 Attn 与 FFN，在 ⊕ 节点汇合。",
+              "midPixels": {
+                "nonDark": 0.0276,
+                "buckets": 106,
+                "hash": 1991099749
+              },
+              "early": null,
+              "end": {
+                "t": 7,
+                "playText": "重播",
+                "playMode": "ended",
+                "caption": "输出再经一次 LN 归一化得到 y，这条 x → Attn → ⊕ → LN → FFN → ⊕ → LN 的路径记住即可。",
+                "pixels": {
+                  "nonDark": 0.029,
+                  "buckets": 110,
+                  "hash": 2197283145
+                },
+                "seenKey": "1"
+              }
+            }
+          ],
+          "end": {
+            "playText": "重播",
+            "mode": "ended"
+          }
+        },
+        {
+          "episode": "kv-cache-generation",
+          "order": 7,
+          "duration": 54,
+          "sceneCount": 6,
+          "sumSceneDur": 54,
+          "midOk": true,
+          "pixelsOk": true,
+          "captionChanges": 6,
+          "scenes": [
+            {
+              "i": 1,
+              "sid": "prefill",
+              "title": "预填充",
+              "dur": 9,
+              "startCaption": "用户输入整段提示词，预填充把所有词元同时送入并行通道。",
+              "startHash": 2709191244,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 52
+              },
+              "midT": 5.23,
+              "midCaption": "每一层并行算出各自的 Key 和 Value，同时逐列写入右侧的 KV 缓存网格。",
+              "midPixels": {
+                "nonDark": 0.0569,
+                "buckets": 88,
+                "hash": 2931704045
+              },
+              "early": {
+                "t": 1.37,
+                "caption": "用户输入整段提示词，预填充把所有词元同时送入并行通道。"
+              }
+            },
+            {
+              "i": 2,
+              "sid": "first-token",
+              "title": "生成第一个新 token",
+              "dur": 10,
+              "startCaption": "生成第一个新 token 时，模型只在序列末尾产生一个新查询。",
+              "startHash": 2961409775,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 51
+              },
+              "midT": 5.77,
+              "midCaption": "注意力弧线从新查询连向已经缓存好的各列 Key，读出需要的信息。",
+              "midPixels": {
+                "nonDark": 0.0661,
+                "buckets": 107,
+                "hash": 991746541
+              },
+              "early": null
+            },
+            {
+              "i": 3,
+              "sid": "cache-reuse",
+              "title": "循环与缓存复用",
+              "dur": 10,
+              "startCaption": "上一步输出的「花」接回序列末尾，成为这一步的输入。",
+              "startHash": 1910298787,
+              "startPixels": {
+                "nonDark": 0.0181,
+                "buckets": 56
+              },
+              "midT": 5.67,
+              "midCaption": "新查询再次读取缓存中的历史 Key，旧列保持固定、不再重算。",
+              "midPixels": {
+                "nonDark": 0.0845,
+                "buckets": 127,
+                "hash": 2407824192
+              },
+              "early": null
+            },
+            {
+              "i": 4,
+              "sid": "recompute-vs-cache",
+              "title": "重算 vs 缓存",
+              "dur": 10,
+              "startCaption": "如果没有缓存，每生成一个词元，都要把整段历史重新算一遍。",
+              "startHash": 1921825344,
+              "startPixels": {
+                "nonDark": 0.0184,
+                "buckets": 56
+              },
+              "midT": 5.83,
+              "midCaption": "有了 KV 缓存，历史 Key/Value 直接复用，每步只为新词元算一次。",
+              "midPixels": {
+                "nonDark": 0.0536,
+                "buckets": 77,
+                "hash": 4064264142
+              },
+              "early": null
+            },
+            {
+              "i": 5,
+              "sid": "cache-growth",
+              "title": "缓存增长",
+              "dur": 9,
+              "startCaption": "每生成一个词元，模型就把它的 Key/Value 追加进缓存网格，列数随之加一。",
+              "startHash": 1656479039,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 56
+              },
+              "midT": 5.3,
+              "midCaption": "下一步的查询会读取全部缓存列，注意力弧线连向越来越长的历史。",
+              "midPixels": {
+                "nonDark": 0.0711,
+                "buckets": 101,
+                "hash": 275321564
+              },
+              "early": null
+            },
+            {
+              "i": 6,
+              "sid": "wrap-up",
+              "title": "收束",
+              "dur": 6,
+              "startCaption": "把整个流程收束成一张图：预填充并行写入缓存，解码逐词前进。",
+              "startHash": 2081535707,
+              "startPixels": {
+                "nonDark": 0.0182,
+                "buckets": 56
+              },
+              "midT": 3.5,
+              "midCaption": "每生成一个词元，缓存就长一列，新查询继续读取全部历史。",
+              "midPixels": {
+                "nonDark": 0.091,
+                "buckets": 108,
+                "hash": 3872864949
+              },
+              "early": null,
+              "end": {
+                "t": 6,
+                "playText": "重播",
+                "playMode": "ended",
+                "caption": "生成循环围着 KV 缓存转圈：历史只算一次，之后全程复用。",
+                "pixels": {
+                  "nonDark": 0.0909,
+                  "buckets": 107,
+                  "hash": 2025029930
+                },
+                "seenKey": "1"
+              }
+            }
+          ],
+          "end": {
+            "playText": "重播",
+            "mode": "ended"
+          }
+        }
+      ],
+      "series1024Layout": {
+        "viewport": {
+          "w": 1024,
+          "h": 768,
+          "scrollW": 1024,
+          "scrollH": 936
+        },
+        "root": {
+          "x": 24,
+          "right": 1000,
+          "w": 976,
+          "h": 661
+        },
+        "canvas": {
+          "x": 25,
+          "right": 999,
+          "w": 974,
+          "h": 547
+        },
+        "tabsNav": {
+          "x": 24,
+          "right": 1000,
+          "w": 976,
+          "overflowX": "visible",
+          "scrollW": 976,
+          "clientW": 976
+        },
+        "tabs": [
+          {
+            "x": 24,
+            "right": 88,
+            "w": 64,
+            "h": 26
+          },
+          {
+            "x": 93,
+            "right": 169,
+            "w": 76,
+            "h": 26
+          },
+          {
+            "x": 174,
+            "right": 238,
+            "w": 64,
+            "h": 26
+          },
+          {
+            "x": 243,
+            "right": 320,
+            "w": 76,
+            "h": 26
+          },
+          {
+            "x": 325,
+            "right": 389,
+            "w": 64,
+            "h": 26
+          },
+          {
+            "x": 394,
+            "right": 458,
+            "w": 64,
+            "h": 26
+          }
+        ],
+        "tabCount": 6,
+        "caption": "词元「猫」「追」「狗」从底部依次进入输入层。",
+        "playVisible": true
+      },
+      "modalAutoInitial": {
+        "open": true,
+        "current": "第 1 / 7 集 · 注意力机制：模型如何“看重点”",
+        "searchStatus": "共 7 集",
+        "root": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "tokens-qkv",
+          "sceneIndex": "1",
+          "t": 1.72,
+          "playing": "true",
+          "reduced": "false",
+          "speed": "1",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "tabScenes": [
+            "tokens-qkv",
+            "qk-scores",
+            "softmax-weights",
+            "weighted-sum",
+            "uniform-vs-attention",
+            "attention-formula"
+          ],
+          "tabCount": 6,
+          "sceneTitle": "01 · 词元与 Q/K/V",
+          "caption": "先把句子切成词元：猫、追、狗，排成一行；每个词元都会投影出三组向量。",
+          "summary": "「猫」「追」「狗」三个词元先各自投影出三组向量：Q（查询）、K（键）和 V（值）。Q 与 K 用来计算相关度分数，V 承载将被加权汇合的内容。"
+        },
+        "active": {
+          "tag": "BUTTON",
+          "className": "llm-anim__play",
+          "testid": null,
+          "text": "暂停"
+        },
+        "activeIsPlay": true,
+        "chips": [
+          {
+            "id": "game-animation-episode-attention",
+            "state": "unseen",
+            "disabled": false,
+            "current": "true"
+          },
+          {
+            "id": "game-animation-episode-self-attention",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "id": "game-animation-episode-transformer",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "id": "game-animation-episode-tokens-embeddings",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "id": "game-animation-episode-positional-encoding",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "id": "game-animation-episode-ffn-residual-layernorm",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          },
+          {
+            "id": "game-animation-episode-kv-cache-generation",
+            "state": "unseen",
+            "disabled": false,
+            "current": null
+          }
+        ],
+        "chipCount": 7,
+        "appChip": true,
+        "presets": {
+          "lighthouse": null,
+          "cat": null
+        },
+        "editor": false,
+        "fileInputs": 0,
+        "rect": {
+          "x": 210,
+          "y": 108,
+          "w": 1180,
+          "h": 784
+        },
+        "scroll": {
+          "sh": 782,
+          "ch": 782,
+          "sw": 1178,
+          "cw": 1178
+        },
+        "viewport": {
+          "w": 1600,
+          "h": 1000,
+          "scrollW": 1600
+        }
+      },
+      "secondAutoAfterStart": {
+        "current": "第 1 / 7 集 · 注意力机制：模型如何“看重点”",
+        "root": {
+          "episodeId": "attention",
+          "sceneId": "tokens-qkv",
+          "tabCount": 6
+        },
+        "activeIsPlay": true,
+        "note": "准备阶段关闭自动浮层后点击「开始任务」会重挂载 Workbench，按下一集未看再次自动弹出；属既有 Workbench/GameScreen 阶段切换与自动浮层的集成行为（t8 不改产品代码），记录为范围外观察。"
+      },
+      "appInitial": {
+        "root": {
+          "kind": null,
+          "episodeId": null,
+          "sceneId": "input",
+          "sceneIndex": "1",
+          "t": 0.87,
+          "tRaw": "0.87",
+          "playing": "true",
+          "reduced": "false",
+          "speed": "1",
+          "pauseHint": "false",
+          "tabCount": 7,
+          "tabScenes": [
+            "input",
+            "tokenize",
+            "vision",
+            "fuse",
+            "prefill",
+            "decode",
+            "output"
+          ],
+          "tabRects": [
+            {
+              "x": 276,
+              "w": 64,
+              "right": 340
+            },
+            {
+              "x": 345,
+              "w": 64,
+              "right": 409
+            },
+            {
+              "x": 414,
+              "w": 88,
+              "right": 502
+            },
+            {
+              "x": 507,
+              "w": 64,
+              "right": 571
+            },
+            {
+              "x": 576,
+              "w": 76,
+              "right": 652
+            },
+            {
+              "x": 657,
+              "w": 64,
+              "right": 722
+            },
+            {
+              "x": 727,
+              "w": 64,
+              "right": 791
+            }
+          ],
+          "playText": "暂停",
+          "playMode": "playing",
+          "playAria": "暂停播放（空格）",
+          "speedText": "速度 ×1",
+          "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+          "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+          "captionLive": "polite",
+          "sceneTitle": "01 · 双模态输入",
+          "counter": "01 / 07",
+          "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+          "timeText": "0.9 / 10.0 s",
+          "hint": {
+            "hidden": true,
+            "text": "减弱动态：手动分幕 · 可点播放动效"
+          },
+          "canvas": {
+            "width": 1049,
+            "height": 590,
+            "role": "img",
+            "ariaLabel": "第 1 幕 双模态输入 示意画面"
+          },
+          "rect": {
+            "x": 276,
+            "y": 210,
+            "w": 1049,
+            "h": 702
+          }
+        },
+        "detailMeta": "应用篇7 幕已看",
+        "h2": "应用篇：多模态大模型如何读懂一张图",
+        "presets": {
+          "lighthouse": "true",
+          "cat": "false"
+        }
+      },
+      "appLighthouseScenes": [
+        {
+          "i": 1,
+          "sid": "input",
+          "dur": 10,
+          "timeStart": "0.0 / 10.0 s",
+          "timeMid": "5.2 / 10.0 s",
+          "captionStart": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+          "captionMid": "文字是「这张图里有什么？光从哪里来？」，图片是程序绘制的「月夜灯塔」——后面所有 token 都从它们来。",
+          "title": "01 · 双模态输入",
+          "summaryHead": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+          "midPixels": {
+            "w": 1049,
+            "h": 590,
+            "total": 17325,
+            "nonDarkRatio": 0.0645,
+            "brightRatio": 0.0191,
+            "colorBuckets": 147,
+            "hash": 2374435031
+          },
+          "startOk": true,
+          "midOk": true,
+          "pixelsOk": true
+        },
+        {
+          "i": 2,
+          "sid": "tokenize",
+          "dur": 14,
+          "timeStart": "0.0 / 14.0 s",
+          "timeMid": "7.2 / 14.0 s",
+          "captionStart": "第一步是分词：模型按词表里的编号认识文字，而不是按整句话。",
+          "captionMid": "分词器（BPE 示意）把相邻的高频字符合并：「这+张」「什+么」「哪+里」三次合并，14 个字符正好压成 11 个文本 token。",
+          "title": "02 · 文本分词",
+          "summaryHead": "第 2 幕 文本分词：14 个字符经过 3 次示意合并，得到 11 个文本 token，编号 T01 至 T11，依次为 这张、图、里、有、",
+          "midPixels": {
+            "w": 1049,
+            "h": 590,
+            "total": 17325,
+            "nonDarkRatio": 0.0613,
+            "brightRatio": 0.0109,
+            "colorBuckets": 82,
+            "hash": 2006267131
+          },
+          "startOk": true,
+          "midOk": true,
+          "pixelsOk": true
+        },
+        {
+          "i": 3,
+          "sid": "vision",
+          "dur": 16,
+          "timeStart": "0.0 / 16.0 s",
+          "timeMid": "8.3 / 16.0 s",
+          "captionStart": "图片不能逐字读。模型先把「月夜灯塔」切成同样大小的小块，每一块叫一个 patch。",
+          "captionMid": "每个 patch 经过视觉编码器（ViT 示意）和投影层，变成和文本同维度的向量——也就是 16 个图像 token I01–I16。",
+          "title": "03 · 图像切块与视觉编码",
+          "summaryHead": "第 3 幕 图像切块与视觉编码：月夜灯塔插画被切成 4×4 共 16 个 patch，编号 P01 至 P16，经 ViT 与投影层示意后得",
+          "midPixels": {
+            "w": 1049,
+            "h": 590,
+            "total": 17325,
+            "nonDarkRatio": 0.0489,
+            "brightRatio": 0.0237,
+            "colorBuckets": 150,
+            "hash": 2473923877
+          },
+          "startOk": true,
+          "midOk": true,
+          "pixelsOk": true
+        },
+        {
+          "i": 4,
+          "sid": "fuse",
+          "dur": 12,
+          "timeStart": "0.0 / 12.0 s",
+          "timeMid": "6.2 / 12.0 s",
+          "captionStart": "现在把两种模态排进同一条序列。先加 2 个模板 token：S01 标记「用户输入开始」，S02 标记「轮到助手回答」。",
+          "captionMid": "排队顺序是：S01 → 11 个文本 token（T01–T11）→ 16 个图像 token（I01–I16）→ S02。",
+          "title": "04 · 嵌入合流",
+          "summaryHead": "第 4 幕 嵌入合流：2 个模板 token、11 个文本 token、16 个图像 token 共 29 个 token 按顺序排成一条序",
+          "midPixels": {
+            "w": 1049,
+            "h": 590,
+            "total": 17325,
+            "nonDarkRatio": 0.0398,
+            "brightRatio": 0.0089,
+            "colorBuckets": 77,
+            "hash": 2848569905
+          },
+          "startOk": true,
+          "midOk": true,
+          "pixelsOk": true
+        },
+        {
+          "i": 5,
+          "sid": "prefill",
+          "dur": 18,
+          "timeStart": "0.0 / 18.0 s",
+          "timeMid": "9.2 / 18.0 s",
+          "captionStart": "进入预填充：29 个 token 已经就位，模型要一次把它们都「读进去」。",
+          "captionMid": "每过一层，这一层为 29 个 token 各存一份 Key 和 Value：6 层 × 29 = 174 格 KV Cache 全部填满。",
+          "title": "05 · 预填充",
+          "summaryHead": "第 5 幕 预填充：29 个 token 一次并行通过 6 层示意网络，KV Cache 逐层填满，6 层 × 29 = 174 格；随后将",
+          "midPixels": {
+            "w": 1049,
+            "h": 590,
+            "total": 17325,
+            "nonDarkRatio": 0.1476,
+            "brightRatio": 0.1003,
+            "colorBuckets": 104,
+            "hash": 1474633221
+          },
+          "startOk": true,
+          "midOk": true,
+          "pixelsOk": true
+        },
+        {
+          "i": 6,
+          "sid": "decode",
+          "dur": 24,
+          "timeStart": "0.0 / 24.0 s",
+          "timeMid": "12.3 / 24.0 s",
+          "captionStart": "解码开始：模型每步只新增 1 个 token。上一步生成的 token，就是下一步的输入。",
+          "captionMid": "第 7 步：输入 O06「，」；注意力转向灯室 patch 与问题里的「光」，起笔 O07「塔顶」。",
+          "title": "06 · 自回归解码",
+          "summaryHead": "第 6 幕 自回归解码：共 12 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 ",
+          "midPixels": {
+            "w": 1049,
+            "h": 590,
+            "total": 17325,
+            "nonDarkRatio": 0.0921,
+            "brightRatio": 0.0301,
+            "colorBuckets": 140,
+            "hash": 22641441
+          },
+          "startOk": true,
+          "midOk": true,
+          "pixelsOk": true,
+          "decodeSummary": "第 6 幕 自回归解码：共 12 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 KV；输出依次为 灯塔、立、在、礁石、上、，、塔顶、的、光、扫过、夜海、。，KV 由 174 格增至 246 格。"
+        },
+        {
+          "i": 7,
+          "sid": "output",
+          "dur": 14,
+          "timeStart": "0.0 / 14.0 s",
+          "timeMid": "7.3 / 14.0 s",
+          "captionStart": "最后一步：把 12 个输出 token 按顺序拼回去，还原成一句人能读懂的答案。",
+          "captionMid": "回看两个问题：图里有什么？灯塔、礁石、夜海。光从哪里来？塔顶的光束扫过夜海。",
+          "title": "07 · 输出还原",
+          "summaryHead": "第 7 幕 输出还原：12 个输出 token 还原为句子「灯塔立在礁石上，塔顶的光扫过夜海。」，共 17 个字符。复盘：输入 29 个 t",
+          "midPixels": {
+            "w": 1049,
+            "h": 590,
+            "total": 17325,
+            "nonDarkRatio": 0.118,
+            "brightRatio": 0.0215,
+            "colorBuckets": 94,
+            "hash": 246461286
+          },
+          "startOk": true,
+          "midOk": true,
+          "pixelsOk": true,
+          "end": {
+            "t": 14,
+            "playText": "重播",
+            "playMode": "ended",
+            "caption": "这是示意动画，不是真实模型参数；记住的是流程：分词—切块—合流—预填充—解码—还原。",
+            "pixels": {
+              "w": 1049,
+              "h": 590,
+              "total": 17325,
+              "nonDarkRatio": 0.132,
+              "brightRatio": 0.0238,
+              "colorBuckets": 104,
+              "hash": 3385831533
+            }
+          }
+        }
+      ],
+      "editorValidation": [
+        {
+          "case": "prompt-empty",
+          "errors": "提问不能为空。",
+          "applyDisabled": true,
+          "promptCounter": "0/14 字",
+          "answerCounter": "17/24 字",
+          "promptInvalid": "true"
+        },
+        {
+          "case": "prompt-15",
+          "errors": "提问过长：最多 14 个字符（当前 15 个）。",
+          "applyDisabled": true,
+          "promptCounter": "15/14 字",
+          "answerCounter": "17/24 字",
+          "promptInvalid": "true"
+        },
+        {
+          "case": "prompt-space",
+          "errors": "提问不能包含空白字符（空格或换行）。",
+          "applyDisabled": true,
+          "promptCounter": "3/14 字",
+          "answerCounter": "17/24 字",
+          "promptInvalid": "true"
+        },
+        {
+          "case": "prompt-valid",
+          "errors": null,
+          "applyDisabled": false,
+          "promptCounter": "10/14 字 · 7/11 token",
+          "answerCounter": "17/24 字 · 12/12 token",
+          "promptInvalid": null
+        },
+        {
+          "case": "answer-28",
+          "errors": "回答过长：最多 24 个字符（当前 28 个）。",
+          "applyDisabled": true,
+          "promptCounter": "10/14 字",
+          "answerCounter": "28/24 字",
+          "promptInvalid": "true"
+        },
+        {
+          "case": "answer-13tok",
+          "errors": "回答过长：最多 12 个 token（当前 13 个），请精简回答。",
+          "applyDisabled": true,
+          "promptCounter": "10/14 字",
+          "answerCounter": "24/24 字",
+          "promptInvalid": "true"
+        },
+        {
+          "case": "answer-valid",
+          "errors": null,
+          "applyDisabled": false,
+          "promptCounter": "10/14 字 · 7/11 token",
+          "answerCounter": "10/24 字 · 7/12 token",
+          "promptInvalid": null
+        }
+      ],
+      "eventLog": {
+        "requestCount": 1235,
+        "nonLocal": [],
+        "webSockets": [
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+          "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw"
+        ],
+        "consoleErrors": [],
+        "consoleWarnings": [],
+        "exceptions": [],
+        "logErrors": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          },
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "source": "network"
+          }
+        ],
+        "badResponses": [
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          },
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          },
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          },
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          },
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          },
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          },
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          },
+          {
+            "url": "http://127.0.0.1:5197/favicon.ico",
+            "status": 404
+          }
+        ],
+        "faviconNoise": {
+          "logErrors": 8,
+          "badResponses": 8
+        },
+        "realLogErrors": [],
+        "realBadResponses": []
+      }
+    },
+    "screenshots": [
+      "ep01-attention-s1-early.png",
+      "ep01-attention-s1-tokens-qkv-mid.png",
+      "ep01-attention-s2-qk-scores-mid.png",
+      "ep01-attention-s3-softmax-weights-mid.png",
+      "ep01-attention-s4-weighted-sum-mid.png",
+      "ep01-attention-s5-uniform-vs-attention-mid.png",
+      "ep01-attention-s6-attention-formula-mid.png",
+      "ep01-attention-s6-attention-formula-end.png",
+      "ep02-self-attention-s1-early.png",
+      "ep02-self-attention-s1-full-connect-mid.png",
+      "ep02-self-attention-s2-score-matrix-mid.png",
+      "ep02-self-attention-s3-multi-head-split-mid.png",
+      "ep02-self-attention-s4-head-outputs-mid.png",
+      "ep02-self-attention-s5-parallel-relations-mid.png",
+      "ep02-self-attention-s6-summary-mid.png",
+      "ep02-self-attention-s6-summary-end.png",
+      "ep03-transformer-s1-early.png",
+      "ep03-transformer-s1-input-layer-mid.png",
+      "ep03-transformer-s2-transformer-block-mid.png",
+      "ep03-transformer-s3-layer-stack-mid.png",
+      "ep03-transformer-s4-output-head-mid.png",
+      "ep03-transformer-s5-overview-mid.png",
+      "ep03-transformer-s6-wrap-up-mid.png",
+      "ep03-transformer-s6-wrap-up-end.png",
+      "ep04-tokens-embeddings-s1-early.png",
+      "ep04-tokens-embeddings-s1-text-to-tokens-mid.png",
+      "ep04-tokens-embeddings-s2-embedding-lookup-mid.png",
+      "ep04-tokens-embeddings-s3-vector-space-mid.png",
+      "ep04-tokens-embeddings-s4-sequence-matrix-mid.png",
+      "ep04-tokens-embeddings-s5-wrap-up-mid.png",
+      "ep04-tokens-embeddings-s5-wrap-up-end.png",
+      "ep05-positional-encoding-s1-early.png",
+      "ep05-positional-encoding-s1-order-lost-mid.png",
+      "ep05-positional-encoding-s2-position-waves-mid.png",
+      "ep05-positional-encoding-s3-add-position-mid.png",
+      "ep05-positional-encoding-s4-order-restored-mid.png",
+      "ep05-positional-encoding-s5-wrap-up-mid.png",
+      "ep05-positional-encoding-s5-wrap-up-end.png",
+      "ep06-ffn-residual-layernorm-s1-early.png",
+      "ep06-ffn-residual-layernorm-s1-enter-sublayer-mid.png",
+      "ep06-ffn-residual-layernorm-s2-layernorm-dist-mid.png",
+      "ep06-ffn-residual-layernorm-s3-ffn-expand-mid.png",
+      "ep06-ffn-residual-layernorm-s4-residual-merge-mid.png",
+      "ep06-ffn-residual-layernorm-s5-stability-compare-mid.png",
+      "ep06-ffn-residual-layernorm-s6-wrap-up-mid.png",
+      "ep06-ffn-residual-layernorm-s6-wrap-up-end.png",
+      "ep07-kv-cache-generation-s1-early.png",
+      "ep07-kv-cache-generation-s1-prefill-mid.png",
+      "ep07-kv-cache-generation-s2-first-token-mid.png",
+      "ep07-kv-cache-generation-s3-cache-reuse-mid.png",
+      "ep07-kv-cache-generation-s4-recompute-vs-cache-mid.png",
+      "ep07-kv-cache-generation-s5-cache-growth-mid.png",
+      "ep07-kv-cache-generation-s6-wrap-up-mid.png",
+      "ep07-kv-cache-generation-s6-wrap-up-end.png",
+      "series-transformer-1024x768.png",
+      "series-1024x768-top.png",
+      "series-reduced-1600x1000.png",
+      "modal-auto-ep1-1600x1000.png",
+      "modal-ep2-1600x1000.png",
+      "modal-app-1600x1000.png",
+      "modal-app-cat-1600x1000.png",
+      "modal-reduced-1600x1000.png",
+      "modal-auto-1024x768.png",
+      "modal-app-1024x768.png",
+      "app-lighthouse-s1-input-mid.png",
+      "app-lighthouse-s2-tokenize-mid.png",
+      "app-lighthouse-s3-vision-mid.png",
+      "app-lighthouse-s4-fuse-mid.png",
+      "app-lighthouse-s5-prefill-mid.png",
+      "app-lighthouse-s6-decode-mid.png",
+      "app-lighthouse-s7-output-mid.png",
+      "app-lighthouse-s7-output-end.png",
+      "app-cat-s1-input-mid.png",
+      "app-cat-s3-vision-mid.png",
+      "app-editor-upload-1600x1000.png",
+      "app-custom7-decode-mid.png",
+      "app-1token-decode-mid.png",
+      "app-lighthouse-1024x768.png",
+      "app-1024x768-top.png",
+      "app-editor-1024x768.png"
+    ],
+    "events": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "exceptions": [],
+      "logErrors": [
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "source": "network"
+        }
+      ],
+      "badResponses": [
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:5197/favicon.ico",
+          "status": 404
+        }
+      ],
+      "requests": [
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E",
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "http://127.0.0.1:5197/",
+        "http://127.0.0.1:5197/@vite/client",
+        "http://127.0.0.1:5197/src/main.tsx",
+        "http://127.0.0.1:5197/@react-refresh",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react-dom_client.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/App.tsx",
+        "http://127.0.0.1:5197/src/styles/tokens.css",
+        "http://127.0.0.1:5197/src/styles/base.css",
+        "http://127.0.0.1:5197/src/styles/layout.css",
+        "http://127.0.0.1:5197/src/styles/components.css",
+        "http://127.0.0.1:5197/src/styles/llm-animation.css",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-HCIN4FJ4.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/chunk-REFQX4J5.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/node_modules/vite/dist/client/env.mjs",
+        "http://127.0.0.1:5197/node_modules/.vite/deps/react.js?v=c2fd90b4",
+        "http://127.0.0.1:5197/src/engine/modes.ts",
+        "http://127.0.0.1:5197/src/engine/sandbox.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/profile.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/satisfaction.ts",
+        "http://127.0.0.1:5197/src/features/player-profile/settlement.ts",
+        "http://127.0.0.1:5197/src/levels/index.ts",
+        "http://127.0.0.1:5197/src/levels/habits.ts",
+        "http://127.0.0.1:5197/src/llm/client.ts",
+        "http://127.0.0.1:5197/src/storage/save.ts",
+        "http://127.0.0.1:5197/src/storage/keys.ts",
+        "http://127.0.0.1:5197/src/storage/intro.ts",
+        "http://127.0.0.1:5197/src/storage/gameAnimationSeen.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/progress.ts",
+        "http://127.0.0.1:5197/src/storage/progress.ts",
+        "http://127.0.0.1:5197/src/ui/screens/LevelSelectScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/TitleScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/GameScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/screens/LlmAnimationScreen.tsx",
+        "http://127.0.0.1:5197/src/ui/components/IntroSequence.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/usePrefersReducedMotion.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/adapter.ts",
+        "http://127.0.0.1:5197/src/levels/sandbox-templates.ts",
+        "http://127.0.0.1:5197/src/engine/constants.ts",
+        "http://127.0.0.1:5197/src/engine/responseTime.ts",
+        "http://127.0.0.1:5197/src/engine/toolSchema.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/episodes/index.ts",
+        "http://127.0.0.1:5197/src/levels/level1-qa.ts",
+        "http://127.0.0.1:5197/src/levels/level2-doc.ts",
+        "http://127.0.0.1:5197/src/levels/level3-code.ts",
+        "http://127.0.0.1:5197/src/levels/level4-clarify.ts",
+        "http://127.0.0.1:5197/src/levels/level5-delivery.ts",
+        "http://127.0.0.1:5197/src/levels/level6-knowledge.ts",
+        "http://127.0.0.1:5197/src/llm/contract.ts",
+        "http://127.0.0.1:5197/src/engine/vector.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/types.ts",
+        "http://127.0.0.1:5197/src/levels/concepts.ts",
+        "http://127.0.0.1:5197/src/ui/components/HabitTrend.tsx",
+        "http://127.0.0.1:5197/src/engine/engine.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useGame.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/Workbench.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/ConceptEpisodePlayer.tsx",
+        "http://127.0.0.1:5197/src/features/animation-series/search.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/LlmProcessAnimation.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/presets.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/scenario.ts",
+        "http://127.0.0.1:5197/src/ui/components/UserScene.tsx",
+        "http://127.0.0.1:5197/src/levels/workspace.ts",
+        "http://127.0.0.1:5197/src/engine/rng.ts",
+        "http://127.0.0.1:5197/src/levels/toolSpecs.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/self-attention.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/transformer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/tokens-embeddings.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/positional-encoding.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/ffn-residual-layernorm.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/episodes/kv-cache-generation.ts",
+        "http://127.0.0.1:5197/src/engine/actions/index.ts",
+        "http://127.0.0.1:5197/src/engine/actions/submit.ts",
+        "http://127.0.0.1:5197/src/engine/badges.ts",
+        "http://127.0.0.1:5197/src/engine/curveball.ts",
+        "http://127.0.0.1:5197/src/engine/evaluate.ts",
+        "http://127.0.0.1:5197/src/engine/runId.ts",
+        "http://127.0.0.1:5197/src/engine/slots.ts",
+        "http://127.0.0.1:5197/src/engine/userPolicy.ts",
+        "http://127.0.0.1:5197/src/engine/effect.ts",
+        "http://127.0.0.1:5197/src/engine/rescue.ts",
+        "http://127.0.0.1:5197/src/engine/undo.ts",
+        "http://127.0.0.1:5197/src/engine/view.ts",
+        "http://127.0.0.1:5197/src/llm/request.ts",
+        "http://127.0.0.1:5197/src/engine/coach.ts",
+        "http://127.0.0.1:5197/src/engine/debrief.ts",
+        "http://127.0.0.1:5197/src/ui/claimsPreview.ts",
+        "http://127.0.0.1:5197/src/ui/components/ActionDeck.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BadgeStrip.tsx",
+        "http://127.0.0.1:5197/src/ui/components/BriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ChatPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/Composer.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ConceptCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/CurveballBanner.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EffectWindow.tsx",
+        "http://127.0.0.1:5197/src/ui/components/GameAnimationModal.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/MemoryPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/PipelineRail.tsx",
+        "http://127.0.0.1:5197/src/ui/components/RejectionToast.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResultOverlay.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ShortcutHelp.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotGrid.tsx",
+        "http://127.0.0.1:5197/src/ui/components/TabList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ToolJsonEditor.tsx",
+        "http://127.0.0.1:5197/src/ui/components/UndoButton.tsx",
+        "http://127.0.0.1:5197/src/ui/hooks/useKeyboard.ts",
+        "http://127.0.0.1:5197/src/ui/hooks/useSuggestions.ts",
+        "http://127.0.0.1:5197/src/ui/pipelineStage.ts",
+        "http://127.0.0.1:5197/src/ui/workbench/AttributeBar.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/FilePanel.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ResponsePending.tsx",
+        "http://127.0.0.1:5197/src/ui/workbench/ToolsPanel.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/controller.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/conceptController.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/renderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/timeline.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseAuthored.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/renderer.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/tokenize.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/kit.ts",
+        "http://127.0.0.1:5197/src/engine/actions/focus.ts",
+        "http://127.0.0.1:5197/src/engine/actions/memory.ts",
+        "http://127.0.0.1:5197/src/engine/actions/speak.ts",
+        "http://127.0.0.1:5197/src/engine/actions/think.ts",
+        "http://127.0.0.1:5197/src/engine/actions/tool.ts",
+        "http://127.0.0.1:5197/src/engine/actions/shared.ts",
+        "http://127.0.0.1:5197/src/engine/world.ts",
+        "http://127.0.0.1:5197/src/engine/grounding.ts",
+        "http://127.0.0.1:5197/src/engine/objectives.ts",
+        "http://127.0.0.1:5197/src/engine/scoring.ts",
+        "http://127.0.0.1:5197/src/engine/persona.ts",
+        "http://127.0.0.1:5197/src/engine/autopsy.ts",
+        "http://127.0.0.1:5197/src/engine/lexicon.ts",
+        "http://127.0.0.1:5197/src/ui/keyboard.ts",
+        "http://127.0.0.1:5197/src/ui/components/SnippetPalette.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SuggestionBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ModalDialog.tsx",
+        "http://127.0.0.1:5197/src/ui/components/DebriefPanel.tsx",
+        "http://127.0.0.1:5197/src/ui/components/SlotCard.tsx",
+        "http://127.0.0.1:5197/src/ui/components/EventTimeline.tsx",
+        "http://127.0.0.1:5197/src/ui/components/ResourceBar.tsx",
+        "http://127.0.0.1:5197/src/ui/components/VectorCandidates.tsx",
+        "http://127.0.0.1:5197/src/features/llm-animation/appGraphRenderer.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/chrome.ts",
+        "http://127.0.0.1:5197/src/features/animation-series/mechanism/theme.ts",
+        "http://127.0.0.1:5197/src/engine/vectorTools.ts",
+        "http://127.0.0.1:5197/src/engine/routes.ts",
+        "http://127.0.0.1:5197/src/ui/components/AutopsyList.tsx",
+        "http://127.0.0.1:5197/src/ui/components/HabitCommit.tsx",
+        "http://127.0.0.1:5197/src/ui/eventText.ts",
+        "http://127.0.0.1:5197/src/features/llm-animation/lighthouseArt.ts",
+        "http://127.0.0.1:5197/favicon.ico",
+        "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E",
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAYAAAAJZ/BjAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGbSURBVHhe7dmxTcNgFEVhz0DJFAzEIBmQggmomIQmKEhBcBInMfj+N7JO8TVIxlfviCJhenh82qtn4g9++njbXcVntMxsAB76Ej6r250E4HGX4O/Sdb8C8KB/wRfoMgOUfQfgIf+DL9G8rwA84Br4Ip1ngDIDlBmgbOLh1sIX6Tz/AsoMUGaAMgOUbf6T8O79tYp7aPXvgg74kiYeZDTuodUD8AVtPMho3EOb/38ADzIa99BJgCMe9xo+fy94kNG4h2YDHPDI5/CZe8ODjMY9dDHAFvAgo3EPGSCMe8gAYdxDBgjjHjJAGPeQAcK4hwwQxj1kgDDuoZsD7F+eK7hjKR5kNO4hA4RxDxkgjHvIAGHcQwYI4x4yQBj3kAHCuIcMEMY9ZIAw7iEDhHEPGSCMe8gAYdxDBgjjHjJAGPeQAcK4hwwQxj1kgDDuIQOEcQ8ZIIx7yABh3EMGCOMeMkAY95ABwriHDBDGPWSAMO4hA4RxD90cQBkGKDNAmQHKDFBmgDIDlBmgzABlBigzQJkBygxQZoAyA5QZoOwT2ql9gOXtKQQAAAAASUVORK5CYII="
+      ],
+      "webSockets": [
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw",
+        "ws://127.0.0.1:5197/?token=tZsTpcLg3EPw"
+      ]
+    },
+    "finishedAt": "2026-12-16T16:08:49.387Z"
+  }
+}

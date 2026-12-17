@@ -15,10 +15,12 @@
     "test:client": "vitest run -c vitest.config.ts",
     "test:server": "vitest run -c vitest.server.config.ts",
     "typecheck": "npm run typecheck:client && npm run typecheck:server",
+    "lint": "eslint .",
     "typecheck:client": "tsc -p tsconfig.json --noEmit",
     "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
     "build": "npm run build:client",
     "build:client": "tsc -p tsconfig.json --noEmit && vite build",
+    "build:win7": "tsc -p tsconfig.json --noEmit && node scripts/build-win7-singlefile.mjs",
     "preview": "vite preview",
     "start": "node --import tsx server/index.ts"
   },
@@ -28,6 +30,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
     "@testing-library/jest-dom": "6.6.3",
     "@testing-library/react": "16.1.0",
     "@testing-library/user-event": "14.5.2",
@@ -35,9 +38,13 @@
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
     "@vitejs/plugin-react": "4.3.4",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
     "jsdom": "25.0.1",
     "tsx": "4.23.16",
     "typescript": "5.7.2",
+    "typescript-eslint": "8.76.0",
     "vite": "6.4.6",
     "vitest": "4.1.12"
   }

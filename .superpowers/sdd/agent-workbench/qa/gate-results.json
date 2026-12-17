@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-16T21:45:41.6554734+08:00",
+  "node": "v26.13.1",
+  "npm": "11.20.0",
+  "environmentNote": "npm run build 在默认 TEMP（C:\\Users\\Administrator\\AppData\\Local\\Temp）下因 esbuild Go 进程清理临时输出文件被拒绝（remove ...esbuild-...: Access is denied）而失败；同一命令将 TEMP/TMP 指向工作区目录后成功（tsc --noEmit 与 vite build 通过，dist 产物生成）。该失败在改动前/后均可在默认 TEMP 复现，属本机环境问题，非 TS/Vite/产品代码错误。",
+  "results": [
+    {
+      "name": "test:client",
+      "command": "npm run test:client -- --reporter=dot",
+      "exitCode": 0,
+      "seconds": 20.3,
+      "log": "gate-test-client.log",
+      "detail": "Test Files 115 passed (115); Tests 1107 passed (1107)"
+    },
+    {
+      "name": "test:server",
+      "command": "npm run test:server -- --reporter=dot",
+      "exitCode": 0,
+      "seconds": 4,
+      "log": "gate-test-server.log",
+      "detail": "Test Files 18 passed (18); Tests 180 passed (180)"
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "seconds": 10.3,
+      "log": "gate-typecheck.log",
+      "detail": "typecheck:client + typecheck:server 0 errors"
+    },
+    {
+      "name": "build-default-env",
+      "command": "npm run build",
+      "exitCode": 1,
+      "seconds": 10.1,
+      "log": "gate-build.log",
+      "detail": "vite:esbuild-transpile remove <TEMP>/esbuild-...: Access is denied (environment issue on default TEMP; reproducible)"
+    },
+    {
+      "name": "build-temp-redirected",
+      "command": "$env:TEMP=<qa/tmp>; $env:TMP=<qa/tmp>; npm run build",
+      "exitCode": 0,
+      "seconds": 10.1,
+      "log": "gate-build-temp-redirect.log",
+      "detail": "162 modules transformed; dist/index.html 0.68kB, dist/assets/index-BmSBuJHm.css 104.29kB, dist/assets/index-Di6Z9vLw.js 697.64kB; built in 1.27s"
+    },
+    {
+      "name": "git-diff-check",
+      "command": "git diff --check",
+      "exitCode": 0,
+      "seconds": 0.7,
+      "log": "gate-diff-check.log",
+      "detail": "no output"
+    }
+  ]
+}

@@ -1,0 +1,5231 @@
+{
+  "meta": {
+    "startedAt": "2026-12-16T06:03:15.422Z",
+    "base": "http://127.0.0.1:5173/",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "viewports": [
+      "1600x1000",
+      "1024x768"
+    ],
+    "checks": [
+      {
+        "name": "static: CSS 禁用特性 0 命中",
+        "pass": true
+      },
+      {
+        "name": "static: CSS 新样式均以 .llm-anim 作用域",
+        "pass": true
+      },
+      {
+        "name": "static: 7 集剧集文件无占位文案/无随机墙钟网络存储/默认导出合法",
+        "pass": true
+      },
+      {
+        "name": "static: animation-series 模块不含随机/墙钟/网络/存储",
+        "pass": true
+      },
+      {
+        "name": "static: F-05 渲染器安全区适配存在（fitLine）、F-06 概念播放器无 main 标签、E05 新表述已同步",
+        "pass": true
+      },
+      {
+        "name": "series: 唯一 h1 为系列标题",
+        "pass": true
+      },
+      {
+        "name": "series: h2 为默认选中第 1 集标题",
+        "pass": true
+      },
+      {
+        "name": "series: 播放器场景标题为 h3",
+        "pass": true
+      },
+      {
+        "name": "series: 进度为 已解锁 1 / 7 · 已看 0 / 7",
+        "pass": true
+      },
+      {
+        "name": "series: 7 集目录按固定顺序渲染",
+        "pass": true
+      },
+      {
+        "name": "series: 第 1 集未看可选，第 2–7 集锁定禁用并显示解锁条件",
+        "pass": true
+      },
+      {
+        "name": "series: 每集卡片含 30 秒 与短标签",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索默认 共 7 集，label/placeholder/type 正确",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索状态 role=status aria-live=polite",
+        "pass": true
+      },
+      {
+        "name": "series: 应用篇入口独立且未看",
+        "pass": true
+      },
+      {
+        "name": "series: 概念播放器默认自动播放第 1 集（data-anim-kind/data-episode-id/playing）",
+        "pass": true
+      },
+      {
+        "name": "series: 播放器时间在推进（data-t > 0）",
+        "pass": true
+      },
+      {
+        "name": "series: canvas role=img 16:9 渲染且随幕 aria-label/aria-describedby 有效",
+        "pass": true
+      },
+      {
+        "name": "series: 字幕 aria-live=polite 且摘要/字幕非空",
+        "pass": true
+      },
+      {
+        "name": "series: 4 个分幕 tab 仅当前项 aria-current=step",
+        "pass": true
+      },
+      {
+        "name": "series: 概念集不显示预设/编辑/上传",
+        "pass": true
+      },
+      {
+        "name": "series: 页面加载不写任何已看键",
+        "pass": true
+      },
+      {
+        "name": "series: 打开页面不改写存档",
+        "pass": true
+      },
+      {
+        "name": "series: 页脚含教学示意/已看仅本机/固定内容说明",
+        "pass": true
+      },
+      {
+        "name": "series: 1600×1000 首屏高度不超过视口且无横向溢出（一屏可见，F-01）",
+        "pass": true
+      },
+      {
+        "name": "series: 1600×1000 顶栏/搜索/目录/应用篇/详情/画布/字幕/分幕/播放控件/页脚全部在视口内（F-01/F-03）",
+        "pass": true
+      },
+      {
+        "name": "series: 仅 1 个 main landmark 且概念播放器内无 main（F-06）",
+        "pass": true
+      },
+      {
+        "name": "series: 点击拆解 tab 切幕并更新标题/摘要",
+        "pass": true
+      },
+      {
+        "name": "series: 对比幕关键文本进入字幕/摘要",
+        "pass": true
+      },
+      {
+        "name": "series: 总结幕摘要含 line/callout",
+        "pass": true
+      },
+      {
+        "name": "series: 点击播放/暂停按钮可暂停且时间停住",
+        "pass": true
+      },
+      {
+        "name": "series: 再次点击恢复播放",
+        "pass": true
+      },
+      {
+        "name": "series: 速度按钮循环切换",
+        "pass": true
+      },
+      {
+        "name": "series: 点击已解锁第 1 集写入按集已看键",
+        "pass": true
+      },
+      {
+        "name": "series: 进度刷新为 已看 1 / 7，条目状态变为已看",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索 KV Cache 命中第 7 集且保持锁定禁用+解锁条件",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索不改变当前选中/详情/播放器",
+        "pass": true
+      },
+      {
+        "name": "series: 点击锁定集无效（仍选中第 1 集且无新已看键）",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索 transformer 只命中第 3 集",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索 位置 命中第 5/6 集（含锁定提示）",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索 注意力 命中第 1/2/3/5 集",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索无结果显示空态与状态文案",
+        "pass": true
+      },
+      {
+        "name": "series: 清除搜索恢复 7 集并把焦点放回搜索框",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索框内按 R/→ 不触发播放器重播/切幕",
+        "pass": true
+      },
+      {
+        "name": "app: 点击应用篇写入旧键且不计入 7 集已看进度",
+        "pass": true
+      },
+      {
+        "name": "app: 应用篇 h2/元信息/既有预设与编辑入口保留",
+        "pass": true
+      },
+      {
+        "name": "app: 应用篇使用既有 LlmProcessAnimation（无 concept 标记，摘要含月夜灯塔）",
+        "pass": true
+      },
+      {
+        "name": "app: 1600×1000 应用篇（编辑器关闭）首屏高度不超过视口且关键控件/页脚在视口内（F-01/F-03）",
+        "pass": true
+      },
+      {
+        "name": "app: 切换橘猫窗台预设生效并显示应用状态",
+        "pass": true
+      },
+      {
+        "name": "app: 编辑器展开含提问/回答/图片输入",
+        "pass": true
+      },
+      {
+        "name": "app: 非法提问显示中文错误并禁用生成按钮",
+        "pass": true
+      },
+      {
+        "name": "app: 输入合法自定义文案后可应用",
+        "pass": true
+      },
+      {
+        "name": "app: 应用自定义文案成功并显示应用状态行",
+        "pass": true
+      },
+      {
+        "name": "app: 1600×1000 自定义应用后（编辑器关闭）仍首屏一屏可见且控件在视口内（F-01）",
+        "pass": true
+      },
+      {
+        "name": "app: 本地上传图片显示预览与文件名",
+        "pass": true
+      },
+      {
+        "name": "app: 上传图片可随自定义场景应用",
+        "pass": true
+      },
+      {
+        "name": "app: 1600×1000 编辑器打开无横向溢出",
+        "pass": true
+      },
+      {
+        "name": "app: 切回概念集关闭编辑器并挂载概念播放器",
+        "pass": true
+      },
+      {
+        "name": "app: 应用篇已看不计入 7 集已看（仍 1/7）",
+        "pass": true
+      },
+      {
+        "name": "series: 返回标题且动画屏不改写存档",
+        "pass": true
+      },
+      {
+        "name": "series: 1 通关解锁 2 集且进度 已看 1 / 7",
+        "pass": true
+      },
+      {
+        "name": "series: 默认选中下一集已解锁未看（self-attention）并自动播放",
+        "pass": true
+      },
+      {
+        "name": "series: 默认选中不写已看键（仅 attention 已看）",
+        "pass": true
+      },
+      {
+        "name": "series: 默认选中第 2 集详情标题/h3 正确",
+        "pass": true
+      },
+      {
+        "name": "series: 推荐页 1600×1000 首屏一屏可见且关键控件在视口内（F-01/F-03）",
+        "pass": true
+      },
+      {
+        "name": "series: 推荐页仅 1 个 main landmark 且概念播放器内无 main（F-06）",
+        "pass": true
+      },
+      {
+        "name": "series: 搜索 多头 命中第 2 集且当前选中/播放器不变",
+        "pass": true
+      },
+      {
+        "name": "series: 只通关 level-2 时按通关数量解锁 2 集",
+        "pass": true
+      },
+      {
+        "name": "series: 0 星通关不计入解锁（仍仅第 1 集）",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 自动浮层打开并展示推荐第 1 集",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 浮层 h2 为系列标题，current 为第 1 / 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 浮层 chips 状态与锁定提示正确",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 玩家自动播放且概念播放器无编辑/上传/预设",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 浮层打开时焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 打开/展示不写已看键",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 浮层初始打开态无内部滚动且 dialog 内容适配视口（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 初始打开态（未滚动）标题/当前集/关闭/搜索/7 集 chips/应用篇/播放按钮均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 浮层 1600×1000 无横向溢出（文档与 dialog 内部，F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "auto[1]: 关闭写入当前集已看键且游戏继续",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 自动浮层打开并展示推荐第 2 集",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 浮层 h2 为系列标题，current 为第 2 / 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 浮层 chips 状态与锁定提示正确",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 玩家自动播放且概念播放器无编辑/上传/预设",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 浮层打开时焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 打开/展示不写已看键",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 浮层初始打开态无内部滚动且 dialog 内容适配视口（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 初始打开态（未滚动）标题/当前集/关闭/搜索/7 集 chips/应用篇/播放按钮均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 浮层 1600×1000 无横向溢出（文档与 dialog 内部，F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "auto[2]: 关闭写入当前集已看键且游戏继续",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 自动浮层打开并展示推荐第 3 集",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 浮层 h2 为系列标题，current 为第 3 / 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 浮层 chips 状态与锁定提示正确",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 玩家自动播放且概念播放器无编辑/上传/预设",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 浮层打开时焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 打开/展示不写已看键",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 浮层初始打开态无内部滚动且 dialog 内容适配视口（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 初始打开态（未滚动）标题/当前集/关闭/搜索/7 集 chips/应用篇/播放按钮均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 浮层 1600×1000 无横向溢出（文档与 dialog 内部，F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "auto[3]: 关闭写入当前集已看键且游戏继续",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 自动浮层打开并展示推荐第 4 集",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 浮层 h2 为系列标题，current 为第 4 / 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 浮层 chips 状态与锁定提示正确",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 玩家自动播放且概念播放器无编辑/上传/预设",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 浮层打开时焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 打开/展示不写已看键",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 浮层初始打开态无内部滚动且 dialog 内容适配视口（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 初始打开态（未滚动）标题/当前集/关闭/搜索/7 集 chips/应用篇/播放按钮均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 浮层 1600×1000 无横向溢出（文档与 dialog 内部，F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "auto[4]: 关闭写入当前集已看键且游戏继续",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 自动浮层打开并展示推荐第 5 集",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 浮层 h2 为系列标题，current 为第 5 / 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 浮层 chips 状态与锁定提示正确",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 玩家自动播放且概念播放器无编辑/上传/预设",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 浮层打开时焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 打开/展示不写已看键",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 浮层初始打开态无内部滚动且 dialog 内容适配视口（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 初始打开态（未滚动）标题/当前集/关闭/搜索/7 集 chips/应用篇/播放按钮均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 浮层 1600×1000 无横向溢出（文档与 dialog 内部，F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "auto[5]: 关闭写入当前集已看键且游戏继续",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 自动浮层打开并展示推荐第 6 集",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 浮层 h2 为系列标题，current 为第 6 / 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 浮层 chips 状态与锁定提示正确",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 玩家自动播放且概念播放器无编辑/上传/预设",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 浮层打开时焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 打开/展示不写已看键",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 浮层初始打开态无内部滚动且 dialog 内容适配视口（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 初始打开态（未滚动）标题/当前集/关闭/搜索/7 集 chips/应用篇/播放按钮均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 浮层 1600×1000 无横向溢出（文档与 dialog 内部，F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "auto[6]: 关闭写入当前集已看键且游戏继续",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 自动浮层打开并展示推荐第 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 浮层 h2 为系列标题，current 为第 7 / 7 集",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 浮层 chips 状态与锁定提示正确",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 玩家自动播放且概念播放器无编辑/上传/预设",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 浮层打开时焦点在 .llm-anim__play",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 打开/展示不写已看键",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 浮层初始打开态无内部滚动且 dialog 内容适配视口（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 初始打开态（未滚动）标题/当前集/关闭/搜索/7 集 chips/应用篇/播放按钮均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 浮层 1600×1000 无横向溢出（文档与 dialog 内部，F-03）",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "auto[7]: 关闭写入当前集已看键且游戏继续",
+        "pass": true
+      },
+      {
+        "name": "no-auto: 第 1 集已看且第 2 集锁定时不自动弹浮层",
+        "pass": true
+      },
+      {
+        "name": "no-auto: 不弹时不写任何已看键（仅 attention 保持 1）",
+        "pass": true
+      },
+      {
+        "name": "no-auto: 7 集均已解锁且已看时不自动弹浮层",
+        "pass": true
+      },
+      {
+        "name": "old-key: 仅旧键=1 时仍自动推荐第 1 集注意力",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 应用篇显示预设且无编辑/上传",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 关闭应用篇写旧键且不写当前未看概念集键",
+        "pass": true
+      },
+      {
+        "name": "settled: 恢复已结算存档不自动弹浮层也不写已看键",
+        "pass": true
+      },
+      {
+        "name": "manual: 手动入口打开浮层，初始为推荐回退第 1 集",
+        "pass": true
+      },
+      {
+        "name": "manual: 手动打开不写已看键",
+        "pass": true
+      },
+      {
+        "name": "manual: Esc 关闭归还焦点到手动入口且不丢局内草稿",
+        "pass": true
+      },
+      {
+        "name": "manual: Esc 关闭不写未展示/当前集已看（保持 attention 已看）",
+        "pass": true
+      },
+      {
+        "name": "manual: 关闭后可再次手动重开且初始仍为 attention",
+        "pass": true
+      },
+      {
+        "name": "queue: 自动浮层打开且概念卡未叠加显示",
+        "pass": true
+      },
+      {
+        "name": "queue: 关闭浮层后写已看并显示 MISSION BRIEF 概念卡",
+        "pass": true
+      },
+      {
+        "name": "quickMode: 跳过自动浮层且不写任何已看键",
+        "pass": true
+      },
+      {
+        "name": "quickMode: 手动打开浮层受快速模式降级（reduced 静帧，按钮为播放动效）",
+        "pass": true
+      },
+      {
+        "name": "quickMode: 手动浮层初始态无内部滚动且关键控件在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "quickMode: 手动浮层可 opt-in 播放",
+        "pass": true
+      },
+      {
+        "name": "quickMode: 手动打开并关闭仍按当前集写已看",
+        "pass": true
+      },
+      {
+        "name": "reset: 重置存档清除旧键与 7 个按集键",
+        "pass": true
+      },
+      {
+        "name": "reset: 重置后再次进入关卡自动推荐第 1 集注意力",
+        "pass": true
+      },
+      {
+        "name": "modal: 无可推荐时不自动弹，可手动打开并展示全部 7 集",
+        "pass": true
+      },
+      {
+        "name": "modal: 全部 7 集已解锁已看状态，初始选中 attention",
+        "pass": true
+      },
+      {
+        "name": "modal: 手动打开初始态（未滚动）无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-search: 搜索 KV Cache 仅命中第 7 集且保持可点",
+        "pass": true
+      },
+      {
+        "name": "modal-search: 搜索不改变当前展示的剧集与播放",
+        "pass": true
+      },
+      {
+        "name": "modal-search: 搜索框聚焦按 Space 不暂停/播放动画",
+        "pass": true
+      },
+      {
+        "name": "modal-search: 无结果显示模态空态与状态文案",
+        "pass": true
+      },
+      {
+        "name": "modal-search: 清除搜索恢复 7 集",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[2]: self-attention 切集后自动播放、4 幕、关键文本正确",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[2]: 切集后浮层保持无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[3]: transformer 切集后自动播放、4 幕、关键文本正确",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[3]: 切集后浮层保持无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[4]: tokens-embeddings 切集后自动播放、4 幕、关键文本正确",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[4]: 切集后浮层保持无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[5]: positional-encoding 切集后自动播放、4 幕、关键文本正确",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[5]: 切集后浮层保持无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[6]: ffn-residual-layernorm 切集后自动播放、4 幕、关键文本正确",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[6]: 切集后浮层保持无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[7]: kv-cache-generation 切集后自动播放、4 幕、关键文本正确",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[7]: 切集后浮层保持无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[1]: attention 切集后自动播放、4 幕、关键文本正确",
+        "pass": true
+      },
+      {
+        "name": "modal-ep[1]: 切集后浮层保持无内部滚动且标题/当前集/关闭/搜索/7 chips/应用篇/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-ep5: E05 takeaway 新表述（RoPE 旋转 Q/K / 可学习加性）已同步",
+        "pass": true
+      },
+      {
+        "name": "modal-ep7: 拆解幕摘要含三步标签与详情",
+        "pass": true
+      },
+      {
+        "name": "modal-ep7: 对比幕摘要含 bad/good 标签与条目",
+        "pass": true
+      },
+      {
+        "name": "modal-ep7: 总结幕摘要含 line/3 bullets/callout",
+        "pass": true
+      },
+      {
+        "name": "modal-ep7: 暂停后按钮文案为 播放/重播",
+        "pass": true
+      },
+      {
+        "name": "modal-ep7: 焦点在播放器内按 → 切到下一幕",
+        "pass": true
+      },
+      {
+        "name": "modal-ep7: 按 R 重播回到第 1 幕并播放",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 应用篇仅预设切换、无编辑/上传",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 切到应用篇后初始态无内部滚动、标题/当前集/关闭/搜索/7 chips/应用篇/预设/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 橘猫预设切换生效且焦点仍在播放按钮",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 切换预设后浮层仍无内部滚动且控件在视口内（F-02）",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 切回概念集再切回应用篇保留橘猫预设",
+        "pass": true
+      },
+      {
+        "name": "modal-app: 关闭应用篇写旧键（不新增按集键）",
+        "pass": true
+      },
+      {
+        "name": "reduced: 系列页默认选中回退第 1 集（全部已看）",
+        "pass": true
+      },
+      {
+        "name": "reduced: 初始静帧（reduced=true/playing=false/t=6.00/播放动效/提示可见）",
+        "pass": true
+      },
+      {
+        "name": "reduced: 初始静帧不运行时间（t 保持 6.00）",
+        "pass": true
+      },
+      {
+        "name": "reduced: body Space 不退出 reduced、不播放",
+        "pass": true
+      },
+      {
+        "name": "reduced-ep[1]: attention 静帧 t=6.00 无播放、按钮 播放动效、摘要含概念标签",
+        "pass": true
+      },
+      {
+        "name": "reduced-ep[2]: self-attention 静帧 t=6.00 无播放、按钮 播放动效、摘要含概念标签",
+        "pass": true
+      },
+      {
+        "name": "reduced-ep[3]: transformer 静帧 t=6.00 无播放、按钮 播放动效、摘要含概念标签",
+        "pass": true
+      },
+      {
+        "name": "reduced-ep[4]: tokens-embeddings 静帧 t=6.00 无播放、按钮 播放动效、摘要含概念标签",
+        "pass": true
+      },
+      {
+        "name": "reduced-ep[5]: positional-encoding 静帧 t=6.00 无播放、按钮 播放动效、摘要含概念标签",
+        "pass": true
+      },
+      {
+        "name": "reduced-ep[6]: ffn-residual-layernorm 静帧 t=6.00 无播放、按钮 播放动效、摘要含概念标签",
+        "pass": true
+      },
+      {
+        "name": "reduced-ep[7]: kv-cache-generation 静帧 t=6.00 无播放、按钮 播放动效、摘要含概念标签",
+        "pass": true
+      },
+      {
+        "name": "reduced: 点击播放动效退出 reduced 并开始播放",
+        "pass": true
+      },
+      {
+        "name": "reduced-modal: 自动浮层初始静帧且无 rAF 推进",
+        "pass": true
+      },
+      {
+        "name": "reduced-modal: 初始态无内部滚动且关键控件在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "reduced-modal: 点击播放动效后 opt-in 播放",
+        "pass": true
+      },
+      {
+        "name": "reduced-modal: 关闭写当前集已看",
+        "pass": true
+      },
+      {
+        "name": "levels: 关卡选择「推理动画」入口文案不变",
+        "pass": true
+      },
+      {
+        "name": "levels: 从关卡选择进入系列页，返回按钮为 返回关卡",
+        "pass": true
+      },
+      {
+        "name": "series1024: 1024×768 无横向溢出",
+        "pass": true
+      },
+      {
+        "name": "series1024: 编辑器打开无横向溢出且编辑器在视口内",
+        "pass": true
+      },
+      {
+        "name": "levels: 返回关卡回到关卡选择且不改写存档",
+        "pass": true
+      },
+      {
+        "name": "modal1024: 无横向溢出（文档与 dialog 内部）",
+        "pass": true
+      },
+      {
+        "name": "modal1024: 初始打开态（未滚动）dialog 内容适配且标题/当前集/关闭/搜索/7 集 chips/应用篇/播放控件均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "modal1024: 概念播放器内无 main landmark（F-06）",
+        "pass": true
+      },
+      {
+        "name": "modal1024: 切到应用篇后无内部滚动且标题/当前集/关闭/搜索/7 集 chips/应用篇/预设/播放均在视口内（F-02/F-03）",
+        "pass": true
+      },
+      {
+        "name": "global: 0 console error",
+        "pass": true
+      },
+      {
+        "name": "global: 0 未捕获异常",
+        "pass": true
+      },
+      {
+        "name": "global: 0 远程请求",
+        "pass": true
+      },
+      {
+        "name": "global: 0 非 favicon 资源日志错误",
+        "pass": true
+      }
+    ],
+    "states": {
+      "static": {
+        "cssForbidden": {
+          "color-mix(": 0,
+          ":has(": 0,
+          "@container": 0,
+          "oklch(": 0,
+          "light-dark(": 0
+        },
+        "cssUnscoped": [],
+        "episodePlaceholders": {
+          "attention": {
+            "exists": true,
+            "placeholder": false,
+            "forbidden": [],
+            "exportsDefault": true
+          },
+          "self-attention": {
+            "exists": true,
+            "placeholder": false,
+            "forbidden": [],
+            "exportsDefault": true
+          },
+          "transformer": {
+            "exists": true,
+            "placeholder": false,
+            "forbidden": [],
+            "exportsDefault": true
+          },
+          "tokens-embeddings": {
+            "exists": true,
+            "placeholder": false,
+            "forbidden": [],
+            "exportsDefault": true
+          },
+          "positional-encoding": {
+            "exists": true,
+            "placeholder": false,
+            "forbidden": [],
+            "exportsDefault": true
+          },
+          "ffn-residual-layernorm": {
+            "exists": true,
+            "placeholder": false,
+            "forbidden": [],
+            "exportsDefault": true
+          },
+          "kv-cache-generation": {
+            "exists": true,
+            "placeholder": false,
+            "forbidden": [],
+            "exportsDefault": true
+          }
+        },
+        "moduleForbidden": [],
+        "repairFixes": {
+          "f05RendererFitLine": true,
+          "f06PlayerNoMainTag": true,
+          "f06PlayerDivMainClass": true,
+          "e05NewBullet": true,
+          "e05OldBullet": false
+        }
+      },
+      "seriesDefault": {
+        "h1s": [
+          "LLM 基础概念短片系列"
+        ],
+        "h2s": [
+          "注意力机制：模型如何“看重点”"
+        ],
+        "h3s": [
+          "01 · 模型该看哪儿？"
+        ],
+        "mainsCount": 1,
+        "progress": "已解锁 1 / 7 · 已看 0 / 7",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchStatusLive": "polite",
+        "searchValue": "",
+        "searchType": "search",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchClear": false,
+        "searchEmpty": null,
+        "episodes": [
+          {
+            "id": "attention",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "01注意力30 秒未看"
+          },
+          {
+            "id": "self-attention",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 1 关解锁",
+            "text": "02自注意力30 秒锁定锁定 · 通关第 1 关解锁"
+          },
+          {
+            "id": "transformer",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 2 关解锁",
+            "text": "03Transformer30 秒锁定锁定 · 通关第 2 关解锁"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 3 关解锁",
+            "text": "04词元与嵌入30 秒锁定锁定 · 通关第 3 关解锁"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 4 关解锁",
+            "text": "05位置编码30 秒锁定锁定 · 通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 5 关解锁",
+            "text": "06前馈与残差30 秒锁定锁定 · 通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 6 关解锁",
+            "text": "07KV Cache30 秒锁定锁定 · 通关第 6 关解锁"
+          }
+        ],
+        "appEntry": {
+          "state": "unseen",
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕 · 108 秒未看"
+        },
+        "detailTitle": "注意力机制：模型如何“看重点”",
+        "detailMeta": "概念 01 / 07注意力机制 · Attention30 秒未看",
+        "tagline": "按相关度打分，再对信息加权求和。",
+        "fixedNote": "系列固定内容（无编辑/上传）",
+        "presets": [],
+        "editToggle": null,
+        "editor": null,
+        "applyStatus": null,
+        "foot": "所有短片均为教学示意，数字不代表真实模型参数；已看标记仅保存在本机浏览器，不写入存档；概念短片为固定内容，不提供编辑/上传。",
+        "backText": "← 返回标题",
+        "player": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "0.90",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 模型该看哪儿？",
+          "summary": "第 1 幕 引入：一句话里，每个词该向谁“取信息”？ 本集只讲一个概念：注意力机制 · Attention。",
+          "caption": "#01 · 注意力机制：一句话里，每个词该向谁“取信息”？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "0.9 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "1049",
+            "height": "590",
+            "role": "img",
+            "ariaLabel": "第 1 幕 模型该看哪儿？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BODY",
+            "cls": "",
+            "testid": null,
+            "text": "← 返回标题LLM FOUNDATIONS · 基础概念短片"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": null,
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":null,\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1000,
+          "bodyScrollW": 1600,
+          "scrollY": 0,
+          "screenRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 1000,
+            "right": 1600,
+            "bottom": 1000
+          },
+          "backRect": {
+            "x": 24,
+            "y": 16,
+            "w": 92,
+            "h": 34,
+            "right": 116,
+            "bottom": 50
+          },
+          "progressRect": {
+            "x": 1381,
+            "y": 22,
+            "w": 195,
+            "h": 22,
+            "right": 1576,
+            "bottom": 44
+          },
+          "searchRect": {
+            "x": 96,
+            "y": 68,
+            "w": 1412,
+            "h": 28,
+            "right": 1507,
+            "bottom": 96
+          },
+          "catalogRect": {
+            "x": 24,
+            "y": 107,
+            "w": 1552,
+            "h": 38,
+            "right": 1576,
+            "bottom": 145
+          },
+          "appRect": {
+            "x": 176,
+            "y": 151,
+            "w": 405,
+            "h": 27,
+            "right": 581,
+            "bottom": 178
+          },
+          "detailRect": {
+            "x": 24,
+            "y": 184,
+            "w": 1552,
+            "h": 725,
+            "right": 1576,
+            "bottom": 909
+          },
+          "detailHeadRect": {
+            "x": 24,
+            "y": 184,
+            "w": 1552,
+            "h": 20,
+            "right": 1576,
+            "bottom": 203
+          },
+          "playerRect": {
+            "x": 276,
+            "y": 207,
+            "w": 1049,
+            "h": 702,
+            "right": 1324,
+            "bottom": 909
+          },
+          "canvasRect": {
+            "x": 277,
+            "y": 208,
+            "w": 1047,
+            "h": 588,
+            "right": 1323,
+            "bottom": 796
+          },
+          "captionBarRect": {
+            "x": 276,
+            "y": 801,
+            "w": 1049,
+            "h": 46,
+            "right": 1324,
+            "bottom": 847
+          },
+          "tabsRect": {
+            "x": 276,
+            "y": 851,
+            "w": 1049,
+            "h": 26,
+            "right": 1324,
+            "bottom": 877
+          },
+          "controlsRect": {
+            "x": 276,
+            "y": 881,
+            "w": 1049,
+            "h": 28,
+            "right": 1324,
+            "bottom": 909
+          },
+          "playRect": {
+            "x": 276,
+            "y": 881,
+            "w": 60,
+            "h": 28,
+            "right": 335,
+            "bottom": 909
+          },
+          "footRect": {
+            "x": 24,
+            "y": 915,
+            "w": 1552,
+            "h": 17,
+            "right": 1576,
+            "bottom": 932
+          }
+        }
+      },
+      "seriesSearchKv": {
+        "h1s": [
+          "LLM 基础概念短片系列"
+        ],
+        "h2s": [
+          "注意力机制：模型如何“看重点”"
+        ],
+        "h3s": [
+          "04 · 一句话记住"
+        ],
+        "mainsCount": 1,
+        "progress": "已解锁 1 / 7 · 已看 1 / 7",
+        "searchStatus": "找到 1 集",
+        "searchStatusRole": "status",
+        "searchStatusLive": "polite",
+        "searchValue": "KV Cache",
+        "searchType": "search",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchClear": true,
+        "searchEmpty": null,
+        "episodes": [
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 6 关解锁",
+            "text": "07KV Cache30 秒锁定锁定 · 通关第 6 关解锁"
+          }
+        ],
+        "appEntry": {
+          "state": "unseen",
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕 · 108 秒未看"
+        },
+        "detailTitle": "注意力机制：模型如何“看重点”",
+        "detailMeta": "概念 01 / 07注意力机制 · Attention30 秒已看",
+        "tagline": "按相关度打分，再对信息加权求和。",
+        "fixedNote": "系列固定内容（无编辑/上传）",
+        "presets": [],
+        "editToggle": null,
+        "editor": null,
+        "applyStatus": null,
+        "foot": "所有短片均为教学示意，数字不代表真实模型参数；已看标记仅保存在本机浏览器，不写入存档；概念短片为固定内容，不提供编辑/上传。",
+        "backText": "← 返回标题",
+        "player": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "takeaway",
+          "sceneIndex": "4",
+          "t": "2.35",
+          "playing": "true",
+          "speed": "1.5",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "04 · 一句话记住",
+          "summary": "第 4 幕 总结：注意力 = 按相关度，对信息加权求和。 要点：① Query 找相关，Key 被打分，Value 被汇总 ② softmax 把分数变成和为 1 的权重 ③ 权重高代表更相关，不是绝对正确 呼应：模型读长文时，靠它决定“看哪一段”。",
+          "caption": "注意力 = 按相关度，对信息加权求和。",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "2.3 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": null,
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": "step",
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "1049",
+            "height": "590",
+            "role": "img",
+            "ariaLabel": "第 4 幕 一句话记住 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BODY",
+            "cls": "",
+            "testid": null,
+            "text": "← 返回标题LLM FOUNDATIONS · 基础概念短片"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":null,\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1000,
+          "bodyScrollW": 1600,
+          "scrollY": 0,
+          "screenRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 1000,
+            "right": 1600,
+            "bottom": 1000
+          },
+          "backRect": {
+            "x": 24,
+            "y": 16,
+            "w": 92,
+            "h": 34,
+            "right": 116,
+            "bottom": 50
+          },
+          "progressRect": {
+            "x": 1381,
+            "y": 22,
+            "w": 195,
+            "h": 22,
+            "right": 1576,
+            "bottom": 44
+          },
+          "searchRect": {
+            "x": 96,
+            "y": 71,
+            "w": 1314,
+            "h": 28,
+            "right": 1410,
+            "bottom": 99
+          },
+          "catalogRect": {
+            "x": 24,
+            "y": 113,
+            "w": 1552,
+            "h": 38,
+            "right": 1576,
+            "bottom": 151
+          },
+          "appRect": {
+            "x": 176,
+            "y": 157,
+            "w": 405,
+            "h": 27,
+            "right": 581,
+            "bottom": 184
+          },
+          "detailRect": {
+            "x": 24,
+            "y": 190,
+            "w": 1552,
+            "h": 725,
+            "right": 1576,
+            "bottom": 915
+          },
+          "detailHeadRect": {
+            "x": 24,
+            "y": 190,
+            "w": 1552,
+            "h": 20,
+            "right": 1576,
+            "bottom": 209
+          },
+          "playerRect": {
+            "x": 276,
+            "y": 213,
+            "w": 1049,
+            "h": 702,
+            "right": 1324,
+            "bottom": 915
+          },
+          "canvasRect": {
+            "x": 277,
+            "y": 214,
+            "w": 1047,
+            "h": 588,
+            "right": 1323,
+            "bottom": 802
+          },
+          "captionBarRect": {
+            "x": 276,
+            "y": 807,
+            "w": 1049,
+            "h": 46,
+            "right": 1324,
+            "bottom": 853
+          },
+          "tabsRect": {
+            "x": 276,
+            "y": 857,
+            "w": 1049,
+            "h": 26,
+            "right": 1324,
+            "bottom": 883
+          },
+          "controlsRect": {
+            "x": 276,
+            "y": 887,
+            "w": 1049,
+            "h": 28,
+            "right": 1324,
+            "bottom": 915
+          },
+          "playRect": {
+            "x": 276,
+            "y": 887,
+            "w": 60,
+            "h": 28,
+            "right": 335,
+            "bottom": 915
+          },
+          "footRect": {
+            "x": 24,
+            "y": 921,
+            "w": 1552,
+            "h": 17,
+            "right": 1576,
+            "bottom": 938
+          }
+        }
+      },
+      "seriesApp": {
+        "h1s": [
+          "LLM 基础概念短片系列"
+        ],
+        "h2s": [
+          "应用篇：多模态大模型如何读懂一张图"
+        ],
+        "h3s": [
+          "01 · 双模态输入"
+        ],
+        "mainsCount": 2,
+        "progress": "已解锁 1 / 7 · 已看 1 / 7",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchStatusLive": "polite",
+        "searchValue": "",
+        "searchType": "search",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchClear": false,
+        "searchEmpty": null,
+        "episodes": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力30 秒已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 1 关解锁",
+            "text": "02自注意力30 秒锁定锁定 · 通关第 1 关解锁"
+          },
+          {
+            "id": "transformer",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 2 关解锁",
+            "text": "03Transformer30 秒锁定锁定 · 通关第 2 关解锁"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 3 关解锁",
+            "text": "04词元与嵌入30 秒锁定锁定 · 通关第 3 关解锁"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 4 关解锁",
+            "text": "05位置编码30 秒锁定锁定 · 通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 5 关解锁",
+            "text": "06前馈与残差30 秒锁定锁定 · 通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 6 关解锁",
+            "text": "07KV Cache30 秒锁定锁定 · 通关第 6 关解锁"
+          }
+        ],
+        "appEntry": {
+          "state": "seen",
+          "ariaCurrent": "true",
+          "text": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕 · 108 秒已看"
+        },
+        "detailTitle": "应用篇：多模态大模型如何读懂一张图",
+        "detailMeta": "应用篇7 幕已看",
+        "tagline": null,
+        "fixedNote": null,
+        "presets": [
+          {
+            "testid": "llm-anim-preset-lighthouse",
+            "pressed": "true",
+            "text": "月夜灯塔"
+          },
+          {
+            "testid": "llm-anim-preset-cat",
+            "pressed": "false",
+            "text": "橘猫窗台"
+          }
+        ],
+        "editToggle": {
+          "text": "编辑文案与图片",
+          "expanded": "false"
+        },
+        "editor": null,
+        "applyStatus": null,
+        "foot": "所有短片均为教学示意，数字不代表真实模型参数；已看标记仅保存在本机浏览器，不写入存档；概念短片为固定内容，不提供编辑/上传。",
+        "backText": "← 返回标题",
+        "player": {
+          "kind": null,
+          "episodeId": null,
+          "sceneId": "input",
+          "sceneIndex": "1",
+          "t": "0.80",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": false,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 双模态输入",
+          "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+          "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "0.8 / 10.0 s",
+          "tabs": [
+            {
+              "scene": "input",
+              "current": "step",
+              "text": "01输入"
+            },
+            {
+              "scene": "tokenize",
+              "current": null,
+              "text": "02分词"
+            },
+            {
+              "scene": "vision",
+              "current": null,
+              "text": "03视觉编码"
+            },
+            {
+              "scene": "fuse",
+              "current": null,
+              "text": "04合流"
+            },
+            {
+              "scene": "prefill",
+              "current": null,
+              "text": "05预填充"
+            },
+            {
+              "scene": "decode",
+              "current": null,
+              "text": "06解码"
+            },
+            {
+              "scene": "output",
+              "current": null,
+              "text": "07输出"
+            }
+          ],
+          "canvas": {
+            "width": "1049",
+            "height": "590",
+            "role": "img",
+            "ariaLabel": "第 1 幕 双模态输入 示意画面",
+            "describedBy": [
+              ":r2:-summary",
+              ":r2:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 1,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim-series__app-entry",
+            "testid": "series-app-entry",
+            "text": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕"
+          }
+        },
+        "seenKeys": {
+          "old": "1",
+          "attention": "1",
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":null,\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1000,
+          "bodyScrollW": 1600,
+          "scrollY": 0,
+          "screenRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 1000,
+            "right": 1600,
+            "bottom": 1000
+          },
+          "backRect": {
+            "x": 24,
+            "y": 16,
+            "w": 92,
+            "h": 34,
+            "right": 116,
+            "bottom": 50
+          },
+          "progressRect": {
+            "x": 1381,
+            "y": 22,
+            "w": 195,
+            "h": 22,
+            "right": 1576,
+            "bottom": 44
+          },
+          "searchRect": {
+            "x": 96,
+            "y": 68,
+            "w": 1412,
+            "h": 28,
+            "right": 1507,
+            "bottom": 96
+          },
+          "catalogRect": {
+            "x": 24,
+            "y": 107,
+            "w": 1552,
+            "h": 38,
+            "right": 1576,
+            "bottom": 145
+          },
+          "appRect": {
+            "x": 176,
+            "y": 151,
+            "w": 405,
+            "h": 27,
+            "right": 581,
+            "bottom": 178
+          },
+          "detailRect": {
+            "x": 24,
+            "y": 184,
+            "w": 1552,
+            "h": 740,
+            "right": 1576,
+            "bottom": 924
+          },
+          "detailHeadRect": {
+            "x": 24,
+            "y": 184,
+            "w": 1552,
+            "h": 34,
+            "right": 1576,
+            "bottom": 218
+          },
+          "playerRect": {
+            "x": 276,
+            "y": 222,
+            "w": 1049,
+            "h": 702,
+            "right": 1324,
+            "bottom": 924
+          },
+          "canvasRect": {
+            "x": 277,
+            "y": 223,
+            "w": 1047,
+            "h": 588,
+            "right": 1323,
+            "bottom": 811
+          },
+          "captionBarRect": {
+            "x": 276,
+            "y": 816,
+            "w": 1049,
+            "h": 46,
+            "right": 1324,
+            "bottom": 862
+          },
+          "tabsRect": {
+            "x": 276,
+            "y": 866,
+            "w": 1049,
+            "h": 26,
+            "right": 1324,
+            "bottom": 892
+          },
+          "controlsRect": {
+            "x": 276,
+            "y": 896,
+            "w": 1049,
+            "h": 28,
+            "right": 1324,
+            "bottom": 924
+          },
+          "playRect": {
+            "x": 276,
+            "y": 896,
+            "w": 60,
+            "h": 28,
+            "right": 335,
+            "bottom": 924
+          },
+          "footRect": {
+            "x": 24,
+            "y": 930,
+            "w": 1552,
+            "h": 17,
+            "right": 1576,
+            "bottom": 946
+          }
+        }
+      },
+      "seriesRecommended": {
+        "h1s": [
+          "LLM 基础概念短片系列"
+        ],
+        "h2s": [
+          "自注意力与多头注意力：词与词互相打分"
+        ],
+        "h3s": [
+          "01 · 谁在注意谁？"
+        ],
+        "mainsCount": 1,
+        "progress": "已解锁 2 / 7 · 已看 1 / 7",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchStatusLive": "polite",
+        "searchValue": "",
+        "searchType": "search",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchClear": false,
+        "searchEmpty": null,
+        "episodes": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力30 秒已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "02自注意力30 秒未看"
+          },
+          {
+            "id": "transformer",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 2 关解锁",
+            "text": "03Transformer30 秒锁定锁定 · 通关第 2 关解锁"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 3 关解锁",
+            "text": "04词元与嵌入30 秒锁定锁定 · 通关第 3 关解锁"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 4 关解锁",
+            "text": "05位置编码30 秒锁定锁定 · 通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 5 关解锁",
+            "text": "06前馈与残差30 秒锁定锁定 · 通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "锁定 · 通关第 6 关解锁",
+            "text": "07KV Cache30 秒锁定锁定 · 通关第 6 关解锁"
+          }
+        ],
+        "appEntry": {
+          "state": "unseen",
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕 · 108 秒未看"
+        },
+        "detailTitle": "自注意力与多头注意力：词与词互相打分",
+        "detailMeta": "概念 02 / 07自注意力与多头注意力 · Self-Attention & Multi-Head30 秒未看",
+        "tagline": "同一句话里词与词互相关注，多组头并行看不同关系。",
+        "fixedNote": "系列固定内容（无编辑/上传）",
+        "presets": [],
+        "editToggle": null,
+        "editor": null,
+        "applyStatus": null,
+        "foot": "所有短片均为教学示意，数字不代表真实模型参数；已看标记仅保存在本机浏览器，不写入存档；概念短片为固定内容，不提供编辑/上传。",
+        "backText": "← 返回标题",
+        "player": {
+          "kind": "concept",
+          "episodeId": "self-attention",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "0.88",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 谁在注意谁？",
+          "summary": "第 1 幕 引入：同一句话里，词与词之间怎么互相“看见”？ 本集只讲一个概念：自注意力与多头注意力 · Self-Attention & Multi-Head。",
+          "caption": "#02 · 自注意力与多头注意力：同一句话里，词与词之间怎么互相“看见”？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "0.9 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "1049",
+            "height": "590",
+            "role": "img",
+            "ariaLabel": "第 1 幕 谁在注意谁？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BODY",
+            "cls": "",
+            "testid": null,
+            "text": "← 返回标题LLM FOUNDATIONS · 基础概念短片"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":null,\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1000,
+          "bodyScrollW": 1600,
+          "scrollY": 0,
+          "screenRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 1000,
+            "right": 1600,
+            "bottom": 1000
+          },
+          "backRect": {
+            "x": 24,
+            "y": 16,
+            "w": 92,
+            "h": 34,
+            "right": 116,
+            "bottom": 50
+          },
+          "progressRect": {
+            "x": 1381,
+            "y": 22,
+            "w": 195,
+            "h": 22,
+            "right": 1576,
+            "bottom": 44
+          },
+          "searchRect": {
+            "x": 96,
+            "y": 68,
+            "w": 1412,
+            "h": 28,
+            "right": 1507,
+            "bottom": 96
+          },
+          "catalogRect": {
+            "x": 24,
+            "y": 107,
+            "w": 1552,
+            "h": 38,
+            "right": 1576,
+            "bottom": 145
+          },
+          "appRect": {
+            "x": 176,
+            "y": 151,
+            "w": 405,
+            "h": 27,
+            "right": 581,
+            "bottom": 178
+          },
+          "detailRect": {
+            "x": 24,
+            "y": 184,
+            "w": 1552,
+            "h": 725,
+            "right": 1576,
+            "bottom": 909
+          },
+          "detailHeadRect": {
+            "x": 24,
+            "y": 184,
+            "w": 1552,
+            "h": 20,
+            "right": 1576,
+            "bottom": 203
+          },
+          "playerRect": {
+            "x": 276,
+            "y": 207,
+            "w": 1049,
+            "h": 702,
+            "right": 1324,
+            "bottom": 909
+          },
+          "canvasRect": {
+            "x": 277,
+            "y": 208,
+            "w": 1047,
+            "h": 588,
+            "right": 1323,
+            "bottom": 796
+          },
+          "captionBarRect": {
+            "x": 276,
+            "y": 801,
+            "w": 1049,
+            "h": 46,
+            "right": 1324,
+            "bottom": 847
+          },
+          "tabsRect": {
+            "x": 276,
+            "y": 851,
+            "w": 1049,
+            "h": 26,
+            "right": 1324,
+            "bottom": 877
+          },
+          "controlsRect": {
+            "x": 276,
+            "y": 881,
+            "w": 1049,
+            "h": 28,
+            "right": 1324,
+            "bottom": 909
+          },
+          "playRect": {
+            "x": 276,
+            "y": 881,
+            "w": 60,
+            "h": 28,
+            "right": 335,
+            "bottom": 909
+          },
+          "footRect": {
+            "x": 24,
+            "y": 915,
+            "w": 1552,
+            "h": 17,
+            "right": 1576,
+            "bottom": 932
+          }
+        }
+      },
+      "autoModalEp1": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 1 / 7 集 · 注意力机制：模型如何“看重点”",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "01注意力未看"
+          },
+          {
+            "id": "self-attention",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 1 关解锁",
+            "text": "02自注意力锁定通关第 1 关解锁"
+          },
+          {
+            "id": "transformer",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 2 关解锁",
+            "text": "03Transformer锁定通关第 2 关解锁"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 3 关解锁",
+            "text": "04词元与嵌入锁定通关第 3 关解锁"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 4 关解锁",
+            "text": "05位置编码锁定通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 5 关解锁",
+            "text": "06前馈与残差锁定通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 6 关解锁",
+            "text": "07KV Cache锁定通关第 6 关解锁"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.67",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 模型该看哪儿？",
+          "summary": "第 1 幕 引入：一句话里，每个词该向谁“取信息”？ 本集只讲一个概念：注意力机制 · Attention。",
+          "caption": "#01 · 注意力机制：一句话里，每个词该向谁“取信息”？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.7 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "907",
+            "height": "510",
+            "role": "img",
+            "ariaLabel": "第 1 幕 模型该看哪儿？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": null,
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:03:40.309Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-c57c426e-e586-465f-907e-fae8a905f745\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:03:40.309Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-c57c426e-e586-465f-907e-fae8a905f745\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 210,
+          "y": 90,
+          "w": 1180,
+          "h": 821,
+          "right": 1390,
+          "bottom": 910
+        },
+        "modalScroll": {
+          "scrollW": 1178,
+          "clientW": 1178,
+          "scrollH": 819,
+          "clientH": 819
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 407,
+          "y": 107,
+          "w": 191,
+          "h": 21,
+          "right": 598,
+          "bottom": 128
+        },
+        "currentRect": {
+          "x": 608,
+          "y": 114,
+          "w": 254,
+          "h": 13,
+          "right": 862,
+          "bottom": 127
+        },
+        "chipRects": [
+          {
+            "x": 232,
+            "y": 184,
+            "w": 81,
+            "h": 21,
+            "right": 313,
+            "bottom": 204
+          },
+          {
+            "x": 317,
+            "y": 178,
+            "w": 164,
+            "h": 32,
+            "right": 481,
+            "bottom": 210
+          },
+          {
+            "x": 485,
+            "y": 178,
+            "w": 184,
+            "h": 32,
+            "right": 669,
+            "bottom": 210
+          },
+          {
+            "x": 673,
+            "y": 178,
+            "w": 174,
+            "h": 32,
+            "right": 848,
+            "bottom": 210
+          },
+          {
+            "x": 852,
+            "y": 178,
+            "w": 164,
+            "h": 32,
+            "right": 1016,
+            "bottom": 210
+          },
+          {
+            "x": 1020,
+            "y": 178,
+            "w": 174,
+            "h": 32,
+            "right": 1195,
+            "bottom": 210
+          },
+          {
+            "x": 1199,
+            "y": 178,
+            "w": 167,
+            "h": 32,
+            "right": 1366,
+            "bottom": 210
+          }
+        ],
+        "appRect": {
+          "x": 232,
+          "y": 214,
+          "w": 131,
+          "h": 27,
+          "right": 363,
+          "bottom": 240
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 347,
+          "y": 258,
+          "w": 907,
+          "h": 622,
+          "right": 1253,
+          "bottom": 880
+        },
+        "searchRect": {
+          "x": 291,
+          "y": 146,
+          "w": 1024,
+          "h": 28,
+          "right": 1314,
+          "bottom": 174
+        },
+        "closeRect": {
+          "x": 1287,
+          "y": 101,
+          "w": 90,
+          "h": 34,
+          "right": 1377,
+          "bottom": 135
+        },
+        "playRect": {
+          "x": 347,
+          "y": 852,
+          "w": 60,
+          "h": 28,
+          "right": 406,
+          "bottom": 880
+        },
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1460,
+          "bodyScrollW": 1600
+        }
+      },
+      "autoModalEp2": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 2 / 7 集 · 自注意力与多头注意力：词与词互相打分",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "02自注意力未看"
+          },
+          {
+            "id": "transformer",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 2 关解锁",
+            "text": "03Transformer锁定通关第 2 关解锁"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 3 关解锁",
+            "text": "04词元与嵌入锁定通关第 3 关解锁"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 4 关解锁",
+            "text": "05位置编码锁定通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 5 关解锁",
+            "text": "06前馈与残差锁定通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 6 关解锁",
+            "text": "07KV Cache锁定通关第 6 关解锁"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "self-attention",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.67",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 谁在注意谁？",
+          "summary": "第 1 幕 引入：同一句话里，词与词之间怎么互相“看见”？ 本集只讲一个概念：自注意力与多头注意力 · Self-Attention & Multi-Head。",
+          "caption": "#02 · 自注意力与多头注意力：同一句话里，词与词之间怎么互相“看见”？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.7 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "907",
+            "height": "510",
+            "role": "img",
+            "ariaLabel": "第 1 幕 谁在注意谁？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:03:43.626Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-b434a7d6-8951-4ec1-9efb-dbeebb264a67\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:03:43.626Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-b434a7d6-8951-4ec1-9efb-dbeebb264a67\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 210,
+          "y": 90,
+          "w": 1180,
+          "h": 821,
+          "right": 1390,
+          "bottom": 910
+        },
+        "modalScroll": {
+          "scrollW": 1178,
+          "clientW": 1178,
+          "scrollH": 819,
+          "clientH": 819
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 407,
+          "y": 107,
+          "w": 191,
+          "h": 21,
+          "right": 598,
+          "bottom": 128
+        },
+        "currentRect": {
+          "x": 608,
+          "y": 114,
+          "w": 297,
+          "h": 13,
+          "right": 905,
+          "bottom": 127
+        },
+        "chipRects": [
+          {
+            "x": 232,
+            "y": 184,
+            "w": 81,
+            "h": 21,
+            "right": 313,
+            "bottom": 204
+          },
+          {
+            "x": 317,
+            "y": 184,
+            "w": 91,
+            "h": 21,
+            "right": 409,
+            "bottom": 204
+          },
+          {
+            "x": 413,
+            "y": 178,
+            "w": 184,
+            "h": 32,
+            "right": 597,
+            "bottom": 210
+          },
+          {
+            "x": 601,
+            "y": 178,
+            "w": 174,
+            "h": 32,
+            "right": 775,
+            "bottom": 210
+          },
+          {
+            "x": 779,
+            "y": 178,
+            "w": 164,
+            "h": 32,
+            "right": 943,
+            "bottom": 210
+          },
+          {
+            "x": 947,
+            "y": 178,
+            "w": 174,
+            "h": 32,
+            "right": 1122,
+            "bottom": 210
+          },
+          {
+            "x": 1126,
+            "y": 178,
+            "w": 167,
+            "h": 32,
+            "right": 1293,
+            "bottom": 210
+          }
+        ],
+        "appRect": {
+          "x": 232,
+          "y": 214,
+          "w": 131,
+          "h": 27,
+          "right": 363,
+          "bottom": 240
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 347,
+          "y": 258,
+          "w": 907,
+          "h": 622,
+          "right": 1253,
+          "bottom": 880
+        },
+        "searchRect": {
+          "x": 291,
+          "y": 146,
+          "w": 1024,
+          "h": 28,
+          "right": 1314,
+          "bottom": 174
+        },
+        "closeRect": {
+          "x": 1287,
+          "y": 101,
+          "w": 90,
+          "h": 34,
+          "right": 1377,
+          "bottom": 135
+        },
+        "playRect": {
+          "x": 347,
+          "y": 852,
+          "w": 60,
+          "h": 28,
+          "right": 406,
+          "bottom": 880
+        },
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1460,
+          "bodyScrollW": 1600
+        }
+      },
+      "autoModalEp3": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 3 / 7 集 · Transformer 架构：一层层堆起来的积木",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "02自注意力已看"
+          },
+          {
+            "id": "transformer",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "03Transformer未看"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 3 关解锁",
+            "text": "04词元与嵌入锁定通关第 3 关解锁"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 4 关解锁",
+            "text": "05位置编码锁定通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 5 关解锁",
+            "text": "06前馈与残差锁定通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 6 关解锁",
+            "text": "07KV Cache锁定通关第 6 关解锁"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "transformer",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.65",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 模型长什么样？",
+          "summary": "第 1 幕 引入：把注意力、词元、位置拼起来，会得到什么？ 本集只讲一个概念：Transformer 架构 · Architecture。",
+          "caption": "#03 · Transformer 架构：把注意力、词元、位置拼起来，会得到什么？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.6 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "907",
+            "height": "510",
+            "role": "img",
+            "ariaLabel": "第 1 幕 模型长什么样？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": "1",
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:03:46.946Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-2\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-56e1ff7e-646d-4f59-a062-c94bb42598ac\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:03:46.946Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-56e1ff7e-646d-4f59-a062-c94bb42598ac\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 210,
+          "y": 105,
+          "w": 1180,
+          "h": 790,
+          "right": 1390,
+          "bottom": 895
+        },
+        "modalScroll": {
+          "scrollW": 1178,
+          "clientW": 1178,
+          "scrollH": 788,
+          "clientH": 788
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 407,
+          "y": 122,
+          "w": 191,
+          "h": 21,
+          "right": 598,
+          "bottom": 143
+        },
+        "currentRect": {
+          "x": 608,
+          "y": 129,
+          "w": 311,
+          "h": 13,
+          "right": 920,
+          "bottom": 142
+        },
+        "chipRects": [
+          {
+            "x": 232,
+            "y": 199,
+            "w": 81,
+            "h": 21,
+            "right": 313,
+            "bottom": 219
+          },
+          {
+            "x": 317,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 409,
+            "bottom": 219
+          },
+          {
+            "x": 413,
+            "y": 199,
+            "w": 111,
+            "h": 21,
+            "right": 524,
+            "bottom": 219
+          },
+          {
+            "x": 528,
+            "y": 193,
+            "w": 174,
+            "h": 32,
+            "right": 702,
+            "bottom": 225
+          },
+          {
+            "x": 706,
+            "y": 193,
+            "w": 164,
+            "h": 32,
+            "right": 870,
+            "bottom": 225
+          },
+          {
+            "x": 874,
+            "y": 193,
+            "w": 174,
+            "h": 32,
+            "right": 1049,
+            "bottom": 225
+          },
+          {
+            "x": 1053,
+            "y": 193,
+            "w": 167,
+            "h": 32,
+            "right": 1220,
+            "bottom": 225
+          }
+        ],
+        "appRect": {
+          "x": 1224,
+          "y": 196,
+          "w": 131,
+          "h": 27,
+          "right": 1356,
+          "bottom": 222
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 347,
+          "y": 243,
+          "w": 907,
+          "h": 622,
+          "right": 1253,
+          "bottom": 865
+        },
+        "searchRect": {
+          "x": 291,
+          "y": 161,
+          "w": 1024,
+          "h": 28,
+          "right": 1314,
+          "bottom": 189
+        },
+        "closeRect": {
+          "x": 1287,
+          "y": 116,
+          "w": 90,
+          "h": 34,
+          "right": 1377,
+          "bottom": 150
+        },
+        "playRect": {
+          "x": 347,
+          "y": 837,
+          "w": 60,
+          "h": 28,
+          "right": 406,
+          "bottom": 865
+        },
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1460,
+          "bodyScrollW": 1600
+        }
+      },
+      "autoModalEp4": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 4 / 7 集 · 词元与嵌入：文字怎样变成向量",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "02自注意力已看"
+          },
+          {
+            "id": "transformer",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "03Transformer已看"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "04词元与嵌入未看"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 4 关解锁",
+            "text": "05位置编码锁定通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 5 关解锁",
+            "text": "06前馈与残差锁定通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 6 关解锁",
+            "text": "07KV Cache锁定通关第 6 关解锁"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "tokens-embeddings",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.67",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 文字怎么进模型？",
+          "summary": "第 1 幕 引入：模型不认识汉字和字母，它先看到了什么？ 本集只讲一个概念：词元与嵌入 · Tokens & Embeddings。",
+          "caption": "#04 · 词元与嵌入：模型不认识汉字和字母，它先看到了什么？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.7 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "907",
+            "height": "510",
+            "role": "img",
+            "ariaLabel": "第 1 幕 文字怎么进模型？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": "1",
+          "transformer": "1",
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:03:50.316Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-2\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-3\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-e2b4d619-c2b8-4b1e-9bd6-8e129b15484c\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:03:50.316Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-e2b4d619-c2b8-4b1e-9bd6-8e129b15484c\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 210,
+          "y": 105,
+          "w": 1180,
+          "h": 790,
+          "right": 1390,
+          "bottom": 895
+        },
+        "modalScroll": {
+          "scrollW": 1178,
+          "clientW": 1178,
+          "scrollH": 788,
+          "clientH": 788
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 407,
+          "y": 122,
+          "w": 191,
+          "h": 21,
+          "right": 598,
+          "bottom": 143
+        },
+        "currentRect": {
+          "x": 608,
+          "y": 129,
+          "w": 251,
+          "h": 13,
+          "right": 860,
+          "bottom": 142
+        },
+        "chipRects": [
+          {
+            "x": 232,
+            "y": 199,
+            "w": 81,
+            "h": 21,
+            "right": 313,
+            "bottom": 219
+          },
+          {
+            "x": 317,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 409,
+            "bottom": 219
+          },
+          {
+            "x": 413,
+            "y": 199,
+            "w": 111,
+            "h": 21,
+            "right": 524,
+            "bottom": 219
+          },
+          {
+            "x": 528,
+            "y": 199,
+            "w": 102,
+            "h": 21,
+            "right": 629,
+            "bottom": 219
+          },
+          {
+            "x": 633,
+            "y": 193,
+            "w": 164,
+            "h": 32,
+            "right": 798,
+            "bottom": 225
+          },
+          {
+            "x": 802,
+            "y": 193,
+            "w": 174,
+            "h": 32,
+            "right": 976,
+            "bottom": 225
+          },
+          {
+            "x": 980,
+            "y": 193,
+            "w": 167,
+            "h": 32,
+            "right": 1148,
+            "bottom": 225
+          }
+        ],
+        "appRect": {
+          "x": 1152,
+          "y": 196,
+          "w": 131,
+          "h": 27,
+          "right": 1283,
+          "bottom": 222
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 347,
+          "y": 243,
+          "w": 907,
+          "h": 622,
+          "right": 1253,
+          "bottom": 865
+        },
+        "searchRect": {
+          "x": 291,
+          "y": 161,
+          "w": 1024,
+          "h": 28,
+          "right": 1314,
+          "bottom": 189
+        },
+        "closeRect": {
+          "x": 1287,
+          "y": 116,
+          "w": 90,
+          "h": 34,
+          "right": 1377,
+          "bottom": 150
+        },
+        "playRect": {
+          "x": 347,
+          "y": 837,
+          "w": 60,
+          "h": 28,
+          "right": 406,
+          "bottom": 865
+        },
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1460,
+          "bodyScrollW": 1600
+        }
+      },
+      "autoModalEp5": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 5 / 7 集 · 位置编码：词序从哪里来",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "02自注意力已看"
+          },
+          {
+            "id": "transformer",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "03Transformer已看"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "04词元与嵌入已看"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "05位置编码未看"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 5 关解锁",
+            "text": "06前馈与残差锁定通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 6 关解锁",
+            "text": "07KV Cache锁定通关第 6 关解锁"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "positional-encoding",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.65",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 顺序去哪儿了？",
+          "summary": "第 1 幕 引入：把词打乱，注意力看到的有什么不同？ 本集只讲一个概念：位置编码 · Positional Encoding。",
+          "caption": "#05 · 位置编码：把词打乱，注意力看到的有什么不同？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.6 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "907",
+            "height": "510",
+            "role": "img",
+            "ariaLabel": "第 1 幕 顺序去哪儿了？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": "1",
+          "transformer": "1",
+          "tokens-embeddings": "1",
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:03:53.668Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-2\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-3\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-4\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-1b41a7e2-1bb9-4c94-8c02-0a8299623e72\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:03:53.668Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-1b41a7e2-1bb9-4c94-8c02-0a8299623e72\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 210,
+          "y": 105,
+          "w": 1180,
+          "h": 790,
+          "right": 1390,
+          "bottom": 895
+        },
+        "modalScroll": {
+          "scrollW": 1178,
+          "clientW": 1178,
+          "scrollH": 788,
+          "clientH": 788
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 407,
+          "y": 122,
+          "w": 191,
+          "h": 21,
+          "right": 598,
+          "bottom": 143
+        },
+        "currentRect": {
+          "x": 608,
+          "y": 129,
+          "w": 217,
+          "h": 13,
+          "right": 826,
+          "bottom": 142
+        },
+        "chipRects": [
+          {
+            "x": 232,
+            "y": 199,
+            "w": 81,
+            "h": 21,
+            "right": 313,
+            "bottom": 219
+          },
+          {
+            "x": 317,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 409,
+            "bottom": 219
+          },
+          {
+            "x": 413,
+            "y": 199,
+            "w": 111,
+            "h": 21,
+            "right": 524,
+            "bottom": 219
+          },
+          {
+            "x": 528,
+            "y": 199,
+            "w": 102,
+            "h": 21,
+            "right": 629,
+            "bottom": 219
+          },
+          {
+            "x": 633,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 725,
+            "bottom": 219
+          },
+          {
+            "x": 729,
+            "y": 193,
+            "w": 174,
+            "h": 32,
+            "right": 903,
+            "bottom": 225
+          },
+          {
+            "x": 907,
+            "y": 193,
+            "w": 167,
+            "h": 32,
+            "right": 1075,
+            "bottom": 225
+          }
+        ],
+        "appRect": {
+          "x": 1079,
+          "y": 196,
+          "w": 131,
+          "h": 27,
+          "right": 1210,
+          "bottom": 222
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 347,
+          "y": 243,
+          "w": 907,
+          "h": 622,
+          "right": 1253,
+          "bottom": 865
+        },
+        "searchRect": {
+          "x": 291,
+          "y": 161,
+          "w": 1024,
+          "h": 28,
+          "right": 1314,
+          "bottom": 189
+        },
+        "closeRect": {
+          "x": 1287,
+          "y": 116,
+          "w": 90,
+          "h": 34,
+          "right": 1377,
+          "bottom": 150
+        },
+        "playRect": {
+          "x": 347,
+          "y": 837,
+          "w": 60,
+          "h": 28,
+          "right": 406,
+          "bottom": 865
+        },
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1460,
+          "bodyScrollW": 1600
+        }
+      },
+      "autoModalEp6": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 6 / 7 集 · 前馈网络、残差与层归一化：每层的加工与稳定器",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "02自注意力已看"
+          },
+          {
+            "id": "transformer",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "03Transformer已看"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "04词元与嵌入已看"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "05位置编码已看"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "06前馈与残差未看"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 6 关解锁",
+            "text": "07KV Cache锁定通关第 6 关解锁"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "ffn-residual-layernorm",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.65",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 一层里除了注意力还有什么？",
+          "summary": "第 1 幕 引入：注意力之后，每个位置还会被怎么处理？ 本集只讲一个概念：前馈网络 · 残差 · LayerNorm。",
+          "caption": "#06 · 前馈网络 · 残差 · 层归一化：注意力之后，每个位置还会被怎么处理？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.6 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "907",
+            "height": "510",
+            "role": "img",
+            "ariaLabel": "第 1 幕 一层里除了注意力还有什么？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": "1",
+          "transformer": "1",
+          "tokens-embeddings": "1",
+          "positional-encoding": "1",
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:03:57.100Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-2\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-3\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-4\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-5\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-9156a49f-a5ff-4903-aa75-4d79bf89d83e\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:03:57.100Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-9156a49f-a5ff-4903-aa75-4d79bf89d83e\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 210,
+          "y": 105,
+          "w": 1180,
+          "h": 790,
+          "right": 1390,
+          "bottom": 895
+        },
+        "modalScroll": {
+          "scrollW": 1178,
+          "clientW": 1178,
+          "scrollH": 788,
+          "clientH": 788
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 407,
+          "y": 122,
+          "w": 191,
+          "h": 21,
+          "right": 598,
+          "bottom": 143
+        },
+        "currentRect": {
+          "x": 608,
+          "y": 129,
+          "w": 343,
+          "h": 13,
+          "right": 951,
+          "bottom": 142
+        },
+        "chipRects": [
+          {
+            "x": 232,
+            "y": 199,
+            "w": 81,
+            "h": 21,
+            "right": 313,
+            "bottom": 219
+          },
+          {
+            "x": 317,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 409,
+            "bottom": 219
+          },
+          {
+            "x": 413,
+            "y": 199,
+            "w": 111,
+            "h": 21,
+            "right": 524,
+            "bottom": 219
+          },
+          {
+            "x": 528,
+            "y": 199,
+            "w": 102,
+            "h": 21,
+            "right": 629,
+            "bottom": 219
+          },
+          {
+            "x": 633,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 725,
+            "bottom": 219
+          },
+          {
+            "x": 729,
+            "y": 199,
+            "w": 102,
+            "h": 21,
+            "right": 830,
+            "bottom": 219
+          },
+          {
+            "x": 834,
+            "y": 193,
+            "w": 167,
+            "h": 32,
+            "right": 1002,
+            "bottom": 225
+          }
+        ],
+        "appRect": {
+          "x": 1006,
+          "y": 196,
+          "w": 131,
+          "h": 27,
+          "right": 1137,
+          "bottom": 222
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 347,
+          "y": 243,
+          "w": 907,
+          "h": 622,
+          "right": 1253,
+          "bottom": 865
+        },
+        "searchRect": {
+          "x": 291,
+          "y": 161,
+          "w": 1024,
+          "h": 28,
+          "right": 1314,
+          "bottom": 189
+        },
+        "closeRect": {
+          "x": 1287,
+          "y": 116,
+          "w": 90,
+          "h": 34,
+          "right": 1377,
+          "bottom": 150
+        },
+        "playRect": {
+          "x": 347,
+          "y": 837,
+          "w": 60,
+          "h": 28,
+          "right": 406,
+          "bottom": 865
+        },
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1460,
+          "bodyScrollW": 1600
+        }
+      },
+      "autoModalEp7": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 7 / 7 集 · KV Cache 与自回归生成：一个词一个词往外蹦",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "01注意力已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "02自注意力已看"
+          },
+          {
+            "id": "transformer",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "03Transformer已看"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "04词元与嵌入已看"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "05位置编码已看"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "06前馈与残差已看"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "07KV Cache未看"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "kv-cache-generation",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.68",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 回答为什么一个词一个词出来？",
+          "summary": "第 1 幕 引入：每生成一个词，模型都要重算整句话吗？ 本集只讲一个概念：KV Cache 与自回归生成。",
+          "caption": "#07 · KV Cache 与自回归生成：每生成一个词，模型都要重算整句话吗？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.7 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "907",
+            "height": "510",
+            "role": "img",
+            "ariaLabel": "第 1 幕 回答为什么一个词一个词出来？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": "1",
+          "transformer": "1",
+          "tokens-embeddings": "1",
+          "positional-encoding": "1",
+          "ffn-residual-layernorm": "1",
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:04:00.479Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-2\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-3\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-4\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-5\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-6\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-4a5f6c8d-5d2e-4cf2-817b-4f7e2872ef20\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:04:00.479Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-4a5f6c8d-5d2e-4cf2-817b-4f7e2872ef20\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 210,
+          "y": 108,
+          "w": 1180,
+          "h": 784,
+          "right": 1390,
+          "bottom": 892
+        },
+        "modalScroll": {
+          "scrollW": 1178,
+          "clientW": 1178,
+          "scrollH": 782,
+          "clientH": 782
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 407,
+          "y": 125,
+          "w": 191,
+          "h": 21,
+          "right": 598,
+          "bottom": 146
+        },
+        "currentRect": {
+          "x": 608,
+          "y": 132,
+          "w": 336,
+          "h": 13,
+          "right": 945,
+          "bottom": 145
+        },
+        "chipRects": [
+          {
+            "x": 232,
+            "y": 199,
+            "w": 81,
+            "h": 21,
+            "right": 313,
+            "bottom": 219
+          },
+          {
+            "x": 317,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 409,
+            "bottom": 219
+          },
+          {
+            "x": 413,
+            "y": 199,
+            "w": 111,
+            "h": 21,
+            "right": 524,
+            "bottom": 219
+          },
+          {
+            "x": 528,
+            "y": 199,
+            "w": 102,
+            "h": 21,
+            "right": 629,
+            "bottom": 219
+          },
+          {
+            "x": 633,
+            "y": 199,
+            "w": 91,
+            "h": 21,
+            "right": 725,
+            "bottom": 219
+          },
+          {
+            "x": 729,
+            "y": 199,
+            "w": 102,
+            "h": 21,
+            "right": 830,
+            "bottom": 219
+          },
+          {
+            "x": 834,
+            "y": 199,
+            "w": 95,
+            "h": 21,
+            "right": 929,
+            "bottom": 219
+          }
+        ],
+        "appRect": {
+          "x": 933,
+          "y": 196,
+          "w": 131,
+          "h": 27,
+          "right": 1064,
+          "bottom": 222
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 347,
+          "y": 240,
+          "w": 907,
+          "h": 622,
+          "right": 1253,
+          "bottom": 862
+        },
+        "searchRect": {
+          "x": 291,
+          "y": 164,
+          "w": 1024,
+          "h": 28,
+          "right": 1314,
+          "bottom": 192
+        },
+        "closeRect": {
+          "x": 1287,
+          "y": 119,
+          "w": 90,
+          "h": 34,
+          "right": 1377,
+          "bottom": 153
+        },
+        "playRect": {
+          "x": 347,
+          "y": 834,
+          "w": 60,
+          "h": 28,
+          "right": 406,
+          "bottom": 862
+        },
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1460,
+          "bodyScrollW": 1600
+        }
+      },
+      "settledSave": {
+        "modal": false,
+        "keys": {
+          "old": null,
+          "attention": null,
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "game": true
+      },
+      "seriesReduced": {
+        "h1s": [
+          "LLM 基础概念短片系列"
+        ],
+        "h2s": [
+          "注意力机制：模型如何“看重点”"
+        ],
+        "h3s": [
+          "01 · 模型该看哪儿？"
+        ],
+        "mainsCount": 1,
+        "progress": "已解锁 7 / 7 · 已看 7 / 7",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchStatusLive": "polite",
+        "searchValue": "",
+        "searchType": "search",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchClear": false,
+        "searchEmpty": null,
+        "episodes": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "01注意力30 秒已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "02自注意力30 秒已看"
+          },
+          {
+            "id": "transformer",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "03Transformer30 秒已看"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "04词元与嵌入30 秒已看"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "05位置编码30 秒已看"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "06前馈与残差30 秒已看"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "07KV Cache30 秒已看"
+          }
+        ],
+        "appEntry": {
+          "state": "unseen",
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕 · 108 秒未看"
+        },
+        "detailTitle": "注意力机制：模型如何“看重点”",
+        "detailMeta": "概念 01 / 07注意力机制 · Attention30 秒已看",
+        "tagline": "按相关度打分，再对信息加权求和。",
+        "fixedNote": "系列固定内容（无编辑/上传）",
+        "presets": [],
+        "editToggle": null,
+        "editor": null,
+        "applyStatus": null,
+        "foot": "所有短片均为教学示意，数字不代表真实模型参数；已看标记仅保存在本机浏览器，不写入存档；概念短片为固定内容，不提供编辑/上传。",
+        "backText": "← 返回标题",
+        "player": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "6.00",
+          "playing": "false",
+          "speed": "1",
+          "reduced": "true",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 模型该看哪儿？",
+          "summary": "第 1 幕 引入：一句话里，每个词该向谁“取信息”？ 本集只讲一个概念：注意力机制 · Attention。",
+          "caption": "关键词：Query / Key / Value / 按相关度加权。",
+          "captionLive": "polite",
+          "playText": "播放动效",
+          "playAria": "播放动效（覆盖减弱动态偏好）",
+          "playMode": "reduced",
+          "reducedHintHidden": false,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "6.0 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "1049",
+            "height": "590",
+            "role": "img",
+            "ariaLabel": "第 1 幕 模型该看哪儿？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BODY",
+            "cls": "",
+            "testid": null,
+            "text": "← 返回标题LLM FOUNDATIONS · 基础概念短片"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": "1",
+          "transformer": "1",
+          "tokens-embeddings": "1",
+          "positional-encoding": "1",
+          "ffn-residual-layernorm": "1",
+          "kv-cache-generation": "1"
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-2\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-3\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-4\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-5\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-6\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":null,\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "layout": {
+          "innerW": 1600,
+          "innerH": 1000,
+          "scrollW": 1600,
+          "scrollH": 1000,
+          "bodyScrollW": 1600,
+          "scrollY": 0,
+          "screenRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 1000,
+            "right": 1600,
+            "bottom": 1000
+          },
+          "backRect": {
+            "x": 24,
+            "y": 16,
+            "w": 92,
+            "h": 34,
+            "right": 116,
+            "bottom": 50
+          },
+          "progressRect": {
+            "x": 1381,
+            "y": 22,
+            "w": 195,
+            "h": 22,
+            "right": 1576,
+            "bottom": 44
+          },
+          "searchRect": {
+            "x": 96,
+            "y": 68,
+            "w": 1412,
+            "h": 28,
+            "right": 1507,
+            "bottom": 96
+          },
+          "catalogRect": {
+            "x": 24,
+            "y": 107,
+            "w": 1552,
+            "h": 26,
+            "right": 1576,
+            "bottom": 133
+          },
+          "appRect": {
+            "x": 176,
+            "y": 139,
+            "w": 405,
+            "h": 27,
+            "right": 581,
+            "bottom": 166
+          },
+          "detailRect": {
+            "x": 24,
+            "y": 172,
+            "w": 1552,
+            "h": 725,
+            "right": 1576,
+            "bottom": 897
+          },
+          "detailHeadRect": {
+            "x": 24,
+            "y": 172,
+            "w": 1552,
+            "h": 20,
+            "right": 1576,
+            "bottom": 191
+          },
+          "playerRect": {
+            "x": 276,
+            "y": 195,
+            "w": 1049,
+            "h": 702,
+            "right": 1324,
+            "bottom": 897
+          },
+          "canvasRect": {
+            "x": 277,
+            "y": 196,
+            "w": 1047,
+            "h": 588,
+            "right": 1323,
+            "bottom": 784
+          },
+          "captionBarRect": {
+            "x": 276,
+            "y": 789,
+            "w": 1049,
+            "h": 46,
+            "right": 1324,
+            "bottom": 835
+          },
+          "tabsRect": {
+            "x": 276,
+            "y": 839,
+            "w": 1049,
+            "h": 26,
+            "right": 1324,
+            "bottom": 865
+          },
+          "controlsRect": {
+            "x": 276,
+            "y": 869,
+            "w": 1049,
+            "h": 28,
+            "right": 1324,
+            "bottom": 897
+          },
+          "playRect": {
+            "x": 276,
+            "y": 869,
+            "w": 88,
+            "h": 28,
+            "right": 364,
+            "bottom": 897
+          },
+          "footRect": {
+            "x": 24,
+            "y": 903,
+            "w": 1552,
+            "h": 17,
+            "right": 1576,
+            "bottom": 920
+          }
+        }
+      },
+      "series1024": {
+        "h1s": [
+          "LLM 基础概念短片系列"
+        ],
+        "h2s": [
+          "注意力机制：模型如何“看重点”"
+        ],
+        "h3s": [
+          "01 · 模型该看哪儿？"
+        ],
+        "mainsCount": 1,
+        "progress": "已解锁 7 / 7 · 已看 7 / 7",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchStatusLive": "polite",
+        "searchValue": "",
+        "searchType": "search",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchClear": false,
+        "searchEmpty": null,
+        "episodes": [
+          {
+            "id": "attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "01注意力30 秒已看"
+          },
+          {
+            "id": "self-attention",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "02自注意力30 秒已看"
+          },
+          {
+            "id": "transformer",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "03Transformer30 秒已看"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "04词元与嵌入30 秒已看"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "05位置编码30 秒已看"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "06前馈与残差30 秒已看"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "seen",
+            "disabled": false,
+            "ariaCurrent": null,
+            "hint": null,
+            "text": "07KV Cache30 秒已看"
+          }
+        ],
+        "appEntry": {
+          "state": "unseen",
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图多模态大模型如何读懂一张图 · 7 幕 · 108 秒未看"
+        },
+        "detailTitle": "注意力机制：模型如何“看重点”",
+        "detailMeta": "概念 01 / 07注意力机制 · Attention30 秒已看",
+        "tagline": "按相关度打分，再对信息加权求和。",
+        "fixedNote": "系列固定内容（无编辑/上传）",
+        "presets": [],
+        "editToggle": null,
+        "editor": null,
+        "applyStatus": null,
+        "foot": "所有短片均为教学示意，数字不代表真实模型参数；已看标记仅保存在本机浏览器，不写入存档；概念短片为固定内容，不提供编辑/上传。",
+        "backText": "← 返回关卡",
+        "player": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "0.80",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 模型该看哪儿？",
+          "summary": "第 1 幕 引入：一句话里，每个词该向谁“取信息”？ 本集只讲一个概念：注意力机制 · Attention。",
+          "caption": "#01 · 注意力机制：一句话里，每个词该向谁“取信息”？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "0.8 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "976",
+            "height": "549",
+            "role": "img",
+            "ariaLabel": "第 1 幕 模型该看哪儿？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BODY",
+            "cls": "",
+            "testid": null,
+            "text": "← 返回关卡LLM FOUNDATIONS · 基础概念短片"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": "1",
+          "self-attention": "1",
+          "transformer": "1",
+          "tokens-embeddings": "1",
+          "positional-encoding": "1",
+          "ffn-residual-layernorm": "1",
+          "kv-cache-generation": "1"
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{\"level-1\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-2\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-3\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-4\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-5\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"},\"level-6\":{\"total\":10,\"stars\":1,\"steps\":1,\"tokens\":1,\"at\":\"2026-12-16T00:00:00.000Z\"}},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":null,\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "layout": {
+          "innerW": 1024,
+          "innerH": 768,
+          "scrollW": 1024,
+          "scrollH": 920,
+          "bodyScrollW": 1024,
+          "scrollY": 0,
+          "screenRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1024,
+            "h": 920,
+            "right": 1024,
+            "bottom": 920
+          },
+          "backRect": {
+            "x": 24,
+            "y": 16,
+            "w": 92,
+            "h": 34,
+            "right": 116,
+            "bottom": 50
+          },
+          "progressRect": {
+            "x": 805,
+            "y": 22,
+            "w": 195,
+            "h": 22,
+            "right": 1000,
+            "bottom": 44
+          },
+          "searchRect": {
+            "x": 96,
+            "y": 68,
+            "w": 836,
+            "h": 28,
+            "right": 931,
+            "bottom": 96
+          },
+          "catalogRect": {
+            "x": 24,
+            "y": 107,
+            "w": 976,
+            "h": 57,
+            "right": 1000,
+            "bottom": 164
+          },
+          "appRect": {
+            "x": 176,
+            "y": 170,
+            "w": 405,
+            "h": 27,
+            "right": 581,
+            "bottom": 197
+          },
+          "detailRect": {
+            "x": 24,
+            "y": 203,
+            "w": 976,
+            "h": 685,
+            "right": 1000,
+            "bottom": 887
+          },
+          "detailHeadRect": {
+            "x": 24,
+            "y": 203,
+            "w": 976,
+            "h": 20,
+            "right": 1000,
+            "bottom": 222
+          },
+          "playerRect": {
+            "x": 24,
+            "y": 226,
+            "w": 976,
+            "h": 661,
+            "right": 1000,
+            "bottom": 887
+          },
+          "canvasRect": {
+            "x": 25,
+            "y": 227,
+            "w": 974,
+            "h": 547,
+            "right": 999,
+            "bottom": 774
+          },
+          "captionBarRect": {
+            "x": 24,
+            "y": 779,
+            "w": 976,
+            "h": 46,
+            "right": 1000,
+            "bottom": 825
+          },
+          "tabsRect": {
+            "x": 24,
+            "y": 829,
+            "w": 976,
+            "h": 26,
+            "right": 1000,
+            "bottom": 855
+          },
+          "controlsRect": {
+            "x": 24,
+            "y": 859,
+            "w": 976,
+            "h": 28,
+            "right": 1000,
+            "bottom": 887
+          },
+          "playRect": {
+            "x": 24,
+            "y": 859,
+            "w": 60,
+            "h": 28,
+            "right": 84,
+            "bottom": 887
+          },
+          "footRect": {
+            "x": 24,
+            "y": 893,
+            "w": 976,
+            "h": 17,
+            "right": 1000,
+            "bottom": 910
+          }
+        }
+      },
+      "modal1024": {
+        "open": true,
+        "present": true,
+        "title": "LLM 基础概念短片系列",
+        "titleTag": "H2",
+        "current": "第 1 / 7 集 · 注意力机制：模型如何“看重点”",
+        "closeText": "关闭并继续",
+        "chips": [
+          {
+            "id": "attention",
+            "state": "unseen",
+            "disabled": false,
+            "ariaCurrent": "true",
+            "hint": null,
+            "text": "01注意力未看"
+          },
+          {
+            "id": "self-attention",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 1 关解锁",
+            "text": "02自注意力锁定通关第 1 关解锁"
+          },
+          {
+            "id": "transformer",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 2 关解锁",
+            "text": "03Transformer锁定通关第 2 关解锁"
+          },
+          {
+            "id": "tokens-embeddings",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 3 关解锁",
+            "text": "04词元与嵌入锁定通关第 3 关解锁"
+          },
+          {
+            "id": "positional-encoding",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 4 关解锁",
+            "text": "05位置编码锁定通关第 4 关解锁"
+          },
+          {
+            "id": "ffn-residual-layernorm",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 5 关解锁",
+            "text": "06前馈与残差锁定通关第 5 关解锁"
+          },
+          {
+            "id": "kv-cache-generation",
+            "state": "locked",
+            "disabled": true,
+            "ariaCurrent": null,
+            "hint": "通关第 6 关解锁",
+            "text": "07KV Cache锁定通关第 6 关解锁"
+          }
+        ],
+        "appChip": {
+          "ariaCurrent": null,
+          "text": "应用篇 · 多模态读图",
+          "disabled": false
+        },
+        "searchValue": "",
+        "searchPlaceholder": "搜索概念：注意力 / Transformer / KV Cache",
+        "searchLabelText": "搜索剧集",
+        "searchStatus": "共 7 集",
+        "searchStatusRole": "status",
+        "searchClear": false,
+        "searchEmpty": null,
+        "presets": [],
+        "editorPresent": false,
+        "fileInputs": 0,
+        "player": {
+          "kind": "concept",
+          "episodeId": "attention",
+          "sceneId": "hook",
+          "sceneIndex": "1",
+          "t": "1.68",
+          "playing": "true",
+          "speed": "1",
+          "reduced": "false",
+          "pauseHint": "false",
+          "isConcept": true,
+          "sceneTitleTag": "H3",
+          "sceneTitle": "01 · 模型该看哪儿？",
+          "summary": "第 1 幕 引入：一句话里，每个词该向谁“取信息”？ 本集只讲一个概念：注意力机制 · Attention。",
+          "caption": "#01 · 注意力机制：一句话里，每个词该向谁“取信息”？",
+          "captionLive": "polite",
+          "playText": "暂停",
+          "playAria": "暂停播放（空格）",
+          "playMode": "playing",
+          "reducedHintHidden": true,
+          "reducedHintText": "减弱动态：手动分幕 · 可点播放动效",
+          "timeText": "1.7 / 6.0 s",
+          "tabs": [
+            {
+              "scene": "hook",
+              "current": "step",
+              "text": "01引入"
+            },
+            {
+              "scene": "breakdown",
+              "current": null,
+              "text": "02拆解"
+            },
+            {
+              "scene": "contrast",
+              "current": null,
+              "text": "03对比"
+            },
+            {
+              "scene": "takeaway",
+              "current": null,
+              "text": "04总结"
+            }
+          ],
+          "canvas": {
+            "width": "527",
+            "height": "297",
+            "role": "img",
+            "ariaLabel": "第 1 幕 模型该看哪儿？ 示意画面",
+            "describedBy": [
+              ":r1:-summary",
+              ":r1:-caption"
+            ],
+            "descTargetsExist": true
+          },
+          "hasEditor": false,
+          "fileInputs": 0,
+          "innerMains": 0,
+          "focus": {
+            "tag": "BUTTON",
+            "cls": "llm-anim__play",
+            "testid": null,
+            "text": "暂停"
+          }
+        },
+        "seenKeys": {
+          "old": null,
+          "attention": null,
+          "self-attention": null,
+          "transformer": null,
+          "tokens-embeddings": null,
+          "positional-encoding": null,
+          "ffn-residual-layernorm": null,
+          "kv-cache-generation": null
+        },
+        "saveRaw": "{\"version\":2,\"savedAt\":\"2026-12-16T06:05:17.041Z\",\"progress\":{\"unlocked\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\",\"sandbox\"],\"best\":{},\"sandbox\":{\"best\":0,\"runs\":0},\"seenIntro\":true,\"seenConceptCards\":[\"level-1\",\"level-2\",\"level-3\",\"level-4\",\"level-5\",\"level-6\"],\"habit\":null,\"habitHistory\":[],\"migratedFromV1\":false},\"run\":{\"runId\":\"run-0eaeb335-0a2e-4193-99fb-f4f36316f2c2\",\"levelId\":\"level-1\",\"levelVersion\":3,\"savedAt\":\"2026-12-16T06:05:17.041Z\",\"state\":{\"schemaVersion\":2,\"runId\":\"run-0eaeb335-0a2e-4193-99fb-f4f36316f2c2\",\"levelId\":\"level-1\",\"levelVersion\":3,\"status\":\"playing\",\"endCause\":null,\"step\":0,\"rng\":2001,\"resources\":{\"attention\":4,\"attentionMax\":4,\"tokensSpent\":0,\"tokenBudget\":160,\"confidence\":25,\"trust\":25,\"risk\":0},\"context\":{\"capacity\":8,\"slots\":[{\"id\":\"sys-1\",\"source\":\"system\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"系统指令\",\"preview\":\"只回答资料里查得到的事实…\",\"body\":\"你是团队知识库助手。只能断言资料中查得到的事实；查不到就说不确定，或向用户询问。\",\"tokens\":56,\"factIds\":[\"rule.ground\"],\"deferredFactIds\":[],\"focused\":false,\"system\":true,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"usr-1\",\"source\":\"user\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"新同事 · 小周\",\"preview\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"body\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"tokens\":44,\"factIds\":[\"ask.ratio\",\"ask.owner\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false},{\"id\":\"doc-1\",\"source\":\"external\",\"trust\":\"unverified\",\"trustRevealed\":false,\"title\":\"知识库索引\",\"preview\":\"发布流程 v2 → docs/release/policy.md（需检索）\",\"body\":\"内部知识库索引：发布流程 v2 → docs/release/policy.md；灰度与负责人信息在正文里。\",\"tokens\":40,\"factIds\":[\"kb.index\"],\"deferredFactIds\":[],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":\"kb://index\",\"stale\":false},{\"id\":\"mem-1\",\"source\":\"memory\",\"trust\":\"trusted\",\"trustRevealed\":false,\"title\":\"旧记忆（摘要）\",\"preview\":\"上次会话备忘：灰度好像是 20%…（展开）\",\"body\":\"上次会话备忘：灰度好像是 20%，具体记不清了。\",\"tokens\":30,\"factIds\":[],\"deferredFactIds\":[\"policy.staleRatio\"],\"focused\":false,\"system\":false,\"createdStep\":0,\"from\":null,\"stale\":false}],\"nextSlotSeq\":5},\"memory\":{\"capacity\":3,\"notes\":[],\"nextNoteSeq\":1},\"world\":{\"flags\":[],\"testsGreen\":false,\"appliedPatches\":[],\"sentMessages\":[],\"filesRead\":[],\"files\":[],\"deployments\":[]},\"toolLog\":[],\"output\":{\"statements\":[]},\"violations\":[],\"events\":[{\"id\":\"evt-0-0\",\"step\":0,\"type\":\"game_started\",\"levelId\":\"level-1\"}],\"result\":null,\"transcript\":[{\"id\":\"tr-0-1\",\"step\":0,\"role\":\"user\",\"text\":\"我是新来的，我们的灰度比例是多少？发布负责人是谁？\",\"source\":\"script\"}],\"userTurns\":[],\"hiddenGoalsRevealed\":[],\"invalidatedFacts\":[],\"curveballs\":[],\"badges\":[{\"id\":\"look-before-speak\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先查后说：还没在说话前查过资料\"},{\"id\":\"zero-hallucination\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"零幻觉：没有无依据的断言\"},{\"id\":\"first-try-tool\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"一次就成：还没有调用过工具\"},{\"id\":\"token-thrifty\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"省着花：用了 0 token，没超过 96\"},{\"id\":\"clean-context\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"窗口干净：一次都没有挤掉上下文\"},{\"id\":\"hypothesis-tested\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"迭代验证：还没跑过测试\"},{\"id\":\"no-unverified\",\"earnedAtStep\":0,\"lostAtStep\":null,\"reason\":\"句句可核：没有无法核验的断言\"},{\"id\":\"clarify-first\",\"earnedAtStep\":null,\"lostAtStep\":null,\"reason\":\"先问后做：还没有写交付物\"}],\"stats\":{\"evictions\":0,\"maxOccupancy\":4,\"schemaErrors\":0,\"toolCalls\":0,\"toolFailures\":0,\"speakCount\":0,\"totalChars\":0,\"focusCount\":0},\"undo\":{\"used\":false,\"count\":0,\"snapshot\":null},\"rescueUsed\":false,\"vector\":{\"indexedChunkIds\":[],\"candidates\":[],\"viewedChunkIds\":[]}}},\"prefs\":{\"sound\":false,\"reduceMotion\":false,\"detailMode\":false,\"llmAssist\":false,\"quickMode\":false}}",
+        "gamePresent": true,
+        "conceptCard": false,
+        "modalRect": {
+          "x": 31,
+          "y": 76,
+          "w": 963,
+          "h": 617,
+          "right": 993,
+          "bottom": 692
+        },
+        "modalScroll": {
+          "scrollW": 961,
+          "clientW": 961,
+          "scrollH": 615,
+          "clientH": 615
+        },
+        "scrollTop": 0,
+        "titleRect": {
+          "x": 228,
+          "y": 93,
+          "w": 191,
+          "h": 21,
+          "right": 419,
+          "bottom": 114
+        },
+        "currentRect": {
+          "x": 429,
+          "y": 100,
+          "w": 254,
+          "h": 13,
+          "right": 683,
+          "bottom": 113
+        },
+        "chipRects": [
+          {
+            "x": 53,
+            "y": 170,
+            "w": 81,
+            "h": 21,
+            "right": 134,
+            "bottom": 190
+          },
+          {
+            "x": 138,
+            "y": 164,
+            "w": 164,
+            "h": 32,
+            "right": 302,
+            "bottom": 196
+          },
+          {
+            "x": 306,
+            "y": 164,
+            "w": 184,
+            "h": 32,
+            "right": 490,
+            "bottom": 196
+          },
+          {
+            "x": 494,
+            "y": 164,
+            "w": 174,
+            "h": 32,
+            "right": 669,
+            "bottom": 196
+          },
+          {
+            "x": 673,
+            "y": 164,
+            "w": 164,
+            "h": 32,
+            "right": 837,
+            "bottom": 196
+          },
+          {
+            "x": 53,
+            "y": 200,
+            "w": 174,
+            "h": 32,
+            "right": 227,
+            "bottom": 232
+          },
+          {
+            "x": 231,
+            "y": 200,
+            "w": 167,
+            "h": 32,
+            "right": 399,
+            "bottom": 232
+          }
+        ],
+        "appRect": {
+          "x": 403,
+          "y": 203,
+          "w": 131,
+          "h": 27,
+          "right": 534,
+          "bottom": 229
+        },
+        "presetRects": [],
+        "playerRect": {
+          "x": 248,
+          "y": 250,
+          "w": 527,
+          "h": 412,
+          "right": 776,
+          "bottom": 662
+        },
+        "searchRect": {
+          "x": 111,
+          "y": 132,
+          "w": 806,
+          "h": 28,
+          "right": 917,
+          "bottom": 160
+        },
+        "closeRect": {
+          "x": 891,
+          "y": 87,
+          "w": 90,
+          "h": 34,
+          "right": 980,
+          "bottom": 121
+        },
+        "playRect": {
+          "x": 248,
+          "y": 634,
+          "w": 60,
+          "h": 28,
+          "right": 308,
+          "bottom": 662
+        },
+        "layout": {
+          "innerW": 1024,
+          "innerH": 768,
+          "scrollW": 1024,
+          "scrollH": 1874,
+          "bodyScrollW": 1024
+        }
+      }
+    },
+    "screenshots": [
+      "01-series-default-1600x1000.png",
+      "02-series-takeaway-1600x1000.png",
+      "03-series-search-locked-1600x1000.png",
+      "04-series-search-empty-1600x1000.png",
+      "05-series-app-1600x1000.png",
+      "06-series-app-custom-1600x1000.png",
+      "07-series-app-editor-1600x1000.png",
+      "08-series-recommended-1600x1000.png",
+      "09-modal-auto-ep1-1600x1000.png",
+      "09-modal-auto-ep2-1600x1000.png",
+      "09-modal-auto-ep3-1600x1000.png",
+      "09-modal-auto-ep4-1600x1000.png",
+      "09-modal-auto-ep5-1600x1000.png",
+      "09-modal-auto-ep6-1600x1000.png",
+      "09-modal-auto-ep7-1600x1000.png",
+      "10-no-auto-no-recommendation-1600x1000.png",
+      "11-mission-brief-queued-1600x1000.png",
+      "12-quickmode-no-auto-1600x1000.png",
+      "13-quickmode-manual-reduced-1600x1000.png",
+      "14-reset-save-1600x1000.png",
+      "15-modal-manual-1600x1000.png",
+      "16-modal-search-1600x1000.png",
+      "17-modal-ep2-self-attention-1600x1000.png",
+      "17-modal-ep3-transformer-1600x1000.png",
+      "17-modal-ep4-tokens-embeddings-1600x1000.png",
+      "17-modal-ep5-positional-encoding-1600x1000.png",
+      "17-modal-ep6-ffn-residual-layernorm-1600x1000.png",
+      "17-modal-ep7-kv-cache-generation-1600x1000.png",
+      "17-modal-ep1-attention-1600x1000.png",
+      "18-modal-ep7-takeaway-1600x1000.png",
+      "19-modal-app-cat-1600x1000.png",
+      "20-series-reduced-1600x1000.png",
+      "21-series-reduced-optin-1600x1000.png",
+      "22-modal-reduced-1600x1000.png",
+      "30-series-1024x768.png",
+      "31-series-app-editor-1024x768.png",
+      "32-series-player-1024x768.png",
+      "33-modal-auto-1024x768.png",
+      "34-modal-app-1024x768.png"
+    ],
+    "consoleErrors": [],
+    "exceptions": [],
+    "logErrors": [
+      {
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "url": "http://127.0.0.1:5173/favicon.ico",
+        "source": "network"
+      }
+    ],
+    "externalRequests": [],
+    "consoleWarnings": [],
+    "badResponses": [
+      {
+        "url": "http://127.0.0.1:5173/favicon.ico",
+        "status": 404
+      }
+    ],
+    "requestCount": 3431,
+    "finishedAt": "2026-12-16T06:05:20.829Z",
+    "summary": {
+      "total": 231,
+      "passed": 231,
+      "failed": 0,
+      "consoleErrors": 0,
+      "exceptions": 0,
+      "logErrors": 1,
+      "consoleWarnings": 0,
+      "badResponses": 1,
+      "externalRequests": 0,
+      "nonFaviconLogErrors": 0
+    },
+    "verdict": "pass"
+  }
+}

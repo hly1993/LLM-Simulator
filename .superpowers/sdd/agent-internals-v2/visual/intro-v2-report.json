@@ -1,0 +1,141 @@
+{
+  "checks": [
+    {
+      "id": "introV2.bootBlack",
+      "ok": true,
+      "detail": "{\"phase\":\"boot\",\"scene\":false}"
+    },
+    {
+      "id": "introV2.seatFullscreen",
+      "ok": true,
+      "detail": "{\"rect\":{\"x\":0,\"y\":0,\"w\":1280,\"h\":900},\"vp\":{\"w\":1280,\"h\":900,\"scrollW\":1280,\"clientW\":1280}}"
+    },
+    {
+      "id": "introV2.noCenteredFrame",
+      "ok": true,
+      "detail": "无居中小框"
+    },
+    {
+      "id": "introV2.typingTwoSegments",
+      "ok": true,
+      "detail": "{\"phase\":\"typing\",\"typed\":\">帮我看看这份发布说明，今晚要上线改一下：今晚 20:00 前，负责人是谁？▌\",\"media\":true,\"hud\":true,\"video\":false}"
+    },
+    {
+      "id": "introV2.cornerHud",
+      "ok": true,
+      "detail": "{\"phase\":\"typing\",\"typed\":\">帮我看看这份发布说明，今晚要上线改一下：今晚 20:00 前，负责人是谁？▌\",\"media\":true,\"hud\":true,\"video\":false}"
+    },
+    {
+      "id": "introV2.svgFallbackWhenNoVideo",
+      "ok": true,
+      "detail": "{\"phase\":\"typing\",\"typed\":\">帮我看看这份发布说明，今晚要上线改一下：今晚 20:00 前，负责人是谁？▌\",\"media\":true,\"hud\":true,\"video\":false}"
+    },
+    {
+      "id": "introV2.typingFullscreen",
+      "ok": true,
+      "detail": "{\"x\":0,\"y\":0,\"w\":1280,\"h\":900}"
+    },
+    {
+      "id": "introV2.coreBoot",
+      "ok": true,
+      "detail": "core"
+    },
+    {
+      "id": "introV2.cameraMove",
+      "ok": true,
+      "detail": "matrix(1.02489, 0, 0, 1.02489, 0, 0)"
+    },
+    {
+      "id": "introV2.dockThumbnail",
+      "ok": true,
+      "detail": "{\"x\":7.600006103515625,\"y\":10,\"w\":204.79998779296875,\"h\":144,\"vw\":1280}"
+    },
+    {
+      "id": "introV2.noPersistentCamTitle",
+      "ok": true,
+      "detail": "{\"cam\":false,\"indicator\":1,\"titleY\":192,\"buttonY\":454,\"padTop\":\"24px\",\"fixedOverlays\":0}"
+    },
+    {
+      "id": "introV2.titleNotPushed",
+      "ok": true,
+      "detail": "{\"cam\":false,\"indicator\":1,\"titleY\":192,\"buttonY\":454,\"padTop\":\"24px\",\"fixedOverlays\":0}"
+    },
+    {
+      "id": "introV2.noOverflow.1280-title",
+      "ok": true,
+      "detail": "{\"w\":1280,\"h\":900,\"scrollW\":1280,\"clientW\":1280}"
+    },
+    {
+      "id": "introV2.noCamLevels",
+      "ok": true,
+      "detail": "levels no cam"
+    },
+    {
+      "id": "introV2.noOverflow.1280-levels",
+      "ok": true,
+      "detail": "{\"w\":1280,\"h\":900,\"scrollW\":1280,\"clientW\":1280}"
+    },
+    {
+      "id": "introV2.noCamGameAndLayoutReclaimed",
+      "ok": true,
+      "detail": "{\"cam\":false,\"indicator\":1,\"topY\":12,\"padTop\":\"12px\"}"
+    },
+    {
+      "id": "introV2.noOverflow.1280-game",
+      "ok": true,
+      "detail": "{\"w\":1280,\"h\":900,\"scrollW\":1265,\"clientW\":1265}"
+    },
+    {
+      "id": "introV2.fullscreen1024",
+      "ok": true,
+      "detail": "{\"rect\":{\"x\":0,\"y\":0,\"w\":1024,\"h\":800},\"vp\":{\"w\":1024,\"h\":800,\"scrollW\":1024,\"clientW\":1024}}"
+    },
+    {
+      "id": "introV2.noOverflow.1024-title",
+      "ok": true,
+      "detail": "{\"w\":1024,\"h\":800,\"scrollW\":1024,\"clientW\":1024}"
+    },
+    {
+      "id": "introV2.noCamGame1024",
+      "ok": true,
+      "detail": "{\"cam\":false,\"topY\":12}"
+    },
+    {
+      "id": "introV2.noOverflow.1024-game",
+      "ok": true,
+      "detail": "{\"w\":1024,\"h\":800,\"scrollW\":1009,\"clientW\":1009}"
+    },
+    {
+      "id": "introV2.reducedStaticFullscreen",
+      "ok": true,
+      "detail": "{\"phase\":\"static\",\"reduced\":\"true\",\"full\":true,\"transform\":\"none\"}"
+    },
+    {
+      "id": "introV2.reducedFinishes",
+      "ok": true,
+      "detail": "reduced done"
+    },
+    {
+      "id": "introV2.noExceptions",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "introV2.noConsoleErrors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "introV2.resourceErrorsOnlyExpected",
+      "ok": true,
+      "detail": "[\"http://127.0.0.1:4191/favicon.ico\",\"http://127.0.0.1:4191/api/health\",\"http://127.0.0.1:4191/api/health\"]"
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "resourceErrors": [
+    "http://127.0.0.1:4191/favicon.ico",
+    "http://127.0.0.1:4191/api/health",
+    "http://127.0.0.1:4191/api/health"
+  ]
+}

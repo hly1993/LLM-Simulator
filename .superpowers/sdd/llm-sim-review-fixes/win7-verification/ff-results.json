@@ -1,0 +1,89 @@
+{
+  "handshake": {
+    "applicationType": "gecko",
+    "marionetteProtocol": 3
+  },
+  "session": {
+    "sessionId": "25934759-2122-4f80-b674-98d22c85d52c"
+  },
+  "setWindowRect": {
+    "x": 4,
+    "y": 4,
+    "width": 1280,
+    "height": 900
+  },
+  "ua": "Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:109.0) Gecko/20100101 Firefox/115.0",
+  "title": {
+    "title": "Agent 内部 2.0 · AGENT INTERNALS",
+    "ok": true,
+    "bundle": [
+      "http://192.168.1.94:8787/assets/index-DW9PCuzo.js"
+    ],
+    "iw": 1280,
+    "ih": 810,
+    "sw": 1280,
+    "bw": 1280
+  },
+  "cssSupport": {
+    "colorMix": true,
+    "mask": true,
+    "webkitMask": true,
+    "has": false
+  },
+  "titleMask": {
+    "webkitMaskImage": "radial-gradient(circle at 50% 40%, rgb(0, 0, 0) 0%, rgba(0, 0, 0, 0) 72%)",
+    "maskImage": "radial-gradient(circle at 50% 40%, rgb(0, 0, 0) 0%, rgba(0, 0, 0, 0) 72%)"
+  },
+  "concept": {
+    "tag": "DIALOG",
+    "open": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "focusInside": true,
+    "focusText": "开始DEPLOY"
+  },
+  "game": {
+    "iw": 1280,
+    "ih": 810,
+    "sw": 1263,
+    "bw": 1263,
+    "console": true,
+    "reduce": "false"
+  },
+  "game1024": {
+    "iw": 1024,
+    "ih": 678,
+    "sw": 1007,
+    "bw": 1007,
+    "warning": "none"
+  },
+  "preview": {
+    "draft": "灰度比例是 5%。",
+    "preview": "识别为：\n灰度比例是 5%（无依据）\n\n识别为 1 条断言",
+    "feedback": "有断言没有依据：先检索或聚焦对应来源。"
+  },
+  "ime": {
+    "before": "步骤 0/8 · TKN 0/160 · ATT 4/4",
+    "after": {
+      "step": "步骤 0/8 · TKN 0/160 · ATT 4/4",
+      "draft": "灰度比例是 5%。"
+    }
+  },
+  "afterSend": {
+    "step": "步骤 1/8 · TKN 11/160 · ATT 4/4",
+    "effect": true,
+    "rows": 3
+  },
+  "help": {
+    "exists": true,
+    "tag": "DIALOG",
+    "open": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "focusInside": true
+  },
+  "helpClosed": true,
+  "localStorageKeys": [
+    "llm-agent-sim/save"
+  ]
+}

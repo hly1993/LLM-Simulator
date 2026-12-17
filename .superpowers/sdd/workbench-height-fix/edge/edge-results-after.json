@@ -1,0 +1,5842 @@
+[
+  {
+    "name": "qax-996x637",
+    "title": {
+      "viewport": [
+        996,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        996,
+        637
+      ],
+      "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果窗。\n\n能力测试：幻觉抑制 / 接地\n\nTOKEN 余额 500 · 智力 0 · 上次满意度 —\n\n进入运行时\n今日挑",
+      "elements": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "clipped": []
+    },
+    "prep": {
+      "viewport": [
+        996,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        996,
+        2258
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n准备阶段不可聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 996,
+          "h": 2258,
+          "bottom": 2258,
+          "scrollH": 2258,
+          "clientH": 2258,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 980,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 8,
+          "y": 83,
+          "w": 980,
+          "h": 426,
+          "bottom": 509,
+          "scrollH": 426,
+          "clientH": 426,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 8,
+          "y": 83,
+          "w": 980,
+          "h": 41,
+          "bottom": 124,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 2178,
+          "w": 980,
+          "h": 76,
+          "bottom": 2254,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 513,
+          "w": 980,
+          "h": 708,
+          "bottom": 1221,
+          "scrollH": 708,
+          "clientH": 708,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 8,
+          "y": 1225,
+          "w": 980,
+          "h": 949,
+          "bottom": 2174,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 996,
+          "h": 637,
+          "bottom": 637,
+          "scrollH": 637,
+          "clientH": 637,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-prep",
+          "x": 8,
+          "y": 288,
+          "w": 980,
+          "h": 221,
+          "bottom": 509,
+          "scrollH": 221,
+          "clientH": 221,
+          "overflowY": "visible"
+        },
+        null,
+        {
+          "sel": "[data-testid=\"start-mission\"]",
+          "x": 21,
+          "y": 2127,
+          "w": 952,
+          "h": 34,
+          "bottom": 2161,
+          "scrollH": 32,
+          "clientH": 32,
+          "overflowY": "visible"
+        }
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            996,
+            2258
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            8,
+            513,
+            980,
+            708
+          ]
+        },
+        {
+          "id": "files-panel",
+          "cls": "panel wb-files",
+          "rect": [
+            8,
+            513,
+            978,
+            266
+          ]
+        },
+        {
+          "id": "file-card-l1-policy",
+          "cls": "wb-file",
+          "rect": [
+            21,
+            569,
+            952,
+            113
+          ]
+        },
+        {
+          "id": "file-action-l1-policy",
+          "cls": "btn btn--tiny",
+          "rect": [
+            31,
+            631,
+            933,
+            27
+          ]
+        },
+        {
+          "id": "file-reason-l1-policy",
+          "cls": "wb-file__reason",
+          "rect": [
+            31,
+            661,
+            933,
+            15
+          ]
+        },
+        {
+          "id": "file-card-l1-mem",
+          "cls": "wb-file",
+          "rect": [
+            21,
+            686,
+            952,
+            79
+          ]
+        },
+        {
+          "id": "file-status-l1-mem",
+          "cls": "wb-file__status wb-file__status--unread",
+          "rect": [
+            944,
+            696,
+            20,
+            15
+          ]
+        },
+        {
+          "id": "file-action-l1-mem",
+          "cls": "btn btn--tiny",
+          "rect": [
+            31,
+            714,
+            933,
+            27
+          ]
+        },
+        {
+          "id": "file-reason-l1-mem",
+          "cls": "wb-file__reason",
+          "rect": [
+            31,
+            744,
+            933,
+            15
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            8,
+            786,
+            978,
+            286
+          ]
+        },
+        {
+          "id": "slot-count",
+          "cls": "panel__count",
+          "rect": [
+            924,
+            806,
+            39,
+            21
+          ]
+        },
+        {
+          "id": "slot-sys-1",
+          "cls": "slot slot--system slot--locked",
+          "rect": [
+            29,
+            851,
+            936,
+            73
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            865,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            860,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            896,
+            861,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-usr-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            29,
+            930,
+            936,
+            73
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            944,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            939,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            937,
+            940,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            29,
+            1009,
+            936,
+            73
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            1023,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            1018,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            937,
+            1019,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            29,
+            1088,
+            936,
+            73
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            1102,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            1097,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            937,
+            1098,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            8,
+            1081,
+            978,
+            141
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            440,
+            1101,
+            88,
+            27
+          ]
+        }
+      ]
+    },
+    "playing": {
+      "viewport": [
+        996,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        996,
+        1918
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩ 固定\n系统指令\n只回答资料里查得到",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 996,
+          "h": 1918,
+          "bottom": 1918,
+          "scrollH": 1918,
+          "clientH": 1918,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 980,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 8,
+          "y": 83,
+          "w": 980,
+          "h": 868,
+          "bottom": 951,
+          "scrollH": 868,
+          "clientH": 868,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 8,
+          "y": 83,
+          "w": 980,
+          "h": 41,
+          "bottom": 124,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream",
+          "x": 8,
+          "y": 132,
+          "w": 980,
+          "h": 312,
+          "bottom": 444,
+          "scrollH": 312,
+          "clientH": 312,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat",
+          "x": 8,
+          "y": 132,
+          "w": 978,
+          "h": 184,
+          "bottom": 316,
+          "scrollH": 182,
+          "clientH": 182,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat__list",
+          "x": 21,
+          "y": 183,
+          "w": 952,
+          "h": 120,
+          "bottom": 303,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock",
+          "x": 8,
+          "y": 452,
+          "w": 980,
+          "h": 499,
+          "bottom": 951,
+          "scrollH": 497,
+          "clientH": 497,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-input-dock .deck",
+          "x": 17,
+          "y": 461,
+          "w": 962,
+          "h": 59,
+          "bottom": 520,
+          "scrollH": 59,
+          "clientH": 59,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-editor",
+          "x": 17,
+          "y": 524,
+          "w": 962,
+          "h": 418,
+          "bottom": 942,
+          "scrollH": 418,
+          "clientH": 418,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 1819,
+          "w": 980,
+          "h": 95,
+          "bottom": 1914,
+          "scrollH": 95,
+          "clientH": 95,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 955,
+          "w": 980,
+          "h": 673,
+          "bottom": 1628,
+          "scrollH": 673,
+          "clientH": 673,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 8,
+          "y": 1632,
+          "w": 980,
+          "h": 184,
+          "bottom": 1815,
+          "scrollH": 184,
+          "clientH": 184,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 996,
+          "h": 637,
+          "bottom": 637,
+          "scrollH": 637,
+          "clientH": 637,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            996,
+            1918
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            8,
+            955,
+            980,
+            673
+          ]
+        },
+        {
+          "id": "files-panel",
+          "cls": "panel wb-files",
+          "rect": [
+            8,
+            955,
+            978,
+            231
+          ]
+        },
+        {
+          "id": "file-card-l1-policy",
+          "cls": "wb-file",
+          "rect": [
+            21,
+            1011,
+            952,
+            96
+          ]
+        },
+        {
+          "id": "file-status-l1-policy",
+          "cls": "wb-file__status wb-file__status--unread",
+          "rect": [
+            934,
+            1021,
+            30,
+            15
+          ]
+        },
+        {
+          "id": "file-action-l1-policy",
+          "cls": "btn btn--tiny",
+          "rect": [
+            31,
+            1073,
+            933,
+            27
+          ]
+        },
+        {
+          "id": "file-card-l1-mem",
+          "cls": "wb-file",
+          "rect": [
+            21,
+            1111,
+            952,
+            62
+          ]
+        },
+        {
+          "id": "file-status-l1-mem",
+          "cls": "wb-file__status wb-file__status--unread",
+          "rect": [
+            944,
+            1121,
+            20,
+            15
+          ]
+        },
+        {
+          "id": "file-action-l1-mem",
+          "cls": "btn btn--tiny",
+          "rect": [
+            31,
+            1139,
+            933,
+            27
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            8,
+            1193,
+            978,
+            286
+          ]
+        },
+        {
+          "id": "slot-count",
+          "cls": "panel__count",
+          "rect": [
+            924,
+            1213,
+            39,
+            21
+          ]
+        },
+        {
+          "id": "slot-sys-1",
+          "cls": "slot slot--system",
+          "rect": [
+            29,
+            1258,
+            936,
+            96
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            1272,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            1267,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            896,
+            1268,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-usr-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            1359,
+            936,
+            96
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            1373,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            1368,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            937,
+            1369,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            1461,
+            936,
+            96
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            1475,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            1470,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            937,
+            1471,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            1562,
+            936,
+            73
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            1576,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            1571,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            937,
+            1572,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            8,
+            1487,
+            978,
+            141
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            440,
+            1507,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            8,
+            83,
+            980,
+            868
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "1024x637",
+    "title": {
+      "viewport": [
+        1024,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1024,
+        637
+      ],
+      "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果窗。\n\n能力测试：幻觉抑制 / 接地\n\nTOKEN 余额 500 · 智力 1 · 上次满意度 —\n\n进入运行时\n今日挑",
+      "elements": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "clipped": []
+    },
+    "prep": {
+      "viewport": [
+        1024,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1024,
+        1174
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n准备阶段不可聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 1174,
+          "bottom": 1174,
+          "scrollH": 1174,
+          "clientH": 1174,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 1008,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 1008,
+          "bottom": 1090,
+          "scrollH": 1008,
+          "clientH": 1008,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 76,
+          "bottom": 158,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 1094,
+          "w": 1008,
+          "h": 76,
+          "bottom": 1170,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 1008,
+          "bottom": 1090,
+          "scrollH": 1008,
+          "clientH": 1008,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 1008,
+          "bottom": 1090,
+          "scrollH": 1008,
+          "clientH": 1008,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-prep",
+          "x": 224,
+          "y": 322,
+          "w": 557,
+          "h": 768,
+          "bottom": 1090,
+          "scrollH": 768,
+          "clientH": 768,
+          "overflowY": "visible"
+        },
+        null,
+        {
+          "sel": "[data-testid=\"start-mission\"]",
+          "x": 797,
+          "y": 1043,
+          "w": 204,
+          "h": 34,
+          "bottom": 1077,
+          "scrollH": 32,
+          "clientH": 32,
+          "overflowY": "visible"
+        }
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1024,
+            1174
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            8,
+            83,
+            212,
+            1008
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            8,
+            416,
+            210,
+            286
+          ]
+        },
+        {
+          "id": "slot-usr-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            29,
+            559,
+            168,
+            89
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            29,
+            654,
+            168,
+            90
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            668,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            663,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            169,
+            664,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            29,
+            749,
+            168,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            764,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            758,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            169,
+            759,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            8,
+            710,
+            210,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            56,
+            730,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            224,
+            83,
+            557,
+            1008
+          ]
+        },
+        {
+          "id": "prep-phase",
+          "cls": "wb-prep",
+          "rect": [
+            224,
+            322,
+            557,
+            768
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            784,
+            83,
+            232,
+            1008
+          ]
+        },
+        {
+          "id": "tool-library-item-code_subagent",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            597,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "tool-library-locked-code_subagent",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            806,
+            626,
+            186,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-send_message",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            652,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-send_message",
+          "cls": "",
+          "rect": [
+            810,
+            662,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-send_message",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            806,
+            681,
+            186,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-deploy_release",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            706,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-deploy_release",
+          "cls": "",
+          "rect": [
+            810,
+            716,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-deploy_release",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            806,
+            735,
+            186,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-build_index",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            761,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-build_index",
+          "cls": "",
+          "rect": [
+            810,
+            771,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-build_index",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            806,
+            790,
+            186,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-vector_search",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            815,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-vector_search",
+          "cls": "",
+          "rect": [
+            810,
+            825,
+            13,
+            13
+          ]
+        }
+      ]
+    },
+    "playing": {
+      "viewport": [
+        1024,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1024,
+        1114
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩ 固定\n系统指令\n只回答资料里查得到",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 1114,
+          "bottom": 1114,
+          "scrollH": 1114,
+          "clientH": 1114,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 1008,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 929,
+          "bottom": 1012,
+          "scrollH": 929,
+          "clientH": 929,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 76,
+          "bottom": 158,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream",
+          "x": 224,
+          "y": 166,
+          "w": 557,
+          "h": 312,
+          "bottom": 478,
+          "scrollH": 312,
+          "clientH": 312,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat",
+          "x": 224,
+          "y": 166,
+          "w": 555,
+          "h": 184,
+          "bottom": 350,
+          "scrollH": 182,
+          "clientH": 182,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat__list",
+          "x": 237,
+          "y": 217,
+          "w": 529,
+          "h": 120,
+          "bottom": 337,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock",
+          "x": 224,
+          "y": 486,
+          "w": 557,
+          "h": 525,
+          "bottom": 1012,
+          "scrollH": 523,
+          "clientH": 523,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-input-dock .deck",
+          "x": 233,
+          "y": 495,
+          "w": 539,
+          "h": 59,
+          "bottom": 554,
+          "scrollH": 59,
+          "clientH": 59,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-editor",
+          "x": 233,
+          "y": 558,
+          "w": 539,
+          "h": 444,
+          "bottom": 1003,
+          "scrollH": 444,
+          "clientH": 444,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 1016,
+          "w": 1008,
+          "h": 95,
+          "bottom": 1110,
+          "scrollH": 95,
+          "clientH": 95,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 929,
+          "bottom": 1012,
+          "scrollH": 929,
+          "clientH": 929,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 929,
+          "bottom": 1012,
+          "scrollH": 929,
+          "clientH": 929,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1024,
+            1114
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            8,
+            83,
+            212,
+            929
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            8,
+            381,
+            210,
+            286
+          ]
+        },
+        {
+          "id": "slot-usr-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            547,
+            168,
+            133
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            685,
+            168,
+            126
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            700,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            694,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            169,
+            695,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            817,
+            168,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            831,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            826,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            169,
+            827,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            8,
+            675,
+            210,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            56,
+            695,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            224,
+            83,
+            557,
+            929
+          ]
+        },
+        {
+          "id": "input-dock",
+          "cls": "wb-input-dock",
+          "rect": [
+            224,
+            486,
+            557,
+            525
+          ]
+        },
+        {
+          "id": "input-panel",
+          "cls": "wb-input-panel",
+          "rect": [
+            233,
+            590,
+            539,
+            413
+          ]
+        },
+        {
+          "id": "suggestions",
+          "cls": "suggestions",
+          "rect": [
+            233,
+            590,
+            539,
+            168
+          ]
+        },
+        {
+          "id": "suggestion-local-1",
+          "cls": "suggestions__item",
+          "rect": [
+            240,
+            627,
+            525,
+            39
+          ]
+        },
+        {
+          "id": "suggestion-local-2",
+          "cls": "suggestions__item",
+          "rect": [
+            240,
+            670,
+            525,
+            39
+          ]
+        },
+        {
+          "id": "suggestion-local-3",
+          "cls": "suggestions__item",
+          "rect": [
+            240,
+            712,
+            525,
+            39
+          ]
+        },
+        {
+          "id": "composer-input",
+          "cls": "composer__input",
+          "rect": [
+            256,
+            849,
+            506,
+            72
+          ]
+        },
+        {
+          "id": "composer-count",
+          "cls": "mono-label",
+          "rect": [
+            233,
+            943,
+            140,
+            15
+          ]
+        },
+        {
+          "id": "claim-preview",
+          "cls": "composer__preview",
+          "rect": [
+            233,
+            975,
+            539,
+            28
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            784,
+            83,
+            232,
+            929
+          ]
+        },
+        {
+          "id": "footer",
+          "cls": "wb-footer",
+          "rect": [
+            8,
+            1016,
+            1008,
+            95
+          ]
+        },
+        {
+          "id": "attribute-bar",
+          "cls": "wb-attributes",
+          "rect": [
+            8,
+            1016,
+            1008,
+            95
+          ]
+        },
+        {
+          "id": "context-usage",
+          "cls": "wb-attr",
+          "rect": [
+            17,
+            1021,
+            64,
+            17
+          ]
+        },
+        {
+          "id": "player-speed",
+          "cls": "wb-attr",
+          "rect": [
+            93,
+            1021,
+            75,
+            17
+          ]
+        },
+        {
+          "id": "player-intelligence",
+          "cls": "wb-attr",
+          "rect": [
+            181,
+            1021,
+            53,
+            17
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "1024x768",
+    "title": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1024,
+        768
+      ],
+      "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果窗。\n\n能力测试：幻觉抑制 / 接地\n\nTOKEN 余额 500 · 智力 1 · 上次满意度 —\n\n进入运行时\n今日挑",
+      "elements": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "clipped": []
+    },
+    "prep": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1024,
+        768
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n准备阶段不可聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 768,
+          "bottom": 768,
+          "scrollH": 768,
+          "clientH": 768,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 1008,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 601,
+          "bottom": 684,
+          "scrollH": 601,
+          "clientH": 601,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 76,
+          "bottom": 158,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 688,
+          "w": 1008,
+          "h": 76,
+          "bottom": 764,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 601,
+          "bottom": 684,
+          "scrollH": 830,
+          "clientH": 601,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 601,
+          "bottom": 684,
+          "scrollH": 1008,
+          "clientH": 601,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-prep",
+          "x": 224,
+          "y": 322,
+          "w": 557,
+          "h": 362,
+          "bottom": 684,
+          "scrollH": 362,
+          "clientH": 362,
+          "overflowY": "auto"
+        },
+        null,
+        {
+          "sel": "[data-testid=\"start-mission\"]",
+          "x": 797,
+          "y": 1043,
+          "w": 204,
+          "h": 34,
+          "bottom": 1077,
+          "scrollH": 32,
+          "clientH": 32,
+          "overflowY": "visible"
+        }
+      ],
+      "clipped": [
+        {
+          "id": "slot-mem-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            29,
+            749,
+            168,
+            89
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            758,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            169,
+            759,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            8,
+            754,
+            210,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            56,
+            774,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "tool-library-item-build_index",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            761,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-build_index",
+          "cls": "",
+          "rect": [
+            810,
+            771,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-build_index",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            806,
+            790,
+            186,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-vector_search",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            815,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-vector_search",
+          "cls": "",
+          "rect": [
+            810,
+            825,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-vector_search",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            806,
+            844,
+            186,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-view_chunk",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            797,
+            870,
+            204,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-view_chunk",
+          "cls": "",
+          "rect": [
+            810,
+            880,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-view_chunk",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            806,
+            899,
+            186,
+            15
+          ]
+        },
+        {
+          "id": "prep-capacity",
+          "cls": "mono-label",
+          "rect": [
+            797,
+            937,
+            204,
+            30
+          ]
+        },
+        {
+          "id": "prep-token-start",
+          "cls": "mono-label",
+          "rect": [
+            797,
+            971,
+            204,
+            30
+          ]
+        },
+        {
+          "id": "prep-speed",
+          "cls": "mono-label",
+          "rect": [
+            797,
+            1005,
+            204,
+            15
+          ]
+        },
+        {
+          "id": "prep-intelligence",
+          "cls": "mono-label",
+          "rect": [
+            797,
+            1024,
+            204,
+            15
+          ]
+        },
+        {
+          "id": "start-mission",
+          "cls": "btn btn--primary",
+          "rect": [
+            797,
+            1043,
+            204,
+            34
+          ]
+        }
+      ]
+    },
+    "playing": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1024,
+        768
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩ 固定\n系统指令\n只回答资料里查得到",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 768,
+          "bottom": 768,
+          "scrollH": 880,
+          "clientH": 768,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 8,
+          "y": 4,
+          "w": 1008,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 583,
+          "clientH": 583,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 76,
+          "bottom": 158,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream",
+          "x": 224,
+          "y": 166,
+          "w": 557,
+          "h": 200,
+          "bottom": 366,
+          "scrollH": 251,
+          "clientH": 200,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-stream .chat",
+          "x": 224,
+          "y": 166,
+          "w": 555,
+          "h": 140,
+          "bottom": 306,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat__list",
+          "x": 237,
+          "y": 217,
+          "w": 529,
+          "h": 120,
+          "bottom": 337,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock",
+          "x": 224,
+          "y": 374,
+          "w": 557,
+          "h": 291,
+          "bottom": 666,
+          "scrollH": 523,
+          "clientH": 289,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock .deck",
+          "x": 233,
+          "y": 383,
+          "w": 539,
+          "h": 59,
+          "bottom": 442,
+          "scrollH": 59,
+          "clientH": 59,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-editor",
+          "x": 233,
+          "y": 446,
+          "w": 539,
+          "h": 444,
+          "bottom": 890,
+          "scrollH": 444,
+          "clientH": 444,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-footer",
+          "x": 8,
+          "y": 670,
+          "w": 1008,
+          "h": 95,
+          "bottom": 764,
+          "scrollH": 95,
+          "clientH": 95,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 795,
+          "clientH": 583,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 583,
+          "clientH": 583,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null
+      ],
+      "clipped": [
+        {
+          "id": "slot-doc-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            685,
+            168,
+            126
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot",
+          "rect": [
+            29,
+            817,
+            168,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            93,
+            831,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            104,
+            826,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            169,
+            827,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            8,
+            719,
+            210,
+            158
+          ]
+        },
+        {
+          "id": "input-panel",
+          "cls": "wb-input-panel",
+          "rect": [
+            233,
+            478,
+            539,
+            413
+          ]
+        },
+        {
+          "id": "composer-input",
+          "cls": "composer__input",
+          "rect": [
+            256,
+            737,
+            506,
+            72
+          ]
+        },
+        {
+          "id": "composer-count",
+          "cls": "mono-label",
+          "rect": [
+            233,
+            831,
+            140,
+            15
+          ]
+        },
+        {
+          "id": "claim-preview",
+          "cls": "composer__preview",
+          "rect": [
+            233,
+            862,
+            539,
+            28
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "1280x637",
+    "title": {
+      "viewport": [
+        1280,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1280,
+        637
+      ],
+      "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果窗。\n\n能力测试：幻觉抑制 / 接地\n\nTOKEN 余额 500 · 智力 1 · 上次满意度 —\n\n进入运行时\n今日挑",
+      "elements": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "clipped": []
+    },
+    "prep": {
+      "viewport": [
+        1280,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1280,
+        1136
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n准备阶段不可聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/10\n#0",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 1136,
+          "bottom": 1136,
+          "scrollH": 1136,
+          "clientH": 1136,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1256,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1067,
+          "w": 1256,
+          "h": 57,
+          "bottom": 1124,
+          "scrollH": 57,
+          "clientH": 57,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 251,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 992,
+          "y": 111,
+          "w": 276,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-prep",
+          "x": 271,
+          "y": 316,
+          "w": 713,
+          "h": 744,
+          "bottom": 1059,
+          "scrollH": 744,
+          "clientH": 744,
+          "overflowY": "visible"
+        },
+        null,
+        {
+          "sel": "[data-testid=\"start-mission\"]",
+          "x": 1005,
+          "y": 1012,
+          "w": 248,
+          "h": 34,
+          "bottom": 1046,
+          "scrollH": 32,
+          "clientH": 32,
+          "overflowY": "visible"
+        }
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1280,
+            1136
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            12,
+            111,
+            251,
+            949
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            12,
+            399,
+            249,
+            286
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            33,
+            637,
+            207,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            651,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            646,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            212,
+            647,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            33,
+            731,
+            207,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            746,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            740,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            212,
+            741,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            693,
+            249,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            79,
+            713,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            271,
+            111,
+            713,
+            949
+          ]
+        },
+        {
+          "id": "prep-phase",
+          "cls": "wb-prep",
+          "rect": [
+            271,
+            316,
+            713,
+            744
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            992,
+            111,
+            276,
+            949
+          ]
+        },
+        {
+          "id": "tool-library-item-code_subagent",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            596,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "tool-library-locked-code_subagent",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            625,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-send_message",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            651,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-send_message",
+          "cls": "",
+          "rect": [
+            1018,
+            661,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-send_message",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            680,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-deploy_release",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            705,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-deploy_release",
+          "cls": "",
+          "rect": [
+            1018,
+            715,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-deploy_release",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            734,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-build_index",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            760,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-build_index",
+          "cls": "",
+          "rect": [
+            1018,
+            770,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-build_index",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            789,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-vector_search",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            814,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-vector_search",
+          "cls": "",
+          "rect": [
+            1018,
+            824,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-vector_search",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            843,
+            230,
+            15
+          ]
+        }
+      ]
+    },
+    "playing": {
+      "viewport": [
+        1280,
+        637
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1280,
+        1118
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩ 固定\n系统",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 1118,
+          "bottom": 1118,
+          "scrollH": 1118,
+          "clientH": 1118,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1256,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream",
+          "x": 271,
+          "y": 160,
+          "w": 713,
+          "h": 312,
+          "bottom": 472,
+          "scrollH": 312,
+          "clientH": 312,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat",
+          "x": 271,
+          "y": 160,
+          "w": 711,
+          "h": 184,
+          "bottom": 344,
+          "scrollH": 182,
+          "clientH": 182,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat__list",
+          "x": 284,
+          "y": 211,
+          "w": 685,
+          "h": 120,
+          "bottom": 331,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock",
+          "x": 271,
+          "y": 480,
+          "w": 713,
+          "h": 540,
+          "bottom": 1020,
+          "scrollH": 538,
+          "clientH": 538,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-input-dock .deck",
+          "x": 280,
+          "y": 489,
+          "w": 695,
+          "h": 74,
+          "bottom": 563,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-editor",
+          "x": 280,
+          "y": 567,
+          "w": 695,
+          "h": 444,
+          "bottom": 1011,
+          "scrollH": 444,
+          "clientH": 444,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1028,
+          "w": 1256,
+          "h": 78,
+          "bottom": 1106,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 251,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 992,
+          "y": 111,
+          "w": 276,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1280,
+            1118
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            12,
+            111,
+            251,
+            909
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            12,
+            364,
+            249,
+            286
+          ]
+        },
+        {
+          "id": "slot-usr-1",
+          "cls": "slot",
+          "rect": [
+            33,
+            530,
+            207,
+            111
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot",
+          "rect": [
+            33,
+            647,
+            207,
+            125
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            661,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            656,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            212,
+            657,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot",
+          "rect": [
+            33,
+            777,
+            207,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            792,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            786,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            212,
+            787,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            658,
+            249,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            79,
+            678,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            271,
+            111,
+            713,
+            909
+          ]
+        },
+        {
+          "id": "input-dock",
+          "cls": "wb-input-dock",
+          "rect": [
+            271,
+            480,
+            713,
+            540
+          ]
+        },
+        {
+          "id": "input-panel",
+          "cls": "wb-input-panel",
+          "rect": [
+            280,
+            598,
+            695,
+            413
+          ]
+        },
+        {
+          "id": "suggestions",
+          "cls": "suggestions",
+          "rect": [
+            280,
+            598,
+            695,
+            168
+          ]
+        },
+        {
+          "id": "suggestion-local-1",
+          "cls": "suggestions__item",
+          "rect": [
+            287,
+            636,
+            681,
+            39
+          ]
+        },
+        {
+          "id": "suggestion-local-2",
+          "cls": "suggestions__item",
+          "rect": [
+            287,
+            678,
+            681,
+            39
+          ]
+        },
+        {
+          "id": "suggestion-local-3",
+          "cls": "suggestions__item",
+          "rect": [
+            287,
+            721,
+            681,
+            39
+          ]
+        },
+        {
+          "id": "composer-input",
+          "cls": "composer__input",
+          "rect": [
+            303,
+            857,
+            662,
+            72
+          ]
+        },
+        {
+          "id": "composer-count",
+          "cls": "mono-label",
+          "rect": [
+            280,
+            952,
+            140,
+            15
+          ]
+        },
+        {
+          "id": "claim-preview",
+          "cls": "composer__preview",
+          "rect": [
+            280,
+            983,
+            695,
+            28
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            992,
+            111,
+            276,
+            909
+          ]
+        },
+        {
+          "id": "footer",
+          "cls": "wb-footer",
+          "rect": [
+            12,
+            1028,
+            1256,
+            78
+          ]
+        },
+        {
+          "id": "attribute-bar",
+          "cls": "wb-attributes",
+          "rect": [
+            12,
+            1028,
+            1256,
+            78
+          ]
+        },
+        {
+          "id": "context-usage",
+          "cls": "wb-attr",
+          "rect": [
+            21,
+            1033,
+            64,
+            17
+          ]
+        },
+        {
+          "id": "player-speed",
+          "cls": "wb-attr",
+          "rect": [
+            97,
+            1033,
+            75,
+            17
+          ]
+        },
+        {
+          "id": "player-intelligence",
+          "cls": "wb-attr",
+          "rect": [
+            185,
+            1033,
+            53,
+            17
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "1280x720",
+    "title": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1280,
+        720
+      ],
+      "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果窗。\n\n能力测试：幻觉抑制 / 接地\n\nTOKEN 余额 500 · 智力 1 · 上次满意度 —\n\n进入运行时\n今日挑",
+      "elements": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "clipped": []
+    },
+    "prep": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1280,
+        1136
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n准备阶段不可聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/10\n#0",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 1136,
+          "bottom": 1136,
+          "scrollH": 1136,
+          "clientH": 1136,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1256,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1067,
+          "w": 1256,
+          "h": 57,
+          "bottom": 1124,
+          "scrollH": 57,
+          "clientH": 57,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 251,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 992,
+          "y": 111,
+          "w": 276,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-prep",
+          "x": 271,
+          "y": 316,
+          "w": 713,
+          "h": 744,
+          "bottom": 1059,
+          "scrollH": 744,
+          "clientH": 744,
+          "overflowY": "visible"
+        },
+        null,
+        {
+          "sel": "[data-testid=\"start-mission\"]",
+          "x": 1005,
+          "y": 1012,
+          "w": 248,
+          "h": 34,
+          "bottom": 1046,
+          "scrollH": 32,
+          "clientH": 32,
+          "overflowY": "visible"
+        }
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1280,
+            1136
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            12,
+            111,
+            251,
+            949
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            33,
+            637,
+            207,
+            89
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            33,
+            731,
+            207,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            746,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            740,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            212,
+            741,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            721,
+            249,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            79,
+            741,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            271,
+            111,
+            713,
+            949
+          ]
+        },
+        {
+          "id": "prep-phase",
+          "cls": "wb-prep",
+          "rect": [
+            271,
+            316,
+            713,
+            744
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            992,
+            111,
+            276,
+            949
+          ]
+        },
+        {
+          "id": "tool-library-item-deploy_release",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            705,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-deploy_release",
+          "cls": "",
+          "rect": [
+            1018,
+            715,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-deploy_release",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            734,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-build_index",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            760,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-build_index",
+          "cls": "",
+          "rect": [
+            1018,
+            770,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-build_index",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            789,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-vector_search",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            814,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-vector_search",
+          "cls": "",
+          "rect": [
+            1018,
+            824,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-vector_search",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            843,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-view_chunk",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1005,
+            869,
+            248,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-view_chunk",
+          "cls": "",
+          "rect": [
+            1018,
+            879,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-view_chunk",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1014,
+            898,
+            230,
+            15
+          ]
+        },
+        {
+          "id": "prep-capacity",
+          "cls": "mono-label",
+          "rect": [
+            1005,
+            936,
+            248,
+            15
+          ]
+        },
+        {
+          "id": "prep-token-start",
+          "cls": "mono-label",
+          "rect": [
+            1005,
+            955,
+            248,
+            15
+          ]
+        },
+        {
+          "id": "prep-speed",
+          "cls": "mono-label",
+          "rect": [
+            1005,
+            974,
+            248,
+            15
+          ]
+        },
+        {
+          "id": "prep-intelligence",
+          "cls": "mono-label",
+          "rect": [
+            1005,
+            993,
+            248,
+            15
+          ]
+        },
+        {
+          "id": "start-mission",
+          "cls": "btn btn--primary",
+          "rect": [
+            1005,
+            1012,
+            248,
+            34
+          ]
+        },
+        {
+          "id": "footer",
+          "cls": "wb-footer",
+          "rect": [
+            12,
+            1067,
+            1256,
+            57
+          ]
+        }
+      ]
+    },
+    "playing": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1280,
+        1118
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩ 固定\n系统",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 1118,
+          "bottom": 1118,
+          "scrollH": 1118,
+          "clientH": 1118,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1256,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream",
+          "x": 271,
+          "y": 160,
+          "w": 713,
+          "h": 312,
+          "bottom": 472,
+          "scrollH": 312,
+          "clientH": 312,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat",
+          "x": 271,
+          "y": 160,
+          "w": 711,
+          "h": 184,
+          "bottom": 344,
+          "scrollH": 182,
+          "clientH": 182,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat__list",
+          "x": 284,
+          "y": 211,
+          "w": 685,
+          "h": 120,
+          "bottom": 331,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock",
+          "x": 271,
+          "y": 480,
+          "w": 713,
+          "h": 540,
+          "bottom": 1020,
+          "scrollH": 538,
+          "clientH": 538,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-input-dock .deck",
+          "x": 280,
+          "y": 489,
+          "w": 695,
+          "h": 74,
+          "bottom": 563,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-editor",
+          "x": 280,
+          "y": 567,
+          "w": 695,
+          "h": 444,
+          "bottom": 1011,
+          "scrollH": 444,
+          "clientH": 444,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1028,
+          "w": 1256,
+          "h": 78,
+          "bottom": 1106,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 251,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 992,
+          "y": 111,
+          "w": 276,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1280,
+            1118
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            12,
+            111,
+            251,
+            909
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot",
+          "rect": [
+            33,
+            647,
+            207,
+            125
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot",
+          "rect": [
+            33,
+            777,
+            207,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            792,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            786,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            212,
+            787,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            686,
+            249,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            79,
+            706,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            271,
+            111,
+            713,
+            909
+          ]
+        },
+        {
+          "id": "input-dock",
+          "cls": "wb-input-dock",
+          "rect": [
+            271,
+            480,
+            713,
+            540
+          ]
+        },
+        {
+          "id": "input-panel",
+          "cls": "wb-input-panel",
+          "rect": [
+            280,
+            598,
+            695,
+            413
+          ]
+        },
+        {
+          "id": "suggestions",
+          "cls": "suggestions",
+          "rect": [
+            280,
+            598,
+            695,
+            168
+          ]
+        },
+        {
+          "id": "suggestion-local-3",
+          "cls": "suggestions__item",
+          "rect": [
+            287,
+            721,
+            681,
+            39
+          ]
+        },
+        {
+          "id": "composer-input",
+          "cls": "composer__input",
+          "rect": [
+            303,
+            857,
+            662,
+            72
+          ]
+        },
+        {
+          "id": "composer-count",
+          "cls": "mono-label",
+          "rect": [
+            280,
+            952,
+            140,
+            15
+          ]
+        },
+        {
+          "id": "claim-preview",
+          "cls": "composer__preview",
+          "rect": [
+            280,
+            983,
+            695,
+            28
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            992,
+            111,
+            276,
+            909
+          ]
+        },
+        {
+          "id": "footer",
+          "cls": "wb-footer",
+          "rect": [
+            12,
+            1028,
+            1256,
+            78
+          ]
+        },
+        {
+          "id": "attribute-bar",
+          "cls": "wb-attributes",
+          "rect": [
+            12,
+            1028,
+            1256,
+            78
+          ]
+        },
+        {
+          "id": "context-usage",
+          "cls": "wb-attr",
+          "rect": [
+            21,
+            1033,
+            64,
+            17
+          ]
+        },
+        {
+          "id": "player-speed",
+          "cls": "wb-attr",
+          "rect": [
+            97,
+            1033,
+            75,
+            17
+          ]
+        },
+        {
+          "id": "player-intelligence",
+          "cls": "wb-attr",
+          "rect": [
+            185,
+            1033,
+            53,
+            17
+          ]
+        },
+        {
+          "id": "player-token",
+          "cls": "wb-attr",
+          "rect": [
+            21,
+            1054,
+            307,
+            17
+          ]
+        },
+        {
+          "id": "player-last-satisfaction",
+          "cls": "wb-attr",
+          "rect": [
+            340,
+            1054,
+            68,
+            17
+          ]
+        },
+        {
+          "id": "resource-bar",
+          "cls": "meters",
+          "rect": [
+            513,
+            1035,
+            746,
+            34
+          ]
+        },
+        {
+          "id": "attention-dots",
+          "cls": "meter__dots",
+          "rect": [
+            513,
+            1052,
+            116,
+            17
+          ]
+        },
+        {
+          "id": "timeline-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            1183,
+            1074,
+            76,
+            27
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "1366x650",
+    "title": {
+      "viewport": [
+        1366,
+        650
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1366,
+        650
+      ],
+      "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果窗。\n\n能力测试：幻觉抑制 / 接地\n\nTOKEN 余额 500 · 智力 1 · 上次满意度 —\n\n进入运行时\n今日挑",
+      "elements": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "clipped": []
+    },
+    "prep": {
+      "viewport": [
+        1366,
+        650
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1366,
+        1136
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n准备阶段不可聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/10\n#0",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1366,
+          "h": 1136,
+          "bottom": 1136,
+          "scrollH": 1136,
+          "clientH": 1136,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1342,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1067,
+          "w": 1342,
+          "h": 57,
+          "bottom": 1124,
+          "scrollH": 57,
+          "clientH": 57,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 268,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 1059,
+          "y": 111,
+          "w": 295,
+          "h": 949,
+          "bottom": 1059,
+          "scrollH": 949,
+          "clientH": 949,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-prep",
+          "x": 288,
+          "y": 316,
+          "w": 762,
+          "h": 744,
+          "bottom": 1059,
+          "scrollH": 744,
+          "clientH": 744,
+          "overflowY": "visible"
+        },
+        null,
+        {
+          "sel": "[data-testid=\"start-mission\"]",
+          "x": 1072,
+          "y": 1012,
+          "w": 267,
+          "h": 34,
+          "bottom": 1046,
+          "scrollH": 32,
+          "clientH": 32,
+          "overflowY": "visible"
+        }
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1366,
+            1136
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            12,
+            111,
+            268,
+            949
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            12,
+            399,
+            266,
+            291
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            33,
+            637,
+            224,
+            89
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            651,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            646,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            229,
+            647,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot slot--locked",
+          "rect": [
+            33,
+            731,
+            224,
+            73
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            746,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            740,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            229,
+            741,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            697,
+            266,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            88,
+            717,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            288,
+            111,
+            762,
+            949
+          ]
+        },
+        {
+          "id": "prep-phase",
+          "cls": "wb-prep",
+          "rect": [
+            288,
+            316,
+            762,
+            744
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            1059,
+            111,
+            295,
+            949
+          ]
+        },
+        {
+          "id": "tool-library-item-send_message",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1072,
+            651,
+            267,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-send_message",
+          "cls": "",
+          "rect": [
+            1085,
+            661,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-send_message",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1081,
+            680,
+            249,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-deploy_release",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1072,
+            705,
+            267,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-deploy_release",
+          "cls": "",
+          "rect": [
+            1085,
+            715,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-deploy_release",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1081,
+            734,
+            249,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-build_index",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1072,
+            760,
+            267,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-build_index",
+          "cls": "",
+          "rect": [
+            1085,
+            770,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-build_index",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1081,
+            789,
+            249,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-vector_search",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1072,
+            814,
+            267,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-vector_search",
+          "cls": "",
+          "rect": [
+            1085,
+            824,
+            13,
+            13
+          ]
+        },
+        {
+          "id": "tool-library-locked-vector_search",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1081,
+            843,
+            249,
+            15
+          ]
+        },
+        {
+          "id": "tool-library-item-view_chunk",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1072,
+            869,
+            267,
+            51
+          ]
+        },
+        {
+          "id": "mount-toggle-view_chunk",
+          "cls": "",
+          "rect": [
+            1085,
+            879,
+            13,
+            13
+          ]
+        }
+      ]
+    },
+    "playing": {
+      "viewport": [
+        1366,
+        650
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1366,
+        1118
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩ 固定\n系统",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1366,
+          "h": 1118,
+          "bottom": 1118,
+          "scrollH": 1118,
+          "clientH": 1118,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1342,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream",
+          "x": 288,
+          "y": 160,
+          "w": 762,
+          "h": 312,
+          "bottom": 472,
+          "scrollH": 312,
+          "clientH": 312,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat",
+          "x": 288,
+          "y": 160,
+          "w": 760,
+          "h": 184,
+          "bottom": 344,
+          "scrollH": 182,
+          "clientH": 182,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat__list",
+          "x": 301,
+          "y": 211,
+          "w": 734,
+          "h": 120,
+          "bottom": 331,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock",
+          "x": 288,
+          "y": 480,
+          "w": 762,
+          "h": 540,
+          "bottom": 1020,
+          "scrollH": 538,
+          "clientH": 538,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-input-dock .deck",
+          "x": 297,
+          "y": 489,
+          "w": 744,
+          "h": 74,
+          "bottom": 563,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-editor",
+          "x": 297,
+          "y": 567,
+          "w": 744,
+          "h": 444,
+          "bottom": 1011,
+          "scrollH": 444,
+          "clientH": 444,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 1028,
+          "w": 1342,
+          "h": 78,
+          "bottom": 1106,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 268,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 1059,
+          "y": 111,
+          "w": 295,
+          "h": 909,
+          "bottom": 1020,
+          "scrollH": 909,
+          "clientH": 909,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null
+      ],
+      "clipped": [
+        {
+          "id": "workbench",
+          "cls": "game-layout workbench",
+          "rect": [
+            0,
+            0,
+            1366,
+            1118
+          ]
+        },
+        {
+          "id": "workbench-left",
+          "cls": "wb-left",
+          "rect": [
+            12,
+            111,
+            268,
+            909
+          ]
+        },
+        {
+          "id": "slot-bay",
+          "cls": "panel slot-grid",
+          "rect": [
+            12,
+            364,
+            266,
+            291
+          ]
+        },
+        {
+          "id": "slot-doc-1",
+          "cls": "slot",
+          "rect": [
+            33,
+            647,
+            224,
+            111
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            661,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            656,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            229,
+            657,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "slot-mem-1",
+          "cls": "slot",
+          "rect": [
+            33,
+            764,
+            224,
+            73
+          ]
+        },
+        {
+          "id": "slot-led",
+          "cls": "slot__led slot__led--unknown",
+          "rect": [
+            97,
+            778,
+            5,
+            5
+          ]
+        },
+        {
+          "id": "slot-trust",
+          "cls": "slot__trust",
+          "rect": [
+            108,
+            773,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "slot-tokens",
+          "cls": "slot__tokens",
+          "rect": [
+            229,
+            774,
+            17,
+            14
+          ]
+        },
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            662,
+            266,
+            158
+          ]
+        },
+        {
+          "id": "memory-toggle",
+          "cls": "btn btn--tiny btn--ghost",
+          "rect": [
+            88,
+            682,
+            88,
+            27
+          ]
+        },
+        {
+          "id": "workbench-center",
+          "cls": "wb-center",
+          "rect": [
+            288,
+            111,
+            762,
+            909
+          ]
+        },
+        {
+          "id": "input-dock",
+          "cls": "wb-input-dock",
+          "rect": [
+            288,
+            480,
+            762,
+            540
+          ]
+        },
+        {
+          "id": "input-panel",
+          "cls": "wb-input-panel",
+          "rect": [
+            297,
+            598,
+            744,
+            413
+          ]
+        },
+        {
+          "id": "suggestions",
+          "cls": "suggestions",
+          "rect": [
+            297,
+            598,
+            744,
+            168
+          ]
+        },
+        {
+          "id": "suggestion-local-1",
+          "cls": "suggestions__item",
+          "rect": [
+            304,
+            636,
+            730,
+            39
+          ]
+        },
+        {
+          "id": "suggestion-local-2",
+          "cls": "suggestions__item",
+          "rect": [
+            304,
+            678,
+            730,
+            39
+          ]
+        },
+        {
+          "id": "suggestion-local-3",
+          "cls": "suggestions__item",
+          "rect": [
+            304,
+            721,
+            730,
+            39
+          ]
+        },
+        {
+          "id": "composer-input",
+          "cls": "composer__input",
+          "rect": [
+            321,
+            857,
+            712,
+            72
+          ]
+        },
+        {
+          "id": "composer-count",
+          "cls": "mono-label",
+          "rect": [
+            297,
+            952,
+            140,
+            15
+          ]
+        },
+        {
+          "id": "claim-preview",
+          "cls": "composer__preview",
+          "rect": [
+            297,
+            983,
+            744,
+            28
+          ]
+        },
+        {
+          "id": "tools-panel",
+          "cls": "wb-right",
+          "rect": [
+            1059,
+            111,
+            295,
+            909
+          ]
+        },
+        {
+          "id": "footer",
+          "cls": "wb-footer",
+          "rect": [
+            12,
+            1028,
+            1342,
+            78
+          ]
+        },
+        {
+          "id": "attribute-bar",
+          "cls": "wb-attributes",
+          "rect": [
+            12,
+            1028,
+            1342,
+            78
+          ]
+        },
+        {
+          "id": "context-usage",
+          "cls": "wb-attr",
+          "rect": [
+            21,
+            1033,
+            64,
+            17
+          ]
+        },
+        {
+          "id": "player-speed",
+          "cls": "wb-attr",
+          "rect": [
+            97,
+            1033,
+            75,
+            17
+          ]
+        },
+        {
+          "id": "player-intelligence",
+          "cls": "wb-attr",
+          "rect": [
+            185,
+            1033,
+            53,
+            17
+          ]
+        },
+        {
+          "id": "player-token",
+          "cls": "wb-attr",
+          "rect": [
+            250,
+            1033,
+            307,
+            17
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "1600x900",
+    "title": {
+      "viewport": [
+        1600,
+        900
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1600,
+        900
+      ],
+      "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果窗。\n\n能力测试：幻觉抑制 / 接地\n\nTOKEN 余额 500 · 智力 1 · 上次满意度 —\n\n进入运行时\n今日挑",
+      "elements": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "clipped": []
+    },
+    "prep": {
+      "viewport": [
+        1600,
+        900
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1600,
+        900
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n准备阶段不可聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/10\n#0",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "bottom": 900,
+          "scrollH": 900,
+          "clientH": 900,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1576,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 712,
+          "bottom": 823,
+          "scrollH": 712,
+          "clientH": 712,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 831,
+          "w": 1576,
+          "h": 57,
+          "bottom": 888,
+          "scrollH": 57,
+          "clientH": 57,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 712,
+          "bottom": 823,
+          "scrollH": 830,
+          "clientH": 712,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 712,
+          "bottom": 823,
+          "scrollH": 949,
+          "clientH": 712,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-prep",
+          "x": 335,
+          "y": 316,
+          "w": 898,
+          "h": 507,
+          "bottom": 823,
+          "scrollH": 507,
+          "clientH": 507,
+          "overflowY": "auto"
+        },
+        null,
+        {
+          "sel": "[data-testid=\"start-mission\"]",
+          "x": 1254,
+          "y": 1012,
+          "w": 319,
+          "h": 34,
+          "bottom": 1046,
+          "scrollH": 32,
+          "clientH": 32,
+          "overflowY": "visible"
+        }
+      ],
+      "clipped": [
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            782,
+            313,
+            158
+          ]
+        },
+        {
+          "id": "tool-library-item-view_chunk",
+          "cls": "wb-tool-item is-locked",
+          "rect": [
+            1254,
+            869,
+            319,
+            51
+          ]
+        },
+        {
+          "id": "tool-library-locked-view_chunk",
+          "cls": "wb-tool-item__locked mono-label",
+          "rect": [
+            1263,
+            898,
+            301,
+            15
+          ]
+        },
+        {
+          "id": "prep-capacity",
+          "cls": "mono-label",
+          "rect": [
+            1254,
+            936,
+            319,
+            15
+          ]
+        },
+        {
+          "id": "prep-token-start",
+          "cls": "mono-label",
+          "rect": [
+            1254,
+            955,
+            319,
+            15
+          ]
+        },
+        {
+          "id": "prep-speed",
+          "cls": "mono-label",
+          "rect": [
+            1254,
+            974,
+            319,
+            15
+          ]
+        },
+        {
+          "id": "prep-intelligence",
+          "cls": "mono-label",
+          "rect": [
+            1254,
+            993,
+            319,
+            15
+          ]
+        },
+        {
+          "id": "start-mission",
+          "cls": "btn btn--primary",
+          "rect": [
+            1254,
+            1012,
+            319,
+            34
+          ]
+        }
+      ]
+    },
+    "playing": {
+      "viewport": [
+        1600,
+        900
+      ],
+      "screen": [
+        800,
+        600
+      ],
+      "doc": [
+        1600,
+        900
+      ],
+      "bodyText": "退出\nOP-01\n值班问答\n知识问答 · 查了再说\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n选择聚焦\n资料\n旧记忆（摘要）\n未读\n选择聚焦\n上下文窗口\n4/10\n#01\n系统\n?\n56T\n▩ 固定\n系统",
+      "elements": [
+        {
+          "sel": ".workbench",
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "bottom": 900,
+          "scrollH": 953,
+          "clientH": 900,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-topbar",
+          "x": 12,
+          "y": 8,
+          "w": 1576,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-center",
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 695,
+          "clientH": 695,
+          "overflowY": "hidden"
+        },
+        {
+          "sel": ".wb-center__bar",
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream",
+          "x": 335,
+          "y": 160,
+          "w": 898,
+          "h": 291,
+          "bottom": 450,
+          "scrollH": 291,
+          "clientH": 291,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-stream .chat",
+          "x": 335,
+          "y": 160,
+          "w": 896,
+          "h": 165,
+          "bottom": 325,
+          "scrollH": 170,
+          "clientH": 163,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-stream .chat__list",
+          "x": 348,
+          "y": 211,
+          "w": 870,
+          "h": 120,
+          "bottom": 331,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock",
+          "x": 335,
+          "y": 458,
+          "w": 898,
+          "h": 348,
+          "bottom": 806,
+          "scrollH": 512,
+          "clientH": 346,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-input-dock .deck",
+          "x": 344,
+          "y": 467,
+          "w": 880,
+          "h": 74,
+          "bottom": 541,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-editor",
+          "x": 344,
+          "y": 545,
+          "w": 880,
+          "h": 418,
+          "bottom": 963,
+          "scrollH": 418,
+          "clientH": 418,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-footer",
+          "x": 12,
+          "y": 814,
+          "w": 1576,
+          "h": 74,
+          "bottom": 888,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible"
+        },
+        {
+          "sel": ".wb-left",
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 795,
+          "clientH": 695,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".wb-right",
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 695,
+          "clientH": 695,
+          "overflowY": "auto"
+        },
+        {
+          "sel": ".viewport-warning",
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0,
+          "scrollH": 0,
+          "clientH": 0,
+          "overflowY": "visible"
+        },
+        null,
+        null,
+        null
+      ],
+      "clipped": [
+        {
+          "id": "memory-panel",
+          "cls": "panel wb-memory",
+          "rect": [
+            12,
+            747,
+            313,
+            158
+          ]
+        },
+        {
+          "id": "input-panel",
+          "cls": "wb-input-panel",
+          "rect": [
+            344,
+            577,
+            880,
+            386
+          ]
+        },
+        {
+          "id": "composer-count",
+          "cls": "mono-label",
+          "rect": [
+            344,
+            904,
+            140,
+            15
+          ]
+        },
+        {
+          "id": "claim-preview",
+          "cls": "composer__preview",
+          "rect": [
+            344,
+            935,
+            880,
+            28
+          ]
+        }
+      ]
+    }
+  }
+]

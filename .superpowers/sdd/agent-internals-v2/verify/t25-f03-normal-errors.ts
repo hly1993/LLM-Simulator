@@ -1,0 +1,30 @@
+import { createApp } from '../../../../server/http';
+import { API_GOLDEN } from '../../../../shared/api';
+
+const checks: Array<{ id: string; ok: boolean; detail: string }> = [];
+const ck = (id: string, ok: boolean, detail = '') => checks.push({ id, ok, detail });
+const app = createApp({ env: { llmKey: '', logLevel: 'silent' } });
+const post = (path: string, body: string) => app.fetch(path, { method: 'POST', body });
+const malformed = await post('/api/simulate-user', '{ not json');
+ck('F03.normal.malformed400', malformed.status === 400 && JSON.stringify(malformed.body).includes('bad_request'), JSON.stringify(malformed.body));
+const missing = await app.fetch('/api/nope');
+ck('F03.normal.404', missing.status === 404 && JSON.stringify(missing.body).includes('not_found'), JSON.stringify(missing.body));
+const method = await app.fetch('/api/health', { method: 'POST' });
+ck('F03.normal.405', method.status === 405 && JSON.stringify(method.body).includes('method_not_allowed'), JSON.stringify(method.body));
+const big = await post('/api/simulate-user', JSON.stringify({ ...API_GOLDEN.simulateUserRequest, pad: 'x'.repeat(40000) }));
+ck('F03.normal.413', big.status === 413 && JSON.stringify(big.body).includes('payload_too_large'), JSON.stringify(big.body));
+const debrief = await post('/api/debrief', JSON.stringify({ sessionId: 'x' }));
+ck('F03.normal.501', debrief.status === 501 && JSON.stringify(debrief.body).includes('not_implemented'), JSON.stringify(debrief.body));
+const ok = await post('/api/simulate-user', JSON.stringify(API_GOLDEN.simulateUserRequest));
+ck('F03.normal.fallback200', ok.status === 200 && JSON.stringify(ok.body).includes('fallback'), JSON.stringify(ok.body));
+const health = await app.fetch('/api/health');
+ck('F03.normal.health200', health.status === 200, JSON.stringify(health.body));
+
+const throwing = createApp({ env: { llmKey: 'sk-test', logLevel: 'silent' }, provider: { configured: true, chat: async () => { throw new Error('boom sk-secret <data> STACK'); } } });
+const throwRes = await throwing.fetch('/api/simulate-user', { method: 'POST', body: JSON.stringify(API_GOLDEN.simulateUserRequest) });
+ck('F03.internal500', throwRes.status === 500 && JSON.stringify(throwRes.body) === JSON.stringify({ ok: false, code: 'internal_error', message: '服务内部错误。' }), JSON.stringify(throwRes.body));
+const after = await throwing.fetch('/api/health');
+ck('F03.internal.healthAlive', after.status === 200, JSON.stringify(after.body));
+console.log(checks.map((c) => `${c.ok ? 'PASS' : 'FAIL'}\t${c.id}\t${c.detail}`).join('\n'));
+console.log(JSON.stringify({ total: checks.length, failed: checks.filter((c) => !c.ok).length }));
+process.exit(checks.every((c) => c.ok) ? 0 : 1);

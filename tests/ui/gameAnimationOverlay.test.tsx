@@ -77,10 +77,10 @@ function settledState() {
 }
 
 describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系列浮层', () => {
-  it('首次自动展示第 1 集注意力短片且不与概念卡叠加；打开不写已看；关闭写当前集已看并显示概念卡；再次挂载不自动弹', () => {
+  it('首次自动展示第 1 集注意力短片且不与概念卡叠加；打开不写已看；关闭写当前集已看并显示概念卡；再次挂载不自动弹', async () => {
     clearAnimationSeen();
     const { props, renderResult } = renderGame({ forcedConcept: true });
-    const dialog = screen.getByTestId('game-animation-modal');
+    const dialog = await screen.findByTestId('game-animation-modal');
     expect(dialog).toHaveAttribute('open');
     expect(screen.queryByTestId('concept-card')).toBeNull();
     const root = screen.getByTestId('llm-anim');
@@ -129,11 +129,11 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
     expect(hasSeenEpisode('self-attention')).toBe(false);
   });
 
-  it('解锁数 2 且第 1 集已看时自动展示第 2 集；关闭写第 2 集已看；两集都看过不再弹', () => {
+  it('解锁数 2 且第 1 集已看时自动展示第 2 集；关闭写第 2 集已看；两集都看过不再弹', async () => {
     clearAnimationSeen();
     markEpisodeSeen('attention');
     const { renderResult } = renderGame({ forcedConcept: true, seriesUnlockedCount: 2 });
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'self-attention');
     expect(hasSeenEpisode('self-attention')).toBe(false);
     fireEvent.click(screen.getByTestId('game-animation-close'));
@@ -148,10 +148,10 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
   });
 
-  it('自动浮层打开期间切换剧集，关闭只写最终展示的剧集', () => {
+  it('自动浮层打开期间切换剧集，关闭只写最终展示的剧集', async () => {
     clearAnimationSeen();
     renderGame({ seriesUnlockedCount: 3 });
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     fireEvent.click(screen.getByTestId('game-animation-episode-self-attention'));
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'self-attention');
@@ -163,7 +163,7 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
     expect(hasSeenGameAnimation()).toBe(false);
   });
 
-  it('seriesUnlockedCount 归一化：0 视为 1；超过 7 视为 7', () => {
+  it('seriesUnlockedCount 归一化：0 视为 1；超过 7 视为 7', async () => {
     clearAnimationSeen();
     markEpisodeSeen('attention');
     const first = renderGame({ seriesUnlockedCount: 0 });
@@ -175,16 +175,16 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
     markEpisodeSeen('self-attention');
     markEpisodeSeen('transformer');
     const second = renderGame({ seriesUnlockedCount: 99 });
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'tokens-embeddings');
     second.renderResult.unmount();
   });
 
-  it('Esc 关闭自动浮层同样写当前集已看并继续到待展示概念卡', () => {
+  it('Esc 关闭自动浮层同样写当前集已看并继续到待展示概念卡', async () => {
     clearAnimationSeen();
     markEpisodeSeen('attention');
     renderGame({ forcedConcept: true, seriesUnlockedCount: 2 });
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'self-attention');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
@@ -193,11 +193,11 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
   });
 
-  it('旧键只映射应用篇：只写旧键时仍自动推荐第 1 集；关闭写按集键且旧键保留', () => {
+  it('旧键只映射应用篇：只写旧键时仍自动推荐第 1 集；关闭写按集键且旧键保留', async () => {
     clearAnimationSeen();
     window.localStorage.setItem(GAME_ANIMATION_SEEN_KEY, '1');
     renderGame();
-    const dialog = screen.getByTestId('game-animation-modal');
+    const dialog = await screen.findByTestId('game-animation-modal');
     expect(dialog).toHaveAttribute('open');
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     for (const id of SERIES_EPISODE_IDS) {
@@ -219,7 +219,7 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
     expectNoAnimationSeen();
   });
 
-  it('quickMode 跳过自动浮层且不写任何已看键；关闭 quickMode 后首次进入才自动推荐', () => {
+  it('quickMode 跳过自动浮层且不写任何已看键；关闭 quickMode 后首次进入才自动推荐', async () => {
     clearAnimationSeen();
     const { renderResult } = renderGame({ quickMode: true });
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
@@ -227,16 +227,16 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
     renderResult.unmount();
 
     renderGame({ quickMode: false });
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     expectNoAnimationSeen();
   });
 
-  it('quickMode 下手动打开并关闭写当前集已看；之后关闭 quickMode 不再自动弹', () => {
+  it('quickMode 下手动打开并关闭写当前集已看；之后关闭 quickMode 不再自动弹', async () => {
     clearAnimationSeen();
     const { renderResult } = renderGame({ quickMode: true });
     fireEvent.click(screen.getByTestId('open-game-animation'));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(hasSeenEpisode('attention')).toBe(false);
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(hasSeenEpisode('attention')).toBe(true);
@@ -249,7 +249,7 @@ describe('GameScreen：按通关进度自动推荐下一集已解锁未看的系
 });
 
 describe('GameScreen：侧栏手动入口与浮层交互', () => {
-  it('手动入口打开同一系列浮层；可切应用篇与预设并从 t=0 播放；关闭写当前展示集；草稿保留；无编辑/上传；焦点归还；可重开', () => {
+  it('手动入口打开同一系列浮层；可切应用篇与预设并从 t=0 播放；关闭写当前展示集；草稿保留；无编辑/上传；焦点归还；可重开', async () => {
     // setup 默认 7 集已看 + 旧键已看：不会自动弹；移除旧键以验证应用篇关闭写回旧键。
     window.localStorage.removeItem(GAME_ANIMATION_SEEN_KEY);
     const { props } = renderGame();
@@ -259,7 +259,7 @@ describe('GameScreen：侧栏手动入口与浮层交互', () => {
     const manualButton = screen.getByTestId('open-game-animation');
     manualButton.focus();
     fireEvent.click(manualButton);
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     // 全已看时初始回退第 1 集。
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     expect(screen.queryByTestId('llm-anim-editor')).toBeNull();
@@ -289,19 +289,19 @@ describe('GameScreen：侧栏手动入口与浮层交互', () => {
 
     // 可重开，初始再次回退第 1 集。
     fireEvent.click(screen.getByTestId('open-game-animation'));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
   });
 
-  it('手动入口初始为推荐集；按推荐关闭写按集键；概念集关闭不写旧键', () => {
+  it('手动入口初始为推荐集；按推荐关闭写按集键；概念集关闭不写旧键', async () => {
     clearAnimationSeen();
     markEpisodeSeen('attention');
     renderGame({ seriesUnlockedCount: 2, quickMode: true });
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
     fireEvent.click(screen.getByTestId('open-game-animation'));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'self-attention');
     expect(hasSeenEpisode('self-attention')).toBe(false);
     fireEvent.click(screen.getByTestId('game-animation-close'));
@@ -309,12 +309,12 @@ describe('GameScreen：侧栏手动入口与浮层交互', () => {
     expect(hasSeenGameAnimation()).toBe(false);
   });
 
-  it('浮层打开时游戏快捷键 1/s/? 被禁用；关闭后恢复', () => {
+  it('浮层打开时游戏快捷键 1/s/? 被禁用；关闭后恢复', async () => {
     renderGame();
     const selectedCard = (): string => document.querySelector('.deck__card--selected')?.textContent ?? '';
     expect(selectedCard()).toContain('说话');
     fireEvent.click(screen.getByTestId('open-game-animation'));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     fireEvent.keyDown(document.body, { key: '1' });
     fireEvent.keyDown(document.body, { key: 's' });
     fireEvent.keyDown(document.body, { key: '?' });
@@ -329,10 +329,10 @@ describe('GameScreen：侧栏手动入口与浮层交互', () => {
     expect(screen.getByTestId('shortcut-help')).toBeInTheDocument();
   });
 
-  it('reduceMotion 生效时浮层内概念播放器初始静帧并显示「播放动效」，点击后可播放', () => {
+  it('reduceMotion 生效时浮层内概念播放器初始静帧并显示「播放动效」，点击后可播放', async () => {
     clearAnimationSeen();
     renderGame({ reduceMotion: true });
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     const root = screen.getByTestId('llm-anim');
     expect(root).toHaveAttribute('data-anim-kind', 'concept');
     expect(root).toHaveAttribute('data-reduced', 'true');
@@ -347,12 +347,12 @@ describe('GameScreen：侧栏手动入口与浮层交互', () => {
 });
 
 describe('App：进度传递、非持久化模式状态保持与重置存档清除标记', () => {
-  it('今日挑战中自动浮层展示推荐集；打开/关闭浮层后仍在同一局，输入草稿保留，存档不被浮层改写', () => {
+  it('今日挑战中自动浮层展示推荐集；打开/关闭浮层后仍在同一局，输入草稿保留，存档不被浮层改写', async () => {
     clearAnimationSeen();
     seedSave({ progress: allUnlockedProgress() });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: '今日挑战' }));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(hasSeenEpisode('attention')).toBe(true);
@@ -363,7 +363,7 @@ describe('App：进度传递、非持久化模式状态保持与重置存档清�
     const input = screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement;
     fireEvent.change(input, { target: { value: '每日草稿' } });
     fireEvent.click(screen.getByTestId('open-game-animation'));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(screen.getByTestId('workbench-topbar')).toBeInTheDocument();
@@ -372,13 +372,13 @@ describe('App：进度传递、非持久化模式状态保持与重置存档清�
     expect(JSON.stringify(readSave())).not.toContain('animation-series-seen');
   });
 
-  it('App 把 save.progress 推导的解锁数传给 GameScreen：通关 level-1 后自动推荐第 2 集', () => {
+  it('App 把 save.progress 推导的解锁数传给 GameScreen：通关 level-1 后自动推荐第 2 集', async () => {
     clearAnimationSeen();
     markEpisodeSeen('attention');
     seedSave({ progress: allUnlockedProgress({ best: { 'level-1': stars(1) } }) });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: '进入运行时' }));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'self-attention');
     expect(screen.getByTestId('game-animation-episode-attention')).toBeEnabled();
     expect(screen.getByTestId('game-animation-episode-self-attention')).toBeEnabled();
@@ -387,11 +387,12 @@ describe('App：进度传递、非持久化模式状态保持与重置存档清�
     expect(hasSeenEpisode('self-attention')).toBe(true);
   });
 
-  it('标题页重置存档清除旧键与全部 7 个按集键；重置后进入关卡再次自动弹出第 1 集', () => {
+  it('标题页重置存档清除旧键与全部 7 个按集键；重置后进入关卡再次自动弹出第 1 集', async () => {
     window.localStorage.setItem(GAME_ANIMATION_SEEN_KEY, '1');
     seedSave({ progress: allUnlockedProgress() });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: '重置存档' }));
+    fireEvent.click(screen.getByRole('button', { name: '确认重置' }));
     expect(hasSeenGameAnimation()).toBe(false);
     for (const id of SERIES_EPISODE_IDS) {
       expect(hasSeenEpisode(id)).toBe(false);
@@ -399,7 +400,7 @@ describe('App：进度传递、非持久化模式状态保持与重置存档清�
     }
     expect(window.localStorage.getItem(GAME_ANIMATION_SEEN_KEY)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '进入运行时' }));
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-anim-kind', 'concept');
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-playing', 'true');
@@ -411,12 +412,12 @@ describe('App：进度传递、非持久化模式状态保持与重置存档清�
     expect(readSave().progress.unlocked).toEqual(['level-1']);
   });
 
-  it('reduced 浮层 opt-in 不写回存档偏好', () => {
+  it('reduced 浮层 opt-in 不写回存档偏好', async () => {
     clearAnimationSeen();
     seedSave({ progress: allUnlockedProgress(), prefs: { reduceMotion: true } });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: '进入运行时' }));
-    expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-anim-kind', 'concept');
+    expect(await screen.findByTestId('llm-anim')).toHaveAttribute('data-anim-kind', 'concept');
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-reduced', 'true');
     expect(frameQueue.size).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: '播放动效（覆盖减弱动态偏好）' }));

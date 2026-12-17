@@ -1,0 +1,24 @@
+import { spawn } from 'node:child_process';
+import os from 'node:os'; import path from 'node:path'; import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const EDGE='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const src=path.join(process.cwd(),'standalone','llm-process-animation.html');
+const dir=path.join(os.tmpdir(),'llm anim QA final copy'); fs.mkdirSync(dir,{recursive:true});
+const copy=path.join(dir,'copy of final anim.html'); fs.copyFileSync(src,copy);
+const url=pathToFileURL(copy).href+'?reduced=0&scene=prefill&t=5.5&paused=1';
+const port=9413; const udd=path.join(os.tmpdir(),'edge-qa-final-copy-'+Date.now()); fs.mkdirSync(udd,{recursive:true});
+const child=spawn(EDGE,['--headless=new', '--disable-features=AutofillAiWalletPrivatePasses,AutofillAmbientAutofill','--disable-gpu','--hide-scrollbars','--no-first-run','--remote-debugging-port='+port,'--user-data-dir='+udd,'--window-size=1600,1000','about:blank'],{stdio:'ignore'});
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+async function target(){for(let i=0;i<60;i++){try{const l=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();const p=l.find(t=>t.type==='page');if(p)return p;}catch{}await sleep(200);}throw new Error('no target');}
+const t=await target(); const ws=new WebSocket(t.webSocketDebuggerUrl); let seq=0; const pend=new Map(); const errs=[];
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data); if(m.id&&pend.has(m.id)){const p=pend.get(m.id);pend.delete(m.id);m.error?p.reject(new Error(JSON.stringify(m.error))):p.resolve(m.result);return;} if(m.method==='Runtime.exceptionThrown') errs.push(m.params.exceptionDetails.text); if(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error') errs.push('console');});
+await new Promise((r,j)=>{ws.addEventListener('open',r);ws.addEventListener('error',j);});
+const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pend.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+const ev=async(x)=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true}); if(r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails)); return r.result.value;};
+await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
+await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+await send('Page.navigate',{url}); await sleep(700);
+const info=await ev(`JSON.stringify((()=>{const s=window.__LLM_ANIM__.getState(); const app=document.getElementById('app'); return {href:location.href,protocol:location.protocol,sceneId:s.sceneId,t:s.t,playing:s.playing,reduced:s.reduced,domT:app.getAttribute('data-t'),canvasW:document.getElementById('stage').width};})())`);
+console.log('COPY LOAD:', info, 'errors:', JSON.stringify(errs));
+fs.writeFileSync('.superpowers/sdd/llm-multimodal-animation/qa-final/copy-probe.json', JSON.stringify({url,info:JSON.parse(info),errors:errs},null,2));
+ws.close(); child.kill();

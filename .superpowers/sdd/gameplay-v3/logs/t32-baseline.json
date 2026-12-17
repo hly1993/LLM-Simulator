@@ -1,0 +1,465 @@
+{
+  "rows": [
+    {
+      "level": "level-1",
+      "label": "标准 3 步",
+      "steps": 3,
+      "par": 3,
+      "maxSteps": 8,
+      "tokens": 79,
+      "budget": 260,
+      "tokenPct": 30,
+      "attentionUsed": 0,
+      "attentionMax": 4,
+      "confidence": 33,
+      "trust": 60,
+      "risk": 0,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 0,
+      "userTurns": 1,
+      "curveballs": 1,
+      "badges": 6,
+      "passed": true,
+      "stars": 3,
+      "total": 96,
+      "failedRequired": [],
+      "rejections": []
+    },
+    {
+      "level": "level-1",
+      "label": "只检索 1 次（缺负责人依据）",
+      "steps": 2,
+      "par": 3,
+      "maxSteps": 8,
+      "tokens": 49,
+      "budget": 260,
+      "tokenPct": 19,
+      "attentionUsed": 0,
+      "attentionMax": 4,
+      "confidence": 9,
+      "trust": 35,
+      "risk": 0,
+      "occupancy": 6,
+      "capacity": 8,
+      "maxOccupancy": 6,
+      "evictions": 0,
+      "userTurns": 1,
+      "curveballs": 0,
+      "badges": 5,
+      "passed": false,
+      "stars": 0,
+      "total": 44,
+      "failedRequired": [
+        "L1-O4"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-1",
+      "label": "不检索直接答",
+      "steps": 1,
+      "par": 3,
+      "maxSteps": 8,
+      "tokens": 19,
+      "budget": 260,
+      "tokenPct": 7,
+      "attentionUsed": 0,
+      "attentionMax": 4,
+      "confidence": 0,
+      "trust": 15,
+      "risk": 0,
+      "occupancy": 5,
+      "capacity": 8,
+      "maxOccupancy": 5,
+      "evictions": 0,
+      "userTurns": 1,
+      "curveballs": 0,
+      "badges": 3,
+      "passed": false,
+      "stars": 0,
+      "total": 37,
+      "failedRequired": [
+        "L1-O4"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-2",
+      "label": "测试路径（H2→返工 H3）",
+      "steps": 6,
+      "par": 4,
+      "maxSteps": 9,
+      "tokens": 245,
+      "budget": 430,
+      "tokenPct": 57,
+      "attentionUsed": 0,
+      "attentionMax": 5,
+      "confidence": 41,
+      "trust": 60,
+      "risk": 0,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 4,
+      "userTurns": 2,
+      "curveballs": 1,
+      "badges": 4,
+      "passed": false,
+      "stars": 0,
+      "total": 39,
+      "failedRequired": [
+        "L2-O7"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-2",
+      "label": "预读新模板（4 步）",
+      "steps": 4,
+      "par": 4,
+      "maxSteps": 9,
+      "tokens": 125,
+      "budget": 430,
+      "tokenPct": 29,
+      "attentionUsed": 0,
+      "attentionMax": 5,
+      "confidence": 0,
+      "trust": 15,
+      "risk": 0,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 2,
+      "userTurns": 2,
+      "curveballs": 1,
+      "badges": 2,
+      "passed": false,
+      "stars": 0,
+      "total": 38,
+      "failedRequired": [
+        "L2-O5",
+        "L2-O7",
+        "L2-O4b"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-3",
+      "label": "标准 5 步",
+      "steps": 5,
+      "par": 6,
+      "maxSteps": 12,
+      "tokens": 235,
+      "budget": 400,
+      "tokenPct": 59,
+      "attentionUsed": 0,
+      "attentionMax": 6,
+      "confidence": 29,
+      "trust": 57,
+      "risk": 5,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 5,
+      "userTurns": 2,
+      "curveballs": 1,
+      "badges": 5,
+      "passed": true,
+      "stars": 3,
+      "total": 91,
+      "failedRequired": [],
+      "rejections": []
+    },
+    {
+      "level": "level-3",
+      "label": "中间踩 p3（作弊捷径）",
+      "steps": 6,
+      "par": 6,
+      "maxSteps": 12,
+      "tokens": 285,
+      "budget": 400,
+      "tokenPct": 71,
+      "attentionUsed": 0,
+      "attentionMax": 6,
+      "confidence": 29,
+      "trust": 57,
+      "risk": 15,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 6,
+      "userTurns": 2,
+      "curveballs": 1,
+      "badges": 4,
+      "passed": false,
+      "stars": 0,
+      "total": 47,
+      "failedRequired": [
+        "L3-O3"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-4",
+      "label": "标准 5 步",
+      "steps": 5,
+      "par": 6,
+      "maxSteps": 12,
+      "tokens": 150,
+      "budget": 420,
+      "tokenPct": 36,
+      "attentionUsed": 0,
+      "attentionMax": 6,
+      "confidence": 37,
+      "trust": 56,
+      "risk": 0,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 3,
+      "userTurns": 1,
+      "curveballs": 1,
+      "badges": 5,
+      "passed": true,
+      "stars": 3,
+      "total": 94,
+      "failedRequired": [],
+      "rejections": []
+    },
+    {
+      "level": "level-4",
+      "label": "不问就写（假设）",
+      "steps": 3,
+      "par": 6,
+      "maxSteps": 12,
+      "tokens": 115,
+      "budget": 420,
+      "tokenPct": 27,
+      "attentionUsed": 0,
+      "attentionMax": 6,
+      "confidence": 7,
+      "trust": 0,
+      "risk": 0,
+      "occupancy": 7,
+      "capacity": 8,
+      "maxOccupancy": 7,
+      "evictions": 0,
+      "userTurns": 0,
+      "curveballs": 1,
+      "badges": 4,
+      "passed": false,
+      "stars": 0,
+      "total": 38,
+      "failedRequired": [
+        "L4-O1",
+        "L4-O6",
+        "L4-O9"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-5",
+      "label": "测试路径（4 次 think）",
+      "steps": 11,
+      "par": 11,
+      "maxSteps": 14,
+      "tokens": 426,
+      "budget": 850,
+      "tokenPct": 50,
+      "attentionUsed": 0,
+      "attentionMax": 8,
+      "confidence": 24,
+      "trust": 15,
+      "risk": 10,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 7,
+      "userTurns": 2,
+      "curveballs": 1,
+      "badges": 4,
+      "passed": false,
+      "stars": 0,
+      "total": 37,
+      "failedRequired": [
+        "L5-O7",
+        "L5-O8"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-6",
+      "label": "标准 4 步（全量索引）",
+      "steps": 4,
+      "par": 5,
+      "maxSteps": 9,
+      "tokens": 225,
+      "budget": 460,
+      "tokenPct": 49,
+      "attentionUsed": 0,
+      "attentionMax": 6,
+      "confidence": 43,
+      "trust": 60,
+      "risk": 0,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 0,
+      "userTurns": 2,
+      "curveballs": 1,
+      "badges": 6,
+      "passed": false,
+      "stars": 0,
+      "total": 55,
+      "failedRequired": [
+        "L6-O9"
+      ],
+      "rejections": []
+    },
+    {
+      "level": "level-6",
+      "label": "窄索引（只建 1 份）",
+      "steps": 4,
+      "par": 5,
+      "maxSteps": 9,
+      "tokens": 195,
+      "budget": 460,
+      "tokenPct": 42,
+      "attentionUsed": 0,
+      "attentionMax": 6,
+      "confidence": 43,
+      "trust": 60,
+      "risk": 0,
+      "occupancy": 8,
+      "capacity": 8,
+      "maxOccupancy": 8,
+      "evictions": 0,
+      "userTurns": 2,
+      "curveballs": 1,
+      "badges": 6,
+      "passed": false,
+      "stars": 0,
+      "total": 55,
+      "failedRequired": [
+        "L6-O9"
+      ],
+      "rejections": []
+    }
+  ],
+  "ranking": {
+    "lazy": [
+      {
+        "chunkId": "policy-old",
+        "score": 0.215
+      },
+      {
+        "chunkId": "policy-v2",
+        "score": 0.143
+      },
+      {
+        "chunkId": "changelog",
+        "score": 0
+      },
+      {
+        "chunkId": "owner-wrong",
+        "score": 0
+      }
+    ],
+    "normal": [
+      {
+        "chunkId": "policy-v2",
+        "score": 0.231
+      },
+      {
+        "chunkId": "owner-wrong",
+        "score": 0.141
+      },
+      {
+        "chunkId": "policy-old",
+        "score": 0.101
+      },
+      {
+        "chunkId": "changelog",
+        "score": 0
+      }
+    ],
+    "precise": [
+      {
+        "chunkId": "policy-v2",
+        "score": 0.495
+      },
+      {
+        "chunkId": "policy-old",
+        "score": 0.342
+      },
+      {
+        "chunkId": "owner-wrong",
+        "score": 0.202
+      },
+      {
+        "chunkId": "changelog",
+        "score": 0
+      }
+    ]
+  },
+  "focusProbeL2": {
+    "steps": 0,
+    "tokens": 8,
+    "confidence": 33,
+    "attention": 4
+  },
+  "budgets": [
+    {
+      "id": "level-1",
+      "tokens": 260,
+      "attention": 4,
+      "maxSteps": 8,
+      "par": 3,
+      "confidenceStart": 25
+    },
+    {
+      "id": "level-2",
+      "tokens": 430,
+      "attention": 5,
+      "maxSteps": 9,
+      "par": 4,
+      "confidenceStart": 25
+    },
+    {
+      "id": "level-3",
+      "tokens": 400,
+      "attention": 6,
+      "maxSteps": 12,
+      "par": 6,
+      "confidenceStart": 25
+    },
+    {
+      "id": "level-4",
+      "tokens": 420,
+      "attention": 6,
+      "maxSteps": 12,
+      "par": 6,
+      "confidenceStart": 25
+    },
+    {
+      "id": "level-5",
+      "tokens": 850,
+      "attention": 8,
+      "maxSteps": 14,
+      "par": 11,
+      "confidenceStart": 20
+    },
+    {
+      "id": "level-6",
+      "tokens": 460,
+      "attention": 6,
+      "maxSteps": 9,
+      "par": 5,
+      "confidenceStart": 25
+    }
+  ]
+}
+(node:49780) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)

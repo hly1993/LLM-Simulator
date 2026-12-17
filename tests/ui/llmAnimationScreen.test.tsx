@@ -87,11 +87,15 @@ function runFrame(ts: number): void {
   });
 }
 
-/** 概念短片 30s：首帧只建基准，之后每帧最多推进 0.1s；320 帧足以到达末幕终点并触发 onEnd。 */
+/**
+ * 概念短片 45–60s：首帧只建基准，之后每帧最多推进 0.1s。
+ * 按帧队列循环推进直到末幕终点（队列清空）；上限 700 帧覆盖最长 60s（600 帧）。
+ */
 function driveConceptToEnd(): void {
   runFrame(0);
   let ts = 0;
-  for (let i = 0; i < 320; i += 1) {
+  for (let i = 0; i < 700; i += 1) {
+    if (frameQueue.size === 0) break;
     ts += 100;
     runFrame(ts);
   }
@@ -126,7 +130,7 @@ describe('LlmAnimationScreen：系列主页默认状态', () => {
       const button = screen.getByTestId(`series-episode-${ep.id}`);
       expect(button).toHaveTextContent(String(ep.order).padStart(2, '0'));
       expect(button).toHaveTextContent(ep.short);
-      expect(button).toHaveTextContent('30 秒');
+      expect(button).toHaveTextContent(`${ep.duration} 秒`);
       if (ep.order === 1) {
         expect(button).toBeEnabled();
         expect(button).toHaveAttribute('data-state', 'unseen');
@@ -162,12 +166,19 @@ describe('LlmAnimationScreen：系列主页默认状态', () => {
     const h2s = screen.getAllByRole('heading', { level: 2 });
     expect(h2s).toHaveLength(1);
     expect(h2s[0]).toHaveTextContent(SERIES_EPISODES[0].title);
+    const detailMeta = screen.getByTestId('series-detail-meta');
+    expect(detailMeta).toHaveTextContent(`${SERIES_EPISODES[0].duration} 秒`);
+    expect(detailMeta).toHaveTextContent(`${SERIES_EPISODES[0].scenes.length} 幕`);
     const sceneTitle = screen.getByTestId('concept-anim-scene-title');
     expect(sceneTitle.tagName).toBe('H3');
     expect(rootEl()).toHaveAttribute('data-anim-kind', 'concept');
     expect(rootEl()).toHaveAttribute('data-episode-id', 'attention');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'tokens-qkv');
+    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('01 / 06');
+    expect(screen.getAllByRole('button', { name: /^跳到第 / })).toHaveLength(
+      SERIES_EPISODES[0].scenes.length,
+    );
     expect(frameQueue.size).toBe(1);
     expect(screen.queryByTestId('llm-anim-editor')).toBeNull();
     expect(screen.queryByTestId('llm-anim-edit-toggle')).toBeNull();
@@ -253,13 +264,14 @@ describe('LlmAnimationScreen：选择、已看与 onEnd', () => {
     expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 3 / 7 · 已看 1 / 7');
     expect(screen.getByTestId('series-episode-attention')).toHaveAttribute('data-state', 'seen');
     expect(screen.getByTestId('series-episode-attention')).toHaveTextContent('已看');
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'takeaway');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'attention-formula');
+    expect(rootEl()).toHaveAttribute('data-playing', 'false');
 
     fireEvent.click(screen.getByTestId('series-episode-self-attention'));
     expect(rootEl()).toHaveAttribute('data-episode-id', 'self-attention');
     expect(rootEl()).toHaveAttribute('data-t', '0.00');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'full-connect');
     expect(screen.getByTestId('series-episode-self-attention')).toHaveAttribute('aria-current', 'true');
     expect(screen.getByTestId('series-episode-self-attention')).toHaveAttribute('data-state', 'seen');
     expect(screen.getByTestId('series-episode-attention')).not.toHaveAttribute('aria-current');
@@ -353,7 +365,7 @@ describe('LlmAnimationScreen：搜索', () => {
     fireEvent.keyDown(input, { key: 'ArrowRight' });
     fireEvent.keyDown(input, { key: 'r' });
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
-    expect(rootEl()).toHaveAttribute('data-scene-id', 'hook');
+    expect(rootEl()).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(rootEl()).toHaveAttribute('data-t', '0.10');
   });
 });
@@ -715,13 +727,13 @@ describe('LlmAnimationScreen：本地图片上传（应用篇）', () => {
 });
 
 describe('LlmAnimationScreen+App：入口、进度与存档', () => {
-  it('从标题页进入推理动画并返回；唯一 h1；展示系列主页；不修改存档', () => {
+  it('从标题页进入推理动画并返回；唯一 h1；展示系列主页；不修改存档', async () => {
     seedSave({ progress: allUnlockedProgress() });
     const before = JSON.stringify(readSave());
     render(<App />);
     expect(screen.getByTestId('title-screen')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('open-llm-animation'));
-    expect(screen.getByTestId('llm-animation-screen')).toBeInTheDocument();
+    expect(await screen.findByTestId('llm-animation-screen')).toBeInTheDocument();
     expect(screen.queryByTestId('title-screen')).toBeNull();
     expect(screen.queryByTestId('level-select')).toBeNull();
     expect(document.querySelectorAll('h1')).toHaveLength(1);
@@ -736,7 +748,7 @@ describe('LlmAnimationScreen+App：入口、进度与存档', () => {
     expect(JSON.stringify(readSave())).toBe(before);
   });
 
-  it('从关卡选择进入后返回关卡选择；标题页/关卡选择入口文案为推理动画', () => {
+  it('从关卡选择进入后返回关卡选择；标题页/关卡选择入口文案为推理动画', async () => {
     seedSave({ progress: allUnlockedProgress() });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: '选择关卡' }));
@@ -744,20 +756,20 @@ describe('LlmAnimationScreen+App：入口、进度与存档', () => {
     const entry = screen.getByTestId('open-llm-animation');
     expect(entry).toHaveTextContent('推理动画');
     fireEvent.click(entry);
-    expect(screen.getByTestId('llm-animation-screen')).toBeInTheDocument();
+    expect(await screen.findByTestId('llm-animation-screen')).toBeInTheDocument();
     expect(screen.queryByTestId('level-select')).toBeNull();
     fireEvent.click(screen.getByTestId('llm-anim-back'));
     expect(screen.getByTestId('level-select')).toBeInTheDocument();
     expect(screen.getByTestId('open-llm-animation')).toBeInTheDocument();
   });
 
-  it('App 把 save.progress 传给系列页：解锁数量/默认推荐来自存档且不写存档', () => {
+  it('App 把 save.progress 传给系列页：解锁数量/默认推荐来自存档且不写存档', async () => {
     clearAllAnimationSeen();
     seedSave({ progress: allUnlockedProgress({ best: { 'level-1': stars(1) } }) });
     const before = JSON.stringify(readSave());
     render(<App />);
     fireEvent.click(screen.getByTestId('open-llm-animation'));
-    expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 2 / 7 · 已看 0 / 7');
+    expect(await screen.findByTestId('series-progress')).toHaveTextContent('已解锁 2 / 7 · 已看 0 / 7');
     expect(screen.getByTestId('series-episode-self-attention')).toBeEnabled();
     expect(screen.getByTestId('series-episode-transformer')).toBeDisabled();
     expect(screen.getByTestId('series-episode-transformer')).toHaveTextContent('通关第 2 关解锁');
@@ -775,13 +787,13 @@ describe('LlmAnimationScreen+App：入口、进度与存档', () => {
     expect(JSON.stringify(readSave())).toBe(before);
   });
 
-  it('App 把系统/存档减弱动态偏好传给系列页概念播放器；opt-in 不写回存档', () => {
+  it('App 把系统/存档减弱动态偏好传给系列页概念播放器；opt-in 不写回存档', async () => {
     clearAllAnimationSeen();
     seedSave({ progress: allUnlockedProgress(), prefs: { reduceMotion: true } });
     const before = JSON.stringify(readSave());
     render(<App />);
     fireEvent.click(screen.getByTestId('open-llm-animation'));
-    const root = screen.getByTestId('llm-anim');
+    const root = await screen.findByTestId('llm-anim');
     expect(root).toHaveAttribute('data-anim-kind', 'concept');
     expect(root).toHaveAttribute('data-reduced', 'true');
     expect(root).toHaveAttribute('data-playing', 'false');

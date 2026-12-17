@@ -1,0 +1,470 @@
+{
+  "total": 92,
+  "passed": 92,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "F01 default no-preference autoplay advances",
+      "pass": true,
+      "detail": "{\"t\":1.3666999999999991,\"playing\":true,\"raf1\":67}"
+    },
+    {
+      "name": "F01 default autoplay button label 暂停",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 first click pauses",
+      "pass": true,
+      "detail": "{\"playing\":false,\"t\":1.383299999999999}"
+    },
+    {
+      "name": "F01 pause freezes t",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 body Space resumes after pause",
+      "pass": true,
+      "detail": "{\"t\":1.7999339999999984,\"playing\":true}"
+    },
+    {
+      "name": "F01 first body Space pauses autoplay",
+      "pass": true,
+      "detail": "{\"playing\":false,\"t\":1.0332000000000003}"
+    },
+    {
+      "name": "F01 first Space pause freezes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 second Space resumes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 ?reduced=0 autoplay advances",
+      "pass": true,
+      "detail": "{\"t\":1.2332999999999996,\"reduced\":false}"
+    },
+    {
+      "name": "F01 paused=0 autoplay advances",
+      "pass": true,
+      "detail": "{\"scene\":\"prefill\",\"t\":1.0000000000000002}"
+    },
+    {
+      "name": "F01 auto cross-scene decode->output no skip",
+      "pass": true,
+      "detail": "{\"scene\":\"output\",\"t\":0.6500000000000032}"
+    },
+    {
+      "name": "F01 play() resumes paused state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 play() duplicate does not double loop",
+      "pass": true,
+      "detail": "advance=0.517"
+    },
+    {
+      "name": "F01 pause() freezes after play",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 boundary input -> tokenize",
+      "pass": true,
+      "detail": "{\"scene\":\"tokenize\",\"t\":0.2533340000000004}"
+    },
+    {
+      "name": "F01 boundary tokenize -> vision",
+      "pass": true,
+      "detail": "{\"scene\":\"vision\",\"t\":0.2367000000000006}"
+    },
+    {
+      "name": "F01 boundary vision -> fuse",
+      "pass": true,
+      "detail": "{\"scene\":\"fuse\",\"t\":0.2533340000000008}"
+    },
+    {
+      "name": "F01 boundary fuse -> prefill",
+      "pass": true,
+      "detail": "{\"scene\":\"prefill\",\"t\":0.23660000000000103}"
+    },
+    {
+      "name": "F01 boundary prefill -> decode",
+      "pass": true,
+      "detail": "{\"scene\":\"decode\",\"t\":0.23660000000000286}"
+    },
+    {
+      "name": "F01 boundary decode -> output",
+      "pass": true,
+      "detail": "{\"scene\":\"output\",\"t\":0.23660000000000284}"
+    },
+    {
+      "name": "F01 end stops at output t=14",
+      "pass": true,
+      "detail": "{\"scene\":\"output\",\"t\":14,\"playing\":false}"
+    },
+    {
+      "name": "F01 end button shows 重播",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 end no rAF residue",
+      "pass": true,
+      "detail": "raf=0"
+    },
+    {
+      "name": "F01 end 重播 click restarts input playing",
+      "pass": true,
+      "detail": "{\"scene\":\"input\",\"t\":0.3832999999999999}"
+    },
+    {
+      "name": "RED initial no-autoplay terminal scene1",
+      "pass": true,
+      "detail": "{\"reduced\":true,\"playing\":false,\"scene\":\"input\",\"t\":10}"
+    },
+    {
+      "name": "RED initial no rAF",
+      "pass": true,
+      "detail": "raf=0"
+    },
+    {
+      "name": "RED play button usable label 播放动效",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED play aria-label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED hint visible new copy",
+      "pass": true,
+      "detail": "{\"hidden\":false,\"text\":\"减弱动态：手动分幕 · 可点播放动效\"}"
+    },
+    {
+      "name": "RED no pause hint at terminal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED programmatic play() no-op",
+      "pass": true,
+      "detail": "{\"reduced\":true,\"playing\":false,\"t\":10}"
+    },
+    {
+      "name": "RED body Space no-op",
+      "pass": true,
+      "detail": "{\"reduced\":true,\"playing\":false,\"t\":10}"
+    },
+    {
+      "name": "RED opt-in click leaves reduced & plays next scene",
+      "pass": true,
+      "detail": "{\"reduced\":false,\"playing\":true,\"scene\":\"tokenize\",\"t\":0.499948}"
+    },
+    {
+      "name": "RED opt-in data-reduced false html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED opt-in hint hidden & button 暂停",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED after opt-in click pauses normally",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED after opt-in click resumes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED refresh restores reduced initial",
+      "pass": true,
+      "detail": "{\"sceneId\":\"input\",\"sceneIndex\":0,\"sceneNumber\":1,\"sceneTitle\":\"双模态输入\",\"t\":10,\"duration\":10,\"playing\":false,\"speed\":1,\"reduced\":true,\"sceneCount\":7,\"totalDuration\":108}"
+    },
+    {
+      "name": "RED decode initial terminal t=24",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED opt-in from decode end -> output playing",
+      "pass": true,
+      "detail": "{\"scene\":\"output\",\"t\":0.4166340000000001}"
+    },
+    {
+      "name": "RED opt-in from output end -> input replay",
+      "pass": true,
+      "detail": "{\"scene\":\"input\",\"t\":0.41657599999999995}"
+    },
+    {
+      "name": "RED static frame t=5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED opt-in from t=5 continues decode",
+      "pass": true,
+      "detail": "{\"scene\":\"decode\",\"t\":5.416610000000006}"
+    },
+    {
+      "name": "RED opt-in via focused Space",
+      "pass": true,
+      "detail": "{\"reduced\":false,\"playing\":true,\"scene\":\"output\",\"t\":0.3334000000000001}"
+    },
+    {
+      "name": "RED opt-in via focused Enter",
+      "pass": true,
+      "detail": "{\"reduced\":false,\"playing\":true,\"scene\":\"input\",\"t\":0.366576}"
+    },
+    {
+      "name": "RED manual tab -> fuse terminal",
+      "pass": true,
+      "detail": "{\"scene\":\"fuse\",\"t\":12}"
+    },
+    {
+      "name": "RED manual tab keeps button 播放动效",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED manual next -> prefill terminal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED manual prev -> fuse terminal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED manual replay -> input terminal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "RED static t=5.75 frozen no rAF",
+      "pass": true,
+      "detail": "{\"t\":5.75,\"raf\":0}"
+    },
+    {
+      "name": "MQ no-preference autoplay before switch",
+      "pass": true,
+      "detail": "{\"playing\":true,\"t\":0.9166000000000003}"
+    },
+    {
+      "name": "MQ switch to reduce pauses & enters reduced",
+      "pass": true,
+      "detail": "{\"reduced\":true,\"playing\":false,\"label\":\"播放动效\"}"
+    },
+    {
+      "name": "MQ opt-in after switch plays",
+      "pass": true,
+      "detail": "{\"reduced\":false,\"playing\":true,\"t\":1.3498999999999997}"
+    },
+    {
+      "name": "URL reduced=0 overrides system reduce",
+      "pass": true,
+      "detail": "{\"reduced\":false,\"playing\":true,\"t\":1.1333}"
+    },
+    {
+      "name": "URL reduced=0 paused normal mode t=0 + pause hint",
+      "pass": true,
+      "detail": "{\"s\":{\"sceneId\":\"input\",\"sceneIndex\":0,\"sceneNumber\":1,\"sceneTitle\":\"双模态输入\",\"t\":0,\"duration\":10,\"playing\":false,\"speed\":1,\"reduced\":false,\"sceneCount\":7,\"totalDuration\":108},\"ph\":\"true\"}"
+    },
+    {
+      "name": "F03 normal paused t=0 decode hint",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 hint hides when playing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 hint absent paused at t>0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 hint absent paused decode t=5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F03 reduced t=0 no pause hint",
+      "pass": true,
+      "detail": "{\"reduced\":true,\"t\":0,\"ph\":\"false\"}"
+    },
+    {
+      "name": "F03 paused next -> t=0 with hint",
+      "pass": true,
+      "detail": "{\"scene\":\"fuse\",\"t\":0,\"ph\":\"true\"}"
+    },
+    {
+      "name": "F03 input paused t=0 hint",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "API frozen handle",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "API RangeError scene",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "API RangeError speed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "API RangeError t",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "API getState copy/frozen",
+      "pass": true,
+      "detail": "{\"orig\":\"decode\",\"now\":\"decode\"}"
+    },
+    {
+      "name": "API invalid scene/t fallback",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "API clamp t=24",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "API data attrs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F04 1600x1000 one-screen",
+      "pass": true,
+      "detail": "{\"sh\":1000,\"ih\":1000,\"sw\":1600}"
+    },
+    {
+      "name": "F04 1600x1000 12 buttons in view + no overlap",
+      "pass": true,
+      "detail": "{\"btnCount\":12,\"maxBtnBottom\":983.6,\"cap\":{\"x\":136,\"y\":827.6,\"w\":1328,\"h\":74,\"bottom\":901.6,\"right\":1464},\"tabs\":{\"x\":136,\"y\":909.6,\"w\":1328,\"h\":32,\"bottom\":941.6,\"right\":1464},\"ctr\":{\"x\":136,\"y\":949.6,\"w\":1328,\"h\":34,\"bottom\":983.6,\"right\":1464}}"
+    },
+    {
+      "name": "F04 1600x1000 stage 16:9 & caption fits",
+      "pass": true,
+      "detail": "{\"aspect\":1.7778,\"frame\":{\"x\":136,\"y\":72.6,\"w\":1328,\"h\":747,\"bottom\":819.6,\"right\":1464},\"cap\":{\"x\":136,\"y\":827.6,\"w\":1328,\"h\":74,\"bottom\":901.6,\"right\":1464},\"capLines\":1}"
+    },
+    {
+      "name": "F04 1600x1000 hit-test next button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F04 1600x1000 real click next at scrollY=0",
+      "pass": true,
+      "detail": "{\"scene\":\"output\",\"t\":0}"
+    },
+    {
+      "name": "F04 1024x768 one-screen",
+      "pass": true,
+      "detail": "{\"sh\":768,\"ih\":768,\"sw\":1024}"
+    },
+    {
+      "name": "F04 1024x768 stage 16:9 visible size",
+      "pass": true,
+      "detail": "{\"x\":18.5,\"y\":44.8,\"w\":987,\"h\":555.2,\"bottom\":600,\"right\":1005.5}"
+    },
+    {
+      "name": "F04 1024x768 12 buttons in view + no overlap",
+      "pass": true,
+      "detail": "{\"maxBtnBottom\":754,\"cap\":{\"x\":18.5,\"y\":606,\"w\":987,\"h\":70,\"bottom\":676,\"right\":1005.5},\"tabs\":{\"x\":18.5,\"y\":682,\"w\":987,\"h\":32,\"bottom\":714,\"right\":1005.5},\"ctr\":{\"x\":18.5,\"y\":720,\"w\":987,\"h\":34,\"bottom\":754,\"right\":1005.5}}"
+    },
+    {
+      "name": "F04 1024x768 caption fits",
+      "pass": true,
+      "detail": "{\"cap\":{\"x\":18.5,\"y\":606,\"w\":987,\"h\":70,\"bottom\":676,\"right\":1005.5},\"lines\":1}"
+    },
+    {
+      "name": "F04 1024x768 hit-test next button & tab",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F04 1024x768 real click next at scrollY=0",
+      "pass": true,
+      "detail": "{\"scene\":\"decode\",\"t\":0,\"scrollY\":0}"
+    },
+    {
+      "name": "F04 1024x768 real click tab prefill at scrollY=0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F04 1024x768 all captions stable no overflow & page still one-screen",
+      "pass": true,
+      "detail": "{\"count\":39,\"maxH\":70,\"minH\":70,\"maxLines\":2,\"over\":0,\"worst\":\"\",\"maxSh\":768,\"ih\":768,\"sw\":1024,\"iw\":1024}"
+    },
+    {
+      "name": "F04 1600x1320 large stage",
+      "pass": true,
+      "detail": "{\"frame\":{\"x\":24,\"y\":84.6,\"w\":1552,\"h\":873,\"bottom\":957.6,\"right\":1576},\"sh\":1320}"
+    },
+    {
+      "name": "F04 1920x1080 one-screen",
+      "pass": true,
+      "detail": "{\"frame\":{\"x\":225,\"y\":72.6,\"w\":1470,\"h\":826.9,\"bottom\":899.5,\"right\":1695},\"sh\":1080}"
+    },
+    {
+      "name": "F04 1024x700 graceful: no horizontal overflow, 16:9, frame>=900, modest vertical scroll",
+      "pass": true,
+      "detail": "{\"frame\":{\"x\":62,\"y\":44.8,\"w\":900,\"h\":506.3,\"bottom\":551,\"right\":962},\"sh\":717,\"sw\":1024,\"ih\":700}"
+    },
+    {
+      "name": "F04 1024x768 reduced initial one-screen & play usable",
+      "pass": true,
+      "detail": "{\"sh\":768,\"maxBtnBottom\":754}"
+    },
+    {
+      "name": "F04 resize roundtrip preserves scene/t",
+      "pass": true,
+      "detail": "{\"scene\":\"decode\",\"t\":7.35,\"w1024\":987,\"w1600\":1328}"
+    },
+    {
+      "name": "ZERO remote http(s)/ws requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ZERO console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ZERO uncaught exceptions",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "remoteRequests": []
+}

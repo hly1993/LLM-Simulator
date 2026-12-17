@@ -159,6 +159,21 @@ describe('工作台响应式与样式契约（1600×1000 / 1024×768）', () => 
     );
   });
 
+  it('矮视口允许整页滚动，输入区最多占中央 50%，不裁切聊天流', () => {
+    // 输入区不能再用 58vh/52vh 把聊天流挤到不可见。
+    expect(componentsCss).toMatch(/\.wb-input-dock\s*\{[^}]*max-height:\s*50%/s);
+    expect(componentsCss).not.toMatch(/\.wb-input-dock\s*\{[^}]*max-height:\s*(?:58|52)vh/s);
+
+    const shortIndex = layoutCss.indexOf('@media (max-height: 760px)');
+    expect(shortIndex).toBeGreaterThanOrEqual(0);
+    const short = layoutCss.slice(shortIndex);
+    expect(short).toMatch(/\.game-layout\.workbench\s*\{[^}]*height:\s*auto/s);
+    expect(short).toMatch(/\.game-layout\.workbench\s*\{[^}]*overflow:\s*visible/s);
+    expect(short).toMatch(/\.game-layout\.workbench \.wb-center\s*\{[^}]*overflow:\s*visible/s);
+    expect(short).toMatch(/\.game-layout\.workbench \.wb-stream\s*\{[^}]*overflow-y:\s*visible/s);
+    expect(short).toMatch(/\.game-layout\.workbench \.wb-input-dock\s*\{[^}]*max-height:\s*none/s);
+  });
+
   it('窄屏 matchMedia 下结构仍保留唯一 main 与左右工具区', () => {
     const original = window.matchMedia;
     window.matchMedia = ((query: string) => ({

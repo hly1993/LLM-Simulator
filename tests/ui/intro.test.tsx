@@ -9,6 +9,7 @@ import {
   INTRO_TYPED_TEXT,
   INTRO_TYPED_TEXT_2,
   IntroSequence,
+  introVideoLoadMode,
 } from '../../src/ui/components/IntroSequence';
 import { renderGame } from './helpers';
 
@@ -23,11 +24,57 @@ describe('首次启动第一人称开场 v2（全屏 / 18–24s / 无常驻 USER
     vi.useRealTimers();
   });
 
+  it('file:// 下直接加载开场视频；HTTP(S) 下仍先探测视频', () => {
+    expect(introVideoLoadMode('file:')).toBe('direct');
+    expect(introVideoLoadMode('http:')).toBe('probe');
+    expect(introVideoLoadMode('https:')).toBe('probe');
+  });
+
+  it('开场是模态对话框：焦点落在跳过按钮，背景 inert 隔离', async () => {
+    render(<App />);
+    const intro = screen.getByRole('dialog', { name: '开场动画' });
+    expect(intro).toBe(screen.getByTestId('intro-sequence'));
+    expect(intro.tagName).toBe('DIALOG');
+    expect(intro).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByTestId('intro-skip')).toHaveFocus();
+    const background = document.querySelector('.app-root');
+    expect(background).toHaveAttribute('inert');
+
+    await userEvent.click(screen.getByTestId('intro-skip'));
+    expect(background).not.toHaveAttribute('inert');
+  });
+
+  it('视频首帧到达前保留轻量回退画面，loadedData 后才淡入视频', async () => {
+    vi.useFakeTimers();
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      headers: new Headers({ 'content-type': 'video/mp4' }),
+    } as Response);
+    try {
+      render(<IntroSequence reducedMotion={false} forceFull onFinish={vi.fn()} />);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      act(() => vi.advanceTimersByTime(2000));
+      const video = screen.getByTestId('intro-video');
+      expect(video).not.toHaveClass('intro__video--ready');
+      expect(screen.getByTestId('intro-fallback-scene')).toBeInTheDocument();
+      fireEvent.loadedData(video);
+      expect(video).toHaveClass('intro__video--ready');
+    } finally {
+      fetchSpy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it('首次进入播放黑屏自检；SKIP 写入标记、进入标题且没有常驻 USER CAM 覆盖层', async () => {
     render(<App />);
     expect(screen.getByTestId('intro-sequence')).toHaveAttribute('data-phase', 'boot');
     expect(screen.getByTestId('intro-boot')).toHaveTextContent('AGENT INTERNALS 2.0 // BOOT');
     expect(screen.getByTestId('intro-boot')).toHaveTextContent('USER LINK: SEARCHING…');
+    expect(screen.getByTestId('intro-boot')).toHaveTextContent('CHECKSUM OK · CORE 2.0.0 · CONTEXT 10–16');
+    expect(screen.getByTestId('intro-boot')).not.toHaveTextContent('8-SLOT');
     expect(window.localStorage.getItem(INTRO_SEEN_KEY)).toBeNull();
 
     await userEvent.click(screen.getByTestId('intro-skip'));
@@ -102,13 +149,16 @@ describe('首次启动第一人称开场 v2（全屏 / 18–24s / 无常驻 USER
     expect(screen.getByTestId('user-link-indicator')).toHaveTextContent('USER LINK');
   });
 
-  it('开场尚未结束时进入关卡：Esc 仍能关闭 MISSION BRIEF，且不会重开', async () => {
+  it('必须先结束开场才能进入关卡；进入后 Esc 关闭 MISSION BRIEF 且不会重开开场', async () => {
     render(<App />);
+    expect(screen.getByTestId('intro-sequence')).toBeInTheDocument();
+    expect(document.querySelector('.app-root')).toHaveAttribute('inert');
+    await userEvent.click(screen.getByTestId('intro-skip'));
     fireEvent.click(screen.getByRole('button', { name: '进入运行时' }));
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByTestId('concept-card')).toBeNull());
-    await waitFor(() => expect(screen.queryByTestId('intro-sequence')).toBeNull());
+    expect(screen.queryByTestId('intro-sequence')).toBeNull();
     expect(window.localStorage.getItem(INTRO_SEEN_KEY)).toBe('1');
   });
 

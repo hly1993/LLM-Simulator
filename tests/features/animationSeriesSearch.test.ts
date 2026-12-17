@@ -3,20 +3,6 @@ import { SERIES_EPISODES } from '../../src/features/animation-series/episodes';
 import { filterSeriesEpisodes } from '../../src/features/animation-series/search';
 import { SERIES_EPISODE_IDS, type SeriesEpisode } from '../../src/features/animation-series/types';
 
-const emptyScript: SeriesEpisode['script'] = {
-  hook: { kicker: '', title: '', question: '', tags: ['', ''] },
-  breakdown: {
-    title: '',
-    steps: [
-      { label: '', detail: '', tone: 'neutral' },
-      { label: '', detail: '', tone: 'neutral' },
-      { label: '', detail: '', tone: 'neutral' },
-    ],
-  },
-  contrast: { title: '', badLabel: '', badItems: [''], goodLabel: '', goodItems: [''] },
-  takeaway: { title: '', line: '', bullets: ['', '', ''], conceptTag: '', callout: '' },
-};
-
 function makeEpisode(overrides: Partial<SeriesEpisode> & Pick<SeriesEpisode, 'order' | 'id'>): SeriesEpisode {
   return {
     order: overrides.order,
@@ -26,8 +12,9 @@ function makeEpisode(overrides: Partial<SeriesEpisode> & Pick<SeriesEpisode, 'or
     conceptTag: overrides.conceptTag ?? '',
     tagline: overrides.tagline ?? '',
     keywords: overrides.keywords ?? [],
-    duration: overrides.duration ?? 30,
-    script: overrides.script ?? emptyScript,
+    duration: overrides.duration ?? 45,
+    scenes: overrides.scenes ?? [],
+    drawScene: overrides.drawScene ?? (() => undefined),
   };
 }
 
@@ -91,7 +78,7 @@ describe('filterSeriesEpisodes：通用搜索规则', () => {
     expect(filterSeriesEpisodes('  注意力   权重  ', fixture).map((e) => e.id)).toEqual(['attention']);
   });
 
-  it('只匹配 id/order/两位编号/title/short/conceptTag/tagline/keywords，不匹配脚本字段', () => {
+  it('只匹配 id/order/两位编号/title/short/conceptTag/tagline/keywords，不匹配场景/字幕/摘要', () => {
     const fields: SeriesEpisode[] = [
       makeEpisode({
         order: 4,
@@ -101,10 +88,17 @@ describe('filterSeriesEpisodes：通用搜索规则', () => {
         conceptTag: '独特概念词',
         tagline: '独特简介词',
         keywords: ['独特关键词'],
-        script: {
-          ...emptyScript,
-          hook: { kicker: '脚本专用词', title: '脚本专用词', question: '脚本专用词', tags: ['脚本专用词', '脚本专用词'] },
-        },
+        scenes: [
+          {
+            id: 'scene-unique',
+            title: '场景专用词',
+            short: '场景专用词',
+            duration: 9,
+            visual: 'visual-unique',
+            summary: '摘要专用词。',
+            captions: [{ from: 0, to: 9, text: '字幕专用词。' }],
+          },
+        ],
       }),
     ];
     for (const query of ['独特标题词', '独特短词', '独特概念词', '独特简介词', '独特关键词']) {
@@ -115,8 +109,10 @@ describe('filterSeriesEpisodes：通用搜索规则', () => {
     // order 数字与两位编号
     expect(filterSeriesEpisodes('4', fields).map((e) => e.id)).toEqual(['tokens-embeddings']);
     expect(filterSeriesEpisodes('04', fields).map((e) => e.id)).toEqual(['tokens-embeddings']);
-    // 不匹配脚本内容
-    expect(filterSeriesEpisodes('脚本专用词', fields)).toEqual([]);
+    // 不匹配场景/字幕/摘要内容
+    for (const query of ['场景专用词', '摘要专用词', '字幕专用词', 'visual-unique', 'scene-unique']) {
+      expect(filterSeriesEpisodes(query, fields)).toEqual([]);
+    }
   });
 
   it('两位编号 01/02/03 与 order 数字按固定顺序匹配；字母 id 不含数字', () => {
@@ -127,13 +123,13 @@ describe('filterSeriesEpisodes：通用搜索规则', () => {
   });
 
   it('无命中返回 []；不修改入参；重复调用深相等，与锁定/已看无关', () => {
-    const snapshot = structuredClone(fixture);
+    const snapshot = structuredClone(fixture.map((episode) => ({ ...episode, drawScene: null })));
     expect(filterSeriesEpisodes('不存在的词', fixture)).toEqual([]);
     expect(filterSeriesEpisodes('zzz', fixture)).toEqual([]);
     const first = filterSeriesEpisodes('注意力', fixture);
     const second = filterSeriesEpisodes('注意力', fixture);
     expect(first).toEqual(second);
     expect(first.map((e) => e.id)).toEqual(['attention', 'transformer']);
-    expect(fixture).toEqual(snapshot);
+    expect(fixture.map((episode) => ({ ...episode, drawScene: null }))).toEqual(snapshot);
   });
 });

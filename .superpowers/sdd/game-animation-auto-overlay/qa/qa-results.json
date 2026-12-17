@@ -1,0 +1,1044 @@
+{
+  "steps": [
+    {
+      "name": "prepared_fresh_first_entry",
+      "at": "2026-12-16T04:38:00.796Z"
+    },
+    {
+      "name": "auto_open",
+      "at": "2026-12-16T04:38:08.010Z",
+      "modal": true,
+      "concept": false,
+      "marker": null,
+      "playing": "true",
+      "reduced": "false",
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      },
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "fileInputs": 0,
+      "editor": false
+    },
+    {
+      "name": "concept_after_animation",
+      "at": "2026-12-16T04:38:09.106Z",
+      "modal": false,
+      "concept": true,
+      "marker": "1",
+      "active": {
+        "tag": "BUTTON",
+        "className": "btn btn--primary concept__deploy",
+        "text": "开始DEPLOY",
+        "testid": "brief-deploy"
+      },
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false
+    },
+    {
+      "name": "game_active",
+      "at": "2026-12-16T04:38:10.323Z",
+      "game": true,
+      "modal": false,
+      "concept": false,
+      "manualButton": true,
+      "active": {
+        "tag": "BODY",
+        "className": "",
+        "text": "AGENT INTERNALSUSER LINKOP-01值",
+        "testid": null
+      }
+    },
+    {
+      "name": "manual_open_cat",
+      "at": "2026-12-16T04:38:15.941Z",
+      "modal": true,
+      "markerAtManualOpen": "1",
+      "presetCat": "true",
+      "presetLighthouse": "false",
+      "playing": "true",
+      "t": "8.14",
+      "fileInputs": 0,
+      "editor": false
+    },
+    {
+      "name": "manual_closed",
+      "at": "2026-12-16T04:38:16.429Z",
+      "game": true,
+      "modal": false,
+      "marker": "1",
+      "composerValue": "闯关草稿"
+    },
+    {
+      "name": "second_entry",
+      "at": "2026-12-16T04:38:19.220Z",
+      "modal": false,
+      "concept": false,
+      "marker": "1",
+      "game": true
+    },
+    {
+      "name": "quickmode_on",
+      "at": "2026-12-16T04:38:21.831Z",
+      "modal": false,
+      "marker": null,
+      "game": true,
+      "quickToggle": "快速模式：开"
+    },
+    {
+      "name": "quickmode_off_auto",
+      "at": "2026-12-16T04:38:22.955Z",
+      "modal": true,
+      "marker": null,
+      "game": true
+    },
+    {
+      "name": "reset_save",
+      "at": "2026-12-16T04:38:24.903Z",
+      "markerAfterReset": null,
+      "modalAfterReset": true,
+      "conceptAfterReset": false
+    },
+    {
+      "name": "reduced_auto",
+      "at": "2026-12-16T04:38:27.553Z",
+      "modal": true,
+      "concept": false,
+      "reduced": "true",
+      "playing": "false",
+      "playText": "播放动效",
+      "marker": null
+    },
+    {
+      "name": "reduced_optin",
+      "at": "2026-12-16T04:38:29.173Z",
+      "reduced": "false",
+      "playing": "true",
+      "sceneId": "tokenize",
+      "t": "0.98"
+    },
+    {
+      "name": "layout_1024",
+      "at": "2026-12-16T04:38:31.738Z",
+      "modalRect": {
+        "x": 22,
+        "y": 37,
+        "w": 980,
+        "h": 694
+      },
+      "playerRect": {
+        "x": 123,
+        "y": 102,
+        "w": 779,
+        "h": 592
+      },
+      "modalScroll": {
+        "scrollH": 692,
+        "clientH": 692,
+        "scrollW": 978,
+        "clientW": 978
+      },
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 1751,
+        "scrollY": 0
+      },
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      }
+    },
+    {
+      "name": "layout_1024_game",
+      "at": "2026-12-16T04:38:33.478Z",
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 1874,
+        "scrollY": 288
+      },
+      "manualButton": true,
+      "active": {
+        "tag": "BODY",
+        "className": "",
+        "text": "AGENT INTERNALSUSER LINKOP-01值",
+        "testid": null
+      }
+    }
+  ],
+  "states": {
+    "autoOpen": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": null,
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "input",
+        "t": "6.38",
+        "playing": "true",
+        "reduced": "false",
+        "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+        "playText": "暂停",
+        "playAria": "暂停播放（空格）"
+      },
+      "composerValue": "",
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1460,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "false",
+      "presetLighthouse": "true",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "afterAnimationClose": {
+      "title": false,
+      "game": true,
+      "modal": false,
+      "modalOpen": false,
+      "concept": true,
+      "marker": "1",
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "btn btn--primary concept__deploy",
+        "text": "开始DEPLOY",
+        "testid": "brief-deploy"
+      },
+      "anim": null,
+      "composerValue": "",
+      "modalRect": null,
+      "modalScroll": null,
+      "playerRect": null,
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1460,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": null,
+      "presetLighthouse": null,
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "gameActive": {
+      "title": false,
+      "game": true,
+      "modal": false,
+      "modalOpen": false,
+      "concept": false,
+      "marker": "1",
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BODY",
+        "className": "",
+        "text": "AGENT INTERNALSUSER LINKOP-01值",
+        "testid": null
+      },
+      "anim": null,
+      "composerValue": "",
+      "modalRect": null,
+      "modalScroll": null,
+      "playerRect": null,
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1460,
+        "scrollY": 258
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": null,
+      "presetLighthouse": null,
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "manualOpen": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": "1",
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "input",
+        "t": "0.43",
+        "playing": "true",
+        "reduced": "false",
+        "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+        "playText": "暂停",
+        "playAria": "暂停播放（空格）"
+      },
+      "composerValue": "闯关草稿",
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1487,
+        "scrollY": 231
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "false",
+      "presetLighthouse": "true",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "manualCat": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": "1",
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__control-btn",
+        "text": "速度 ×2",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "input",
+        "t": "8.14",
+        "playing": "true",
+        "reduced": "false",
+        "summary": "第 1 幕 双模态输入：文字输入为「窗台上有什么？它在看什么？」，图像输入为「窗台上的橘猫」。两者将进入同一个模型。",
+        "playText": "暂停",
+        "playAria": "暂停播放（空格）"
+      },
+      "composerValue": "闯关草稿",
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1487,
+        "scrollY": 231
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "true",
+      "presetLighthouse": "false",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "afterManualClose": {
+      "title": false,
+      "game": true,
+      "modal": false,
+      "modalOpen": false,
+      "concept": false,
+      "marker": "1",
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "btn btn--tiny",
+        "text": "推理动画",
+        "testid": "open-game-animation"
+      },
+      "anim": null,
+      "composerValue": "闯关草稿",
+      "modalRect": null,
+      "modalScroll": null,
+      "playerRect": null,
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1487,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": null,
+      "presetLighthouse": null,
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "secondEntry": {
+      "title": false,
+      "game": true,
+      "modal": false,
+      "modalOpen": false,
+      "concept": false,
+      "marker": "1",
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BODY",
+        "className": "",
+        "text": "AGENT INTERNALSUSER LINKOP-01值",
+        "testid": null
+      },
+      "anim": null,
+      "composerValue": "",
+      "modalRect": null,
+      "modalScroll": null,
+      "playerRect": null,
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1337,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": null,
+      "presetLighthouse": null,
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "quickModeOn": {
+      "title": false,
+      "game": true,
+      "modal": false,
+      "modalOpen": false,
+      "concept": false,
+      "marker": null,
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BODY",
+        "className": "",
+        "text": "AGENT INTERNALSUSER LINKOP-01值",
+        "testid": null
+      },
+      "anim": null,
+      "composerValue": "",
+      "modalRect": null,
+      "modalScroll": null,
+      "playerRect": null,
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1337,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": null,
+      "presetLighthouse": null,
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "quickModeOff": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": null,
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "input",
+        "t": "0.13",
+        "playing": "true",
+        "reduced": "false",
+        "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+        "playText": "暂停",
+        "playAria": "暂停播放（空格）"
+      },
+      "composerValue": "",
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1337,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "false",
+      "presetLighthouse": "true",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "afterResetSave": {
+      "title": true,
+      "game": false,
+      "modal": false,
+      "modalOpen": false,
+      "concept": false,
+      "marker": null,
+      "saveKeys": null,
+      "saveHasMarker": null,
+      "active": {
+        "tag": "BUTTON",
+        "className": "btn btn--ghost",
+        "text": "重置存档",
+        "testid": null
+      },
+      "anim": null,
+      "composerValue": null,
+      "modalRect": null,
+      "modalScroll": null,
+      "playerRect": null,
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": null,
+      "presetLighthouse": null,
+      "manualButton": false,
+      "quickToggle": "快速模式：关"
+    },
+    "resetAuto": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": null,
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "input",
+        "t": "0.13",
+        "playing": "true",
+        "reduced": "false",
+        "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+        "playText": "暂停",
+        "playAria": "暂停播放（空格）"
+      },
+      "composerValue": "",
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1337,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "false",
+      "presetLighthouse": "true",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "reducedAuto": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": null,
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "播放动效",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "input",
+        "t": "10.00",
+        "playing": "false",
+        "reduced": "true",
+        "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+        "playText": "播放动效",
+        "playAria": "播放动效（覆盖减弱动态偏好）"
+      },
+      "composerValue": "",
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1337,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "false",
+      "presetLighthouse": "true",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "reducedOptin": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": null,
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "tokenize",
+        "t": "0.98",
+        "playing": "true",
+        "reduced": "false",
+        "summary": "第 2 幕 文本分词：14 个字符经过 3 次示意合并，得到 11 个文本 token，编号 T01 至 T11，依次为 这张、图、里、有、什么、？、光、从、哪里、来、？。",
+        "playText": "暂停",
+        "playAria": "暂停播放（空格）"
+      },
+      "composerValue": "",
+      "modalRect": {
+        "x": 210,
+        "y": 45,
+        "w": 1180,
+        "h": 911
+      },
+      "modalScroll": {
+        "scrollH": 909,
+        "clientH": 909,
+        "scrollW": 1178,
+        "clientW": 1178
+      },
+      "playerRect": {
+        "x": 240,
+        "y": 118,
+        "w": 1120,
+        "h": 794
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1460,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "false",
+      "presetLighthouse": "true",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "layout1024": {
+      "title": false,
+      "game": true,
+      "modal": true,
+      "modalOpen": true,
+      "concept": false,
+      "marker": null,
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BUTTON",
+        "className": "llm-anim__play",
+        "text": "暂停",
+        "testid": null
+      },
+      "anim": {
+        "sceneId": "input",
+        "t": "1.17",
+        "playing": "true",
+        "reduced": "false",
+        "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+        "playText": "暂停",
+        "playAria": "暂停播放（空格）"
+      },
+      "composerValue": "",
+      "modalRect": {
+        "x": 22,
+        "y": 37,
+        "w": 980,
+        "h": 694
+      },
+      "modalScroll": {
+        "scrollH": 692,
+        "clientH": 692,
+        "scrollW": 978,
+        "clientW": 978
+      },
+      "playerRect": {
+        "x": 123,
+        "y": 102,
+        "w": 779,
+        "h": 592
+      },
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 1751,
+        "scrollY": 0
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": "false",
+      "presetLighthouse": "true",
+      "manualButton": true,
+      "quickToggle": null
+    },
+    "layout1024Game": {
+      "title": false,
+      "game": true,
+      "modal": false,
+      "modalOpen": false,
+      "concept": false,
+      "marker": "1",
+      "saveKeys": [
+        "prefs",
+        "progress",
+        "run",
+        "savedAt",
+        "version"
+      ],
+      "saveHasMarker": false,
+      "active": {
+        "tag": "BODY",
+        "className": "",
+        "text": "AGENT INTERNALSUSER LINKOP-01值",
+        "testid": null
+      },
+      "anim": null,
+      "composerValue": "",
+      "modalRect": null,
+      "modalScroll": null,
+      "playerRect": null,
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 1874,
+        "scrollY": 288
+      },
+      "fileInputs": 0,
+      "editor": false,
+      "presetCat": null,
+      "presetLighthouse": null,
+      "manualButton": true,
+      "quickToggle": null
+    }
+  },
+  "consoleErrors": [],
+  "exceptions": [],
+  "logErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "externalRequests": [],
+  "screenshots": [
+    "01-auto-overlay-1600x1000.png",
+    "02-concept-after-animation-1600x1000.png",
+    "03-game-sidebar-1600x1000.png",
+    "04-manual-cat-1600x1000.png",
+    "05-second-entry-no-overlay-1600x1000.png",
+    "06-quickmode-no-overlay-1600x1000.png",
+    "07-reduced-auto-1600x1000.png",
+    "08-reduced-optin-1600x1000.png",
+    "09-auto-overlay-1024x768.png",
+    "10-game-sidebar-1024x768.png"
+  ],
+  "requestCount": 876,
+  "finalState": {
+    "title": false,
+    "game": true,
+    "modal": false,
+    "modalOpen": false,
+    "concept": false,
+    "marker": "1",
+    "saveKeys": [
+      "prefs",
+      "progress",
+      "run",
+      "savedAt",
+      "version"
+    ],
+    "saveHasMarker": false,
+    "active": {
+      "tag": "BODY",
+      "className": "",
+      "text": "AGENT INTERNALSUSER LINKOP-01值",
+      "testid": null
+    },
+    "anim": null,
+    "composerValue": "",
+    "modalRect": null,
+    "modalScroll": null,
+    "playerRect": null,
+    "viewport": {
+      "w": 1024,
+      "h": 768,
+      "scrollW": 1024,
+      "scrollH": 1874,
+      "scrollY": 0
+    },
+    "fileInputs": 0,
+    "editor": false,
+    "presetCat": null,
+    "presetLighthouse": null,
+    "manualButton": true,
+    "quickToggle": null
+  }
+}

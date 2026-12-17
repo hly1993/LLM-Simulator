@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "id": "kb.controlMouseAccept",
+      "ok": true,
+      "detail": "{\"mouseDraft\":\"我按「规则：只能断言资料里的事实」来回复。\"}"
+    },
+    {
+      "id": "kb.enterActivatesAcceptButton",
+      "ok": true,
+      "detail": "{\"enterDraft\":\"我按「规则：只能断言资料里的事实」来回复。\"}"
+    },
+    {
+      "id": "kb.enterActivatesToolTab",
+      "ok": true,
+      "detail": "{\"before\":\"false\",\"after\":\"true\"}"
+    },
+    {
+      "id": "kb.spaceActivatesToolTab",
+      "ok": true,
+      "detail": "{\"spaceBefore\":\"false\",\"spaceAfter\":\"true\"}"
+    },
+    {
+      "id": "kb.enterTogglesDetailsSummary",
+      "ok": true,
+      "detail": "{\"summaryBefore\":false,\"summaryAfter\":true}"
+    },
+    {
+      "id": "kb.enterActivatesSubmitButton",
+      "ok": true,
+      "detail": "{\"submitHint\":true}"
+    },
+    {
+      "id": "kb.enterSendsInTextarea",
+      "ok": true,
+      "detail": "{\"draft\":\"\",\"chat\":true}"
+    },
+    {
+      "id": "kb.noExceptions",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": []
+}

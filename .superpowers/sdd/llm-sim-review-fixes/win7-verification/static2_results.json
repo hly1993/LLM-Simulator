@@ -1,0 +1,79 @@
+{
+  "serveWin7Title": {
+    "title": "Agent 内部 2.0 · AGENT INTERNALS",
+    "titleScreen": true
+  },
+  "tabCycleVK9": [
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报",
+      "role": null
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTE",
+      "role": null
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "开始DEPLOY",
+      "role": null
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报",
+      "role": null
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTE",
+      "role": null
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "开始DEPLOY",
+      "role": null
+    },
+    {
+      "inside": true,
+      "tag": "BUTTON",
+      "text": "跳过简报",
+      "role": null
+    },
+    {
+      "inside": false,
+      "tag": "BODY",
+      "text": "AGENT INTE",
+      "role": null
+    }
+  ],
+  "submitClick": "提交 ▸",
+  "confirmClick": "ok",
+  "resultOverlay": {
+    "tag": "DIALOG",
+    "open": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "focusInside": true,
+    "text": "MISSION DEBRIEF // REJECTED\n\nFAIL\n交付失败\n\n目标没有全部达成\n\nRATING\nF\n总分 49\n0\n☆☆☆\n本局结果\n复盘\n指标\n接地率\n100%\n幻觉次数\n0\n未核验表述\n0\ntoken 效率\n2\n工具正"
+  },
+  "afterEsc": {
+    "debriefGone": true,
+    "titleScreen": false,
+    "title": "Agent 内部 2.0 · AGENT INTERNALS"
+  },
+  "errors": [
+    {
+      "m": "Log.entryAdded",
+      "t": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:8080/api/health"
+    }
+  ],
+  "errorCount": 1
+}

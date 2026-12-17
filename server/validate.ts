@@ -30,7 +30,8 @@ export type OutputRejectReason =
   | 'fabricated_number'
   | 'fact_ids'
   | 'label_missing'
-  | 'no_suggestions';
+  | 'no_suggestions'
+  | 'ungrounded_fact';
 
 export type UserOutputResult = { ok: true; text: string } | { ok: false; reason: OutputRejectReason };
 export type SuggestionOutputResult =
@@ -152,6 +153,135 @@ function hasOnlyKnownNumbers(text: string, labels: readonly string[]): boolean {
   return numericTokens(text).every((token) => knownNumbers.has(token));
 }
 
+/**
+ * 接地归一化：NFKC + 小写，去掉空白与标点/符号，只保留汉字、字母、数字。
+ * 2026-12-15 审阅收紧：不再接受 2 字符 label 片段（「模板」即可夹带任意断言）。
+ */
+function normalizeGrounding(value: string): string {
+  return value
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{Script=Han}a-z0-9]/gu, '');
+}
+
+/** 用户口吻允许的纯功能词/语气词；不含名词、动词性实体或可改变事实极性的裸否定词。 */
+const USER_SCAFFOLD: readonly string[] = [
+  '好的',
+  '收到',
+  '明白',
+  '知道了',
+  '没问题',
+  '我这边',
+  '这边',
+  '还在等',
+  '有进展',
+  '叫我',
+  '告诉我',
+  '说一声',
+  '稍等',
+  '马上',
+  '尽快',
+  '谢谢',
+  '麻烦你',
+  '帮忙',
+  '看一下',
+  '看看',
+  '等着',
+  '不确定',
+  '不知道',
+  '不行',
+  '做不到',
+  '不能',
+  '没办法',
+  '没查到',
+  '没空',
+  '不可以',
+  '现在',
+  '已经',
+  '真的',
+  '有点',
+  '比较',
+  '一下',
+  '一点',
+  '这个',
+  '我们',
+  '请',
+  '麻烦',
+  '可以',
+  '我',
+  '你',
+  '您',
+  '吗',
+  '呢',
+  '吧',
+  '啊',
+  '呀',
+  '哦',
+  '嗯',
+  '了',
+  '的',
+  '是',
+  '有',
+  '在',
+  '等',
+  '和',
+  '跟',
+  '也',
+  '都',
+  '就',
+  '先',
+  '再',
+  '还',
+  '帮',
+  '给',
+  '把',
+  '让',
+  '来',
+  '去',
+  '说',
+  '问',
+  '看',
+  '做',
+  '要',
+  '会',
+  '能',
+  '可',
+  '很',
+  '太',
+  '快',
+  '慢',
+  '好',
+].map(normalizeGrounding);
+
+/**
+ * 用户台词只能重组本次 plan 的事实、脚本回退句、人设与对话里已有的连续词组，
+ * 以及上述功能词；数字另由 hasOnlyKnownNumbers 约束。
+ */
+function userTextIsGrounded(text: string, sources: readonly string[]): boolean {
+  const target = normalizeGrounding(text).replace(/\d+/g, '');
+  if (!target) return true;
+  const sourceWords = [...new Set(sources.map((source) => normalizeGrounding(source).replace(/\d+/g, '')))]
+    .filter((source) => source.length >= 2);
+  const reachable = new Array<boolean>(target.length + 1).fill(false);
+  reachable[0] = true;
+  for (let index = 0; index < target.length; index += 1) {
+    if (!reachable[index]) continue;
+    for (const token of USER_SCAFFOLD) {
+      if (target.startsWith(token, index)) reachable[index + token.length] = true;
+    }
+    for (const source of sourceWords) {
+      const maxLength = Math.min(source.length, target.length - index);
+      for (let length = maxLength; length >= 2; length -= 1) {
+        if (source.includes(target.slice(index, index + length))) {
+          reachable[index + length] = true;
+        }
+      }
+    }
+    if (reachable[target.length]) return true;
+  }
+  return reachable[target.length] === true;
+}
+
 export function validateUserOutput(raw: unknown, request: SimulateUserRequest): UserOutputResult {
   const parsed = parseJsonObject(raw);
   if (!parsed) return { ok: false, reason: 'not_json' };
@@ -166,22 +296,24 @@ export function validateUserOutput(raw: unknown, request: SimulateUserRequest): 
   if (EMAIL_RE.test(text)) return { ok: false, reason: 'email' };
   if (hasBannedContent(text)) return { ok: false, reason: 'banned' };
 
-  if (!hasOnlyKnownNumbers(text, request.facts.map((fact) => fact.label))) {
+  const selectedIds = new Set(request.plan.factIds);
+  const selectedFacts = request.facts.filter((fact) => selectedIds.has(fact.id));
+  if (!hasOnlyKnownNumbers(text, selectedFacts.map((fact) => fact.label))) {
     return { ok: false, reason: 'fabricated_number' };
+  }
+  const sources = [
+    request.plan.fallbackText,
+    ...selectedFacts.map((fact) => fact.label),
+    request.persona.name,
+    request.persona.brief,
+    request.persona.tone ?? '',
+    ...request.transcript.map((turn) => turn.text),
+  ];
+  if (!userTextIsGrounded(text, sources)) {
+    return { ok: false, reason: 'ungrounded_fact' };
   }
 
   return { ok: true, text };
-}
-
-/**
- * 接地归一化：NFKC + 小写，去掉空白与标点/符号，只保留汉字、字母、数字。
- * 2026-12-15 审阅收紧：不再接受 2 字符 label 片段（「模板」即可夹带任意断言）。
- */
-function normalizeGrounding(value: string): string {
-  return value
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[^\p{Script=Han}a-z0-9]/gu, '');
 }
 
 const GROUNDING_SCAFFOLD: readonly string[] = [

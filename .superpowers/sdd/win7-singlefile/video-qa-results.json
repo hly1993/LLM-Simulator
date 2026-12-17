@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "startedAt": "2026-12-17T03:30:37.145Z",
+    "host": "192.168.1.212"
+  },
+  "phases": {
+    "file": {
+      "url": "file:///C:/dsh_win7_debug/site/index.html?video=1",
+      "videoAt1800": {
+        "intro": true,
+        "media": "video",
+        "videoPresent": false,
+        "videoSrc": null,
+        "readyState": null,
+        "networkState": null,
+        "paused": null,
+        "currentTime": null,
+        "duration": null,
+        "videoWidth": null,
+        "videoHeight": null,
+        "error": null,
+        "fallbackVisible": false
+      },
+      "videoAt3600": {
+        "intro": true,
+        "media": "video",
+        "videoPresent": true,
+        "videoSrc": "file:///C:/dsh_win7_debug/site/intro/first-person.mp4",
+        "readyState": 4,
+        "networkState": 1,
+        "paused": false,
+        "currentTime": 1.454122,
+        "duration": 10.042,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "error": null,
+        "fallbackVisible": true
+      },
+      "events": {
+        "console": [],
+        "exceptions": [],
+        "logs": [],
+        "requests": [
+          "file:///C:/dsh_win7_debug/site/index.html?video=1",
+          "file:///C:/dsh_win7_debug/site/intro/first-person.mp4"
+        ]
+      }
+    },
+    "http": {
+      "url": "http://127.0.0.1:8080/?video=1",
+      "videoAt1800": {
+        "intro": true,
+        "media": "video",
+        "videoPresent": false,
+        "videoSrc": null,
+        "readyState": null,
+        "networkState": null,
+        "paused": null,
+        "currentTime": null,
+        "duration": null,
+        "videoWidth": null,
+        "videoHeight": null,
+        "error": null,
+        "fallbackVisible": false
+      },
+      "videoAt3600": {
+        "intro": true,
+        "media": "video",
+        "videoPresent": true,
+        "videoSrc": "http://127.0.0.1:8080/intro/first-person.mp4",
+        "readyState": 4,
+        "networkState": 1,
+        "paused": false,
+        "currentTime": 1.539332,
+        "duration": 10.042,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "error": null,
+        "fallbackVisible": true
+      },
+      "events": {
+        "console": [],
+        "exceptions": [],
+        "logs": [
+          {
+            "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+            "url": "http://127.0.0.1:8080/favicon.ico"
+          }
+        ],
+        "requests": [
+          "http://127.0.0.1:8080/?video=1",
+          "http://127.0.0.1:8080/intro/first-person.mp4",
+          "http://127.0.0.1:8080/favicon.ico",
+          "http://127.0.0.1:8080/intro/first-person.mp4"
+        ]
+      }
+    }
+  }
+}

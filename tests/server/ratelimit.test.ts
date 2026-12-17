@@ -23,7 +23,7 @@ describe('server/limits 滑动窗口', () => {
   });
 
   it('不同桶互不影响；reset 清空', () => {
-    let now = 0;
+    const now = 0;
     const limiter = createRateLimiter({ windowMs: 1000, max: 1, now: () => now });
     expect(limiter.check('a').ok).toBe(true);
     expect(limiter.check('b').ok).toBe(true);
@@ -129,7 +129,7 @@ describe('来源 IP 与会话双层限流', () => {
   });
 
   it('桶数达到硬上限后淘汰旧桶，新桶仍可被服务且不继续增长内存', () => {
-    let now = 0;
+    const now = 0;
     const limiter = createRateLimiter({ windowMs: 1000, max: 1, maxBuckets: 2, now: () => now });
     expect(limiter.check('a').ok).toBe(true);
     expect(limiter.check('b').ok).toBe(true);
@@ -142,7 +142,7 @@ describe('来源 IP 与会话双层限流', () => {
 
 describe('限流桶有界增量淘汰', () => {
   it('满容量下新桶持续可用且内存有界（LRU O(1) 淘汰）', () => {
-    let now = 0;
+    const now = 0;
     const limiter = createRateLimiter({ windowMs: 60_000, max: 1, maxBuckets: 3, now: () => now });
     for (let index = 0; index < 50; index += 1) {
       expect(limiter.check(`session:user-${index}`).ok).toBe(true);
@@ -155,7 +155,7 @@ describe('限流桶有界增量淘汰', () => {
   });
 
   it('IP 桶与 session 桶分池：session 轮换不会挤掉 IP 桶', () => {
-    let now = 0;
+    const now = 0;
     const limiter = createRateLimiter({ windowMs: 60_000, max: 1, maxBuckets: 2, now: () => now });
     expect(limiter.check('ip:10.0.0.1').ok).toBe(true);
     expect(limiter.check('session:a').ok).toBe(true);

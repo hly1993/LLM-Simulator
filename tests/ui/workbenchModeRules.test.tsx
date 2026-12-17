@@ -228,6 +228,7 @@ describe('模式规则（App 级）', () => {
 
 describe('智力联动与能力标签', () => {
   it('动画已看/概念卡已看刷新智力；应用篇不计；重置后清标记回 0 且 profile 回默认', async () => {
+    vi.useRealTimers();
     const canvasMock = installCanvasMock();
     try {
     clearAllAnimationSeen();
@@ -246,7 +247,7 @@ describe('智力联动与能力标签', () => {
     fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
     expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
     // 首次进入自动推荐第 1 集；强行看完概念卡（动画浮层优先，关闭后概念卡出现）。
-    expect(screen.getByTestId('game-animation-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
     fireEvent.click(screen.getByTestId('game-animation-close'));
     // 关闭动画写入注意力已看并回调 onAnimationSeen → 智力刷新为 1。
@@ -264,6 +265,7 @@ describe('智力联动与能力标签', () => {
     fireEvent.click(screen.getByRole('button', { name: '返回标题' }));
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('智力 2');
     fireEvent.click(screen.getByRole('button', { name: '重置存档' }));
+    fireEvent.click(screen.getByRole('button', { name: '确认重置' }));
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('Token 余额 500');
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('智力 0');
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('上次满意度 —');

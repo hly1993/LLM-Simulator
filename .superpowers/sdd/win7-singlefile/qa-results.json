@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "startedAt": "2026-12-17T03:31:59.361Z",
+    "host": "192.168.1.212",
+    "browser": "QiAnXin 1.1.45966.52 / Chrome 102.0.5005.200"
+  },
+  "phases": {
+    "file": {
+      "url": "file:///C:/dsh_win7_debug/site/index.html?final=1",
+      "initial": {
+        "url": "file:///C:/dsh_win7_debug/site/index.html?final=1",
+        "title": "Agent 内部 2.0 · AGENT INTERNALS",
+        "rootChildren": 2,
+        "scripts": [
+          {
+            "src": "",
+            "type": "module",
+            "inlineLength": 716063
+          }
+        ],
+        "links": [],
+        "intro": true,
+        "titleScreen": true,
+        "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果"
+      },
+      "steps": {
+        "afterSkip": {
+          "title": true,
+          "intro": false
+        },
+        "afterStart": {
+          "workbench": true,
+          "title": false,
+          "tests": [
+            "workbench",
+            "workbench-topbar",
+            "exit-button",
+            "mission-code",
+            "capability-label",
+            "user-link-indicator",
+            "detail-toggle",
+            "undo-button"
+          ],
+          "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → vi"
+        }
+      },
+      "events": {
+        "console": [],
+        "exceptions": [],
+        "logErrors": [],
+        "requests": [
+          "file:///C:/dsh_win7_debug/site/index.html?final=1",
+          "file:///C:/dsh_win7_debug/site/intro/first-person.mp4"
+        ],
+        "responses": [
+          {
+            "url": "file:///C:/dsh_win7_debug/site/index.html?final=1",
+            "status": 200,
+            "mime": "text/html"
+          },
+          {
+            "url": "file:///C:/dsh_win7_debug/site/intro/first-person.mp4",
+            "status": 200,
+            "mime": "video/mp4"
+          }
+        ]
+      }
+    },
+    "http": {
+      "url": "http://127.0.0.1:8080/?final=1",
+      "initial": {
+        "url": "http://127.0.0.1:8080/?final=1",
+        "title": "Agent 内部 2.0 · AGENT INTERNALS",
+        "rootChildren": 1,
+        "scripts": [
+          {
+            "src": "",
+            "type": "module",
+            "inlineLength": 716063
+          }
+        ],
+        "links": [],
+        "intro": false,
+        "titleScreen": true,
+        "bodyText": "●\nAGENT OS 2.0 // NOMINAL\nUSER LINK ●\nOPS LINK · STABLE\nCONTEXT 10–16\n\nAGENT INTERNALS 2.0\n\nAGENT INTERNALS\n\n你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据； 每一回合都会有「之前 → 之后」的效果"
+      },
+      "steps": {
+        "afterSkip": {
+          "title": true,
+          "intro": false
+        },
+        "afterStart": {
+          "workbench": true,
+          "title": false,
+          "tests": [
+            "workbench",
+            "workbench-topbar",
+            "exit-button",
+            "mission-code",
+            "capability-label",
+            "user-link-indicator",
+            "detail-toggle",
+            "undo-button"
+          ],
+          "bodyText": "退出\nOP-01\n值班问答\n能力测试：幻觉抑制 / 接地\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n2\n知识源\n知识库索引：发布政策\n未聚焦\nDOCS/RELEASE/POLICY.MD\n\n通过 build_index → vector_search → vi"
+        }
+      },
+      "events": {
+        "console": [],
+        "exceptions": [],
+        "logErrors": [],
+        "requests": [
+          "http://127.0.0.1:8080/?final=1"
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:8080/?final=1",
+            "status": 200,
+            "mime": "text/html"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1101 @@
+{
+  "samples": [
+    {
+      "t": 3,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 253,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 580,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 830,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 1081,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 1330,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 1578,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 1825,
+      "phase": "boot",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    },
+    {
+      "t": 2076,
+      "phase": "seat",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 2333,
+      "phase": "seat",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 2581,
+      "phase": "seat",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 3041,
+      "phase": "seat",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 3288,
+      "phase": "seat",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 3538,
+      "phase": "seat",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 3785,
+      "phase": "seat",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 4035,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 4283,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 4532,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 4780,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 5029,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 5605,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 5852,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 6102,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 6354,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 6604,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 6855,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 7105,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 7354,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 7603,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 7851,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 8099,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 8349,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 8595,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 8845,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 9096,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 9345,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 9589,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 10161,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 10412,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 10662,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 10913,
+      "phase": "typing",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 11163,
+      "phase": "look",
+      "scene": {
+        "x": -0.174072265625,
+        "y": -0.122406005859375,
+        "w": 1280.34814453125,
+        "h": 900.244873046875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 11414,
+      "phase": "look",
+      "scene": {
+        "x": -2.07342529296875,
+        "y": -1.4578857421875,
+        "w": 1284.14697265625,
+        "h": 902.915771484375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 11661,
+      "phase": "look",
+      "scene": {
+        "x": -9.28656005859375,
+        "y": -6.529632568359375,
+        "w": 1298.5732421875,
+        "h": 913.059326171875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 11912,
+      "phase": "look",
+      "scene": {
+        "x": -14.7381591796875,
+        "y": -10.362762451171875,
+        "w": 1309.476318359375,
+        "h": 920.7255859375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 12161,
+      "phase": "look",
+      "scene": {
+        "x": -15.95953369140625,
+        "y": -11.2215576171875,
+        "w": 1311.9189453125,
+        "h": 922.443115234375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 12427,
+      "phase": "look",
+      "scene": {
+        "x": -16,
+        "y": -11.25,
+        "w": 1312,
+        "h": 922.5
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 12675,
+      "phase": "look",
+      "scene": {
+        "x": -16,
+        "y": -11.25,
+        "w": 1312,
+        "h": 922.5
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 12923,
+      "phase": "look",
+      "scene": {
+        "x": -16,
+        "y": -11.25,
+        "w": 1312,
+        "h": 922.5
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 13174,
+      "phase": "core",
+      "scene": {
+        "x": -15.716552734375,
+        "y": -11.050689697265625,
+        "w": 1311.43310546875,
+        "h": 922.101318359375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 13424,
+      "phase": "core",
+      "scene": {
+        "x": -13.38922119140625,
+        "y": -9.414276123046875,
+        "w": 1306.7783203125,
+        "h": 918.82861328125
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 13676,
+      "phase": "core",
+      "scene": {
+        "x": -5.5269775390625,
+        "y": -3.886138916015625,
+        "w": 1291.053955078125,
+        "h": 907.772216796875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 13926,
+      "phase": "core",
+      "scene": {
+        "x": -0.958984375,
+        "y": -0.67431640625,
+        "w": 1281.91796875,
+        "h": 901.3486328125
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 14174,
+      "phase": "core",
+      "scene": {
+        "x": -0.009765625,
+        "y": -0.006866455078125,
+        "w": 1280.01953125,
+        "h": 900.013671875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 14424,
+      "phase": "core",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 14671,
+      "phase": "core",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 14918,
+      "phase": "core",
+      "scene": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 900
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 15166,
+      "phase": "pan",
+      "scene": {
+        "x": -0.231689453125,
+        "y": -0.16290283203125,
+        "w": 1280.46337890625,
+        "h": 900.3258056640625
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 15416,
+      "phase": "pan",
+      "scene": {
+        "x": -1.703857421875,
+        "y": -1.198028564453125,
+        "w": 1283.40771484375,
+        "h": 902.39599609375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 15667,
+      "phase": "pan",
+      "scene": {
+        "x": -4.6199951171875,
+        "y": -3.2484130859375,
+        "w": 1289.239990234375,
+        "h": 906.496826171875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 15916,
+      "phase": "pan",
+      "scene": {
+        "x": -8.9935302734375,
+        "y": -6.323577880859375,
+        "w": 1297.987060546875,
+        "h": 912.647216796875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 16164,
+      "phase": "pan",
+      "scene": {
+        "x": -14.66796875,
+        "y": -10.31341552734375,
+        "w": 1309.3359375,
+        "h": 920.6268310546875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 16412,
+      "phase": "pan",
+      "scene": {
+        "x": -21.24993896484375,
+        "y": -14.94134521484375,
+        "w": 1322.5,
+        "h": 929.8826904296875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 16658,
+      "phase": "pan",
+      "scene": {
+        "x": -28.10882568359375,
+        "y": -19.764007568359375,
+        "w": 1336.2177734375,
+        "h": 939.528076171875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 16907,
+      "phase": "pan",
+      "scene": {
+        "x": -34.55230712890625,
+        "y": -24.294586181640625,
+        "w": 1349.1044921875,
+        "h": 948.589111328125
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 17158,
+      "phase": "pan",
+      "scene": {
+        "x": -39.98870849609375,
+        "y": -28.1170654296875,
+        "w": 1359.9775390625,
+        "h": 956.234130859375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 17407,
+      "phase": "pan",
+      "scene": {
+        "x": -44.07891845703125,
+        "y": -30.99298095703125,
+        "w": 1368.15771484375,
+        "h": 961.9859619140625
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 17657,
+      "phase": "pan",
+      "scene": {
+        "x": -46.7022705078125,
+        "y": -32.8375244140625,
+        "w": 1373.404541015625,
+        "h": 965.675048828125
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 17906,
+      "phase": "pan",
+      "scene": {
+        "x": -47.8974609375,
+        "y": -33.67791748046875,
+        "w": 1375.794921875,
+        "h": 967.3558349609375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 18158,
+      "phase": "dock",
+      "scene": {
+        "x": -47.217952728271484,
+        "y": -33.13462829589844,
+        "w": 1359.5255126953125,
+        "h": 955.9164428710938
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 18408,
+      "phase": "dock",
+      "scene": {
+        "x": -39.90045166015625,
+        "y": -27.376699447631836,
+        "w": 1205.38427734375,
+        "h": 847.5357666015625
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 18660,
+      "phase": "dock",
+      "scene": {
+        "x": -13.605262756347656,
+        "y": -6.685785293579102,
+        "w": 651.4832763671875,
+        "h": 458.07415771484375
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 19563,
+      "phase": "dock",
+      "scene": {
+        "x": 7.600006103515625,
+        "y": 10,
+        "w": 204.79998779296875,
+        "h": 144
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 19810,
+      "phase": "dock",
+      "scene": {
+        "x": 7.600006103515625,
+        "y": 10,
+        "w": 204.79998779296875,
+        "h": 144
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 20061,
+      "phase": "reveal",
+      "scene": {
+        "x": 8.93536376953125,
+        "y": 10.960067749023438,
+        "w": 202.565673828125,
+        "h": 142.42898559570312
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 20310,
+      "phase": "reveal",
+      "scene": {
+        "x": 40.76616668701172,
+        "y": 33.8449592590332,
+        "w": 149.3062744140625,
+        "h": 104.98098754882812
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 20561,
+      "phase": "reveal",
+      "scene": {
+        "x": 61.46182632446289,
+        "y": 48.72418975830078,
+        "w": 114.67828369140625,
+        "h": 80.63317108154297
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 20808,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.20262145996094,
+        "y": 53.570491790771484,
+        "w": 103.39958190917969,
+        "h": 72.70281982421875
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 21057,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 21305,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 21554,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 21802,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 22052,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 22306,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 22557,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 22807,
+      "phase": "reveal",
+      "scene": {
+        "x": 68.80000305175781,
+        "y": 54,
+        "w": 102.39999389648438,
+        "h": 72
+      },
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 2
+    },
+    {
+      "t": 23056,
+      "phase": "GONE",
+      "scene": null,
+      "hasViewport": false,
+      "hasFrame": false,
+      "typed": 0
+    }
+  ],
+  "times": {
+    "boot": 3,
+    "seat": 2076,
+    "typing": 4035,
+    "look": 11038,
+    "core": 13048,
+    "pan": 15043,
+    "dock": 18031,
+    "reveal": 20061
+  },
+  "goneAt": 23056
+}

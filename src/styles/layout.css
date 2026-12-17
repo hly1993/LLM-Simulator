@@ -371,3 +371,33 @@
     overflow: visible;
   }
 }
+
+/* 浏览器内容高度不足（如 1024×768 屏幕 + 浏览器工具栏约 637px）：
+   不再用 100vh + overflow hidden 挤占内容，改为自然高度 + 整页纵向滚动。
+   输入区/聊天流/侧栏全部按内容展开，所有元素都可滚动到达。 */
+@media (max-height: 760px) {
+  .game-layout.workbench {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .game-layout.workbench .wb-center {
+    overflow: visible;
+  }
+
+  .game-layout.workbench .wb-stream {
+    overflow-y: visible;
+  }
+
+  .game-layout.workbench .wb-input-dock {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .game-layout.workbench .wb-prep,
+  .game-layout.workbench .wb-brief {
+    max-height: none;
+    overflow-y: visible;
+  }
+}

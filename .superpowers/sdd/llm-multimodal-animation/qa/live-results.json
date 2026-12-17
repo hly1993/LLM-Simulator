@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-16T01:12:18.702Z",
+  "checks": {
+    "mutation": {
+      "at250ms": {
+        "t": 8.12,
+        "caption": 0,
+        "summary": 0,
+        "title": 0,
+        "appT": 16
+      },
+      "at1000ms": {
+        "t": 8.87,
+        "caption": 1,
+        "summary": 0,
+        "title": 0,
+        "appT": 61
+      }
+    },
+    "mediaQuery": {
+      "noPreference": {
+        "reduced": false,
+        "playing": false,
+        "t": 0,
+        "label": "播放",
+        "disabled": false,
+        "hintHidden": true,
+        "transition": "0.15s, 0.15s, 0.15s"
+      },
+      "afterEmulateReduce": {
+        "reduced": true,
+        "playing": false,
+        "t": 0,
+        "label": "播放",
+        "disabled": true,
+        "hintHidden": false,
+        "html": "true",
+        "transition": "0s"
+      },
+      "playInReduced": {
+        "reduced": true,
+        "playing": false,
+        "t": 0
+      },
+      "backToNoPreference": {
+        "reduced": false,
+        "playing": false,
+        "t": 0,
+        "label": "播放",
+        "disabled": false,
+        "hintHidden": true,
+        "html": "false",
+        "transition": "0.15s, 0.15s, 0.15s"
+      }
+    }
+  }
+}

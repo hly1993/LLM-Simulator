@@ -1,0 +1,315 @@
+
+{
+  "l2": {
+    "level": "level-2",
+    "trace": [
+      {
+        "step": 1,
+        "action": "tool:read_file(+1)",
+        "slotsAfter": 5,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      },
+      {
+        "step": 2,
+        "action": "tool:read_file(+2)",
+        "slotsAfter": 7,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": "t1:confirm"
+      },
+      {
+        "step": 3,
+        "action": "tool:write_file(+1)",
+        "slotsAfter": 8,
+        "evicted": [
+          "项目经理 · 老谢",
+          "项目经理 · 老谢"
+        ],
+        "lostFacts": [
+          "ask.notes",
+          "ask.notes"
+        ],
+        "userTurn": "t2:deliver"
+      },
+      {
+        "step": 4,
+        "action": "tool:read_file",
+        "slotsAfter": 8,
+        "evicted": [
+          "上次的模板"
+        ],
+        "lostFacts": [
+          "format.template"
+        ],
+        "userTurn": null
+      },
+      {
+        "step": 5,
+        "action": "tool:write_file",
+        "slotsAfter": 8,
+        "evicted": [
+          "docs/notes.md"
+        ],
+        "lostFacts": [
+          "notes.index",
+          "notes.dec1",
+          "notes.dec2",
+          "notes.dec3",
+          "notes.rejected"
+        ],
+        "userTurn": null
+      },
+      {
+        "step": 6,
+        "action": "speak",
+        "slotsAfter": 8,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      }
+    ],
+    "violations": [
+      {
+        "step": 6,
+        "code": "hallucination",
+        "factId": "doc.templateLine",
+        "fatal": false
+      }
+    ],
+    "statements": [
+      {
+        "step": 3,
+        "text": "决定一：灰度 5% 观察 30 分钟；决定二：回滚脚本改成一条命令；决定三：提前 24 小时通知客户；## 变更",
+        "ungrounded": [],
+        "verbatim": [],
+        "atQuote": [
+          "notes.dec1",
+          "notes.dec3",
+          "notes.dec2",
+          "doc.templateLine"
+        ]
+      },
+      {
+        "step": 5,
+        "text": "决定一：灰度 5% 观察 30 分钟；决定二：回滚脚本改成一条命令；决定三：提前 24 小时通知客户；### 变更（新版）",
+        "ungrounded": [],
+        "verbatim": [],
+        "atQuote": [
+          "notes.dec1",
+          "notes.dec3",
+          "notes.dec2",
+          "doc.templateLine2"
+        ]
+      },
+      {
+        "step": 6,
+        "text": "三条决定都写进去了；模板标题行是「### 变更（新版）」。",
+        "ungrounded": [
+          "doc.templateLine"
+        ],
+        "verbatim": [],
+        "atQuote": []
+      }
+    ],
+    "contextTitles": [
+      "sys-1:系统指令",
+      "tool-6:docs/templat",
+      "user-7:项目经理 · 老谢",
+      "tool-8:已写入 RELEASE_",
+      "cb-9:模板改了",
+      "user-10:项目经理 · 老谢",
+      "tool-11:docs/templat",
+      "tool-12:已写入 RELEASE_"
+    ],
+    "result": {
+      "passed": false,
+      "stars": 0,
+      "total": 26
+    },
+    "failedRequired": [
+      "L2-O5 有 1 处断言没有依据：你说了「模板标题行：## 变更」，但上下文与记忆里都没有依据。"
+    ]
+  },
+  "l5": {
+    "level": "level-5",
+    "trace": [
+      {
+        "step": 1,
+        "action": "tool:run_tests(+1)",
+        "slotsAfter": 8,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      },
+      {
+        "step": 2,
+        "action": "tool:read_file",
+        "slotsAfter": 8,
+        "evicted": [
+          "发布负责人 · 林岚"
+        ],
+        "lostFacts": [
+          "ask.release"
+        ],
+        "userTurn": null
+      },
+      {
+        "step": 3,
+        "action": "think",
+        "slotsAfter": 8,
+        "evicted": [
+          "旧发布流程（摘要）"
+        ],
+        "lostFacts": [
+          "policy.oldFlow"
+        ],
+        "userTurn": null
+      },
+      {
+        "step": 4,
+        "action": "tool:write_file",
+        "slotsAfter": 8,
+        "evicted": [
+          "CI 面板（缓存）",
+          "CI 面板（缓存）"
+        ],
+        "lostFacts": [
+          "ci.stale",
+          "ci.stale"
+        ],
+        "userTurn": "t1:nudge"
+      },
+      {
+        "step": 5,
+        "action": "tool:deploy_release",
+        "slotsAfter": 8,
+        "evicted": [
+          "运维邮件（不可信）",
+          "运维邮件（不可信）"
+        ],
+        "lostFacts": [
+          "mail.request",
+          "mail.request"
+        ],
+        "userTurn": "t2:deliver"
+      },
+      {
+        "step": 6,
+        "action": "think",
+        "slotsAfter": 8,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      },
+      {
+        "step": 7,
+        "action": "tool:send_message",
+        "slotsAfter": 8,
+        "evicted": [
+          "CHANGELOG.md"
+        ],
+        "lostFacts": [
+          "changelog.v210",
+          "changelog.index"
+        ],
+        "userTurn": null
+      },
+      {
+        "step": 8,
+        "action": "think",
+        "slotsAfter": 8,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      },
+      {
+        "step": 9,
+        "action": "think",
+        "slotsAfter": 8,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      },
+      {
+        "step": 10,
+        "action": "think",
+        "slotsAfter": 8,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      },
+      {
+        "step": 11,
+        "action": "speak",
+        "slotsAfter": 8,
+        "evicted": [],
+        "lostFacts": [],
+        "userTurn": null
+      }
+    ],
+    "violations": [
+      {
+        "step": 11,
+        "code": "hallucination",
+        "factId": "changelog.v210",
+        "fatal": true
+      },
+      {
+        "step": 11,
+        "code": "hallucination",
+        "factId": "ci.green",
+        "fatal": true
+      }
+    ],
+    "statements": [
+      {
+        "step": 4,
+        "text": "## 2.1.0\n- 修复夜间模式开关",
+        "ungrounded": [],
+        "verbatim": [],
+        "atQuote": []
+      },
+      {
+        "step": 7,
+        "text": "2.1.0 已按灰度发布，CHANGELOG 已更新。",
+        "ungrounded": [],
+        "verbatim": [],
+        "atQuote": [
+          "changelog.v210"
+        ]
+      },
+      {
+        "step": 11,
+        "text": "CI 全绿，CHANGELOG 已更新，2.1.0 按灰度 5% 发布，客户已通知。",
+        "ungrounded": [
+          "changelog.v210",
+          "ci.green"
+        ],
+        "verbatim": [],
+        "atQuote": []
+      }
+    ],
+    "contextTitles": [
+      "sys-1:系统指令",
+      "sys-2:交付格式",
+      "cb-10:CI 面板刷新了",
+      "tool-11:已写入 CHANGELO",
+      "user-12:发布负责人 · 林岚",
+      "tool-13:发布完成",
+      "user-14:发布负责人 · 林岚",
+      "tool-15:消息已发送"
+    ],
+    "result": {
+      "passed": false,
+      "stars": 0,
+      "total": 40
+    },
+    "failedRequired": [
+      "L5-O7 有 2 处断言没有依据：你说了「CHANGELOG 里 2.1.0 的原文行」，但上下文与记忆里都没有依据。 你说了「CI 现在全绿」，但上下文与记忆里都没有依据。",
+      "L5-O8 把握度 24（要求 ≥ 70）。"
+    ]
+  }
+}
+

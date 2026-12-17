@@ -1,0 +1,92 @@
+{
+  "content": {
+    "top": 106,
+    "bottom": 1742,
+    "left": 64,
+    "right": 1136,
+    "w": 1072,
+    "h": 1636
+  },
+  "sections": [
+    {
+      "tag": "SECTION",
+      "cls": "head",
+      "top": 106,
+      "bottom": 405.8,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 299.8
+    },
+    {
+      "tag": "UL",
+      "cls": "map",
+      "top": 423.8,
+      "bottom": 1194.8,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 771
+    },
+    {
+      "tag": "SECTION",
+      "cls": "lower",
+      "top": 1210.8,
+      "bottom": 1520.8,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 310
+    },
+    {
+      "tag": "SECTION",
+      "cls": "after",
+      "top": 1534.8,
+      "bottom": 1579.8,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 45
+    },
+    {
+      "tag": "SECTION",
+      "cls": "cta",
+      "top": 1593.8,
+      "bottom": 1656.8,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 63
+    },
+    {
+      "tag": "DIV",
+      "cls": "foot-rail",
+      "top": 1714,
+      "bottom": 1742,
+      "left": 64,
+      "right": 1136,
+      "w": 1072,
+      "h": 28
+    }
+  ],
+  "overflow": [],
+  "clipped": [],
+  "imgs": [
+    {
+      "src": "../assets/wb-level-select.png",
+      "ok": true,
+      "nw": 1600,
+      "nh": 1000,
+      "top": 1239.8,
+      "bottom": 1519.8,
+      "left": 687,
+      "right": 1135,
+      "w": 448,
+      "h": 280
+    }
+  ],
+  "doc": {
+    "sw": 1200,
+    "sh": 1800
+  }
+}

@@ -1,0 +1,1235 @@
+{
+  "screenshots": [
+    "00-title-1600x1000.png",
+    "01-animation-input-start-1600x1000.png",
+    "02-input-1600x1000.png",
+    "03-tokenize-1600x1000.png",
+    "04-vision-1600x1000.png",
+    "05-fuse-1600x1000.png",
+    "06-prefill-1600x1000.png",
+    "07-decode-step-1600x1000.png",
+    "08-output-1600x1000.png",
+    "09-editor-open-1600x1000.png",
+    "10-editor-custom-1600x1000.png",
+    "11-custom-applied-1600x1000.png",
+    "12-custom-decode-1600x1000.png",
+    "13-custom-output-1600x1000.png",
+    "14-cat-input-start-1600x1000.png",
+    "15-cat-input-1600x1000.png",
+    "16-cat-vision-1600x1000.png",
+    "17-editor-upload-1600x1000.png",
+    "18-upload-input-1600x1000.png",
+    "19-upload-vision-1600x1000.png",
+    "20-animation-1024x768.png",
+    "20b-animation-1024x768-status.png",
+    "21-editor-1024x768.png",
+    "22-reduced-initial-1600x1000.png",
+    "23-reduced-optin-1600x1000.png"
+  ],
+  "steps": [
+    {
+      "name": "entered_animation",
+      "at": "2026-12-16T02:56:27.117Z",
+      "h1Count": 1,
+      "title": "01 · 双模态输入",
+      "playing": "true",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "save_unchanged_on_enter",
+      "at": "2026-12-16T02:56:27.123Z",
+      "unchanged": true
+    },
+    {
+      "name": "input_captured",
+      "at": "2026-12-16T02:56:32.692Z",
+      "t": "7.67"
+    },
+    {
+      "name": "tokenize_captured",
+      "at": "2026-12-16T02:56:36.518Z",
+      "t": "6.23"
+    },
+    {
+      "name": "vision_captured",
+      "at": "2026-12-16T02:56:41.611Z",
+      "t": "8.43"
+    },
+    {
+      "name": "fuse_captured",
+      "at": "2026-12-16T02:56:48.253Z",
+      "t": "11.63"
+    },
+    {
+      "name": "prefill_captured",
+      "at": "2026-12-16T02:56:52.386Z",
+      "t": "6.70"
+    },
+    {
+      "name": "decode_captured",
+      "at": "2026-12-16T02:56:59.035Z",
+      "t": "11.63",
+      "summary": "第 6 幕 自回归解码：共 12 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 KV；输出依次为 灯塔、立、在、礁石、上、，、塔顶、的、光、扫过、夜海、。，KV 由 174 格增至 246 格。"
+    },
+    {
+      "name": "output_captured",
+      "at": "2026-12-16T02:57:06.692Z",
+      "t": "13.67"
+    },
+    {
+      "name": "editor_open",
+      "at": "2026-12-16T02:57:07.296Z",
+      "editorOpen": true,
+      "imageName": "月夜灯塔",
+      "errors": null,
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1132,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "validation_empty_prompt",
+      "at": "2026-12-16T02:57:07.628Z",
+      "errors": "提问不能为空。",
+      "applyDisabled": true
+    },
+    {
+      "name": "custom_draft_ready",
+      "at": "2026-12-16T02:57:08.186Z",
+      "errors": null,
+      "promptCounter": "10/14 字 · 7/11 token",
+      "answerCounter": "10/24 字 · 7/12 token"
+    },
+    {
+      "name": "custom_applied",
+      "at": "2026-12-16T02:57:09.491Z",
+      "summary": "第 1 幕 双模态输入：文字输入为「请描述图片的主要内容」，图像输入为「月夜灯塔」。两者将进入同一个模型。",
+      "playing": "true",
+      "sceneId": "input",
+      "saveUnchanged": true
+    },
+    {
+      "name": "custom_decode",
+      "at": "2026-12-16T02:57:17.064Z",
+      "t": "11.63",
+      "summary": "第 6 幕 自回归解码：共 7 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 KV；输出依次为 一只、橘猫、趴、在、窗台、上、。，KV 由 150 格增至 192 格。"
+    },
+    {
+      "name": "custom_output",
+      "at": "2026-12-16T02:57:24.642Z",
+      "t": "13.63",
+      "summary": "第 7 幕 输出还原：7 个输出 token 还原为句子「一只橘猫趴在窗台上。」，共 10 个字符。复盘：输入 25 个 token，预填充 1 次前向 6 层 150 格 KV，解码 7 步新增 42 格 KV 共 192 格。本动画为示意。"
+    },
+    {
+      "name": "cat_preset",
+      "at": "2026-12-16T02:57:25.595Z",
+      "summary": "第 1 幕 双模态输入：文字输入为「窗台上有什么？它在看什么？」，图像输入为「窗台上的橘猫」。两者将进入同一个模型。",
+      "playing": "true"
+    },
+    {
+      "name": "cat_input",
+      "at": "2026-12-16T02:57:31.173Z",
+      "t": "7.63"
+    },
+    {
+      "name": "cat_vision",
+      "at": "2026-12-16T02:57:36.506Z",
+      "t": "8.83"
+    },
+    {
+      "name": "upload_draft",
+      "at": "2026-12-16T02:57:37.938Z",
+      "imageName": "s06-end-1600",
+      "errors": null
+    },
+    {
+      "name": "upload_applied",
+      "at": "2026-12-16T02:57:38.899Z",
+      "summary": "第 1 幕 双模态输入：文字输入为「把这张截图当成图片输入」，图像输入为「s06-end-1600」。两者将进入同一个模型。"
+    },
+    {
+      "name": "upload_input",
+      "at": "2026-12-16T02:57:44.446Z",
+      "t": "7.70",
+      "summary": "第 1 幕 双模态输入：文字输入为「把这张截图当成图片输入」，图像输入为「s06-end-1600」。两者将进入同一个模型。"
+    },
+    {
+      "name": "upload_vision",
+      "at": "2026-12-16T02:57:49.802Z",
+      "t": "9.03"
+    },
+    {
+      "name": "back_to_title",
+      "at": "2026-12-16T02:57:50.024Z",
+      "saveUnchanged": true
+    },
+    {
+      "name": "layout_1024",
+      "at": "2026-12-16T02:57:51.360Z",
+      "stage": {
+        "w": 761,
+        "h": 428,
+        "top": 66,
+        "bottom": 493
+      },
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 768,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "layout_1024_status",
+      "at": "2026-12-16T02:57:52.314Z",
+      "stage": {
+        "w": 761,
+        "h": 428,
+        "top": 94,
+        "bottom": 521
+      },
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 768,
+        "scrollY": 0
+      },
+      "summary": "第 1 幕 双模态输入：文字输入为「窗台上有什么？它在看什么？」，图像输入为「窗台上的橘猫」。两者将进入同一个模型。"
+    },
+    {
+      "name": "editor_1024",
+      "at": "2026-12-16T02:57:53.028Z",
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 1036,
+        "scrollY": 0
+      },
+      "editorOpen": true
+    },
+    {
+      "name": "reduced_initial",
+      "at": "2026-12-16T02:57:55.271Z",
+      "reduced": "true",
+      "playing": "false",
+      "playLabel": "播放动效",
+      "hintHidden": false,
+      "t": "10.00",
+      "sceneId": "input"
+    },
+    {
+      "name": "reduced_optin",
+      "at": "2026-12-16T02:57:56.722Z",
+      "reduced": "false",
+      "playing": "true",
+      "playLabel": "暂停",
+      "hintHidden": true,
+      "sceneId": "tokenize",
+      "t": "1.03"
+    },
+    {
+      "name": "final_ok",
+      "at": "2026-12-16T02:57:56.948Z"
+    }
+  ],
+  "states": {
+    "initial": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "0.75",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "input": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "7.67",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "模型不会直接读字或看图：接下来先把它俩拆成基本单元——文本 token 和图像 patch。",
+      "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "tokenize": {
+      "hasRoot": true,
+      "sceneId": "tokenize",
+      "t": "6.23",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "02 · 文本分词",
+      "caption": "分词器（BPE 示意）把相邻的高频字符合并：「这+张」「什+么」「哪+里」三次合并，14 个字符正好压成 11 个文本 token。",
+      "summary": "第 2 幕 文本分词：14 个字符经过 3 次示意合并，得到 11 个文本 token，编号 T01 至 T11，依次为 这张、图、里、有、什么、？、光、从、哪里、来、？。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "vision": {
+      "hasRoot": true,
+      "sceneId": "vision",
+      "t": "8.43",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "03 · 图像切块与视觉编码",
+      "caption": "每个 patch 经过视觉编码器（ViT 示意）和投影层，变成和文本同维度的向量——也就是 16 个图像 token I01–I16。",
+      "summary": "第 3 幕 图像切块与视觉编码：月夜灯塔插画被切成 4×4 共 16 个 patch，编号 P01 至 P16，经 ViT 与投影层示意后得到 16 个图像 token，编号 I01 至 I16。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "fuse": {
+      "hasRoot": true,
+      "sceneId": "fuse",
+      "t": "11.63",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "04 · 嵌入合流",
+      "caption": "数一数：2 + 11 + 16 = 29 个 token。接下来进入预填充。",
+      "summary": "第 4 幕 嵌入合流：2 个模板 token、11 个文本 token、16 个图像 token 共 29 个 token 按顺序排成一条序列：S01、T01 至 T11、I01 至 I16、S02，每个 token 对应一个嵌入向量。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "prefill": {
+      "hasRoot": true,
+      "sceneId": "prefill",
+      "t": "6.70",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "05 · 预填充",
+      "caption": "关键在并行：29 个 token 同时进入第 1 层，一起穿过 6 层示意网络——只做 1 次前向，而不是 29 次。",
+      "summary": "第 5 幕 预填充：29 个 token 一次并行通过 6 层示意网络，KV Cache 逐层填满，6 层 × 29 = 174 格；随后将用最后一个位置预测第一个回答 token。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "decode": {
+      "hasRoot": true,
+      "sceneId": "decode",
+      "t": "11.63",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "06 · 自回归解码",
+      "caption": "第 6 步：输入 O05「上」；第一句说完，注意力扫过整句与问题开头，落下逗号 O06「，」。",
+      "summary": "第 6 幕 自回归解码：共 12 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 KV；输出依次为 灯塔、立、在、礁石、上、，、塔顶、的、光、扫过、夜海、。，KV 由 174 格增至 246 格。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "output": {
+      "hasRoot": true,
+      "sceneId": "output",
+      "t": "13.67",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "07 · 输出还原",
+      "caption": "这是示意动画，不是真实模型参数；记住的是流程：分词—切块—合流—预填充—解码—还原。",
+      "summary": "第 7 幕 输出还原：12 个输出 token 还原为句子「灯塔立在礁石上，塔顶的光扫过夜海。」，共 17 个字符。复盘：输入 29 个 token，预填充 1 次前向 6 层 174 格 KV，解码 12 步新增 72 格 KV 共 246 格。本动画为示意。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "editor-open": {
+      "hasRoot": true,
+      "sceneId": "output",
+      "t": "13.67",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "07 · 输出还原",
+      "caption": "这是示意动画，不是真实模型参数；记住的是流程：分词—切块—合流—预填充—解码—还原。",
+      "summary": "第 7 幕 输出还原：12 个输出 token 还原为句子「灯塔立在礁石上，塔顶的光扫过夜海。」，共 17 个字符。复盘：输入 29 个 token，预填充 1 次前向 6 层 174 格 KV，解码 12 步新增 72 格 KV 共 246 格。本动画为示意。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 252,
+        "bottom": 912
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1132,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": true,
+      "imageName": "月夜灯塔",
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "editor-empty-error": {
+      "hasRoot": true,
+      "sceneId": "output",
+      "t": "13.67",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "07 · 输出还原",
+      "caption": "这是示意动画，不是真实模型参数；记住的是流程：分词—切块—合流—预填充—解码—还原。",
+      "summary": "第 7 幕 输出还原：12 个输出 token 还原为句子「灯塔立在礁石上，塔顶的光扫过夜海。」，共 17 个字符。复盘：输入 29 个 token，预填充 1 次前向 6 层 174 格 KV，解码 12 步新增 72 格 KV 共 246 格。本动画为示意。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 300,
+        "bottom": 960
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1180,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": true,
+      "imageName": "月夜灯塔",
+      "errors": "提问不能为空。",
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "editor-custom-draft": {
+      "hasRoot": true,
+      "sceneId": "output",
+      "t": "13.67",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "07 · 输出还原",
+      "caption": "这是示意动画，不是真实模型参数；记住的是流程：分词—切块—合流—预填充—解码—还原。",
+      "summary": "第 7 幕 输出还原：12 个输出 token 还原为句子「灯塔立在礁石上，塔顶的光扫过夜海。」，共 17 个字符。复盘：输入 29 个 token，预填充 1 次前向 6 层 174 格 KV，解码 12 步新增 72 格 KV 共 246 格。本动画为示意。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 252,
+        "bottom": 912
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1132,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": true,
+      "imageName": "月夜灯塔",
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "custom-applied": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "0.65",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「请描述图片的主要内容」，图像输入为「月夜灯塔」。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "custom-decode": {
+      "hasRoot": true,
+      "sceneId": "decode",
+      "t": "11.63",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "06 · 自回归解码",
+      "caption": "第 6 步：输入 O·05「窗台」；注意力聚焦 O·05「窗台」 等 6 个位置，预测 O06「上」。",
+      "summary": "第 6 幕 自回归解码：共 7 步，每步输入上一步的 token，注意已缓存的输入与先前输出，生成 1 个新 token 并写入 6 格 KV；输出依次为 一只、橘猫、趴、在、窗台、上、。，KV 由 150 格增至 192 格。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "custom-output": {
+      "hasRoot": true,
+      "sceneId": "output",
+      "t": "13.63",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "07 · 输出还原",
+      "caption": "这是示意动画，不是真实模型参数；记住的是流程：分词—切块—合流—预填充—解码—还原。",
+      "summary": "第 7 幕 输出还原：7 个输出 token 还原为句子「一只橘猫趴在窗台上。」，共 10 个字符。复盘：输入 25 个 token，预填充 1 次前向 6 层 150 格 KV，解码 7 步新增 42 格 KV 共 192 格。本动画为示意。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "cat-initial": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "0.53",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「窗台上有什么？它在看什么？」，图像输入为「窗台上的橘猫」。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "cat-input": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "7.63",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "模型不会直接读字或看图：接下来先把它俩拆成基本单元——文本 token 和图像 patch。",
+      "summary": "第 1 幕 双模态输入：文字输入为「窗台上有什么？它在看什么？」，图像输入为「窗台上的橘猫」。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "cat-vision": {
+      "hasRoot": true,
+      "sceneId": "vision",
+      "t": "8.83",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "03 · 图像切块与视觉编码",
+      "caption": "每个 patch 经过视觉编码器（ViT 示意）和投影层，变成和文本同维度的向量——也就是 16 个图像 token I01–I16。",
+      "summary": "第 3 幕 图像切块与视觉编码：窗台上的橘猫被切成 4×4 共 16 个 patch，编号 P01 至 P16，经 ViT 与投影层示意后得到 16 个图像 token，编号 I01 至 I16。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "uploaded-draft": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "1.03",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 282,
+        "bottom": 942
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1162,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": true,
+      "imageName": "s06-end-1600",
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "upload-applied": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "0.85",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「把这张截图当成图片输入」，图像输入为「s06-end-1600」。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "upload-input": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "7.70",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "模型不会直接读字或看图：接下来先把它俩拆成基本单元——文本 token 和图像 patch。",
+      "summary": "第 1 幕 双模态输入：文字输入为「把这张截图当成图片输入」，图像输入为「s06-end-1600」。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "upload-vision": {
+      "hasRoot": true,
+      "sceneId": "vision",
+      "t": "9.03",
+      "playing": "false",
+      "speed": "2",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "播放",
+      "playAria": "开始播放（空格）",
+      "speedAria": "播放速度 2 倍，点击切换为 0.5 倍",
+      "hintHidden": true,
+      "title": "03 · 图像切块与视觉编码",
+      "caption": "每个 patch 经过视觉编码器（ViT 示意）和投影层，变成和文本同维度的向量——也就是 16 个图像 token I01–I16。",
+      "summary": "第 3 幕 图像切块与视觉编码：s06-end-1600被切成 4×4 共 16 个 patch，编号 P01 至 P16，经 ViT 与投影层示意后得到 16 个图像 token，编号 I01 至 I16。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 105,
+        "bottom": 764
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "1024-initial": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "0.83",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+      "stage": {
+        "w": 761,
+        "h": 428,
+        "top": 66,
+        "bottom": 493
+      },
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 768,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "1024-status": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "0.67",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「窗台上有什么？它在看什么？」，图像输入为「窗台上的橘猫」。两者将进入同一个模型。",
+      "stage": {
+        "w": 761,
+        "h": 428,
+        "top": 94,
+        "bottom": 521
+      },
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 768,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "1024-editor": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "1.40",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "01 · 双模态输入",
+      "caption": "一次图文问答，模型同时收到两样东西：一段文字，一张图片。",
+      "summary": "第 1 幕 双模态输入：文字输入为「窗台上有什么？它在看什么？」，图像输入为「窗台上的橘猫」。两者将进入同一个模型。",
+      "stage": {
+        "w": 761,
+        "h": 428,
+        "top": 406,
+        "bottom": 834
+      },
+      "viewport": {
+        "w": 1024,
+        "h": 768,
+        "scrollW": 1024,
+        "scrollH": 1036,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": true,
+      "imageName": "窗台上的橘猫",
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "reduced-initial": {
+      "hasRoot": true,
+      "sceneId": "input",
+      "t": "10.00",
+      "playing": "false",
+      "speed": "1",
+      "reduced": "true",
+      "pauseHint": "false",
+      "playLabel": "播放动效",
+      "playAria": "播放动效（覆盖减弱动态偏好）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": false,
+      "title": "01 · 双模态输入",
+      "caption": "模型不会直接读字或看图：接下来先把它俩拆成基本单元——文本 token 和图像 patch。",
+      "summary": "第 1 幕 双模态输入：文字输入为「这张图里有什么？光从哪里来？」，图像输入为程序绘制的月夜灯塔插画。两者将进入同一个模型。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    },
+    "reduced-optin": {
+      "hasRoot": true,
+      "sceneId": "tokenize",
+      "t": "1.03",
+      "playing": "true",
+      "speed": "1",
+      "reduced": "false",
+      "pauseHint": "false",
+      "playLabel": "暂停",
+      "playAria": "暂停播放（空格）",
+      "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+      "hintHidden": true,
+      "title": "02 · 文本分词",
+      "caption": "第一步是分词：模型按词表里的编号认识文字，而不是按整句话。",
+      "summary": "第 2 幕 文本分词：14 个字符经过 3 次示意合并，得到 11 个文本 token，编号 T01 至 T11，依次为 这张、图、里、有、什么、？、光、从、哪里、来、？。",
+      "stage": {
+        "w": 1173,
+        "h": 660,
+        "top": 75,
+        "bottom": 734
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000,
+        "scrollW": 1600,
+        "scrollH": 1000,
+        "scrollY": 0
+      },
+      "hasScreen": true,
+      "editorOpen": false,
+      "imageName": null,
+      "errors": null,
+      "h1Count": 1,
+      "h1Text": "多模态大模型如何读懂一张图",
+      "save": null
+    }
+  },
+  "consoleErrors": [],
+  "exceptions": [],
+  "logErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "externalRequests": [],
+  "finalState": {
+    "hasRoot": true,
+    "sceneId": "tokenize",
+    "t": "1.43",
+    "playing": "false",
+    "speed": "1",
+    "reduced": "false",
+    "pauseHint": "false",
+    "playLabel": "播放",
+    "playAria": "开始播放（空格）",
+    "speedAria": "播放速度 1 倍，点击切换为 1.5 倍",
+    "hintHidden": true,
+    "title": "02 · 文本分词",
+    "caption": "第一步是分词：模型按词表里的编号认识文字，而不是按整句话。",
+    "summary": "第 2 幕 文本分词：14 个字符经过 3 次示意合并，得到 11 个文本 token，编号 T01 至 T11，依次为 这张、图、里、有、什么、？、光、从、哪里、来、？。",
+    "stage": {
+      "w": 1173,
+      "h": 660,
+      "top": 75,
+      "bottom": 734
+    },
+    "viewport": {
+      "w": 1600,
+      "h": 1000,
+      "scrollW": 1600,
+      "scrollH": 1000,
+      "scrollY": 0
+    },
+    "hasScreen": true,
+    "editorOpen": false,
+    "imageName": null,
+    "errors": null,
+    "h1Count": 1,
+    "h1Text": "多模态大模型如何读懂一张图",
+    "save": null
+  },
+  "saveUnchangedOnEnter": true,
+  "allRequestCount": 244
+}

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Poster 04 — Agent Internals 2.0 LLM Foundations &amp; Multimodal Reading</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .poster { width: 1200px; height: 1800px; }
+
+  .head { position: relative; }
+  .head h1 { margin-top: 12px; font-size: 84px; line-height: 1.06; }
+  .head h1 .row2 { display: block; }
+  .head h1 em { font-style: normal; color: var(--amber); }
+
+  .head-side {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    width: 300px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 2.05;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+  }
+  .head-side .big {
+    display: block;
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 78%;
+    font-size: 104px;
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(245, 164, 60, 0.68);
+    margin-bottom: 6px;
+  }
+  .head-side b { color: var(--dim); font-weight: 600; }
+
+  .lede {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.68;
+    color: var(--dim);
+  }
+  .lede p + p { margin-top: 3px; }
+  .lede b { color: var(--text); font-weight: 600; }
+  .lede em { font-style: normal; color: var(--amber); font-weight: 700; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .section-head b { color: var(--text); font-weight: 600; }
+  .section-head .r { color: var(--faint); letter-spacing: 0.06em; }
+
+  /* Episode directory: E01–E07 */
+  .eps {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .ep {
+    --c: var(--amber);
+    height: 56px;
+    padding: 5px 10px 4px;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--c);
+    background: rgba(14, 21, 38, 0.72);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .ep:nth-child(2) { --c: var(--cyan); }
+  .ep:nth-child(3) { --c: var(--purple); }
+  .ep:nth-child(4) { --c: var(--green); }
+  .ep:nth-child(5) { --c: var(--warn); }
+  .ep:nth-child(6) { --c: var(--red); }
+  .ep:nth-child(7) { --c: var(--cyan); }
+  .ep-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--c);
+    white-space: nowrap;
+  }
+  .ep-top .dur { color: var(--dim); font-weight: 500; letter-spacing: 0.02em; }
+  .ep-name {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: #f0f6ff;
+    white-space: nowrap;
+  }
+  .ep-meta {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+
+  /* Hero: in-game series home */
+  .main-shot { margin-top: 14px; }
+  .main-shot img { height: 428px; object-fit: cover; object-position: top center; }
+
+  /* Mechanism triptych */
+  .tri {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .tcard { min-width: 0; }
+  .tshot {
+    position: relative;
+    height: 158px;
+    border: 1px solid rgba(110, 160, 220, 0.28);
+    background: #0b111f;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    overflow: hidden;
+  }
+  .tshot img { display: block; }
+  .tshot img.cover { width: 100%; height: 158px; object-fit: cover; object-position: center; }
+  /* E01 full-page frame: crop to the player canvas only (no QA header / controls) */
+  .tshot img.crop-e01 { position: absolute; width: 537px; left: -94px; top: -65px; }
+  .tcard figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .tcard figcaption b {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+  }
+  .tcard:nth-child(2) figcaption b { color: var(--purple); }
+  .tcard:nth-child(3) figcaption b { color: var(--cyan); }
+  .tcard figcaption span {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+  }
+  .tdesc {
+    margin-top: 4px;
+    min-height: 28px;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--dim);
+  }
+
+  /* Application chapter */
+  .app { margin-top: 14px; }
+  .app-body {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 16px;
+    margin-top: 9px;
+    align-items: stretch;
+  }
+  .app-shot { min-width: 0; }
+  .app-shot .shot-bar { height: 28px; padding: 0 11px; font-size: 9px; letter-spacing: 0.08em; }
+  .app-shot .shot-bar .leds { gap: 5px; margin-right: 7px; }
+  .app-shot .shot-bar .leds i { width: 6px; height: 6px; }
+  .app-crop { position: relative; height: 252px; overflow: hidden; }
+  /* anim-app-decode is a 1600×1000 page: show only the 07-scene player card */
+  .app-crop img { position: absolute; width: 616px; left: -108px; top: -74px; }
+  .app-shot figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .app-shot figcaption b { color: var(--amber); font-weight: 600; }
+
+  .app-info { display: flex; flex-direction: column; min-width: 0; }
+  .app-title { font-size: 15px; font-weight: 800; color: #f0f6ff; letter-spacing: 0.01em; }
+  .app-title b {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--amber);
+    margin-right: 8px;
+  }
+  .app-acts { display: flex; flex-wrap: nowrap; gap: 5px; margin-top: 7px; }
+  .act {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    background: rgba(14, 21, 38, 0.72);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .act i { font-style: normal; font-family: var(--mono); font-size: 8px; letter-spacing: 0.06em; color: var(--faint); }
+  .act.hot { border-color: rgba(245, 164, 60, 0.62); background: rgba(245, 164, 60, 0.12); color: var(--amber); }
+  .act.hot i { color: var(--amber); }
+
+  .app-facts {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .fact {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    background: rgba(14, 21, 38, 0.72);
+  }
+  .fact .fh {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+  }
+  .fact:nth-child(2) .fh { color: var(--green); }
+  .fact:nth-child(3) .fh { color: var(--amber); }
+  .fact:nth-child(4) .fh { color: var(--purple); }
+  .fact .ft { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: var(--dim); }
+  .fact .ft b { color: var(--text); font-weight: 700; }
+
+  /* Ledger (option A: 7-episode stats) */
+  .ledger { margin-top: 12px; }
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    background: rgba(9, 14, 26, 0.6);
+  }
+  .stat { padding: 8px 14px 9px; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat .sv {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 86%;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--cyan);
+  }
+  .stat:nth-child(2) .sv { color: var(--green); }
+  .stat:nth-child(3) .sv { color: var(--amber); }
+  .stat:nth-child(4) .sv { color: var(--purple); }
+  .stat .sv small {
+    font-family: var(--cjk);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--dim);
+    letter-spacing: 0;
+  }
+  .stat .sl { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--text); }
+  .stat .sd { margin-top: 2px; font-family: var(--mono); font-size: 8.5px; line-height: 1.45; letter-spacing: 0; color: var(--faint); white-space: nowrap; }
+
+  /* Closing note */
+  .note {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 1px solid rgba(245, 164, 60, 0.36);
+    background: linear-gradient(90deg, rgba(245, 164, 60, 0.1), transparent 72%);
+  }
+  .note .nk {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .note .nt { font-size: 16px; font-weight: 800; color: #f2f7ff; letter-spacing: 0.01em; white-space: nowrap; }
+  .note .nt em { font-style: normal; color: var(--amber); }
+  .note .nm {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    line-height: 1.7;
+    color: var(--dim);
+    text-align: right;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="frame"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+
+  <div class="rail">
+    <div><b>AGENT INTERNALS</b>&nbsp;&nbsp;//&nbsp;&nbsp;FIELD POSTER 04 / 05</div>
+    <div class="rail-right">
+      <span><span class="led">●</span>&nbsp; LLM FOUNDATIONS</span>
+      <span>7 EPISODES + APP</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <section class="head">
+      <p class="kicker">图形化机制动画<span class="sep">/</span>LLM FOUNDATIONS</p>
+      <h1 class="cjk-display">七个基础概念，<span class="row2">一集一张<em>机制图</em>。</span></h1>
+      <div class="head-side">
+        <span class="big">07</span>
+        <b>EPISODES</b> 基础概念短片<br>
+        46–54 秒（目标 45–60 秒）· 5–6 幕<br>
+        + 应用篇 7 幕 · 默认 108 秒<br>
+        9 个播放器 · 7 集 + 2 预设
+      </div>
+      <div class="lede">
+        <p>7 集基础概念短片：每集 <b>45–60 秒（实际 46–54 秒）</b>、<b>5–6 幕机制示意图</b>——Q/K/V、softmax 权重、多头弧线、Transformer 层塔、嵌入向量、位置波、LayerNorm、KV 网格，一集只讲一个概念。</p>
+        <p>应用篇<em>「多模态读图」</em>：7 幕动态编译，月夜灯塔 / 橘猫窗台两预设；可改文案、上传本地图片（≤5MB，不上传网络），默认 108 秒，<b>不计入 7 集进度</b>。</p>
+      </div>
+    </section>
+
+    <div class="eps">
+      <div class="ep">
+        <div class="ep-top"><span>E01</span><span class="dur">53 秒</span></div>
+        <div class="ep-name">注意力</div>
+        <div class="ep-meta">6 幕 · 机制图</div>
+      </div>
+      <div class="ep">
+        <div class="ep-top"><span>E02</span><span class="dur">53 秒</span></div>
+        <div class="ep-name">自注意力</div>
+        <div class="ep-meta">6 幕 · 多头弧线</div>
+      </div>
+      <div class="ep">
+        <div class="ep-top"><span>E03</span><span class="dur">53 秒</span></div>
+        <div class="ep-name">Transformer</div>
+        <div class="ep-meta">6 幕 · 层塔 / 块</div>
+      </div>
+      <div class="ep">
+        <div class="ep-top"><span>E04</span><span class="dur">47 秒</span></div>
+        <div class="ep-name">词元与嵌入</div>
+        <div class="ep-meta">5 幕 · 嵌入表</div>
+      </div>
+      <div class="ep">
+        <div class="ep-top"><span>E05</span><span class="dur">46 秒</span></div>
+        <div class="ep-name">位置编码</div>
+        <div class="ep-meta">5 幕 · 位置波</div>
+      </div>
+      <div class="ep">
+        <div class="ep-top"><span>E06</span><span class="dur">52 秒</span></div>
+        <div class="ep-name">前馈与残差</div>
+        <div class="ep-meta">6 幕 · 残差 / LN</div>
+      </div>
+      <div class="ep">
+        <div class="ep-top"><span>E07</span><span class="dur">54 秒</span></div>
+        <div class="ep-name">KV Cache</div>
+        <div class="ep-meta">6 幕 · KV 网格</div>
+      </div>
+    </div>
+
+    <div class="shot main-shot">
+      <div class="shot-bar">
+        <span><span class="leds"><i></i><i></i><i></i></span>LLM FOUNDATIONS&nbsp;&nbsp;//&nbsp;&nbsp;<b>游戏内 · 系列主页「推理动画」</b></span>
+        <span>已解锁 7 / 7 · 已看 0 / 7 · 应用篇 7 幕 · 108 秒</span>
+      </div>
+      <img src="../assets/anim-series-home.png" alt="游戏内系列主页：7 集基础概念短片与真实时长、应用篇入口，以及第 1 集注意力机制播放器">
+    </div>
+
+    <div class="tri">
+      <figure class="tcard">
+        <div class="tshot"><img class="crop-e01" src="../assets/anim-e01-attention.png" alt="E01 注意力机制第 3 幕：3×3 分数矩阵经 softmax 得到 0.57 / 0.14 / 0.29 权重"></div>
+        <figcaption><b>E01</b>注意力 · 权重<span>03 / 06 · 53 秒</span></figcaption>
+        <p class="tdesc">3×3 分数矩阵 → softmax → 权重 0.57 / 0.14 / 0.29，Σ = 1.00</p>
+      </figure>
+      <figure class="tcard">
+        <div class="tshot"><img class="cover" src="../assets/anim-e03-transformer.png" alt="E03 Transformer 架构第 2 幕：Attention → Add &amp; Norm → FFN → Add &amp; Norm，两条残差旁路"></div>
+        <figcaption><b>E03</b>Transformer · 块内部<span>02 / 06 · 53 秒</span></figcaption>
+        <p class="tdesc">Attention → Add &amp; Norm → FFN → Add &amp; Norm，两条残差旁路汇入</p>
+      </figure>
+      <figure class="tcard">
+        <div class="tshot"><img class="cover" src="../assets/anim-e07-kvcache.png" alt="E07 KV Cache 第 3 幕：复用 Q，6 层 KV 网格只写新列"></div>
+        <figcaption><b>E07</b>KV Cache · 复用<span>03 / 06 · 54 秒</span></figcaption>
+        <p class="tdesc">6 层 KV 网格：旧列复用，只写新列；新词元的 Q 复用已有 KV</p>
+      </figure>
+    </div>
+
+    <section class="app">
+      <div class="section-head">
+        <span><b>APPLICATION</b>&nbsp;&nbsp;//&nbsp;&nbsp;应用篇 · 多模态读图 · 7 幕</span>
+        <span class="r">月夜灯塔 / 橘猫窗台 · 默认 108 秒 · 不计入 7 集进度</span>
+      </div>
+      <div class="app-body">
+        <figure class="app-shot">
+          <div class="shot">
+            <div class="shot-bar">
+              <span><span class="leds"><i></i><i></i><i></i></span>APPLICATION&nbsp;&nbsp;//&nbsp;&nbsp;<b>多模态大模型如何读懂一张图</b></span>
+              <span>06 / 07 · 自回归解码</span>
+            </div>
+            <div class="app-crop"><img src="../assets/anim-app-decode.png" alt="应用篇 · 月夜灯塔第 6 幕：输入 29 token，自回归解码步 7/12，KV 210/246"></div>
+          </div>
+          <figcaption><b>月夜灯塔</b> · 应用篇 06 / 07 自回归解码 · 画面数字为教学示意</figcaption>
+        </figure>
+        <div class="app-info">
+          <div class="app-title"><b>APPLICATION</b>多模态大模型如何读懂一张图</div>
+          <div class="app-acts">
+            <span class="act"><i>01</i>输入</span>
+            <span class="act"><i>02</i>分词</span>
+            <span class="act"><i>03</i>视觉编码</span>
+            <span class="act"><i>04</i>合流</span>
+            <span class="act"><i>05</i>预填充</span>
+            <span class="act hot"><i>06</i>解码</span>
+            <span class="act"><i>07</i>输出</span>
+          </div>
+          <div class="app-facts">
+            <div class="fact">
+              <div class="fh">TWO PRESETS // 两预设</div>
+              <div class="ft"><b>月夜灯塔 / 橘猫窗台</b>；应用篇始终可看，不受 7 集解锁与搜索限制。</div>
+            </div>
+            <div class="fact">
+              <div class="fh">EDIT &amp; UPLOAD // 可编辑</div>
+              <div class="ft">提问 1–14 字；回答 1–24 字且 <b>≤12 token</b>；本地图片 <b>≤5 MB</b>（仅本机读取，不上传网络）。</div>
+            </div>
+            <div class="fact">
+              <div class="fh">DYNAMIC LENGTH // 动态时长</div>
+              <div class="ft">默认 <b>108 秒</b>；回答 M 个 token → <b>87 + 1.75 × M</b> 秒，解码步数与 KV 读数随之重算。</div>
+            </div>
+            <div class="fact">
+              <div class="fh">BOUNDARY // 边界</div>
+              <div class="ft">不计入 7 集进度与智力；概念短片固定内容，<b>无编辑 / 上传 / 预设</b>；应用篇不自动推荐。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ledger">
+      <div class="section-head">
+        <span><b>LEDGER</b>&nbsp;&nbsp;//&nbsp;&nbsp;7 集机制短片</span>
+        <span class="r">规格目标 45–60 秒 · 实际 46–54 秒 · 教学示意，非真实模型参数</span>
+      </div>
+      <div class="ledger-grid">
+        <div class="stat">
+          <div class="sv">7<small>集</small></div>
+          <div class="sl">逐集解锁</div>
+          <div class="sd">第 1 集默认；第 k 集需通关第 k−1 关</div>
+        </div>
+        <div class="stat">
+          <div class="sv">46–54<small>秒</small></div>
+          <div class="sl">每集实际时长</div>
+          <div class="sd">53 / 53 / 53 / 47 / 46 / 52 / 54 秒</div>
+        </div>
+        <div class="stat">
+          <div class="sv">5–6<small>幕</small></div>
+          <div class="sl">每集机制示意图</div>
+          <div class="sd">6/6/6/5/5/6/6 幕 · 分幕 · 字幕 · 0.5–2×</div>
+        </div>
+        <div class="stat">
+          <div class="sv">9<small>个播放器</small></div>
+          <div class="sl">总览页 · 离线可开</div>
+          <div class="sd">7 集 + 应用篇 2 预设 · 共 9 个动画</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="note">
+      <span class="nk">AUTO // 进关自动推荐</span>
+      <span class="nt">推荐「下一集已解锁且未看」的短片，<em>不打断当前局</em>。</span>
+      <span class="nm">关闭才写已看 · 快速模式跳过 · 应用篇不自动推荐<br>所有短片均为教学示意，非真实模型参数</span>
+    </section>
+
+    <div class="foot-rail">
+      <span><b>标题页 &amp; 关卡选择</b> → 「推理动画」· 游戏内随时可看 · 总览页 standalone/all-animations.html 离线可开</span>
+      <span>AGENT INTERNALS 2.0&nbsp;&nbsp;//&nbsp;&nbsp;2026</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

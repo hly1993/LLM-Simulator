@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ModalDialog } from './ModalDialog';
 import { UserScene } from './UserScene';
 
 export type IntroPhase =
@@ -50,6 +51,20 @@ const TIMECODE: Record<IntroPhase, string> = {
   static: 'T+00:00',
 };
 
+// 支持根部署与子路径部署（Vite base=/agent-internals/）；Base URL 始终带尾斜杠。
+const INTRO_SRC = `${import.meta.env.BASE_URL}intro/first-person.mp4`;
+
+/**
+ * 开场视频加载策略：
+ * - file:// 直接渲染 <video src="./intro/first-person.mp4">，不做 fetch HEAD（本地 fetch 会被 CORS 拦截）；
+ *   视频缺失/解码失败时由 onError 自动回退到 SVG 开场。
+ * - HTTP/HTTPS 仍先 HEAD 探测视频是否存在，避免缺失素材留下资源错误。
+ */
+export type IntroVideoLoadMode = 'probe' | 'direct';
+export function introVideoLoadMode(protocol: string): IntroVideoLoadMode {
+  return protocol === 'file:' ? 'direct' : 'probe';
+}
+
 const STATE_TEXT: Record<IntroPhase, string> = {
   boot: 'SEARCHING',
   seat: 'LINKING',
@@ -95,13 +110,13 @@ export function IntroSequence({
   forceFull = false,
   onFinish,
 }: IntroSequenceProps): JSX.Element {
-  // 支持根部署与子路径部署（Vite base=/agent-internals/）；Base URL 始终带尾斜杠。
-  const introSrc = `${import.meta.env.BASE_URL}intro/first-person.mp4`;
   const prefersReduced = usePrefersReducedMotion();
   // 产品要求首次与重看都优先视频；forceFull 覆盖系统/存档的 reduced-motion 降级。
   const reduced = forceFull ? false : reducedMotion || prefersReduced;
   const [phase, setPhase] = useState<IntroPhase>(reduced ? 'static' : 'boot');
   const [videoReady, setVideoReady] = useState(false);
+  const [videoFrameReady, setVideoFrameReady] = useState(false);
+  const skipRef = useRef<HTMLButtonElement>(null);
   const finished = useRef(false);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
@@ -126,15 +141,17 @@ export function IntroSequence({
     return () => {
       for (const timer of timers) clearTimeout(timer);
     };
-    // finish/onFinish 使用 ref；只随 reduced 重建时间轴。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
 
   // 优先使用用户提供的全屏视频；用 HEAD 探测，避免缺失素材时在控制台留下资源错误。
   useEffect(() => {
-    if (reduced || import.meta.env.MODE === 'test') return undefined;
+    if (reduced) return undefined;
+    if (introVideoLoadMode(window.location.protocol) === 'direct') {
+      setVideoReady(true);
+      return undefined;
+    }
     let cancelled = false;
-    fetch(introSrc, { method: 'HEAD' })
+    fetch(INTRO_SRC, { method: 'HEAD' })
       .then((response) => {
         const type = response.headers.get('content-type') ?? '';
         if (!cancelled && response.ok && type.startsWith('video/')) setVideoReady(true);
@@ -146,17 +163,6 @@ export function IntroSequence({
       cancelled = true;
     };
   }, [reduced]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent): void => {
-      // 延到当前事件分发之后再收场：若同时有对话框（如 MISSION BRIEF）打开，
-      // 让它的 Esc 处理先完成，避免开场状态更新导致对话框监听器被卸载而漏掉。
-      if (event.key === 'Escape') setTimeout(finish, 0);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const isTyping = phase === 'typing';
   const inScene = phase !== 'boot';
@@ -173,17 +179,22 @@ export function IntroSequence({
   };
 
   return (
-    <div
+    <ModalDialog
       className={`intro intro--${phase}${reduced ? ' intro--reduced' : ''}${
         videoReady ? ' intro--video' : ' intro--fallback'
       }`}
+      labelledBy="intro-dialog-title"
+      onClose={finish}
+      initialFocusRef={skipRef}
       data-testid="intro-sequence"
       data-phase={phase}
       data-reduced={reduced ? 'true' : 'false'}
       data-media={videoReady ? 'video' : 'svg'}
       onClick={finish}
-      role="presentation"
     >
+      <h2 id="intro-dialog-title" className="visually-hidden">
+        开场动画
+      </h2>
       <div className="intro__vignette" aria-hidden="true" />
       <div className="intro__scan" aria-hidden="true" />
 
@@ -191,33 +202,38 @@ export function IntroSequence({
         <div className="intro__boot" data-testid="intro-boot">
           <p className="mono-label">AGENT INTERNALS 2.0 // BOOT</p>
           <p className="intro__link">USER LINK: SEARCHING…</p>
-          <p className="intro__boot-foot mono-label">CHECKSUM OK · CORE 2.0.0 · 8-SLOT CONTEXT</p>
+          <p className="intro__boot-foot mono-label">CHECKSUM OK · CORE 2.0.0 · CONTEXT 10–16</p>
         </div>
       ) : null}
 
       {inScene ? (
         <div className="intro__scene" data-testid="intro-scene">
           <div className="intro__media">
+            <div className="intro__fallback" data-testid="intro-fallback-scene">
+              <UserScene typing={isTyping} reducedMotion={reduced} />
+            </div>
             {!reduced && videoReady ? (
               <video
-                className="intro__video"
+                className={`intro__video${videoFrameReady ? ' intro__video--ready' : ''}`}
                 data-testid="intro-video"
-                src={introSrc}
+                src={INTRO_SRC}
                 autoPlay
                 muted
                 playsInline
+                preload="auto"
                 aria-hidden="true"
-                onError={() => setVideoReady(false)}
+                onLoadedData={() => setVideoFrameReady(true)}
+                onPlaying={() => setVideoFrameReady(true)}
+                onError={() => {
+                  setVideoReady(false);
+                  setVideoFrameReady(false);
+                }}
                 onTimeUpdate={(event) => {
                   const video = event.currentTarget;
                   if (video.currentTime >= INTRO_VIDEO_TRIM_SECONDS) video.pause();
                 }}
               />
-            ) : (
-              <div className="intro__fallback" data-testid="intro-fallback-scene">
-                <UserScene typing={isTyping} reducedMotion={reduced} />
-              </div>
-            )}
+            ) : null}
             <div className="intro__hud intro__hud--tl" aria-hidden="true">
               <span className="intro__hud-label">USER LINK</span>
               <span className="intro__hud-state">{STATE_TEXT[phase]}</span>
@@ -272,6 +288,7 @@ export function IntroSequence({
       ) : null}
 
       <button
+        ref={skipRef}
         type="button"
         className="btn intro__skip"
         data-testid="intro-skip"
@@ -288,6 +305,6 @@ export function IntroSequence({
       <p className="visually-hidden" aria-live="polite">
         {phaseLabel[phase]}
       </p>
-    </div>
+    </ModalDialog>
   );
 }

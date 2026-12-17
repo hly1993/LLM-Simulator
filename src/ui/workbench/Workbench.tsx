@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { COST, REJECTION_TEXT } from '../../engine/constants';
 import { buildCoach, type CoachAction } from '../../engine/coach';
 import { buildDebrief } from '../../engine/debrief';
@@ -6,8 +6,7 @@ import { canApply } from '../../engine/engine';
 import type { ActionKind, Fidelity, ToolId } from '../../engine/types';
 import type { SlotView } from '../../engine/view';
 import { nextRecommendedEpisodeId } from '../../features/animation-series/progress';
-import { SERIES_EPISODES } from '../../features/animation-series/episodes';
-import { APP_EPISODE_ID, type EpisodeViewId } from '../../features/animation-series/types';
+import { APP_EPISODE_ID, SERIES_EPISODE_IDS, type EpisodeViewId } from '../../features/animation-series/types';
 import { checkHabit, habitById } from '../../levels/habits';
 import {
   hasSeenEpisode,
@@ -23,7 +22,6 @@ import { Composer } from '../components/Composer';
 import { ConceptCard } from '../components/ConceptCard';
 import { CurveballBanner } from '../components/CurveballBanner';
 import { EffectWindow } from '../components/EffectWindow';
-import { GameAnimationModal } from '../components/GameAnimationModal';
 import { MemoryEditor } from '../components/MemoryEditor';
 import { MemoryPanel } from '../components/MemoryPanel';
 import { PipelineRail } from '../components/PipelineRail';
@@ -56,6 +54,12 @@ export interface WorkbenchProps {
 
 const EMPTY_SLOTS: SlotView[] = [];
 const EMPTY_TOOL_IDS: ToolId[] = [];
+const DEFAULT_EPISODE_ID = SERIES_EPISODE_IDS[0];
+
+const GameAnimationModal = lazy(async () => {
+  const module = await import('../components/GameAnimationModal');
+  return { default: module.GameAnimationModal };
+});
 
 interface SpeakEngineEditorProps {
   vm: WorkbenchViewModel;
@@ -149,10 +153,10 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   // 自动浮层只在工作台首次挂载时判定一次：推荐下一集已解锁且未看；quickMode/已结算不弹且不写已看。
   const [initialAuto] = useState<{ open: boolean; episodeId: EpisodeViewId }>(() => {
     if (result !== null || vm.quickMode) {
-      return { open: false, episodeId: SERIES_EPISODES[0].id };
+      return { open: false, episodeId: DEFAULT_EPISODE_ID };
     }
     const recommended = nextRecommendedEpisodeId(seriesUnlocked, hasSeenEpisode);
-    return { open: recommended !== null, episodeId: recommended ?? SERIES_EPISODES[0].id };
+    return { open: recommended !== null, episodeId: recommended ?? DEFAULT_EPISODE_ID };
   });
   const [animationOpen, setAnimationOpen] = useState(initialAuto.open);
   const [animationInitial, setAnimationInitial] = useState<EpisodeViewId>(initialAuto.episodeId);
@@ -559,7 +563,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
 
   const openGameAnimation = (): void => {
     const recommended = nextRecommendedEpisodeId(seriesUnlocked, hasSeenEpisode);
-    setAnimationInitial(recommended ?? SERIES_EPISODES[0].id);
+    setAnimationInitial(recommended ?? DEFAULT_EPISODE_ID);
     setHelpOpen(false);
     setConceptOpen(false);
     setAnimationOpen(true);
@@ -1101,12 +1105,20 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
         />
       ) : null}
       {animationOpen ? (
-        <GameAnimationModal
-          unlockedCount={seriesUnlocked}
-          initialEpisodeId={animationInitial}
-          onClose={closeGameAnimation}
-          reduced={vm.reduceMotion}
-        />
+        <Suspense
+          fallback={
+            <div className="overlay" role="status" aria-live="polite">
+              <p className="mono-label">正在加载推理动画…</p>
+            </div>
+          }
+        >
+          <GameAnimationModal
+            unlockedCount={seriesUnlocked}
+            initialEpisodeId={animationInitial}
+            onClose={closeGameAnimation}
+            reduced={vm.reduceMotion}
+          />
+        </Suspense>
       ) : null}
       {result && debrief && game?.settlement ? (
         <ResultOverlay

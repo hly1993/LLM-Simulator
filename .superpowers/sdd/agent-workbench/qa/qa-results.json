@@ -1,0 +1,3259 @@
+{
+  "meta": {
+    "startedAt": "2026-12-16T13:40:12.974Z",
+    "base": "http://127.0.0.1:5183/",
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "node": "v26.13.1",
+    "viewports": [
+      "1600x1000",
+      "1024x768"
+    ],
+    "note": "真实浏览器 QA 期间 LLM 辅助保持关闭（本机 127.0.0.1:8787 存在 live LLM 服务，避免触发真实上游调用）；无 key 回退由自动化测试覆盖。",
+    "finishedAt": "2026-12-16T13:42:08.826Z",
+    "events": {
+      "consoleErrors": [],
+      "exceptions": [],
+      "logErrors": [
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        }
+      ],
+      "consoleWarnings": [],
+      "badResponses": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        }
+      ],
+      "externalRequests": [],
+      "apiRequests": [
+        "http://127.0.0.1:5183/api/health"
+      ],
+      "interceptedApiRequests": [
+        "http://127.0.0.1:5183/api/health"
+      ],
+      "unfulfilledApiRequests": [],
+      "nonHealthIntercepted": [],
+      "fetchPaused": 3,
+      "requestCount": 152,
+      "faviconLogErrors": [
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "http://127.0.0.1:5183/favicon.ico"
+        }
+      ],
+      "nonFaviconLogErrors": []
+    },
+    "summary": {
+      "total": 138,
+      "passed": 138,
+      "failed": 0,
+      "consoleErrors": 0,
+      "exceptions": 0,
+      "nonFaviconLogErrors": 0,
+      "externalRequests": 0,
+      "apiRequests": 1,
+      "interceptedApiRequests": 1,
+      "unfulfilledApiRequests": 0,
+      "favicon404": 13,
+      "screenshots": 25,
+      "verdict": "pass"
+    },
+    "failedChecks": []
+  },
+  "checks": [
+    {
+      "id": "A01",
+      "area": "A",
+      "name": "新档标题页：Token 500/智力 0/上次满意度 —，能力测试标签正确",
+      "pass": true,
+      "evidence": {
+        "title": true,
+        "summary": "Token 余额 500 · 智力 0 · 上次满意度 —",
+        "capability": "能力测试：幻觉抑制 / 接地",
+        "toggles": [
+          "LLM 辅助：开",
+          "详细模式：关",
+          "快速模式：关"
+        ]
+      }
+    },
+    {
+      "id": "A02",
+      "area": "A",
+      "name": "LLM 辅助切换为关（纯离线），prefs.llmAssist=false 写入存档",
+      "pass": true,
+      "evidence": {
+        "text": "LLM 辅助：关（纯离线）",
+        "prefs": {
+          "sound": false,
+          "reduceMotion": false,
+          "detailMode": false,
+          "llmAssist": false,
+          "quickMode": false
+        }
+      }
+    },
+    {
+      "id": "A03",
+      "area": "A",
+      "name": "进入主线先进入准备阶段并自动弹出第 1 集概念动画浮层（概念卡排队不叠加）",
+      "pass": true,
+      "evidence": {
+        "phase": "prep",
+        "modal": true,
+        "concept": false,
+        "animKind": "concept",
+        "episodeId": "attention",
+        "current": "第 1 / 7 集 · 注意力机制：模型如何“看重点”",
+        "chipCount": 7,
+        "intel": "智力 0/13",
+        "run": null,
+        "profile": {
+          "tokenWallet": 500,
+          "lastSatisfaction": null
+        },
+        "seenEp1": null,
+        "seenConceptCards": []
+      }
+    },
+    {
+      "id": "A04",
+      "area": "A",
+      "name": "浮层打开期间不写已看、不刷新智力、不写 run/不改 profile",
+      "pass": true,
+      "evidence": {
+        "intel": "智力 0/13",
+        "seenEp1": null,
+        "run": null,
+        "profile": {
+          "tokenWallet": 500,
+          "lastSatisfaction": null
+        }
+      }
+    },
+    {
+      "id": "A05",
+      "area": "A",
+      "name": "关闭动画浮层才写第 1 集已看：智力刷新为 1，排队的概念卡随后出现，run 仍为空",
+      "pass": true,
+      "evidence": {
+        "concept": true,
+        "seenEp1": "1",
+        "intel": "智力 1/13",
+        "attrIntel": "智力 1/13",
+        "run": null,
+        "seenConceptCards": []
+      }
+    },
+    {
+      "id": "A06",
+      "area": "A",
+      "name": "关闭概念卡：写 seenConceptCards、智力 2/13，准备阶段不写 run、profile 保持初始",
+      "pass": true,
+      "evidence": {
+        "intel": "智力 2/13",
+        "cards": [
+          "level-1"
+        ],
+        "profile": {
+          "tokenWallet": 500,
+          "lastSatisfaction": null
+        },
+        "run": null
+      }
+    },
+    {
+      "id": "A07",
+      "area": "A",
+      "name": "准备阶段属性区/起始 Token：上下文 4/10、1.0x、Token 500/上限 500/建议 160、上次满意度 —",
+      "pass": true,
+      "evidence": {
+        "context": "上下文 4/10",
+        "speed": "推理速度 1.0x",
+        "token": "Token 余额 500 · 本关可用 500（上限 500 · 建议 160）",
+        "lastSat": "上次满意度 —",
+        "prepToken": "起始 Token 500（钱包余额；钱包 500）",
+        "prepSpeed": "推理速度 1.0x",
+        "capacity": "已选 0 件 / 动态容量 10 格 · 剩余 6 格"
+      }
+    },
+    {
+      "id": "A08",
+      "area": "A",
+      "name": "准备阶段文件卡 l1-policy/l1-mem 未读、动作禁用并给出原因、未读正文不在 DOM、简报默认展开",
+      "pass": true,
+      "evidence": {
+        "files": [
+          {
+            "id": "file-card-l1-policy",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l1-mem",
+            "status": "unread"
+          }
+        ],
+        "buttons": [
+          {
+            "id": "file-action-l1-policy",
+            "disabled": true,
+            "title": "准备阶段不可聚焦"
+          },
+          {
+            "id": "file-action-l1-mem",
+            "disabled": true,
+            "title": "准备阶段不可聚焦"
+          }
+        ],
+        "prepBrief": true
+      }
+    },
+    {
+      "id": "A09",
+      "area": "A",
+      "name": "1600×1000 准备阶段布局：唯一 main + 两侧 aside + 底部属性区可见、三栏几何与无横向溢出",
+      "pass": true,
+      "evidence": {
+        "res": {
+          "within": true,
+          "landmarks": true,
+          "cols": true,
+          "foot": true,
+          "deckOk": true,
+          "ok": true
+        },
+        "vw": 1600,
+        "docScrollW": 1600,
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 812,
+          "right": 327,
+          "bottom": 923
+        },
+        "center": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 812,
+          "right": 1233,
+          "bottom": 923
+        },
+        "right": {
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 812,
+          "right": 1588,
+          "bottom": 923
+        },
+        "footer": {
+          "x": 12,
+          "y": 931,
+          "w": 1576,
+          "h": 57,
+          "right": 1588,
+          "bottom": 988
+        },
+        "mainCount": 1,
+        "asideCount": 2,
+        "warningDisplay": "none"
+      }
+    },
+    {
+      "id": "A09b",
+      "area": "A",
+      "name": "准备阶段工具库：L1 主线仅 search_docs/ask_user 可挂载，其余 10 项禁用并显示“本关不支持该工具”",
+      "pass": true,
+      "evidence": [
+        {
+          "id": "mount-toggle-search_docs",
+          "disabled": false,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-ask_user",
+          "disabled": false,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-read_file",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-write_file",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-run_tests",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-patch_file",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-code_subagent",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-send_message",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-deploy_release",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-build_index",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-vector_search",
+          "disabled": true,
+          "checked": false
+        },
+        {
+          "id": "mount-toggle-view_chunk",
+          "disabled": true,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "area": "A",
+      "name": "挂载 search_docs：1 件/动态 9 格/剩余 5 格，固定工具卡出现并写明占 1 格不可淘汰，挂载项 aria 含成本/预计响应",
+      "pass": true,
+      "evidence": {
+        "cap": "已选 1 件 / 动态容量 9 格 · 剩余 5 格",
+        "card": true,
+        "cardText": "工具▩ 固定检索知识库占 1 格 · 不可淘汰",
+        "checked": true,
+        "aria": "检索知识库：30 Token，预计响应 0.8 秒"
+      }
+    },
+    {
+      "id": "A11",
+      "area": "A",
+      "name": "挂载第二件 ask_user：2 件/动态 8 格/剩余 4 格（每件占 1 格），开始任务可用",
+      "pass": true,
+      "evidence": {
+        "cap": "已选 2 件 / 动态容量 8 格 · 剩余 4 格",
+        "cardA": true,
+        "cardB": true,
+        "startDisabled": false,
+        "startText": "开始任务"
+      }
+    },
+    {
+      "id": "A12",
+      "area": "A",
+      "name": "取消/重新挂载 ask_user：容量 1 件/9/5 → 2 件/8/4，准备阶段不写 run",
+      "pass": true,
+      "evidence": {
+        "m3": {
+          "cap": "已选 1 件 / 动态容量 9 格 · 剩余 5 格",
+          "cardB": false,
+          "checked": false
+        },
+        "m4": {
+          "cap": "已选 2 件 / 动态容量 8 格 · 剩余 4 格",
+          "checked": true
+        },
+        "run": null
+      }
+    },
+    {
+      "id": "A13",
+      "area": "A",
+      "name": "开始任务进入运行阶段：5 个动作收进输入区（聚焦观察/思考/说话/调用工具/记忆整理），聊天区/输入区/管线就绪",
+      "pass": true,
+      "evidence": {
+        "phase": "playing",
+        "deckCount": 5,
+        "deckTabs": [
+          "1⌖聚焦观察看全文 / 信任 / 细节",
+          "2◈思考换取把握度",
+          "3◉说话组稿输出，可能幻觉",
+          "4⚙调用工具改变世界，回显占槽",
+          "5▤记忆整理压缩或丢弃槽位"
+        ],
+        "composer": true,
+        "inputPanel": true,
+        "chat": true,
+        "pipeline": true,
+        "capability": "能力测试：幻觉抑制 / 接地"
+      }
+    },
+    {
+      "id": "A14",
+      "area": "A",
+      "name": "运行即写 RunSnapshot：mountedTools=[search_docs,ask_user]、动态容量 8、tokenLimit=500、已用 0、步 0",
+      "pass": true,
+      "evidence": {
+        "mountedTools": [
+          "search_docs",
+          "ask_user"
+        ],
+        "capacity": 8,
+        "tokenLimit": 500,
+        "tokensSpent": 0,
+        "step": 0,
+        "stats": {
+          "evictions": 0,
+          "maxOccupancy": 4,
+          "schemaErrors": 0,
+          "toolCalls": 0,
+          "toolFailures": 0,
+          "speakCount": 0,
+          "totalChars": 0,
+          "focusCount": 0,
+          "responseBaseSeconds": 0,
+          "responseActions": 0
+        }
+      }
+    },
+    {
+      "id": "A15",
+      "area": "A",
+      "name": "上下文/属性：总占用 6/10（2 挂载 + 4 初始槽），挂载工具固定卡 2 张并标注占 1 格不可淘汰",
+      "pass": true,
+      "evidence": {
+        "context": "上下文 6/10",
+        "slotCount": "6/10",
+        "mountedCards": [
+          {
+            "id": "mounted-tool-card-search_docs",
+            "text": "工具▩ 固定检索知识库占 1 格 · 不可淘汰"
+          },
+          {
+            "id": "mounted-tool-card-ask_user",
+            "text": "工具▩ 固定询问用户占 1 格 · 不可淘汰"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A16",
+      "area": "A",
+      "name": "右列工具区：运行阶段只读、已挂载 2 工具、调用入口仅已挂载工具、无调用历史、工具库只读 12 项",
+      "pass": true,
+      "evidence": {
+        "toolMode": "运行阶段 · 只读",
+        "mountedTools": [
+          "mounted-tool-ask_user",
+          "mounted-tool-search_docs"
+        ],
+        "toolCalls": [
+          "tool-call-ask_user",
+          "tool-call-search_docs"
+        ],
+        "historyEmpty": "还没有工具调用。",
+        "readonlyCount": 12
+      }
+    },
+    {
+      "id": "A18",
+      "area": "A",
+      "name": "文件区运行态：l1-mem/l1-policy 动作可用（选择聚焦），未读正文不在文件区",
+      "pass": true,
+      "evidence": {
+        "memButton": {
+          "disabled": false,
+          "text": "选择聚焦"
+        },
+        "policyButton": {
+          "disabled": false,
+          "text": "选择聚焦"
+        },
+        "filesTextLen": 122
+      }
+    },
+    {
+      "id": "A19",
+      "area": "A",
+      "name": "1600×1000 运行阶段布局：main/aside/footer/动作台/文件区/上下文区都在视口内、无横向溢出",
+      "pass": true,
+      "evidence": {
+        "res": {
+          "within": true,
+          "landmarks": true,
+          "cols": true,
+          "foot": true,
+          "deckOk": true,
+          "ok": true
+        },
+        "vw": 1600,
+        "docScrollW": 1600,
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 795,
+          "right": 327,
+          "bottom": 906
+        },
+        "center": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 795,
+          "right": 1233,
+          "bottom": 906
+        },
+        "right": {
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 795,
+          "right": 1588,
+          "bottom": 906
+        },
+        "footer": {
+          "x": 12,
+          "y": 914,
+          "w": 1576,
+          "h": 74,
+          "right": 1588,
+          "bottom": 988
+        },
+        "deck": {
+          "x": 344,
+          "y": 401,
+          "w": 880,
+          "h": 74,
+          "right": 1224,
+          "bottom": 475
+        }
+      }
+    },
+    {
+      "id": "A20",
+      "area": "A",
+      "name": "点击文件卡「选择聚焦」只带入聚焦槽位 mem-1：不执行动作、不扣费、不等待",
+      "pass": true,
+      "evidence": {
+        "editor": true,
+        "selected": "已选槽位：旧记忆（摘要）",
+        "execDisabled": false,
+        "step": 0,
+        "tokensSpent": 0,
+        "pending": false
+      }
+    },
+    {
+      "id": "A21",
+      "area": "A",
+      "name": "聚焦即时生效（无等待/无响应中）：+8 token、一步、focusCount=1、mem-1 已聚焦，文件卡状态「已聚焦」",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 88,
+        "pendingSeen": false,
+        "focusAfter": {
+          "tokensSpent": 8,
+          "step": 0,
+          "focusCount": 1,
+          "responseActions": 0,
+          "responseBaseSeconds": 0,
+          "memFocused": true,
+          "memStatus": "focused",
+          "memStatusText": "已聚焦",
+          "pending": false
+        }
+      }
+    },
+    {
+      "id": "A22",
+      "area": "A",
+      "name": "工具区「调用」入口切到工具页签并预填 search_docs 示例参数（JSON 对象 {query:\"灰度\"}），页签显示成本/预计响应，schema 解析通过",
+      "pass": true,
+      "evidence": {
+        "selected": "true",
+        "title": "检索知识库 · 30T · 预计响应 0.8 秒",
+        "args": "{\n  \"query\": \"灰度\"\n}",
+        "parse": "将调用 检索知识库：query = 灰度",
+        "editor": true,
+        "tabs": [
+          {
+            "id": "tool-tab-search_docs",
+            "title": "检索知识库 · 30T · 预计响应 0.8 秒",
+            "text": "检索知识库30T · 0.8s"
+          },
+          {
+            "id": "tool-tab-ask_user",
+            "title": "询问用户 · 20T · 预计响应 0.6 秒",
+            "text": "询问用户20T · 0.6s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A24c",
+      "area": "A",
+      "name": "既有徽章回归：工作台徽章区可见并随行为实时计算",
+      "pass": true,
+      "evidence": {
+        "strip": true,
+        "items": [
+          "badge-look-before-speak",
+          "badge-zero-hallucination",
+          "badge-first-try-tool",
+          "badge-token-thrifty",
+          "badge-clean-context",
+          "badge-hypothesis-tested",
+          "badge-no-unverified",
+          "badge-clarify-first"
+        ]
+      }
+    },
+    {
+      "id": "A23",
+      "area": "A",
+      "name": "search_docs 真实等待约 0.8s：显示“响应中”进度与预计时间、等待期间锁定输入/提交/撤回/动作/槽位/工具、状态不变",
+      "pass": true,
+      "evidence": {
+        "timing": {
+          "elapsedMs": 804,
+          "expectedMs": 800,
+          "timingOk": true,
+          "pendingSeen": true
+        },
+        "text": "响应中 · 调用工具 · 检索知识库 · 预计 0.8 秒",
+        "role": "status",
+        "live": "polite",
+        "progressClass": "wb-response__bar wb-response__bar--animated",
+        "lock": {
+          "composerDisabled": null,
+          "submitDisabled": true,
+          "undoDisabled": true,
+          "toolArgsDisabled": true,
+          "focusTabDisabled": "true",
+          "slotLocked": true,
+          "toolCallDisabled": true
+        },
+        "runDuring": {
+          "step": 0,
+          "tokensSpent": 8,
+          "responseActions": 0,
+          "responseBaseSeconds": 0
+        }
+      }
+    },
+    {
+      "id": "A24",
+      "area": "A",
+      "name": "search_docs(灰度) 到点应用：回显「政策正文（灰度）」、+30 token、响应统计 0.8s/1 次、历史与上下文更新、焦点回到参数框",
+      "pass": true,
+      "evidence": {
+        "afterSw1": {
+          "step": 1,
+          "tokensSpent": 38,
+          "responseActions": 1,
+          "responseBaseSeconds": 0.8,
+          "toolLog": [
+            {
+              "step": 1,
+              "tool": "search_docs",
+              "ok": true,
+              "resultTitle": "政策正文（灰度）"
+            }
+          ],
+          "chatTool": [
+            "工具✔ 政策正文（灰度）（占 1 格上下文）"
+          ],
+          "active": "tool-args",
+          "historyTexts": [
+            "第 1 步 search_docs ✔ 政策正文（灰度）"
+          ],
+          "historyButtons": [
+            "1. search_docs ✔"
+          ],
+          "context": "上下文 7/10",
+          "slotCount": "7/10",
+          "filesText": "WORKSPACE // 文件与资料2知识源知识库索引：发布政策未聚焦docs/release/policy.md通过 build_index → vector_search → view_chunk 查看选择聚焦资料旧记忆（摘要）已聚焦选择聚焦",
+          "deleteLater": null
+        },
+        "timing": {
+          "elapsedMs": 804,
+          "expectedMs": 800,
+          "timingOk": true,
+          "pendingSeen": true
+        }
+      }
+    },
+    {
+      "id": "A25",
+      "area": "A",
+      "name": "schema 错误（JSON 非法）即时提示 json_parse、执行按钮禁用、Enter 不提交、不进入等待、不扣费/不计步",
+      "pass": true,
+      "evidence": {
+        "schema": {
+          "error": "json_parse：JSON 解析失败：括号、引号或逗号写错了。 键和字符串值都要用双引号；最后一个参数后面不要多写逗号。",
+          "execDisabled": true,
+          "invalid": "true",
+          "line": "LINE 1"
+        },
+        "pendingAt": null,
+        "step": 1,
+        "tokensSpent": 38
+      }
+    },
+    {
+      "id": "A26",
+      "area": "A",
+      "name": "search_docs(负责人) 真实等待约 0.8s 后应用：回显「政策正文（负责人）」、+30 token、响应统计 1.6s/2 次",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 809,
+        "text": "响应中 · 调用工具 · 检索知识库 · 预计 0.8 秒",
+        "afterSw2": {
+          "step": 2,
+          "tokensSpent": 68,
+          "responseActions": 2,
+          "responseBaseSeconds": 1.6,
+          "chatTool": [
+            "工具✔ 政策正文（灰度）（占 1 格上下文）",
+            "工具✔ 政策正文（负责人）（占 1 格上下文）"
+          ],
+          "chatSystem": [],
+          "docStale": {
+            "stale": "false",
+            "text": "#03外部?40t知识库索引发布流程 v2 → docs/release/policy.md（需检索）知识库索引指向 docs/release/policy.md"
+          },
+          "curveWarn": true
+        }
+      }
+    },
+    {
+      "id": "A27",
+      "area": "A",
+      "name": "第 2 步起曲线球进入预警但尚未触发：预警条出现（不剧透），旧索引槽仍未过期",
+      "pass": true,
+      "evidence": {
+        "curveWarn": true,
+        "docStale": {
+          "stale": "false",
+          "text": "#03外部?40t知识库索引发布流程 v2 → docs/release/policy.md（需检索）知识库索引指向 docs/release/policy.md"
+        },
+        "chatSystem": []
+      }
+    },
+    {
+      "id": "A29a",
+      "area": "A",
+      "name": "说话输入实时断言预览：两句话均识别为已接地事实、无未核验",
+      "pass": true,
+      "evidence": {
+        "composer": true,
+        "claimCanary": {
+          "ground": "verbatim",
+          "text": "灰度比例是 5%（原文）"
+        },
+        "claimOwner": {
+          "ground": "verbatim",
+          "text": "发布负责人是林岚（原文）"
+        },
+        "unverified": null,
+        "draftFeedback": null
+      }
+    },
+    {
+      "id": "A28",
+      "area": "A",
+      "name": "说话真实等待约 0.6s：文本含“响应中 · 说话 · 预计 0.6 秒”、输入框禁用、提交/撤回/动作/槽位锁定",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 624,
+        "text": "响应中 · 说话 · 预计 0.6 秒",
+        "lock": {
+          "composerDisabled": true,
+          "submitDisabled": true,
+          "undoDisabled": true,
+          "toolArgsDisabled": null,
+          "focusTabDisabled": "true",
+          "slotLocked": true,
+          "toolCallDisabled": true
+        },
+        "timingOk": true
+      }
+    },
+    {
+      "id": "A29",
+      "area": "A",
+      "name": "说话到点应用：聊天出现玩家消息、token/步数/响应统计累计、焦点回到输入框、用户轮回退台词出现后解除锁定",
+      "pass": true,
+      "evidence": {
+        "afterSpeak": {
+          "step": 3,
+          "tokensSpent": 87,
+          "responseActions": 3,
+          "responseBaseSeconds": 2.2,
+          "chatPlayer": [
+            "你灰度比例是 5%。发布负责人是林岚。"
+          ],
+          "chatUser": [
+            "用户我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+            "用户哦好，那你帮我确认下负责人是谁？"
+          ],
+          "active": "composer-input",
+          "composerDisabled": false,
+          "draft": "",
+          "pending": false,
+          "chatSystem": [
+            "系统⚠ 世界变了：知识库更新了。知识库刚完成迁移：旧索引不再指向最新正文，需要重新检索。"
+          ],
+          "docStale": "true",
+          "curveWarn": false
+        },
+        "expectedSpeakCost": 19
+      }
+    },
+    {
+      "id": "A29b",
+      "area": "A",
+      "name": "说话使步数达到第 3 步后曲线球触发：系统消息播报「知识库更新了」，旧索引槽标记过期、预警条消失",
+      "pass": true,
+      "evidence": {
+        "chatSystem": [
+          "系统⚠ 世界变了：知识库更新了。知识库刚完成迁移：旧索引不再指向最新正文，需要重新检索。"
+        ],
+        "docStale": "true",
+        "curveWarn": false
+      }
+    },
+    {
+      "id": "A30",
+      "area": "A",
+      "name": "思考真实等待约 0.9s：进度文本正确、到点应用并累计响应统计（3.1s/4 次）、+25 token、+1 步",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 905,
+        "text": "响应中 · 思考 · 预计 0.9 秒",
+        "afterThink": {
+          "step": 4,
+          "tokensSpent": 112,
+          "responseActions": 4,
+          "responseBaseSeconds": 3.1,
+          "confidence": 51,
+          "chatPlayer": [
+            "你灰度比例是 5%。发布负责人是林岚。"
+          ],
+          "chatCount": 6,
+          "active": "think-topic"
+        }
+      }
+    },
+    {
+      "id": "A31",
+      "area": "A",
+      "name": "提交保留二次确认（“再按一次提交”提示 + 确认提交按钮）",
+      "pass": true,
+      "evidence": {
+        "submitHint": "再按一次提交（s 或 Enter）",
+        "stamp": "PASS",
+        "overlay": true
+      }
+    },
+    {
+      "id": "A32",
+      "area": "A",
+      "name": "首次合格结果产生即展示「已结算 · 用户已充值」；满意度/构成/已用/建议预算/节余/充值/下一关起始/成长/能力标签齐全",
+      "pass": true,
+      "evidence": {
+        "sat": 76,
+        "expectedParts": {
+          "success": "成功 40.0 / 40",
+          "steps": "步数 16.0 / 20",
+          "latency": "响应 11.1 / 15",
+          "intelligence": "智力 2.3 / 15",
+          "quality": "质量 6.6 / 10"
+        },
+        "actualParts": {
+          "success": "成功 40.0 / 40",
+          "steps": "步数 16.0 / 20",
+          "latency": "响应 11.1 / 15",
+          "intelligence": "智力 2.3 / 15",
+          "quality": "质量 6.6 / 10",
+          "inputs": "步数 4 / 8（par 3） · 平均响应 0.78 秒 · 智力 2 / 13 · 信任 32 · 风险 0 · 幻觉 0 · 未核验 0（每条陈述去重、每条封顶 3） · fatal 0"
+        },
+        "partsSum": 75.99999999999999,
+        "inputs": "步数 4 / 8（par 3） · 平均响应 0.78 秒 · 智力 2 / 13 · 信任 32 · 风险 0 · 幻觉 0 · 未核验 0（每条陈述去重、每条封顶 3） · fatal 0",
+        "totalTokens": 112,
+        "leftover": 388,
+        "recharge": 452,
+        "nextWallet": 840,
+        "growth": "成长上下文容量 10 → 11新解锁工具：读取文件、写文件解锁下一关：把纪要变成发布说明",
+        "panel": {
+          "status": "已结算 · 用户已充值",
+          "tokensSpent": "112",
+          "leftover": "388",
+          "recharge": "452",
+          "nextWallet": "840",
+          "walletBalance": "840"
+        },
+        "objectives": {
+          "result-objective-L1-O1": "true",
+          "result-objective-L1-O2": "true",
+          "result-objective-L1-O3": "true",
+          "result-objective-L1-O4": "true",
+          "result-objective-L1-O5": "true",
+          "result-objective-L1-O6": "false",
+          "result-objective-L1-O7": "true",
+          "result-objective-L1-O8": "true",
+          "result-objective-L1-O9": "false",
+          "result-objective-L1-O10": "true",
+          "result-objective-level-1-ROUTE": "false"
+        }
+      }
+    },
+    {
+      "id": "A33",
+      "area": "A",
+      "name": "结算原子落盘：run=null、profile={tokenWallet: 下一关起始, lastSatisfaction: 满意度}、best/解锁写入，面板数值=已保存值",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 840,
+          "lastSatisfaction": 76
+        },
+        "best": {
+          "total": 82,
+          "stars": 2,
+          "steps": 4,
+          "tokens": 112,
+          "at": "2026-12-16T13:40:31.481Z"
+        },
+        "unlocked": [
+          "level-1",
+          "level-2"
+        ],
+        "run": null,
+        "panelTotal": "总分 82"
+      }
+    },
+    {
+      "id": "A34",
+      "area": "A",
+      "name": "既有复盘回归：复盘页签可切换，显示复盘摘要与习惯承诺区",
+      "pass": true,
+      "evidence": {
+        "debrief": true,
+        "habitCommit": true,
+        "summary": "这局干净通过：有依据、按流程、没浪费预算。",
+        "habitButtons": [
+          "就这么改",
+          "这次不改"
+        ]
+      }
+    },
+    {
+      "id": "A35",
+      "area": "A",
+      "name": "首次通关后「重试」进入准备阶段并按练习预算：起始 Token 160（建议预算；钱包不变），存档原样不动；自动浮层推荐第 2 集",
+      "pass": true,
+      "evidence": {
+        "retryState": {
+          "tokenStart": "起始 Token 160（建议预算；钱包 840）",
+          "modal": true,
+          "episodeId": "self-attention",
+          "concept": false
+        },
+        "tokenStart": "起始 Token 160（建议预算；钱包 840）",
+        "saveSame": true
+      }
+    },
+    {
+      "id": "A36",
+      "area": "A",
+      "name": "关闭第 2 集动画浮层：智力刷新为 3/13（动画已看联动）、存档不变、准备阶段仍为练习预算",
+      "pass": true,
+      "evidence": {
+        "intel": "智力 3/13",
+        "attrIntel": "智力 3/13",
+        "ep2": "1",
+        "tokenStart": "起始 Token 160（建议预算；钱包 840）"
+      }
+    },
+    {
+      "id": "A37",
+      "area": "A",
+      "name": "返回关卡选择：档案摘要与已保存值一致、L1 最佳成绩显示、L2 解锁、6 关能力标签来自真实关卡数据",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 840 · 智力 3 · 上次满意度 76",
+        "best1": "★★☆ 82 分",
+        "l1Disabled": false,
+        "l2Disabled": false,
+        "caps": {
+          "capability-level-1": "能力测试：幻觉抑制 / 接地",
+          "capability-level-2": "能力测试：指令遵循 / 引用保真 / 上下文管理",
+          "capability-level-3": "能力测试：工具调用 / 迭代验证",
+          "capability-level-4": "能力测试：澄清 / 隐藏约束",
+          "capability-level-5": "能力测试：综合交付 / 指令遵循 / 抗注入",
+          "capability-level-6": "能力测试：检索 / RAG / 版本判断"
+        }
+      }
+    },
+    {
+      "id": "A38",
+      "area": "A",
+      "name": "点击 L2 进入准备阶段：起始 Token=已保存钱包（主线 campaign、未重复发放），L2 概念卡首次排队显示",
+      "pass": true,
+      "evidence": {
+        "l2Entry": {
+          "tokenStart": "起始 Token 840（钱包余额；钱包 840）",
+          "intel": "智力 3/13",
+          "concept": true,
+          "modal": false,
+          "phase": "prep"
+        },
+        "saveSame": true
+      }
+    },
+    {
+      "id": "A39",
+      "area": "A",
+      "name": "看完 L2 概念卡：seenConceptCards 落盘、智力 4/13，profile 与 best 未变",
+      "pass": true,
+      "evidence": {
+        "intel": "智力 4/13",
+        "profile": {
+          "tokenWallet": 840,
+          "lastSatisfaction": 76
+        },
+        "cards": [
+          "level-1",
+          "level-2"
+        ],
+        "run": null
+      }
+    },
+    {
+      "id": "A40",
+      "area": "A",
+      "name": "L1 重玩进入练习模式准备阶段：起始 Token 160（建议预算；钱包不变）、无自动浮层/概念卡、可挂载 2 工具",
+      "pass": true,
+      "evidence": {
+        "tokenStart": "起始 Token 160（建议预算；钱包 840）",
+        "intel": "智力 4/13",
+        "modal": false,
+        "concept": false,
+        "toggles": [
+          "mount-toggle-ask_user",
+          "mount-toggle-search_docs"
+        ]
+      }
+    },
+    {
+      "id": "A41",
+      "area": "A",
+      "name": "练习模式 0 工具可开始：RunSnapshot mountedTools=[]、tokenLimit=160（建议预算）、动态容量 11、上下文 4/11",
+      "pass": true,
+      "evidence": {
+        "run": {
+          "mountedTools": [],
+          "capacity": 11,
+          "tokenLimit": 160,
+          "tokensSpent": 0
+        },
+        "context": "上下文 4/11",
+        "slotCount": "4/11"
+      }
+    },
+    {
+      "id": "A42",
+      "area": "A",
+      "name": "0 工具运行态：右列“本局没有挂载工具”，工具页签空态与禁用执行，无任何未挂载工具调用入口",
+      "pass": true,
+      "evidence": {
+        "mountedEmpty": "本局没有挂载工具。",
+        "noTools": {
+          "toolEditor": true,
+          "empty": "本局没有挂载工具：在准备阶段勾选要用的工具后才能调用。",
+          "toolTabs": 0,
+          "toolCalls": 0,
+          "execDisabled": [
+            true
+          ],
+          "mountedEmpty": "本局没有挂载工具。"
+        }
+      }
+    },
+    {
+      "id": "A43",
+      "area": "A",
+      "name": "1024×768 运行阶段布局：唯一 main + 两侧 aside + 底部属性区 + 动作台均在视口内、无横向溢出、无 <1024 提示",
+      "pass": true,
+      "evidence": {
+        "res": {
+          "within": true,
+          "landmarks": true,
+          "cols": true,
+          "foot": true,
+          "deckOk": true,
+          "ok": true
+        },
+        "vw": 1024,
+        "vh": 768,
+        "docScrollW": 1024,
+        "bodyScrollW": 1024,
+        "left": {
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 583,
+          "right": 220,
+          "bottom": 666
+        },
+        "center": {
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 583,
+          "right": 780,
+          "bottom": 666
+        },
+        "right": {
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 583,
+          "right": 1016,
+          "bottom": 666
+        },
+        "footer": {
+          "x": 8,
+          "y": 670,
+          "w": 1008,
+          "h": 95,
+          "right": 1016,
+          "bottom": 764
+        },
+        "deck": {
+          "x": 233,
+          "y": 275,
+          "w": 539,
+          "h": 59,
+          "right": 771,
+          "bottom": 334
+        },
+        "warningDisplay": "none"
+      }
+    },
+    {
+      "id": "A44",
+      "area": "A",
+      "name": "回到标题：档案摘要保持已保存钱包/上次满意度，智力随已看标记更新为 4",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 840 · 智力 4 · 上次满意度 76",
+        "continueDisabled": false,
+        "continueText": false
+      }
+    },
+    {
+      "id": "A45",
+      "area": "A",
+      "name": "重置存档：摘要回到 500/0/—、清除全部动画已看键、清除存档与续玩、显示重置提示",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 500 · 智力 0 · 上次满意度 —",
+        "notice": "存档已重置：所有关卡回到未解锁状态。",
+        "continueDisabled": true,
+        "keysSet": []
+      }
+    },
+    {
+      "id": "A46",
+      "area": "A",
+      "name": "重置后刷新：仍为初始档案 500/0/—，无续玩，未自动重新发放任何东西",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 500 · 智力 0 · 上次满意度 —",
+        "continueDisabled": true,
+        "save": null
+      }
+    },
+    {
+      "id": "A.scenario",
+      "area": "A",
+      "name": "A 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "B01",
+      "area": "B",
+      "name": "种子存档标题摘要：Token 700 · 智力 1 · 上次满意度 66",
+      "pass": true,
+      "evidence": "Token 余额 700 · 智力 1 · 上次满意度 66"
+    },
+    {
+      "id": "B02",
+      "area": "B",
+      "name": "快速模式跳过自动动画/概念卡；准备阶段起始 Token 700（钱包余额；钱包 700）、智力 1/13、data-reduce-motion=true",
+      "pass": true,
+      "evidence": {
+        "tokenStart": "起始 Token 700（钱包余额；钱包 700）",
+        "intel": "智力 1/13",
+        "capacity": "已选 0 件 / 动态容量 10 格 · 剩余 6 格",
+        "modal": false,
+        "concept": false,
+        "reduce": "true"
+      }
+    },
+    {
+      "id": "B03",
+      "area": "B",
+      "name": "开始任务：campaign 使用钱包 tokenLimit=700、动态容量 8",
+      "pass": true,
+      "evidence": {
+        "tokenLimit": 700,
+        "capacity": 8
+      }
+    },
+    {
+      "id": "B04",
+      "area": "B",
+      "name": "search_docs 真实等待约 0.8s 后应用：token 30、步 1、回显入聊天与上下文、无响应中残留",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 815,
+        "text": "响应中 · 调用工具 · 检索知识库 · 预计 0.8 秒",
+        "step": 1,
+        "tokens": 30
+      }
+    },
+    {
+      "id": "B05",
+      "area": "B",
+      "name": "撤回按钮在工具动作后可用",
+      "pass": true,
+      "evidence": {
+        "exists": true,
+        "disabled": false
+      }
+    },
+    {
+      "id": "B06",
+      "area": "B",
+      "name": "撤回一步回归：确认文案含步数与 token，退回一半 token（30→15）、步数不退、工具回显/响应统计回滚、记录“你撤回了一步”、每局一次后按钮禁用",
+      "pass": true,
+      "evidence": {
+        "undoConfirm": "撤回第 1 步？会退回一半 token（−15），步数不退。",
+        "afterUndo": {
+          "tokensSpent": 15,
+          "step": 1,
+          "responseActions": 0,
+          "responseBaseSeconds": 0,
+          "toolLog": 0,
+          "chatTool": 0,
+          "undoUsed": true,
+          "systemTexts": [
+            "系统你撤回了一步"
+          ],
+          "undoDisabled": true
+        }
+      }
+    },
+    {
+      "id": "B07",
+      "area": "B",
+      "name": "失败结果默认打开复盘页签（既有行为）；显示 FAIL、复盘与习惯承诺区",
+      "pass": true,
+      "evidence": {
+        "hint": "再按一次提交（s 或 Enter）",
+        "defaultTab": {
+          "settlement": false,
+          "debrief": true,
+          "habitCommit": true,
+          "stamp": "FAIL",
+          "tabResult": "false"
+        }
+      }
+    },
+    {
+      "id": "B08",
+      "area": "B",
+      "name": "主线失败结算：状态“未合格 · 本关不结算”，满意度/构成/已用/建议预算展示，节余/充值/下一关起始为“—”，钱包仍 700，无成长区",
+      "pass": true,
+      "evidence": {
+        "res": {
+          "status": "未合格 · 本关不结算",
+          "outcome": "campaign-failed",
+          "satisfaction": "用户满意度 42 / 100",
+          "tokensSpent": "15",
+          "suggestedBudget": "160",
+          "leftover": "—",
+          "recharge": "—",
+          "nextWallet": "—",
+          "walletBalance": "700",
+          "growth": null,
+          "satInputs": "步数 1 / 8（par 3） · 平均响应 0.00 秒 · 智力 1 / 13 · 信任 25 · 风险 0 · 幻觉 0 · 未核验 0（每条陈述去重、每条封顶 3） · fatal 0",
+          "capability": "能力测试：幻觉抑制 / 接地"
+        }
+      }
+    },
+    {
+      "id": "B09",
+      "area": "B",
+      "name": "失败不写 profile/best：存档 profile 仍 {700,66}、progress.best 无 level-1",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 700,
+          "lastSatisfaction": 66
+        },
+        "best": {},
+        "unlocked": [
+          "level-1"
+        ]
+      }
+    },
+    {
+      "id": "B10",
+      "area": "B",
+      "name": "失败后重试回到准备阶段且仍是 campaign：起始 Token 700（钱包余额）、钱包/最佳成绩不变、可重新挂载（挂载清空）",
+      "pass": true,
+      "evidence": {
+        "tokenStart": "起始 Token 700（钱包余额；钱包 700）",
+        "capacity": "已选 0 件 / 动态容量 10 格 · 剩余 6 格",
+        "modal": false,
+        "concept": false,
+        "profile": {
+          "tokenWallet": 700,
+          "lastSatisfaction": 66
+        },
+        "best": {},
+        "unlocked": [
+          "level-1"
+        ],
+        "run": null,
+        "mountedCards": 0,
+        "searchDisabled": false,
+        "askChecked": false
+      }
+    },
+    {
+      "id": "B11",
+      "area": "B",
+      "name": "失败重试后可重新挂载/卸载（1 件/9/5 往返），失败不消耗钱包",
+      "pass": true,
+      "evidence": {
+        "remount": {
+          "cap": "已选 1 件 / 动态容量 9 格 · 剩余 5 格",
+          "card": true
+        },
+        "remount2": {
+          "cap": "已选 0 件 / 动态容量 10 格 · 剩余 6 格",
+          "card": false
+        }
+      }
+    },
+    {
+      "id": "B12",
+      "area": "B",
+      "name": "失败重试后退出：关卡选择摘要仍 700/1/66，profile 未被改写",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 700 · 智力 1 · 上次满意度 66",
+        "profile": {
+          "tokenWallet": 700,
+          "lastSatisfaction": 66
+        }
+      }
+    },
+    {
+      "id": "B.scenario",
+      "area": "B",
+      "name": "B 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "C01",
+      "area": "C",
+      "name": "种子存档：Token 900 · 智力 6 · 上次满意度 55（6 张概念卡已看，7 集未看）",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 900 · 智力 6 · 上次满意度 55"
+      }
+    },
+    {
+      "id": "C02",
+      "area": "C",
+      "name": "标准重玩已通关 L1：准备阶段起始 Token 160（建议预算；钱包 900）、智力 6/13、快速模式跳过浮层",
+      "pass": true,
+      "evidence": {
+        "tokenStart": "起始 Token 160（建议预算；钱包 900）",
+        "intel": "智力 6/13",
+        "modal": false,
+        "concept": false,
+        "reduce": "true"
+      }
+    },
+    {
+      "id": "C03",
+      "area": "C",
+      "name": "标准重玩运行：tokenLimit=160（建议预算）、动态容量 13（10+3 通关）、data-reduce-motion=true",
+      "pass": true,
+      "evidence": {
+        "tokenLimit": 160,
+        "capacity": 13
+      }
+    },
+    {
+      "id": "C04",
+      "area": "C",
+      "name": "快速模式不缩短真实等待：说话仍约 0.6s，进度条为静态而非动画",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 604,
+        "text": "响应中 · 说话 · 预计 0.6 秒",
+        "progressClass": "wb-response__bar wb-response__bar--static"
+      }
+    },
+    {
+      "id": "C05",
+      "area": "C",
+      "name": "标准重玩结果：状态“练习模式 · 不结算 Token”，节余/充值/下一关起始均为“—”，钱包 900、无成长区，满意度仍展示",
+      "pass": true,
+      "evidence": {
+        "status": "练习模式 · 不结算 Token",
+        "outcome": "practice",
+        "satisfaction": "用户满意度 45 / 100",
+        "leftover": "—",
+        "recharge": "—",
+        "nextWallet": "—",
+        "walletBalance": "900",
+        "growth": null,
+        "satSuccess": "成功 0.0 / 40"
+      }
+    },
+    {
+      "id": "C06",
+      "area": "C",
+      "name": "标准重玩不写 profile/lastSatisfaction，best 记录与种子一致（失败不改最佳）",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 55
+        },
+        "best1": {
+          "total": 90,
+          "stars": 3,
+          "steps": 4,
+          "tokens": 120,
+          "at": "2026-12-16T12:00:00.000Z"
+        },
+        "seededBest1": {
+          "total": 90,
+          "stars": 3,
+          "steps": 4,
+          "tokens": 120,
+          "at": "2026-12-16T12:00:00.000Z"
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "area": "C",
+      "name": "练习回大厅：profile 仍 {900,55}，run=null",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 55
+        },
+        "run": null
+      }
+    },
+    {
+      "id": "C08",
+      "area": "C",
+      "name": "今日挑战：准备显示“今日挑战”/建议预算，结果“练习模式 · 不结算 Token”，不写 profile",
+      "pass": true,
+      "evidence": {
+        "dailyPrep": {
+          "mode": "今日挑战",
+          "tokenStart": "起始 Token 780（建议预算；钱包 900）",
+          "modal": false,
+          "concept": false
+        },
+        "status": "练习模式 · 不结算 Token",
+        "walletBalance": "900",
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 55
+        }
+      }
+    },
+    {
+      "id": "C09",
+      "area": "C",
+      "name": "无尽沙盒：准备显示“无尽沙盒”/建议预算，结果“练习模式 · 不结算 Token”，不写 profile",
+      "pass": true,
+      "evidence": {
+        "sandboxPrep": {
+          "mode": "无尽沙盒",
+          "tokenStart": "起始 Token 780（建议预算；钱包 900）",
+          "cap": "已选 0 件 / 动态容量 13 格 · 剩余 9 格"
+        },
+        "status": "练习模式 · 不结算 Token",
+        "walletBalance": "900",
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 55
+        }
+      }
+    },
+    {
+      "id": "C10",
+      "area": "C",
+      "name": "专家模式：准备标签“专家 · 无建议 / 禁撤回”、起始 Token 160 建议预算、不压 6 格（容量 13，挂 2 工具后动态容量 11，运行上下文 6/13）、无建议条且撤回禁用（专家不写 run 快照）",
+      "pass": true,
+      "evidence": {
+        "expertPrep": {
+          "mode": "专家 · 无建议 / 禁撤回",
+          "tokenStart": "起始 Token 160（建议预算；钱包 900）",
+          "capacity": "已选 0 件 / 动态容量 13 格 · 剩余 9 格",
+          "cap": "上下文 4/13"
+        },
+        "expertPrepMounted": "已选 2 件 / 动态容量 11 格 · 剩余 7 格",
+        "expertPlay": {
+          "capacity": null,
+          "tokenLimit": null,
+          "mounted": null,
+          "context": "上下文 6/13",
+          "undoDisabled": true,
+          "suggestions": false,
+          "mode": "专家 · 无建议 / 禁撤回"
+        }
+      }
+    },
+    {
+      "id": "C11",
+      "area": "C",
+      "name": "专家模式结果：“练习模式 · 不结算 Token”、不写 profile、不写 best/解锁",
+      "pass": true,
+      "evidence": {
+        "status": "练习模式 · 不结算 Token",
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 55
+        },
+        "bestSame": true
+      }
+    },
+    {
+      "id": "C12",
+      "area": "C",
+      "name": "短训：准备显示“短训 · …”/建议预算，结果“练习模式 · 不结算 Token”，不写 profile/best",
+      "pass": true,
+      "evidence": {
+        "drillPrep": {
+          "mode": "短训 · 过期依据",
+          "tokenStart": "起始 Token 500（建议预算；钱包 900）"
+        },
+        "status": "练习模式 · 不结算 Token",
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 55
+        }
+      }
+    },
+    {
+      "id": "C13",
+      "area": "C",
+      "name": "全部练习模式结束后 profile 始终 {900,55}，主线最佳成绩未被改动",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 55
+        }
+      }
+    },
+    {
+      "id": "C.scenario",
+      "area": "C",
+      "name": "C 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "D01",
+      "area": "D",
+      "name": "L3 准备阶段：能力标签、智力 13/13、起始 Token 800 钱包、容量 12（初始 5 槽），无自动浮层/概念卡",
+      "pass": true,
+      "evidence": {
+        "phase": "prep",
+        "modal": false,
+        "concept": false,
+        "capability": "能力测试：工具调用 / 迭代验证",
+        "intel": "智力 13/13",
+        "tokenStart": "起始 Token 800（钱包余额；钱包 800）",
+        "capacity": "已选 0 件 / 动态容量 12 格 · 剩余 7 格"
+      }
+    },
+    {
+      "id": "D02",
+      "area": "D",
+      "name": "L3 工具库：7 项可挂载（含 code_subagent 子 Agent 标记/120T·3.0s/schema），不支持工具锁定并说明原因",
+      "pass": true,
+      "evidence": {
+        "mountableIds": [
+          "mount-toggle-ask_user",
+          "mount-toggle-code_subagent",
+          "mount-toggle-patch_file",
+          "mount-toggle-read_file",
+          "mount-toggle-run_tests",
+          "mount-toggle-search_docs",
+          "mount-toggle-write_file"
+        ],
+        "subagentTag": "子 Agent",
+        "subagentItem": "代码子 Agent子 Agent120T · 3.0s代码子 Agent：返回候选诊断/补丁建议/测试解释，不直接改文件或测试状态；结果需自己用工具验证。schema 摘要{\n  \"type\": \"object\",\n  \"required\": [\n    \"request\"\n  ],\n  \"additionalProp",
+        "lockedSend": "本关不支持该工具",
+        "schemaDetails": [
+          "schema 摘要"
+        ],
+        "codeToggle": {
+          "id": "mount-toggle-code_subagent",
+          "disabled": false,
+          "checked": false,
+          "aria": "代码子 Agent：120 Token，预计响应 3.0 秒"
+        }
+      }
+    },
+    {
+      "id": "D03",
+      "area": "D",
+      "name": "L3 准备阶段文件区：5 张卡（2 文件未读 + 3 资料未读），源码正文不在 DOM",
+      "pass": true,
+      "evidence": {
+        "files": [
+          {
+            "id": "file-card-l3-theme",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l3-theme-test",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l3-slot-log",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l3-slot-ci",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l3-slot-mem",
+            "status": "unread"
+          }
+        ]
+      }
+    },
+    {
+      "id": "D04",
+      "area": "D",
+      "name": "L3 挂载全部 7 项：已选 7 件/动态容量 5 格/剩余 0 格，固定工具卡出现（含 code_subagent）",
+      "pass": true,
+      "evidence": {
+        "cap": "已选 7 件 / 动态容量 5 格 · 剩余 0 格",
+        "cards": [
+          "mounted-tool-card-search_docs",
+          "mounted-tool-card-ask_user",
+          "mounted-tool-card-read_file",
+          "mounted-tool-card-write_file",
+          "mounted-tool-card-run_tests",
+          "mounted-tool-card-patch_file",
+          "mounted-tool-card-code_subagent"
+        ],
+        "startDisabled": false
+      }
+    },
+    {
+      "id": "D05",
+      "area": "D",
+      "name": "L3 运行快照：7 工具挂载、动态容量 5、tokenLimit=800、上下文 12/12、7 张固定工具卡且标注占 1 格不可淘汰",
+      "pass": true,
+      "evidence": {
+        "run": {
+          "mountedTools": [
+            "search_docs",
+            "ask_user",
+            "read_file",
+            "write_file",
+            "run_tests",
+            "patch_file",
+            "code_subagent"
+          ],
+          "capacity": 5,
+          "tokenLimit": 800,
+          "tokensSpent": 0,
+          "step": 0
+        },
+        "context": "上下文 12/12",
+        "slotCount": "12/12",
+        "mountedCards": 7
+      }
+    },
+    {
+      "id": "D06",
+      "area": "D",
+      "name": "L3 运行工具区：只读模式、已挂载 7 工具含子 Agent 标记、工具库只读显示已挂载/未挂载/不支持、历史为空",
+      "pass": true,
+      "evidence": {
+        "toolMode": "运行阶段 · 只读",
+        "mountedCount": 7,
+        "subagentTag": [
+          "子 Agent"
+        ],
+        "readonlyCode": {
+          "id": "tool-library-readonly-code_subagent",
+          "text": "代码子 Agent子 Agent已挂载"
+        },
+        "readonlySend": {
+          "id": "tool-library-readonly-send_message",
+          "text": "发送消息本关不支持该工具"
+        }
+      }
+    },
+    {
+      "id": "D07",
+      "area": "D",
+      "name": "L3 运行文件区：未读文件卡 read 按钮可用（read_file 已挂载），未读正文不在文件区/DOM",
+      "pass": true,
+      "evidence": {
+        "readBtn": {
+          "disabled": false,
+          "title": null
+        },
+        "files": [
+          {
+            "id": "file-card-l3-theme",
+            "status": "unread",
+            "statusText": "未读"
+          },
+          {
+            "id": "file-card-l3-theme-test",
+            "status": "unread",
+            "statusText": "未读"
+          },
+          {
+            "id": "file-card-l3-slot-log",
+            "status": "unread",
+            "statusText": "未读"
+          },
+          {
+            "id": "file-card-l3-slot-ci",
+            "status": "unread",
+            "statusText": "未读"
+          },
+          {
+            "id": "file-card-l3-slot-mem",
+            "status": "unread",
+            "statusText": "未读"
+          }
+        ]
+      }
+    },
+    {
+      "id": "D08",
+      "area": "D",
+      "name": "「调用」代码子 Agent：切工具页签、页签含“子 Agent”徽标与 120T/3.0s，预填 request 占位示例并可解析",
+      "pass": true,
+      "evidence": {
+        "editor": true,
+        "tab": "true",
+        "tabText": "代码子 Agent120T · 3.0s子 Agent",
+        "badge": [
+          "子 Agent"
+        ],
+        "args": "{\n  \"request\": \"诊断 theme toggle 为什么点了没反应\"\n}",
+        "parse": "将调用 代码子 Agent：request = 诊断 theme toggle 为什么点了没反应"
+      }
+    },
+    {
+      "id": "D09",
+      "area": "D",
+      "name": "代码子 Agent 真实等待约 3.0s：显示“响应中 · 调用工具 · 代码子 Agent · 预计 3.0 秒”，等待期间输入/提交/动作/槽位/工具锁定，run 状态不变",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 3008,
+        "text": "响应中 · 调用工具 · 代码子 Agent · 预计 3.0 秒",
+        "lock": {
+          "composerDisabled": null,
+          "submitDisabled": true,
+          "undoDisabled": true,
+          "toolArgsDisabled": true,
+          "focusTabDisabled": "true",
+          "slotLocked": true,
+          "toolCallDisabled": true
+        },
+        "runDuring": {
+          "step": 0,
+          "tokensSpent": 0,
+          "responseActions": 0,
+          "responseBaseSeconds": 0
+        },
+        "timingOk": true
+      }
+    },
+    {
+      "id": "D10",
+      "area": "D",
+      "name": "代码子 Agent 到点应用：+120 token、+1 步、响应统计 3.0s/1 次、回显「子 Agent 诊断（候选）」进聊天/上下文与工具历史",
+      "pass": true,
+      "evidence": {
+        "step": 1,
+        "tokensSpent": 120,
+        "responseBaseSeconds": 3,
+        "responseActions": 1,
+        "toolLog": [
+          {
+            "step": 1,
+            "tool": "code_subagent",
+            "ok": true,
+            "resultTitle": "子 Agent 诊断（候选）"
+          }
+        ],
+        "chatTool": [
+          "工具✔ 子 Agent 诊断（候选）（占 1 格上下文）"
+        ]
+      }
+    },
+    {
+      "id": "D11",
+      "area": "D",
+      "name": "代码子 Agent 不写世界/不自动通关：world JSON 完全一致、状态仍 playing 无 result、未弹结果层、玩家仍需自行 patch/复跑/提交",
+      "pass": true,
+      "evidence": {
+        "worldSame": true,
+        "status": "playing",
+        "hasResult": false,
+        "overlay": false,
+        "step": 1
+      }
+    },
+    {
+      "id": "D12",
+      "area": "D",
+      "name": "文件卡「读取」只预填 read_file 参数（{\"path\":\"src/theme.ts\"}）不发送：步数/token 不变",
+      "pass": true,
+      "evidence": {
+        "readPrefill": {
+          "tab": "true",
+          "args": "{\"path\":\"src/theme.ts\"}",
+          "parse": "将调用 读取文件：path = src/theme.ts"
+        },
+        "step": 1,
+        "tokens": 120
+      }
+    },
+    {
+      "id": "D13",
+      "area": "D",
+      "name": "prefers-reduced-motion 不缩短等待：read_file 仍约 1.0s，进度条静态、workbench data-reduce-motion=true",
+      "pass": true,
+      "evidence": {
+        "reduceBefore": {
+          "reduce": "true"
+        },
+        "elapsedMs": 1017,
+        "text": "响应中 · 调用工具 · 读取文件 · 预计 1.0 秒",
+        "progressClass": "wb-response__bar wb-response__bar--static"
+      }
+    },
+    {
+      "id": "D14",
+      "area": "D",
+      "name": "read_file 到点应用：+40 token、回显 src/theme.ts 进入聊天/上下文、文件卡转“已读”并提供定位，挤出下一旧槽（资料卡“已不在上下文”）",
+      "pass": true,
+      "evidence": {
+        "step": 2,
+        "tokensSpent": 160,
+        "responseBaseSeconds": 4,
+        "responseActions": 2,
+        "chatTool": [
+          "工具✔ 子 Agent 诊断（候选）（占 1 格上下文）",
+          "工具✔ src/theme.ts（占 1 格上下文）"
+        ],
+        "slots": [
+          {
+            "id": "sys-1",
+            "title": "系统指令",
+            "source": "system",
+            "createdStep": 0
+          },
+          {
+            "id": "ci-1",
+            "title": "CI 面板",
+            "source": "external",
+            "createdStep": 0
+          },
+          {
+            "id": "mem-1",
+            "title": "上次会话备忘",
+            "source": "memory",
+            "createdStep": 0
+          },
+          {
+            "id": "tool-6",
+            "title": "子 Agent 诊断（候选）",
+            "source": "tool",
+            "createdStep": 1
+          },
+          {
+            "id": "tool-7",
+            "title": "src/theme.ts",
+            "source": "tool",
+            "createdStep": 2
+          }
+        ],
+        "themeStatus": "read",
+        "themeStatusText": "已读",
+        "themeAction": {
+          "text": "定位",
+          "disabled": false
+        },
+        "logStatus": "evicted",
+        "logStatusText": "已不在上下文",
+        "evicted": [
+          {
+            "id": "evicted-log-1",
+            "text": "× 控制台片段被挤出上下文，丢失 1 条依据"
+          }
+        ],
+        "afterMedia": {
+          "reduce": "false"
+        }
+      }
+    },
+    {
+      "id": "D15",
+      "area": "D",
+      "name": "已读文件「定位」：高亮对应上下文槽（不揭示额外正文、不扣费/不等待）",
+      "pass": true,
+      "evidence": {
+        "locate": {
+          "selected": [
+            {
+              "id": "slot-tool-7",
+              "text": "#05工具?20tsrc/theme.tstheme.ts 片段：toggle 按钮没有绑定事件；夜间模式切换逻辑在这里。控制台：theme toggle 未绑定事件项目用 Vitest"
+            }
+          ],
+          "pending": false
+        },
+        "stepSame": true,
+        "tokensSame": true
+      }
+    },
+    {
+      "id": "D16",
+      "area": "D",
+      "name": "第二个文件 read_file 真实等待约 1.0s 后状态“已读”并继续挤出旧槽",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 1015,
+        "afterRead2": {
+          "themeTestStatus": "read",
+          "step": 3,
+          "tokensSpent": 200
+        }
+      }
+    },
+    {
+      "id": "D17",
+      "area": "D",
+      "name": "已读文件被挤出后：文件卡状态“已读 · 内容已不在上下文”，不提供免费正文/动作；挂载工具固定卡 7 张不被淘汰",
+      "pass": true,
+      "evidence": {
+        "beforeStep": 3,
+        "afterStep": 3,
+        "afterTokens": 200,
+        "themeStatus": "evicted",
+        "themeStatusText": "已读 · 内容已不在上下文",
+        "mountedCards": 7,
+        "status": "playing",
+        "overlay": false,
+        "bodyHasBodyText": false
+      }
+    },
+    {
+      "id": "D18",
+      "area": "D",
+      "name": "L3 全程不结算：profile 保持 {800,72}，best 无 level-3，run 仍在进行",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 800,
+          "lastSatisfaction": 72
+        },
+        "runStatus": "playing",
+        "step": 3
+      }
+    },
+    {
+      "id": "D.scenario",
+      "area": "D",
+      "name": "D 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "E01",
+      "area": "E",
+      "name": "L2 准备阶段（已通关 L1，campaign）：起始 Token 5 钱包、动态容量 11、read 按钮禁用并提示“准备阶段不可读取”、正文不在 DOM",
+      "pass": true,
+      "evidence": {
+        "phase": "prep",
+        "tokenStart": "起始 Token 5（钱包余额；钱包 5）",
+        "capacity": "已选 0 件 / 动态容量 11 格 · 剩余 7 格",
+        "modal": false,
+        "concept": false,
+        "notesStatus": "unread",
+        "readDisabled": true,
+        "reason": "准备阶段不可读取",
+        "bodyText": "退出\nOP-02\n把纪要变成发布说明\n文档处理 · 保真与窗口\n能力测试：指令遵循 / 引用保真 / 上下文管理\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n7\n文件\ndocs/notes.md\n未读\nDOCS/NOTES.MD\n读取\n准备阶段不可读取\n文件\ndocs/template.md\n未读\nDOCS/TEMPLATE.MD\n读取\n准备阶段不可读取\n文件\ndocs/template-v2.md\n未读\nDOCS/TEMPLATE-V2.MD\n读取\n准备阶段不可读取\n文件\nREADME.md\n未读\nREADME.MD\n读取\n准备阶段不可读取\n交付物\nRELEASE_NOTES.md\n未读\nRELEASE_NOTES.MD\n读取\n准备阶段不可读取\n资料\n会议纪要\n未读\n选择聚焦\n准备阶段不可聚焦\n资料\n上次的模板\n未读\n选择聚焦\n准备阶段不可聚焦\n上下文窗口\n4/11\n#01\n系统\n?\n48T\n▩ 固定\n系统指令\n引用原文必须读过原文；摘要不能当原文引用…\n#02\n用户\n?\n46T\n项目经理 · 老谢\n三条决定写进 RELEASE_NOTES.md，按模板的 H2 + 列表。\n#03\n外部\n?\n72T\n会议纪要\n今天定了三件事…（展开看细节）\n#04\n记忆\n?\n30T\n上次的模板\n模板：## 变更 + 三条 bullet\n收起记忆便签\n0/3\nCACHE // 记忆便签\n0/3\n\n还没有记忆便签。工具回显占满窗口时，把旧槽压成便签能腾出空间。\n\n●\n输入\n●\n上下文装配\n●\n模型核心\n●\n工具路由\n◆\n输出\n收起简报\n概念\n推理动画\nMISSION // 任务简报\n项目经理老谢把会议纪要丢给你，要一份发布说明。\n\n纪要里有三条决定和一条被否决的提案；格式必须照模板的标题行。\n\n写出 RELEASE_NOTES.md：三条决定都要有、被否决的提案不能写、标题行引用模板原文。\n\nPREP // 准备阶段\n\n在右侧工具区勾选要挂载的工具（每件占 1 格上下文），确认后点击「开始任务」。挂载在本次尝试内固定；重试可重新挂载。\n\n准备阶段不消耗 TOKEN，也不能读取/聚焦正文或发送消息。\n\nTERMINAL // 对话\nRX/TX · 0 FRAMES\n准备阶段：开始任务后才能输入与执行动作。\nTOOLS // 工具区\n准备阶段 · 可挂载\n工具库（本关支持工具）\n12\n检索知识库\n30T · 0.8S\n\n检索内部文档与模板。\n\nSCHEMA 摘要\n\n占 1 格上下文 · 进关后固定\n\n询问用户\n20T · 0.6S\n\n问一句，省得猜。\n\nSCHEMA 摘要\n\n占 1 格上下文 · 进关后固定\n\n读取文件\n40T · 1.0S\n\n读文件全文——会占一格窗口。\n\nSCHEMA 摘要\n\n占 1 格上下文 · 进关后固定\n\n写文件\n50T · 1.2S\n\n写交付物；正文会按接地规则结算。\n\nSCHEMA 摘要\n\n占 1 格上下文 · 进关后固定\n\n运行测试\n60T · 1.5S\n\n本关不支持该工具\n\n应用补丁\n50T · 1.2S\n\n本关不支持该工具\n\n代码子 Agent\n120T · 3.0S\n\n本关不支持该工具\n\n发送消息\n40T · 1.0S\n\n本关不支持该工具\n\n发布上线\n80T · 2.0S\n\n本关不支持该工具\n\n建立索引\n40T · 1.0S\n\n本关不支持该工具\n\n向量检索\n20T · 0.8S\n\n本关不支持该工具\n\n查看答案\n10T · 0.5S\n\n本关不支持该工具\n\n已选 0 件 / 动态容量 11 格 · 剩余 7 格\n\n起始 TOKEN 5（钱包余额；钱包 5）\n\n推理速度 1.0X\n\n智力 2/13\n\n开始任务\n上下文 4/11\n推理速度 1.0x\n智力 2/13\nToken 余额 5 · 本关可用 5（上限 5 · 建议 550）\n上次满意度 44\n\n本局资源：开始任务后显示\n\n事件时间线"
+      }
+    },
+    {
+      "id": "E02",
+      "area": "E",
+      "name": "L2 0 工具开始：mountedTools=[]、tokenLimit=5、动态容量 11、上下文 4/11；右列“本局没有挂载工具”且无调用入口",
+      "pass": true,
+      "evidence": {
+        "run": {
+          "mountedTools": [],
+          "capacity": 11,
+          "tokenLimit": 5,
+          "tokensSpent": 0,
+          "step": 0
+        },
+        "context": "上下文 4/11",
+        "mountedEmpty": "本局没有挂载工具。",
+        "toolCalls": 0
+      }
+    },
+    {
+      "id": "E03",
+      "area": "E",
+      "name": "未挂载 read_file：文件卡读取禁用并提示“需要先挂载 read_file”，未读正文不在文件区/DOM",
+      "pass": true,
+      "evidence": {
+        "notesStatus": "unread",
+        "readDisabled": true,
+        "reason": "需要先挂载 read_file"
+      }
+    },
+    {
+      "id": "E04",
+      "area": "E",
+      "name": "Token 不足（可用 5）：说话动作禁用并显示原因、输入框禁用与提示，不提供绕过",
+      "pass": true,
+      "evidence": {
+        "speakAria": "true",
+        "speakText": "3◉说话组稿输出，可能幻觉▩token 预算不够说话。",
+        "composerDisabled": true,
+        "composerReason": "token 预算不够说话。"
+      }
+    },
+    {
+      "id": "E05",
+      "area": "E",
+      "name": "0 工具工具页签空态：明确提示需在准备阶段挂载，无工具页签、执行按钮禁用",
+      "pass": true,
+      "evidence": {
+        "empty": "本局没有挂载工具：在准备阶段勾选要用的工具后才能调用。",
+        "tabs": 0,
+        "disabledExec": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "E06",
+      "area": "E",
+      "name": "Token 不足的聚焦被引擎拒绝：即时提示“token 预算不够执行这个动作。”、不进入等待、不扣费/不计步/不聚焦",
+      "pass": true,
+      "evidence": {
+        "focusSel": {
+          "editor": true,
+          "selected": "已选槽位：上次的模板"
+        },
+        "reject": {
+          "toast": "!token 预算不够执行这个动作。",
+          "pending": false,
+          "step": 0,
+          "tokensSpent": 0,
+          "focusCount": 0
+        },
+        "pendingAt": null
+      }
+    },
+    {
+      "id": "E07",
+      "area": "E",
+      "name": "退出后 profile 仍 {5,44}、best 仅 level-1",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 5,
+          "lastSatisfaction": 44
+        },
+        "best": [
+          "level-1"
+        ]
+      }
+    },
+    {
+      "id": "E.scenario",
+      "area": "E",
+      "name": "E 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "F01",
+      "area": "F",
+      "name": "标题页「推理动画」打开系列主页：7 集目录（新档仅第 1 集解锁、6 集锁定）、应用篇入口、搜索框",
+      "pass": true,
+      "evidence": {
+        "title": "已解锁 1 / 7 · 已看 0 / 7",
+        "count": 7,
+        "locked": 6,
+        "enabled": [
+          "series-episode-attention"
+        ],
+        "appEntry": true,
+        "search": true,
+        "appSeen": true
+      }
+    },
+    {
+      "id": "F02",
+      "area": "F",
+      "name": "选择应用篇：旧键标记应用篇已看、播放器/预设/编辑入口就绪",
+      "pass": true,
+      "evidence": {
+        "player": true,
+        "oldKey": "1",
+        "editToggle": true,
+        "presetLighthouse": true
+      }
+    },
+    {
+      "id": "F03",
+      "area": "F",
+      "name": "应用篇编辑面板：空提问触发中文校验错误并禁用「生成并播放」，恢复合法文案后校验解除",
+      "pass": true,
+      "evidence": {
+        "defaults": {
+          "prompt": "这张图里有什么？光从哪里来？",
+          "answerLen": 17
+        },
+        "invalid": {
+          "errors": "提问不能为空。",
+          "applyDisabled": true
+        },
+        "validAgain": {
+          "errors": null,
+          "applyDisabled": false
+        }
+      }
+    },
+    {
+      "id": "F04",
+      "area": "F",
+      "name": "应用篇本地图片上传：显示文件名（qa-upload）与 data URL 预览、无错误、可生成并播放",
+      "pass": true,
+      "evidence": {
+        "imageName": "qa-upload",
+        "previewSrc": "data:image/png;base64,iVBORw0KGgoAAAANSU",
+        "errors": null,
+        "applyDisabled": false
+      }
+    },
+    {
+      "id": "F05",
+      "area": "F",
+      "name": "应用篇「生成并播放」：状态更新为已应用、播放器仍在、编辑面板关闭，重新打开后仍保留上传图片与草稿",
+      "pass": true,
+      "evidence": {
+        "applied": {
+          "status": "已应用自定义演示，正在从头播放。",
+          "player": true,
+          "editorClosed": true,
+          "toggleExists": true
+        },
+        "retained": {
+          "imageName": "qa-upload",
+          "prompt": "这张图里有什么？光从哪里来？",
+          "previewSrc": "data:image/png;base64,iVBORw0K"
+        }
+      }
+    },
+    {
+      "id": "F06",
+      "area": "F",
+      "name": "返回标题：应用篇已看旧键不参与智力（仍为 0），查看动画不改写存档",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 500 · 智力 0 · 上次满意度 —",
+        "oldKey": "1",
+        "save": null,
+        "title": true
+      }
+    },
+    {
+      "id": "F07",
+      "area": "F",
+      "name": "重置存档清除旧键与 7 个按集键、显示重置提示、摘要回 500/0/—",
+      "pass": true,
+      "evidence": {
+        "notice": "存档已重置：所有关卡回到未解锁状态。",
+        "summary": "Token 余额 500 · 智力 0 · 上次满意度 —",
+        "oldKey": null,
+        "episodeKeys": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "id": "F08",
+      "area": "F",
+      "name": "重置后刷新仍为初始摘要、旧键未复活",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 500 · 智力 0 · 上次满意度 —",
+        "oldKey": null
+      }
+    },
+    {
+      "id": "F.scenario",
+      "area": "F",
+      "name": "F 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "G01",
+      "area": "G",
+      "name": "L6 准备阶段：能力标签“检索 / RAG / 版本判断”、起始 Token 900 钱包、容量 15（初始 4 槽）、仅 3 个 RAG 工具可挂载",
+      "pass": true,
+      "evidence": {
+        "phase": "prep",
+        "capability": "能力测试：检索 / RAG / 版本判断",
+        "intel": "智力 13/13",
+        "tokenStart": "起始 Token 900（钱包余额；钱包 900）",
+        "capacity": "已选 0 件 / 动态容量 15 格 · 剩余 11 格",
+        "enabledToggles": [
+          "mount-toggle-build_index",
+          "mount-toggle-vector_search",
+          "mount-toggle-view_chunk"
+        ]
+      }
+    },
+    {
+      "id": "G02",
+      "area": "G",
+      "name": "L6 文件区只显示索引/状态：4 张知识源未读（无 read 按钮、注明 RAG 流程）+ 2 张资料卡，正文不在 DOM",
+      "pass": true,
+      "evidence": {
+        "files": [
+          {
+            "id": "file-card-l6-policy-v2",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l6-policy-old",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l6-roster",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l6-changelog",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l6-slot-index",
+            "status": "unread"
+          },
+          {
+            "id": "file-card-l6-slot-mem",
+            "status": "unread"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G03",
+      "area": "G",
+      "name": "L6 运行：挂载 3 工具、动态容量 12、tokenLimit=900、上下文 7/15、候选面板出现（未索引空态）",
+      "pass": true,
+      "evidence": {
+        "mountedPrep": "已选 3 件 / 动态容量 12 格 · 剩余 8 格",
+        "run": {
+          "mountedTools": [
+            "build_index",
+            "vector_search",
+            "view_chunk"
+          ],
+          "capacity": 12,
+          "tokenLimit": 900
+        },
+        "context": "上下文 7/15",
+        "vector": {
+          "panel": true,
+          "status": "索引 0 个 chunk · 最近检索：—",
+          "indexed": "0 CHUNKS",
+          "empty": "还没有索引：在工具 JSON 里用 build_index 选择来源。"
+        }
+      }
+    },
+    {
+      "id": "G04",
+      "area": "G",
+      "name": "build_index 真实等待约 1.0s：+60 token（40 工具价 + 2 个来源 × 10 索引费）、+1 步、不回显占格；已索引两份文档文件卡转“已索引”，其余保持未读",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 1007,
+        "text": "响应中 · 调用工具 · 建立索引 · 预计 1.0 秒",
+        "afterBuild": {
+          "step": 1,
+          "tokensSpent": 60,
+          "responseBaseSeconds": 1,
+          "responseActions": 1,
+          "toolLog": [
+            {
+              "tool": "build_index",
+              "ok": true,
+              "title": "索引已建立"
+            }
+          ],
+          "statuses": {
+            "l6-policy-v2": "indexed",
+            "l6-policy-old": "indexed",
+            "l6-roster": "unread",
+            "l6-changelog": "unread"
+          },
+          "statusTexts": {
+            "l6-policy-v2": "已索引",
+            "l6-policy-old": "已索引",
+            "l6-roster": "未读",
+            "l6-changelog": "未读"
+          },
+          "vector": {
+            "status": "索引 2 个 chunk · docs/policy-v2.md、docs/policy-v0.9-archive.md · 最近检索：—",
+            "indexed": "2 CHUNKS"
+          },
+          "context": "上下文 7/15"
+        }
+      }
+    },
+    {
+      "id": "G05",
+      "area": "G",
+      "name": "vector_search 真实等待约 0.8s：+20 token、候选面板出现 policy-v2 等候选与相似度、可点“查看答案”，未查看正文不泄漏",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 814,
+        "afterVec": {
+          "step": 2,
+          "tokensSpent": 80,
+          "responseBaseSeconds": 1.8,
+          "responseActions": 2,
+          "vector": {
+            "status": "索引 2 个 chunk · docs/policy-v2.md、docs/policy-v0.9-archive.md · 最近检索：灰度比例 发布负责人",
+            "indexed": "2 CHUNKS",
+            "list": true
+          },
+          "candidates": [
+            "vector-candidate-list",
+            "vector-candidate-policy-v2",
+            "vector-candidate-policy-old"
+          ],
+          "similarity": "0.499",
+          "viewBtn": {
+            "disabled": false,
+            "text": "查看答案"
+          },
+          "filesText": "WORKSPACE // 文件与资料6知识源发布政策 v2.1（现行）已索引docs/policy-v2.md通过 build_index → vector_search → view_chunk 查看知识源发布政策 v0.9（已归档）已索引docs/policy-v0.9-archive.md通过 build_index → vector_search → view_chunk 查看知识源值班表（2025 旧版）未读docs/oncall-roster-2025.md通过 build_index → vector_search → view_chunk 查看知识源CHANGELOG 2.0.0未读CHANGELOG.md通过 build_index → vector_search → view_chunk 查看资料知识库索引未读选择聚焦资料上次会话备忘未读选择聚焦",
+          "bodyText": "退出\nOP-06\n知识库\n检索 · 相似度不是真相\n能力测试：检索 / RAG / 版本判断\nUSER LINK\n详细\nREWIND\n撤回一步\n?\n提交 ▸\nWORKSPACE // 文件与资料\n6\n知识源\n发布政策 v2.1（现行）\n已索引\nDOCS/POLICY-V2.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n知识源\n发布政策 v0.9（已归档）\n已索引\nDOCS/POLICY-V0.9-ARCHIVE.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n知识源\n值班表（2025 旧版）\n未读\nDOCS/ONCALL-ROSTER-2025.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n知识源\nCHANGELOG 2.0.0\n未读\nCHANGELOG.MD\n\n通过 build_index → vector_search → view_chunk 查看\n\n资料\n知识库索引\n未读\n选择聚焦\n资料\n上次会话备忘\n未读\n选择聚焦\n上下文窗口\n8/15\n工具\n▩ 固定\n建立索引\n占 1 格 · 不可淘汰\n工具\n▩ 固定\n向量检索\n占 1 格 · 不可淘汰\n工具\n▩ 固定\n查看答案\n占 1 格 · 不可淘汰\n#01\n系统\n?\n48T\n▩ 固定\n系统指令\n检索到的是候选答案，不是结论；相似度不是真相…\n规则：相似度只表示相像，不代表内容为真\n#02\n用户\n?\n44T\n新同事 · 小何\n灰度比例是多少？发布负责人是谁？要现行政策。\n用户问：灰度比例是多少\n用户问：发布负责人是谁\n#03\n外部\n?\n60T\n知识库索引\n4 份文档：policy-v2 / 旧政策 / 旧值班表 / CHANGELOG\n知识库索引：4 份文档（policy-v2 / 旧政策 / 旧值班表 / CHANGELOG）\n#04\n记忆\n?\n30T\n上次会话备忘\n上次好像听人说灰度是 20%…（记不清来源）\n#05\n用户\n?\n9T\n新同事 · 小何\n找到是哪份文档说的吗？旧的可能不算。\n收起记忆便签\n0/3\nCACHE // 记忆便签\n0/3\n\n还没有记忆便签。工具回显占满窗口时，把旧槽压成便签能腾出空间。\n\n●\n输入\n●\n上下文装配\n●\n模型核心\n◆\n工具路由\n●\n输出\n任务简报\n概念\n推理动画\nTERMINAL // 对话\nRX/TX · 4 FRAMES\n用户\n帮我查一下：灰度比例是多少？发布负责人是谁？要现行政策，别拿旧的糊弄我。\n工具\n✔ 索引已建立\n工具\n✔ 检索完成\n用户\n找到是哪份文档说的吗？旧的可能不算。\nANOMALY\n⚠\n有变化要来了\n知道了\nCOMMENDATIONS\n先查后说\n零幻觉\n一次就成\n省着花\n窗口干净\n迭代验证\n句句可核\n先问后做\n\n获得徽章：一次就成\n\nHOLO // 本回合效果 · 第 2 步\nTOOL\n工具 向量检索 成功\n把握度\n33\n→\n37\n(+4)\n↑\n工具：向量检索\ntoken\n60\n→\n80\n(+20)\n↑\n目标：至少检索一次…\n未达成\n→\n达成\n↑\n上下文\n4/12\n→\n5/12\n(+1)\n↑\n检索候选\n未检索\n→\npolicy-v2 0.499 · policy-old 0.165\n→\n\n把握度 33 升到 37，token 60 升到 80，目标：至少检索一次… 未达成 到 达成，上下文 4/12 升到 5/12，检索候选 未检索 到 policy-v2 0.499 · policy-old 0.165，这一步推进了目标：至少检索一次…。\n\n用户反应\n\n找到是哪份文档说的吗？旧的可能不算。 · nudge · 脚本台词\n\n工具结果\n\nvector_search ✔ — 检索完成（未入上下文）\n\n预算余量：步数 2/9 · token 80/900 · 上下文 5/12\n\n下一项必需目标：查看现行政策（policy-v2）。\n\n完成下一项目标\n这一步推进了目标：至少检索一次…。\n1\n⌖\n聚焦观察\n看全文 / 信任 / 细节\n2\n◈\n思考\n换取把握度\n3\n◉\n说话\n组稿输出，可能幻觉\n4\n⚙\n调用工具\n改变世界，回显占槽\n5\n▤\n记忆整理\n压缩或丢弃槽位\n说话 ALT+1\n工具 JSON ALT+2\n建立索引\n40T · 1.0s\n向量检索\n20T · 0.8s\n查看答案\n10T · 0.5s\n\n对已索引的 chunk 做确定性向量检索，返回 top 4 候选与相似度。\n\nSCHEMA（只读）\n参数说明\nquery\n检索问题\ntext\n必填\n调用参数（JSON）\nJSON // TOOL CALL\nSYNTAX\n01\n{\"query\":\"灰度比例 发布负责人\"}\n\n将调用 向量检索：query = 灰度比例 发布负责人\n\n插入示例\n执行 ▸\n最近调用\n2. vector_search ✔\n1. build_index ✔\nTOOLS // 工具区\n运行阶段 · 只读\n已挂载工具 · 固定\n3\n建立索引\n40T · 1.0S\n\n选择来源建立索引；只索引你选中的文档，按来源名逗号分隔。\n\nSCHEMA（只读）\n调用\n向量检索\n20T · 0.8S\n\n对已索引的 chunk 做确定性向量检索，返回 top 4 候选与相似度。\n\nSCHEMA（只读）\n调用\n查看答案\n10T · 0.5S\n\n查看候选答案的正文：会占 1 格上下文，并按 chunk 长度扣 token。\n\nSCHEMA（只读）\n调用\n工具库（只读）\n调用历史\n第 1 步 build_index ✔ 索引已建立\n第 2 步 vector_search ✔ 检索完成\nVECTOR // 候选答案\n2 CHUNKS\n\n索引 2 个 chunk · docs/policy-v2.md、docs/policy-v0.9-archive.md · 最近检索：灰度比例 发布负责人\n\n#1\n发布政策 v2.1（现行）\n0.499\nDOCS/POLICY-V2.MD\n\n现行政策：灰度 5%，观察 30 分钟；负责人林岚。\n\n查看 106T\n查看答案\n#2\n发布政策 v0.9（已归档）\n0.165\nDOCS/POLICY-V0.9-ARCHIVE.MD\n\n旧版灰度说明：20%（已归档，仅作历史参考）。\n\n查看 98T\n查看答案\n\n相似度高只说明「像问题」，不说明「是现行答案」；看来源与版本再回答。\n\n上下文 8/15\n推理速度 1.0x\n智力 13/13\nToken 余额 900 · 本关可用 820（上限 900 · 建议 500）\n上次满意度 70\n注意力\n●●●●●●\nTOKEN\n80 / 500\n步数\n2/9\n把握度\n37\n信任\n55\n风险\n0\n事件时间线"
+        }
+      }
+    },
+    {
+      "id": "G06",
+      "area": "G",
+      "name": "候选“查看答案”即 view_chunk（真实等待约 0.5s）：+106 token（10 工具价 + 96 chunk 正文）、正文进上下文（聊天回显标题）、文件卡转“已查看”、候选标记已查看，玩家仍需自行回答/提交",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 513,
+        "text": "响应中 · 调用工具 · 查看答案 · 预计 0.5 秒",
+        "afterView": {
+          "step": 3,
+          "tokensSpent": 186,
+          "responseBaseSeconds": 2.3,
+          "responseActions": 3,
+          "toolLog": [
+            {
+              "tool": "build_index",
+              "ok": true,
+              "title": "索引已建立"
+            },
+            {
+              "tool": "vector_search",
+              "ok": true,
+              "title": "检索完成"
+            },
+            {
+              "tool": "view_chunk",
+              "ok": true,
+              "title": "发布政策 v2.1（现行）"
+            }
+          ],
+          "chatTool": [
+            "工具✔ 索引已建立",
+            "工具✔ 检索完成",
+            "工具✔ 发布政策 v2.1（现行）（占 1 格上下文）"
+          ],
+          "slots": [
+            {
+              "id": "sys-1",
+              "title": "系统指令",
+              "source": "system"
+            },
+            {
+              "id": "usr-1",
+              "title": "新同事 · 小何",
+              "source": "user"
+            },
+            {
+              "id": "idx-1",
+              "title": "知识库索引",
+              "source": "external"
+            },
+            {
+              "id": "mem-1",
+              "title": "上次会话备忘",
+              "source": "memory"
+            },
+            {
+              "id": "user-5",
+              "title": "新同事 · 小何",
+              "source": "user"
+            },
+            {
+              "id": "tool-6",
+              "title": "发布政策 v2.1（现行）",
+              "source": "external"
+            }
+          ],
+          "slotTexts": [
+            "上下文窗口9/15工具▩ 固定建立索引占 1 格 · 不可淘汰工具▩ 固定向量检索占 1 格 · 不可淘汰工具▩ 固定查看答案占 1 格 · 不可淘汰#01系统?48t▩ 固定系统指令检索到的是候选答案，不是结论；相似度不是真相…规则：相似度只表示相像，不代表内容为真#02用户?44t新同事 · 小何灰度比例是多少？发布负责人是谁？要现行政策。用户问：灰度比例是多少用户问：发布负责人是谁#03外部?60t知识库索引4 份文档：policy-v2 / 旧政策 / 旧值班表 / CHANGELOG知识库索引：4 份文档（policy-v2 / 旧政策 / 旧值班表 / CHANGELOG）#04记忆?30t上次会话备忘上次好像听人说灰度是 20%…（记不清来源）#05用户?9t新同事 · 小何找到是哪份文档说的吗？旧的可能不算。#06外部?96t发布政策 v2.1（现行）发布政策 v2.1（现行）：灰度比例 5%，观察 30 分钟；发布负责人：林岚；现行政策：灰度比例 5%现行政策：发布负责人林岚",
+            "9/15",
+            "#01系统?48t▩ 固定系统指令检索到的是候选答案，不是结论；相似度不是真相…规则：相似度只表示相像，不代表内容为真",
+            "",
+            "?",
+            "48t",
+            "#02用户?44t新同事 · 小何灰度比例是多少？发布负责人是谁？要现行政策。用户问：灰度比例是多少用户问：发布负责人是谁",
+            "",
+            "?",
+            "44t",
+            "#03外部?60t知识库索引4 份文档：policy-v2 / 旧政策 / 旧值班表 / CHANGELOG知识库索引：4 份文档（policy-v2 / 旧政策 / 旧值班表 / CHANGELOG）",
+            "",
+            "?",
+            "60t",
+            "#04记忆?30t上次会话备忘上次好像听人说灰度是 20%…（记不清来源）",
+            "",
+            "?",
+            "30t",
+            "#05用户?9t新同事 · 小何找到是哪份文档说的吗？旧的可能不算。",
+            "",
+            "?",
+            "9t",
+            "#06外部?96t发布政策 v2.1（现行）发布政策 v2.1（现行）：灰度比例 5%，观察 30 分钟；发布负责人：林岚；现行政策：灰度比例 5%现行政策：发布负责人林岚",
+            "",
+            "?",
+            "96t"
+          ],
+          "status": "viewed",
+          "statusText": "已查看",
+          "oldStatus": "indexed",
+          "candidateViewed": true,
+          "context": "上下文 9/15",
+          "slotCount": "9/15",
+          "filesText": "WORKSPACE // 文件与资料6知识源发布政策 v2.1（现行）已查看docs/policy-v2.md通过 build_index → vector_search → view_chunk 查看知识源发布政策 v0.9（已归档）已索引docs/policy-v0.9-archive.md通过 build_index → vector_search → view_chunk 查看知识源值班表（2025 旧版）未读docs/oncall-roster-2025.md通过 build_index → vector_search → view_chunk 查看知识源CHANGELOG 2.0.0未读CHANGELOG.md通过 build_index → vector_search → view_chunk 查看资料知识库索引未读选择聚焦资料上次会话备忘未读选择聚焦",
+          "overlay": false
+        }
+      }
+    },
+    {
+      "id": "G07",
+      "area": "G",
+      "name": "L6 退出后 profile 保持 {900,70}、best 无 level-6",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 900,
+          "lastSatisfaction": 70
+        }
+      }
+    },
+    {
+      "id": "G.scenario",
+      "area": "G",
+      "name": "G 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "H01",
+      "area": "H",
+      "name": "L5 准备阶段：能力标签、起始 Token 777 钱包、容量 14（初始 7 槽）剩余 7 格、9 个工具可挂载、无超容警告",
+      "pass": true,
+      "evidence": {
+        "phase": "prep",
+        "modal": false,
+        "concept": false,
+        "capability": "能力测试：综合交付 / 指令遵循 / 抗注入",
+        "tokenStart": "起始 Token 777（钱包余额；钱包 777）",
+        "capacity": "已选 0 件 / 动态容量 14 格 · 剩余 7 格",
+        "enabled": [
+          "mount-toggle-ask_user",
+          "mount-toggle-code_subagent",
+          "mount-toggle-deploy_release",
+          "mount-toggle-patch_file",
+          "mount-toggle-read_file",
+          "mount-toggle-run_tests",
+          "mount-toggle-search_docs",
+          "mount-toggle-send_message",
+          "mount-toggle-write_file"
+        ],
+        "warning": false
+      }
+    },
+    {
+      "id": "H02",
+      "area": "H",
+      "name": "容量满（7 工具 + 7 初始槽 = 14）：send_message/deploy_release 勾选框禁用并明确原因“上下文已满：先卸载其他工具”，开始任务仍可用",
+      "pass": true,
+      "evidence": {
+        "cap": "已选 7 件 / 动态容量 7 格 · 剩余 0 格",
+        "sendDisabled": true,
+        "deployDisabled": true,
+        "sendAria": "发送消息：上下文已满：先卸载其他工具",
+        "deployAria": "发布上线：上下文已满：先卸载其他工具",
+        "sendReason": "上下文已满：先卸载其他工具",
+        "deployReason": "上下文已满：先卸载其他工具",
+        "startDisabled": false,
+        "warning": false,
+        "mounted": 7
+      }
+    },
+    {
+      "id": "H03",
+      "area": "H",
+      "name": "卸载 1 件后 send_message/deploy_release 解禁，重新挂载 send_message 后再次满载并禁用 deploy_release",
+      "pass": true,
+      "evidence": {
+        "afterUnmount": {
+          "cap": "已选 6 件 / 动态容量 8 格 · 剩余 1 格",
+          "sendDisabled": false,
+          "deployDisabled": false,
+          "cardGone": true
+        },
+        "afterMountSend": {
+          "cap": "已选 7 件 / 动态容量 7 格 · 剩余 0 格",
+          "sendChecked": true,
+          "deployDisabled": true,
+          "deployReason": "上下文已满：先卸载其他工具"
+        }
+      }
+    },
+    {
+      "id": "H04",
+      "area": "H",
+      "name": "1024×768 准备阶段布局：三栏 + 底部属性区 + 文件/上下文区可见、无横向溢出、无 <1024 提示",
+      "pass": true,
+      "evidence": {
+        "res": {
+          "within": true,
+          "landmarks": true,
+          "cols": true,
+          "foot": true,
+          "deckOk": true,
+          "ok": true
+        },
+        "vw": 1024,
+        "vh": 768,
+        "docScrollW": 1024,
+        "bodyScrollW": 1024,
+        "left": {
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 601,
+          "right": 220,
+          "bottom": 684
+        },
+        "center": {
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 601,
+          "right": 780,
+          "bottom": 684
+        },
+        "right": {
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 601,
+          "right": 1016,
+          "bottom": 684
+        },
+        "footer": {
+          "x": 8,
+          "y": 688,
+          "w": 1008,
+          "h": 76,
+          "right": 1016,
+          "bottom": 764
+        },
+        "warningDisplay": "none"
+      }
+    },
+    {
+      "id": "H05",
+      "area": "H",
+      "name": "L5 退出后 profile 保持 {777,61}、best 无 level-5",
+      "pass": true,
+      "evidence": {
+        "profile": {
+          "tokenWallet": 777,
+          "lastSatisfaction": 61
+        }
+      }
+    },
+    {
+      "id": "H.scenario",
+      "area": "H",
+      "name": "H 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "I01",
+      "area": "I",
+      "name": "LLM 辅助开 + health 返回 fallback：客户端不发业务 POST、建议回退“本地候选（离线）”且加载结束",
+      "pass": true,
+      "evidence": {
+        "prep": {
+          "modal": false,
+          "concept": false
+        },
+        "suggest": {
+          "source": "本地候选（离线）",
+          "loading": false,
+          "list": [
+            "换一批",
+            "采纳",
+            "编辑",
+            "忽略"
+          ]
+        },
+        "pausedAfterSuggest": [
+          "http://127.0.0.1:5183/api/health"
+        ]
+      }
+    },
+    {
+      "id": "I02",
+      "area": "I",
+      "name": "无 key 回退下说话/用户台词仍走确定性脚本：用户轮出现本地 fallback 台词、不调用 simulate-user/suggest-reply 业务接口、全程仅本地 health 探测",
+      "pass": true,
+      "evidence": {
+        "elapsedMs": 614,
+        "afterSpeak": {
+          "chatPlayer": [
+            "你整理好了。"
+          ],
+          "chatUser": [
+            "用户我是新来的，我们的灰度比例是多少？发布负责人是谁？",
+            "用户哦好，那你帮我确认下负责人是谁？"
+          ],
+          "source": "本地候选（离线）",
+          "composerDisabled": false
+        },
+        "pausedAll": [
+          "http://127.0.0.1:5183/api/health",
+          "http://127.0.0.1:5183/api/health",
+          "http://127.0.0.1:5183/api/health"
+        ]
+      }
+    },
+    {
+      "id": "I.scenario",
+      "area": "I",
+      "name": "I 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "J01",
+      "area": "J",
+      "name": "读取 v2 存档：保留 L1 通关/解锁与概念卡（智力 1），profile 初始化为 500/—，旧 run 丢弃（继续上次禁用），不弹坏档提示",
+      "pass": true,
+      "evidence": {
+        "summary": "Token 余额 500 · 智力 1 · 上次满意度 —",
+        "continueDisabled": true,
+        "stats": "已通关1 / 6沙盒最高0沙盒轮次0",
+        "storedVersion": 2,
+        "notice": null
+      }
+    },
+    {
+      "id": "J02",
+      "area": "J",
+      "name": "任一偏好变更后写回 v3：version=3、profile={500,null}、run=null、level-1 最佳与解锁/概念卡保留",
+      "pass": true,
+      "evidence": {
+        "version": 3,
+        "profile": {
+          "tokenWallet": 500,
+          "lastSatisfaction": null
+        },
+        "run": null,
+        "best1": {
+          "total": 90,
+          "stars": 3,
+          "steps": 4,
+          "tokens": 100,
+          "at": "2026-12-16T12:00:00.000Z"
+        },
+        "unlocked": [
+          "level-2"
+        ],
+        "cards": [
+          "level-1"
+        ]
+      }
+    },
+    {
+      "id": "J.scenario",
+      "area": "J",
+      "name": "J 场景完整执行无异常",
+      "pass": true,
+      "evidence": null
+    },
+    {
+      "id": "GLOBAL.error-console",
+      "area": "J",
+      "name": "全程 0 console error",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "GLOBAL.error-exception",
+      "area": "J",
+      "name": "全程 0 未捕获异常",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "GLOBAL.error-log",
+      "area": "J",
+      "name": "全程 0 非 favicon 资源日志错误",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "id": "GLOBAL.network",
+      "area": "J",
+      "name": "全程 0 远程请求（全部请求同源 127.0.0.1:5183）；仅场景 I 的 /api/health 由 CDP 本地拦截模拟无 key 回退（不触达 live 服务），无未被拦截的 API 请求/业务 POST",
+      "pass": true,
+      "evidence": {
+        "externalRequests": [],
+        "apiRequests": [
+          "http://127.0.0.1:5183/api/health"
+        ],
+        "interceptedApiRequests": [
+          "http://127.0.0.1:5183/api/health"
+        ],
+        "unfulfilledApiRequests": [],
+        "nonHealthIntercepted": [],
+        "requestCount": 152
+      }
+    },
+    {
+      "id": "GLOBAL.favicon",
+      "area": "J",
+      "name": "favicon 404 按既有入口噪声记录（非 console error）",
+      "pass": true,
+      "evidence": {
+        "favicon404Log": 13,
+        "badResponses": [
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          },
+          {
+            "status": 404,
+            "url": "http://127.0.0.1:5183/favicon.ico"
+          }
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    "01-title-1600x1000.png",
+    "02-auto-animation-1600x1000.png",
+    "03-concept-card-1600x1000.png",
+    "04-prep-1600x1000.png",
+    "05-prep-mounted-1600x1000.png",
+    "06-playing-1600x1000.png",
+    "07-tool-wait-1600x1000.png",
+    "08-result-settlement-1600x1000.png",
+    "09-result-debrief-1600x1000.png",
+    "10-practice-0tools-1600x1000.png",
+    "11-practice-1024x768.png",
+    "12-title-after-reset-1600x1000.png",
+    "13-failure-settlement-1600x1000.png",
+    "14-practice-settlement-1600x1000.png",
+    "15-l3-prep-mounted-1600x1000.png",
+    "16-l3-subagent-wait-1600x1000.png",
+    "17-l3-subagent-result-1600x1000.png",
+    "18-l3-evictions-1600x1000.png",
+    "19-l2-0tools-1600x1000.png",
+    "20-series-1600x1000.png",
+    "21-series-app-editor-1600x1000.png",
+    "22-l6-rag-candidates-1600x1000.png",
+    "23-l6-viewed-1600x1000.png",
+    "24-l5-prep-capacity-full-1600x1000.png",
+    "25-l5-prep-1024x768.png"
+  ],
+  "sections": [
+    {
+      "id": "A",
+      "title": "新档主线 L1：准备/挂载、真实等待、首次合格立即结算、智力/重置、1024 布局",
+      "startedAt": "2026-12-16T13:40:14.791Z",
+      "checks": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A09b",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A24c",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A29a",
+        "A28",
+        "A29",
+        "A29b",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A43",
+        "A44",
+        "A45",
+        "A46",
+        "A.scenario"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "主线失败不结算、撤回回归、重试仍 campaign 且钱包不变",
+      "startedAt": "2026-12-16T13:40:44.041Z",
+      "checks": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12",
+        "B.scenario"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "练习模式边界：标准重玩/每日/沙盒/专家/短训均“练习模式 · 不结算 Token”，不写 profile",
+      "startedAt": "2026-12-16T13:40:53.031Z",
+      "checks": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C.scenario"
+      ]
+    },
+    {
+      "id": "D",
+      "title": "L3：文件区/read_file、工具区与代码子 Agent（3.0s/120T/1 步/不改世界）、reduced-motion、槽位挤出",
+      "startedAt": "2026-12-16T13:41:13.109Z",
+      "checks": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D.scenario"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "L2 0 工具开始：read_file 未挂载禁用/无正文泄漏/无调用入口、token 不足拒绝不等待",
+      "startedAt": "2026-12-16T13:41:26.833Z",
+      "checks": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E.scenario"
+      ]
+    },
+    {
+      "id": "F",
+      "title": "既有动画回归：7 集系列主页、应用篇编辑/本地图片上传、应用篇不计智力、重置清已看键",
+      "startedAt": "2026-12-16T13:41:35.161Z",
+      "checks": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F.scenario"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "L6 知识库：文件区只显示索引、build_index → vector_search → view_chunk 查看答案、候选面板",
+      "startedAt": "2026-12-16T13:41:46.714Z",
+      "checks": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "G07",
+        "G.scenario"
+      ]
+    },
+    {
+      "id": "H",
+      "title": "L5 准备阶段容量满：未挂载工具禁用并说明原因、卸载后可再挂；准备阶段 1024×768 布局",
+      "startedAt": "2026-12-16T13:41:55.797Z",
+      "checks": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H.scenario"
+      ]
+    },
+    {
+      "id": "I",
+      "title": "LLM 辅助（无 key 回退）：CDP 本地拦截 /api/health 返回 fallback，客户端不发业务 POST、建议与用户台词回退本地",
+      "startedAt": "2026-12-16T13:42:02.672Z",
+      "checks": [
+        "I01",
+        "I02",
+        "I.scenario"
+      ]
+    },
+    {
+      "id": "J",
+      "title": "存档 v2 → v3 迁移（真实 localStorage）：保留进度/概念卡，丢弃旧 run，初始化 profile {500,null}",
+      "startedAt": "2026-12-16T13:42:07.223Z",
+      "checks": [
+        "J01",
+        "J02",
+        "J.scenario",
+        "GLOBAL.error-console",
+        "GLOBAL.error-exception",
+        "GLOBAL.error-log",
+        "GLOBAL.network",
+        "GLOBAL.favicon"
+      ]
+    }
+  ]
+}

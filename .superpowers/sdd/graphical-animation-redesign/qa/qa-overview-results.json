@@ -1,0 +1,650 @@
+{
+  "meta": {
+    "startedAt": "2026-12-16T16:29:56.360Z",
+    "scenario": "A-overview-file",
+    "url": "file:///D:/LLM%E6%A8%A1%E6%8B%9F%E5%99%A8/standalone/all-animations.html",
+    "htmlBytes": 424172,
+    "viewports": [
+      "1600x1000",
+      "1024x768"
+    ],
+    "edge": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "browser": "Edge headless + CDP",
+    "checks": [
+      {
+        "name": "overview-html: 产物存在且为单文件内联（414 KiB 级别，无 script src）",
+        "pass": true
+      },
+      {
+        "name": "overview-html: 无外链资源标签（script/link/img/iframe/source/video/audio）",
+        "pass": true
+      },
+      {
+        "name": "overview-html: CSS 无远程 url()/@import",
+        "pass": true
+      },
+      {
+        "name": "overview-html: 无旧概念短片规格文案（每集 30 秒/每集 4 幕/引入 6s 等）",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 9 个播放器挂载（7 概念 + 2 应用预设）",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 概念播放器 data-anim-kind=concept / data-episode-id 顺序正确",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 7 集分幕数、场景 id 与契约 §5 完全一致（首景 data-scene-id 对应）",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 7 张概念卡时长/幕数/标题正确且卡片顺序固定",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 2 张应用篇卡数据（7 幕/约 108 秒/预设/标题）正确",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 头部/分区文案由数据推导（每集 46–54 秒 · 5–6 幕、共 9 个动画）",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 无旧规格残留（30 秒 / 4 幕 / 每集 30）",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 播放器含字幕条/场景标题/时间读数且非空（1600x1000）",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: 默认全部暂停（9 个 data-playing=false）",
+        "pass": true
+      },
+      {
+        "name": "overview-1600: file:// 无任何 http(s) 资源请求 / 性能资源仅 file/data",
+        "pass": true
+      },
+      {
+        "name": "overview: 「全部播放」后 9 个播放器 data-playing=true",
+        "pass": true
+      },
+      {
+        "name": "overview: 「全部播放」后 9 个播放器时间读数均在推进",
+        "pass": true
+      },
+      {
+        "name": "overview: 「全部暂停」后 9 个播放器 data-playing=false 且时间冻结",
+        "pass": true
+      },
+      {
+        "name": "overview: 9 个播放器逐个点击播放/暂停均生效（DOM 状态变化）",
+        "pass": true
+      },
+      {
+        "name": "overview 键盘: 点击/聚焦第 1 个播放器后 Space 只切换该播放器播放/暂停",
+        "pass": true
+      },
+      {
+        "name": "overview 键盘: → 只让第 1 个播放器进入第 2 幕（qk-scores），其余不变",
+        "pass": true
+      },
+      {
+        "name": "overview 键盘: ← 回到第 1 幕（tokens-qkv）",
+        "pass": true
+      },
+      {
+        "name": "overview 键盘: R 从第 1 幕重播并播放",
+        "pass": true
+      },
+      {
+        "name": "overview 键盘: body 焦点下 Space 被页面守卫拦截，不切换任何播放器",
+        "pass": true
+      },
+      {
+        "name": "overview reduced: 9 个播放器初始静帧（reduced=true / playing=false / 按钮「播放动效」/ t=首幕时长）",
+        "pass": true
+      },
+      {
+        "name": "overview reduced: 点击「播放动效」后仅该播放器退出 reduced 并播放",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 9 个播放器挂载（7 概念 + 2 应用预设）",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 概念播放器 data-anim-kind=concept / data-episode-id 顺序正确",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 7 集分幕数、场景 id 与契约 §5 完全一致（首景 data-scene-id 对应）",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 7 张概念卡时长/幕数/标题正确且卡片顺序固定",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 2 张应用篇卡数据（7 幕/约 108 秒/预设/标题）正确",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 头部/分区文案由数据推导（每集 46–54 秒 · 5–6 幕、共 9 个动画）",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 无旧规格残留（30 秒 / 4 幕 / 每集 30）",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 播放器含字幕条/场景标题/时间读数且非空（1024x768）",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 无横向溢出，9 个播放器均在视口宽度内且尺寸 > 0",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 「全部播放」9 个播放器播放并推进",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 「全部暂停」9 个播放器暂停",
+        "pass": true
+      },
+      {
+        "name": "overview-1024: 概念首/末集与应用篇两个预设逐个播放/暂停生效",
+        "pass": true
+      },
+      {
+        "name": "overview events: 0 console error",
+        "pass": true
+      },
+      {
+        "name": "overview events: 0 未捕获异常",
+        "pass": true
+      },
+      {
+        "name": "overview events: 0 Log error 条目",
+        "pass": true
+      },
+      {
+        "name": "overview events: 0 失败响应（4xx/5xx）",
+        "pass": true
+      },
+      {
+        "name": "overview events: 0 http(s) 外部请求（含全部阶段）",
+        "pass": true
+      },
+      {
+        "name": "overview events: 无 WebSocket 连接",
+        "pass": true
+      }
+    ],
+    "states": {
+      "htmlScan": {
+        "bytes": 424172,
+        "scriptSrcTags": 0,
+        "externalResourceTags": 0,
+        "externalAnchorTags": 0,
+        "cssUrlHttp": 0,
+        "cssImportHttp": 0,
+        "hasRoot": true,
+        "hasInlineStyle": true,
+        "hasInlineModuleScript": true,
+        "httpTextOccurrences": 14,
+        "hasOldCopy": false
+      },
+      "overview1600Initial": {
+        "countsText": "7 集基础概念短片1 集应用篇2 个应用预设共 9 个动画",
+        "leadText": "一页查看全部动画：LLM 基础概念短片系列（7 集 · 每集 46–54 秒 · 5–6 幕）与应用篇《多模态大模型如何读懂一张图》的 2 个内容预设。所有播放器已同时加载，可各自独立播放。",
+        "cards": [
+          {
+            "i": 0,
+            "id": "attention",
+            "meta": "53 秒6 幕注意力",
+            "sceneId": "tokens-qkv",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 462,
+              "h": 260
+            }
+          },
+          {
+            "i": 1,
+            "id": "self-attention",
+            "meta": "53 秒6 幕自注意力",
+            "sceneId": "full-connect",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 462,
+              "h": 260
+            }
+          },
+          {
+            "i": 2,
+            "id": "transformer",
+            "meta": "53 秒6 幕Transformer",
+            "sceneId": "input-layer",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 462,
+              "h": 260
+            }
+          },
+          {
+            "i": 3,
+            "id": "tokens-embeddings",
+            "meta": "47 秒5 幕词元与嵌入",
+            "sceneId": "text-to-tokens",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 462,
+              "h": 260
+            }
+          },
+          {
+            "i": 4,
+            "id": "positional-encoding",
+            "meta": "46 秒5 幕位置编码",
+            "sceneId": "order-lost",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 462,
+              "h": 260
+            }
+          },
+          {
+            "i": 5,
+            "id": "ffn-residual-layernorm",
+            "meta": "52 秒6 幕前馈与残差",
+            "sceneId": "enter-sublayer",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 462,
+              "h": 260
+            }
+          },
+          {
+            "i": 6,
+            "id": "kv-cache-generation",
+            "meta": "54 秒6 幕KV Cache",
+            "sceneId": "prefill",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 462,
+              "h": 260
+            }
+          },
+          {
+            "i": 7,
+            "id": "lighthouse",
+            "meta": "7 幕约 108 秒预设：月夜灯塔",
+            "sceneId": "input",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 720,
+              "h": 405
+            }
+          },
+          {
+            "i": 8,
+            "id": "cat",
+            "meta": "7 幕约 108 秒预设：橘猫窗台",
+            "sceneId": "input",
+            "t": 0,
+            "playing": "false",
+            "canvas": {
+              "w": 720,
+              "h": 405
+            }
+          }
+        ],
+        "perfResources": [],
+        "bodyScroll": {
+          "w": 1600,
+          "h": 1000,
+          "scrollW": 1600,
+          "scrollH": 3242
+        }
+      },
+      "individualPlayPause": [
+        {
+          "i": 0,
+          "kind": "concept",
+          "id": "attention",
+          "beforeT": 2.25,
+          "playingT": 2.92,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 1,
+          "kind": "concept",
+          "id": "self-attention",
+          "beforeT": 2.25,
+          "playingT": 2.93,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 2,
+          "kind": "concept",
+          "id": "transformer",
+          "beforeT": 2.25,
+          "playingT": 2.93,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 3,
+          "kind": "concept",
+          "id": "tokens-embeddings",
+          "beforeT": 2.25,
+          "playingT": 2.92,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 4,
+          "kind": "concept",
+          "id": "positional-encoding",
+          "beforeT": 2.25,
+          "playingT": 2.93,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 5,
+          "kind": "concept",
+          "id": "ffn-residual-layernorm",
+          "beforeT": 2.25,
+          "playingT": 2.93,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 6,
+          "kind": "concept",
+          "id": "kv-cache-generation",
+          "beforeT": 2.25,
+          "playingT": 2.93,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 7,
+          "kind": "app",
+          "id": "lighthouse",
+          "beforeT": 2.25,
+          "playingT": 2.92,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        },
+        {
+          "i": 8,
+          "kind": "app",
+          "id": "cat",
+          "beforeT": 2.25,
+          "playingT": 2.92,
+          "playing": "true",
+          "paused": "false",
+          "ok": true
+        }
+      ],
+      "overview1024": {
+        "viewport": {
+          "w": 1024,
+          "h": 768,
+          "scrollW": 1024,
+          "scrollH": 4843
+        },
+        "roots": [
+          {
+            "i": 0,
+            "id": "attention",
+            "rect": {
+              "x": 48,
+              "y": 574,
+              "w": 437,
+              "h": 441
+            },
+            "cardRect": {
+              "x": 31,
+              "y": 428,
+              "w": 471,
+              "h": 603
+            },
+            "canvas": {
+              "w": 437,
+              "h": 246
+            }
+          },
+          {
+            "i": 1,
+            "id": "self-attention",
+            "rect": {
+              "x": 539,
+              "y": 574,
+              "w": 437,
+              "h": 425
+            },
+            "cardRect": {
+              "x": 522,
+              "y": 428,
+              "w": 471,
+              "h": 587
+            },
+            "canvas": {
+              "w": 437,
+              "h": 246
+            }
+          },
+          {
+            "i": 2,
+            "id": "transformer",
+            "rect": {
+              "x": 48,
+              "y": 1197,
+              "w": 437,
+              "h": 425
+            },
+            "cardRect": {
+              "x": 31,
+              "y": 1051,
+              "w": 471,
+              "h": 587
+            },
+            "canvas": {
+              "w": 437,
+              "h": 246
+            }
+          },
+          {
+            "i": 3,
+            "id": "tokens-embeddings",
+            "rect": {
+              "x": 539,
+              "y": 1197,
+              "w": 437,
+              "h": 441
+            },
+            "cardRect": {
+              "x": 522,
+              "y": 1051,
+              "w": 471,
+              "h": 603
+            },
+            "canvas": {
+              "w": 437,
+              "h": 246
+            }
+          },
+          {
+            "i": 4,
+            "id": "positional-encoding",
+            "rect": {
+              "x": 48,
+              "y": 1820,
+              "w": 437,
+              "h": 441
+            },
+            "cardRect": {
+              "x": 31,
+              "y": 1674,
+              "w": 471,
+              "h": 603
+            },
+            "canvas": {
+              "w": 437,
+              "h": 246
+            }
+          },
+          {
+            "i": 5,
+            "id": "ffn-residual-layernorm",
+            "rect": {
+              "x": 539,
+              "y": 1820,
+              "w": 437,
+              "h": 441
+            },
+            "cardRect": {
+              "x": 522,
+              "y": 1674,
+              "w": 471,
+              "h": 603
+            },
+            "canvas": {
+              "w": 437,
+              "h": 246
+            }
+          },
+          {
+            "i": 6,
+            "id": "kv-cache-generation",
+            "rect": {
+              "x": 48,
+              "y": 2443,
+              "w": 437,
+              "h": 425
+            },
+            "cardRect": {
+              "x": 31,
+              "y": 2297,
+              "w": 471,
+              "h": 587
+            },
+            "canvas": {
+              "w": 437,
+              "h": 246
+            }
+          },
+          {
+            "i": 7,
+            "id": "lighthouse",
+            "rect": {
+              "x": 48,
+              "y": 3142,
+              "w": 929,
+              "h": 680
+            },
+            "cardRect": {
+              "x": 31,
+              "y": 2996,
+              "w": 963,
+              "h": 842
+            },
+            "canvas": {
+              "w": 929,
+              "h": 522
+            }
+          },
+          {
+            "i": 8,
+            "id": "cat",
+            "rect": {
+              "x": 48,
+              "y": 4004,
+              "w": 929,
+              "h": 680
+            },
+            "cardRect": {
+              "x": 31,
+              "y": 3857,
+              "w": 963,
+              "h": 842
+            },
+            "canvas": {
+              "w": 929,
+              "h": 522
+            }
+          }
+        ]
+      },
+      "eventLog": {
+        "requests": [
+          "file:///D:/LLM%E6%A8%A1%E6%8B%9F%E5%99%A8/standalone/all-animations.html",
+          "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E",
+          "file:///D:/LLM%E6%A8%A1%E6%8B%9F%E5%99%A8/standalone/all-animations.html",
+          "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E",
+          "file:///D:/LLM%E6%A8%A1%E6%8B%9F%E5%99%A8/standalone/all-animations.html",
+          "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E"
+        ],
+        "webSockets": [],
+        "consoleErrors": [],
+        "consoleWarnings": [],
+        "exceptions": [],
+        "logErrors": [],
+        "badResponses": []
+      }
+    },
+    "screenshots": [
+      "overview-1600x1000-top.png",
+      "overview-1600x1000-full.png",
+      "overview-1600x1000-concept-lower.png",
+      "overview-1600x1000-app.png",
+      "overview-1600x1000-playing.png",
+      "overview-1600x1000-reduced.png",
+      "overview-1024x768-top.png",
+      "overview-1024x768-full.png",
+      "overview-1024x768-app.png"
+    ],
+    "finishedAt": "2026-12-16T16:30:32.304Z",
+    "events": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "exceptions": [],
+      "logErrors": [],
+      "badResponses": [],
+      "requests": [
+        "file:///D:/LLM%E6%A8%A1%E6%8B%9F%E5%99%A8/standalone/all-animations.html",
+        "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E",
+        "file:///D:/LLM%E6%A8%A1%E6%8B%9F%E5%99%A8/standalone/all-animations.html",
+        "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E",
+        "file:///D:/LLM%E6%A8%A1%E6%8B%9F%E5%99%A8/standalone/all-animations.html",
+        "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23081326%22%2F%3E%3Cstop%20offset%3D%220.62%22%20stop-color%3D%22%2310254a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2316335a%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22moon%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6d9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d692%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22fur%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2a65a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86f32%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220.42%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe7ad%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe3a6%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22%230b1222%22%2F%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22url(%23sky)%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%23e9f2ff%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22104%22%20cy%3D%2266%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22164%22%20cy%3D%22104%22%20r%3D%221.4%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22236%22%20cy%3D%2258%22%20r%3D%222.1%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22118%22%20r%3D%221.5%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22376%22%20cy%3D%2270%22%20r%3D%221.8%22%20opacity%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22552%22%20cy%3D%22142%22%20r%3D%221.6%22%20opacity%3D%220.65%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22132%22%20cy%3D%22150%22%20r%3D%221.4%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2274%22%20r%3D%221.5%22%20opacity%3D%220.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22416%22%20cy%3D%22134%22%20r%3D%221.2%22%20opacity%3D%220.5%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2286%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22476%22%20cy%3D%2294%22%20r%3D%2244%22%20fill%3D%22url(%23moon)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22462%22%20cy%3D%2283%22%20r%3D%229%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22108%22%20r%3D%226%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.28%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22488%22%20cy%3D%2276%22%20r%3D%224%22%20fill%3D%22%23e7c780%22%20opacity%3D%220.25%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M48%20274%20L48%20208%20C96%20196%20128%20214%20160%20190%20C196%20164%20228%20190%20264%20176%20C298%20164%20320%20186%20352%20178%20C398%20166%20446%20196%20496%20180%20C536%20168%20564%20180%20592%20186%20L592%20274%20Z%22%20fill%3D%22%230a1b33%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cg%20fill%3D%22%2315355c%22%20opacity%3D%220.85%22%3E%0A%20%20%20%20%3Crect%20x%3D%2286%22%20y%3D%22214%22%20width%3D%2234%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22130%22%20y%3D%22226%22%20width%3D%2226%22%20height%3D%2248%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22418%22%20y%3D%22212%22%20width%3D%2232%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22458%22%20y%3D%22230%22%20width%3D%2224%22%20height%3D%2244%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22500%22%20y%3D%22218%22%20width%3D%2240%22%20height%3D%2256%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22%23ffd987%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%3Crect%20x%3D%2296%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%22228%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22432%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22446%22%20y%3D%22226%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22514%22%20y%3D%22234%22%20width%3D%226%22%20height%3D%228%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%22544%22%20height%3D%22248%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233a557e%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Crect%20x%3D%22311%22%20y%3D%2228%22%20width%3D%226%22%20height%3D%22244%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2250%22%20y%3D%22142%22%20width%3D%22540%22%20height%3D%226%22%20fill%3D%22%232f4a70%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%234a3527%22%2F%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%22272%22%20width%3D%22600%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%236b4c36%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%22306%22%20width%3D%22580%22%20height%3D%2254%22%20fill%3D%22%23181a24%22%2F%3E%0A%20%20%3Cg%20opacity%3D%220.55%22%3E%0A%20%20%20%20%3Crect%20x%3D%2256%22%20y%3D%22316%22%20width%3D%22170%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%3Crect%20x%3D%22250%22%20y%3D%22330%22%20width%3D%22220%22%20height%3D%224%22%20fill%3D%22%232c2f3f%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22494%22%20y%3D%22320%22%20width%3D%22104%22%20height%3D%224%22%20fill%3D%22%23353849%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(288%20128)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M112%20122%20C162%20118%20168%20158%20130%20172%20C160%20152%20144%20136%20112%20144%20Z%22%20fill%3D%22%23d7803c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M46%20118%20C22%20130%2010%20156%2014%20178%20C44%20184%2068%20176%2086%20160%20Z%22%20fill%3D%22%23b9622c%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2062%20L44%206%20L76%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M142%2062%20L126%206%20L94%2040%20Z%22%20fill%3D%22%23e5954f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M34%2050%20L42%2018%20L60%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M136%2050%20L128%2018%20L110%2038%20Z%22%20fill%3D%22%23f6c196%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2286%22%20cy%3D%2270%22%20rx%3D%2264%22%20ry%3D%2254%22%20fill%3D%22url(%23fur)%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%20128%20C40%20112%20128%20112%20144%20128%20L150%20160%20L20%20160%20Z%22%20fill%3D%22%23c9702f%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2036%20L66%2050%20L76%2038%20L86%2052%20L96%2038%20L108%2050%20L114%2034%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22112%22%20cy%3D%2276%22%20rx%3D%2210%22%20ry%3D%2212%22%20fill%3D%22%2315233c%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2258%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22110%22%20cy%3D%2272%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23f7f2df%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M78%2092%20L86%2088%20L94%2092%20L86%20100%20Z%22%20fill%3D%22%23f4b39d%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M86%20100%20C82%20108%2074%20108%2070%20104%20M86%20100%20C90%20108%2098%20108%20102%20104%22%20fill%3D%22none%22%20stroke%3D%22%236e3b1d%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cg%20stroke%3D%22%23f7e6d2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2088%20L8%2082%22%2F%3E%3Cpath%20d%3D%22M40%2096%20L8%2098%22%2F%3E%3Cpath%20d%3D%22M132%2088%20L164%2082%22%2F%3E%3Cpath%20d%3D%22M132%2096%20L164%2098%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2252%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22156%22%20rx%3D%2224%22%20ry%3D%2213%22%20fill%3D%22%23ee9c55%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M44%20160%20C44%20168%2060%20168%2060%20160%20M112%20160%20C112%20168%20128%20168%20128%20160%22%20fill%3D%22none%22%20stroke%3D%22%239f5427%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cpath%20d%3D%22M300%2096%20L640%2028%20L640%20148%20Z%22%20fill%3D%22url(%23beam)%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22none%22%20stroke%3D%22%230a1220%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fsvg%3E"
+      ],
+      "webSockets": []
+    }
+  }
+}

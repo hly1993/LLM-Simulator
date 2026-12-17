@@ -95,8 +95,12 @@ describe('GameAnimationModal：系列浮层默认状态', () => {
     expect(root).toHaveAttribute('data-anim-kind', 'concept');
     expect(root).toHaveAttribute('data-episode-id', 'attention');
     expect(root).toHaveAttribute('data-playing', 'true');
-    expect(root).toHaveAttribute('data-scene-id', 'hook');
+    expect(root).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(root).toHaveAttribute('data-reduced', 'false');
+    expect(screen.getByTestId('concept-anim-scene-counter')).toHaveTextContent('01 / 06');
+    expect(screen.getAllByRole('button', { name: /^跳到第 / })).toHaveLength(
+      SERIES_EPISODES[0].scenes.length,
+    );
     expect(screen.getByTestId('concept-anim-scene-title').tagName).toBe('H3');
     expect(frameQueue.size).toBe(1);
 
@@ -157,7 +161,7 @@ describe('GameAnimationModal：系列浮层默认状态', () => {
     expect(root).toHaveAttribute('data-episode-id', 'self-attention');
     expect(root).toHaveAttribute('data-t', '0.00');
     expect(root).toHaveAttribute('data-playing', 'true');
-    expect(root).toHaveAttribute('data-scene-id', 'hook');
+    expect(root).toHaveAttribute('data-scene-id', 'full-connect');
     expect(selfChip).toHaveAttribute('aria-current', 'true');
     expect(screen.getByTestId('game-animation-episode-attention')).not.toHaveAttribute('aria-current');
     expect(screen.getByTestId('game-animation-current')).toHaveTextContent(
@@ -282,7 +286,7 @@ describe('GameAnimationModal：搜索', () => {
     fireEvent.keyDown(input, { key: 'ArrowRight' });
     fireEvent.keyDown(input, { key: 'r' });
     expect(root).toHaveAttribute('data-playing', 'true');
-    expect(root).toHaveAttribute('data-scene-id', 'hook');
+    expect(root).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(root).toHaveAttribute('data-t', '0.10');
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -351,7 +355,7 @@ describe('GameAnimationModal：应用篇与预设', () => {
     expect(root).toHaveAttribute('data-anim-kind', 'concept');
     expect(root).toHaveAttribute('data-episode-id', 'attention');
     expect(root).toHaveAttribute('data-t', '0.00');
-    expect(root).toHaveAttribute('data-scene-id', 'hook');
+    expect(root).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(screen.getByTestId('game-animation-app')).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('button', { name: '暂停播放（空格）' })).toHaveFocus();
 
@@ -379,7 +383,7 @@ describe('GameAnimationModal：reduced 与键盘', () => {
     expect(root).toHaveAttribute('data-anim-kind', 'concept');
     expect(root).toHaveAttribute('data-reduced', 'true');
     expect(root).toHaveAttribute('data-playing', 'false');
-    expect(root).toHaveAttribute('data-t', '6.00');
+    expect(root).toHaveAttribute('data-t', '10.00');
     expect(frameQueue.size).toBe(0);
     const play = screen.getByRole('button', { name: '播放动效（覆盖减弱动态偏好）' });
     expect(play).toBeEnabled();
@@ -405,10 +409,10 @@ describe('GameAnimationModal：reduced 与键盘', () => {
 
     const play = screen.getByRole('button', { name: '开始播放（空格）' });
     fireEvent.keyDown(play, { key: 'ArrowRight' });
-    expect(root).toHaveAttribute('data-scene-id', 'breakdown');
+    expect(root).toHaveAttribute('data-scene-id', 'qk-scores');
 
     fireEvent.keyDown(play, { key: 'r' });
-    expect(root).toHaveAttribute('data-scene-id', 'hook');
+    expect(root).toHaveAttribute('data-scene-id', 'tokens-qkv');
     expect(root).toHaveAttribute('data-playing', 'true');
 
     fireEvent.keyDown(document, { key: 'Escape' });

@@ -1,0 +1,375 @@
+{
+  "generatedAt": "2026-12-16T01:07:12.266Z",
+  "edgeUserDataDir": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\edge-qa-suite-1797383190312",
+  "totals": {
+    "passed": 57,
+    "failed": 3,
+    "total": 60
+  },
+  "consoleErrors": [],
+  "exceptions": [],
+  "remoteRequests": [],
+  "requestCount": 62,
+  "results": [
+    {
+      "id": "URL-01",
+      "name": "?reduced=0&scene=decode&t=7.35&paused=1 lands exactly; DOM/ARIA/caption synced",
+      "status": "passed",
+      "detail": "t=7.35 title=06 · 自回归解码 canvas=1552x873 frame=1552x873"
+    },
+    {
+      "id": "URL-02",
+      "name": "?reduced=0&scene=prefill (no t, no paused) -> t=0 paused",
+      "status": "passed",
+      "detail": "prefill t=0 paused"
+    },
+    {
+      "id": "URL-03",
+      "name": "?reduced=0&scene=prefill&paused=0 -> auto-plays (t advances)",
+      "status": "failed",
+      "detail": "t should advance: 0 -> 0"
+    },
+    {
+      "id": "URL-04",
+      "name": "?reduced=0 (only reduced param) -> auto-plays from scene 1 (t advances)",
+      "status": "failed",
+      "detail": "t should advance: 0 -> 0"
+    },
+    {
+      "id": "URL-05",
+      "name": "?reduced=0&scene=nope&t=-5&paused=1 -> input t=0 paused (fallback + clamp)",
+      "status": "passed",
+      "detail": "fallback input, t=0"
+    },
+    {
+      "id": "URL-06",
+      "name": "?reduced=0&scene=decode&t=999&paused=1 -> t=24.00 terminal frame, button 播放",
+      "status": "passed",
+      "detail": "t=24.00, button=播放"
+    },
+    {
+      "id": "URL-07",
+      "name": "?reduced=0&scene=7&t=2&paused=1 -> numeric scene id output t=2",
+      "status": "passed",
+      "detail": "output t=2"
+    },
+    {
+      "id": "URL-08",
+      "name": "Case-insensitive keys/values: ?REDUCED=0&SCENE=DECODE&T=7.35&PAUSED=1",
+      "status": "passed",
+      "detail": "decode t=7.35"
+    },
+    {
+      "id": "URL-09",
+      "name": "Invalid t: ?reduced=0&scene=decode&t=abc&paused=1 -> t=0",
+      "status": "passed",
+      "detail": "t=0"
+    },
+    {
+      "id": "URL-10",
+      "name": "?reduced=0&t=5 (no scene) -> input t=5 paused; ?reduced=0&paused=1 -> input t=0 paused",
+      "status": "passed",
+      "detail": "ok"
+    },
+    {
+      "id": "URL-11",
+      "name": "No params on this machine: follows system prefers-reduced-motion",
+      "status": "failed",
+      "detail": "no-param default open must advance: t 0 -> 0"
+    },
+    {
+      "id": "URL-12",
+      "name": "No reduced param with scene/t/paused follows current system media query (spec §8.4)",
+      "status": "passed",
+      "detail": "system reduce=false -> reduced=false, decode t=7.35 paused"
+    },
+    {
+      "id": "RED-01",
+      "name": "?reduced=1 -> input t=10.00 static, play disabled, hint visible, CSS transitions off",
+      "status": "passed",
+      "detail": "t=10.00, transitions=0s"
+    },
+    {
+      "id": "RED-02",
+      "name": "?reduced=1&scene=output -> output t=14.00 terminal static",
+      "status": "passed",
+      "detail": "output t=14.00"
+    },
+    {
+      "id": "RED-03",
+      "name": "?reduced=1&scene=decode&t=5 and t=21.6 -> exact static frame times",
+      "status": "passed",
+      "detail": "t=5 / t=21.60 static"
+    },
+    {
+      "id": "RED-04",
+      "name": "Reduced manual tabs: each of 7 tabs jumps to terminal frame (t=duration), aria-current updates",
+      "status": "passed",
+      "detail": "input=10 tokenize=14 vision=16 fuse=12 prefill=18 decode=24 output=14"
+    },
+    {
+      "id": "RED-05",
+      "name": "Reduced prev/next/replay: target terminal t=duration, paused",
+      "status": "passed",
+      "detail": "next/prev/replay ok"
+    },
+    {
+      "id": "RED-06",
+      "name": "Reduced explicit t + tab click -> target terminal; play()/Space no-op",
+      "status": "passed",
+      "detail": "prefill t=18.00"
+    },
+    {
+      "id": "RED-07",
+      "name": "Reduced mode schedules no rAF loop",
+      "status": "passed",
+      "detail": "rAF calls=0"
+    },
+    {
+      "id": "INT-01",
+      "name": "Play/Pause button: resume advances, pause freezes, labels/aria toggle",
+      "status": "passed",
+      "detail": "7.35 -> 7.85 -> frozen"
+    },
+    {
+      "id": "INT-02",
+      "name": "Next/Prev while paused: target t=0, playing preserved (false), boundary disabled",
+      "status": "passed",
+      "detail": "ok"
+    },
+    {
+      "id": "INT-03",
+      "name": "Next/Prev while playing: stays playing and time advances in target scene",
+      "status": "passed",
+      "detail": "tokenize/input advanced while playing"
+    },
+    {
+      "id": "INT-04",
+      "name": "Scene tab click while paused: t=0, playing=false, aria-current/buttons update",
+      "status": "passed",
+      "detail": "prefill t=0 paused"
+    },
+    {
+      "id": "INT-05",
+      "name": "Scene tab click while playing: t=0 keeps playing, time advances",
+      "status": "passed",
+      "detail": "vision playing, t advanced"
+    },
+    {
+      "id": "INT-06",
+      "name": "Replay button: returns to scene 1 t≈0 and plays",
+      "status": "passed",
+      "detail": "replay ok"
+    },
+    {
+      "id": "INT-07",
+      "name": "Speed button cycles 1->1.5->2->0.5->1 with label/aria; speed 2 advances ~2x",
+      "status": "passed",
+      "detail": "cycle=速度 ×1.5,速度 ×2,速度 ×0.5,速度 ×1 speed2 delta=1.20 (600ms)"
+    },
+    {
+      "id": "INT-08",
+      "name": "End state: output reaches t=14, stops, button becomes 重播; click restarts from input",
+      "status": "passed",
+      "detail": "ended at 14.00, button 重播, restart ok"
+    },
+    {
+      "id": "INT-09",
+      "name": "Paused at non-last scene end + play -> enters next scene t=0 playing",
+      "status": "passed",
+      "detail": "decode end -> output playing"
+    },
+    {
+      "id": "INT-10",
+      "name": "Cross-scene playback (decode 23.5 -> output) continues without skipping",
+      "status": "passed",
+      "detail": "output t=0.50 playing"
+    },
+    {
+      "id": "KBD-01",
+      "name": "Space on body toggles play/pause",
+      "status": "passed",
+      "detail": "toggle ok"
+    },
+    {
+      "id": "KBD-02",
+      "name": "Space on focused #btn-play activates once (no double trigger)",
+      "status": "passed",
+      "detail": "clicks=1 per press, toggled once"
+    },
+    {
+      "id": "KBD-03",
+      "name": "ArrowLeft/ArrowRight switch scenes (paused)",
+      "status": "passed",
+      "detail": "ok"
+    },
+    {
+      "id": "KBD-04",
+      "name": "R replays from any scene",
+      "status": "passed",
+      "detail": "replay ok"
+    },
+    {
+      "id": "KBD-05",
+      "name": "Modifier keys not intercepted (Ctrl/Alt+ArrowRight, Ctrl+R)",
+      "status": "passed",
+      "detail": "ignored"
+    },
+    {
+      "id": "KBD-06",
+      "name": "Held Space (repeat) ignored; Arrow repeat allowed",
+      "status": "passed",
+      "detail": "repeat handled"
+    },
+    {
+      "id": "KBD-07",
+      "name": "R ignored while typing in an input; Space not globally toggled from input",
+      "status": "passed",
+      "detail": "ignored in input"
+    },
+    {
+      "id": "KBD-08",
+      "name": "Arrow boundaries: no wrap at first/last scene",
+      "status": "passed",
+      "detail": "clamped at boundaries"
+    },
+    {
+      "id": "KBD-09",
+      "name": "Tab order: 7 tabs -> play -> prev -> next -> replay -> speed; focus-visible 2px amber on all",
+      "status": "passed",
+      "detail": "12 focusables in order; outline solid 2px rgb(245,164,60) offset 2px"
+    },
+    {
+      "id": "KBD-10",
+      "name": "Space on focused scene tab triggers native activation (scene switch) once, no play toggle",
+      "status": "passed",
+      "detail": "tab activated, no play toggle"
+    },
+    {
+      "id": "API-01",
+      "name": "Handle frozen; exact keys incl version 1.0.0; only expected global exposed",
+      "status": "passed",
+      "detail": "frozen, 5 methods + version, no leaks"
+    },
+    {
+      "id": "API-02",
+      "name": "goTo accepts id/number, pauses, clamps, defaults t=0, returns snapshot + DOM synced",
+      "status": "passed",
+      "detail": "decode/fuse/clamps/output ok, paused & synced"
+    },
+    {
+      "id": "API-03",
+      "name": "goTo/goTo-t/setSpeed invalid values throw RangeError and leave state unchanged",
+      "status": "passed",
+      "detail": "12 RangeError cases, state unchanged"
+    },
+    {
+      "id": "API-04",
+      "name": "getState: 11 fixed fields, frozen, new object per call, assignment does not affect animation",
+      "status": "passed",
+      "detail": "11 keys, frozen, deep-copy semantics"
+    },
+    {
+      "id": "API-05",
+      "name": "play/pause/setSpeed return snapshots; reduced play() no-op; play() at end restarts",
+      "status": "passed",
+      "detail": "ok"
+    },
+    {
+      "id": "API-06",
+      "name": "All 39 spec captions + per-scene title/counter/summary/canvas aria via goTo (spec-driven)",
+      "status": "passed",
+      "detail": "scenes=7 captions=39"
+    },
+    {
+      "id": "A11Y-01",
+      "name": "Document semantics: lang zh-CN, meta, title, single h1 = scene title",
+      "status": "passed",
+      "detail": "ok"
+    },
+    {
+      "id": "A11Y-02",
+      "name": "Canvas ARIA, summary sr-only (not display:none), describedby, caption live region",
+      "status": "passed",
+      "detail": "role=img, describedby ok, sr-only visible to AT, live=polite/atomic"
+    },
+    {
+      "id": "A11Y-03",
+      "name": "All controls native <button type=button> with Chinese aria-labels; tabs aria-label/current",
+      "status": "passed",
+      "detail": "12 native buttons; labels: input=跳到第 1 幕：双模态输入 | tokenize=跳到第 2 幕：文本分词 | vision=跳到第 3 幕：图像切块与视觉编码 | fuse=跳到第 4 幕：嵌入合流 | prefill=跳到第 5 幕：预填充 | decode=跳到第 6 幕：自回归解码 | output=跳到第 7 幕：输出还原 | btn-play=开始播放（空格） | btn-prev=上一幕（←） | btn-next=下一幕（→） | btn-replay=重播（R） | btn-speed=播放速度 1 倍，点击切换为 1.5 倍"
+    },
+    {
+      "id": "A11Y-04",
+      "name": "Contrast ratios per spec §9.3 computed from CSS tokens (>= 4.5)",
+      "status": "passed",
+      "detail": "text_on_void=15.35 dim_on_void=6.81 textToken_on_void=7.36 imageToken_on_void=12.54 attention_on_void=9.73 output_on_void=11.38 text_on_panel=14.02 dim_on_panel=6.22 | token vars match spec"
+    },
+    {
+      "id": "ROB-01",
+      "name": "Paused frames are deterministic: same t twice + scene switch and back yields identical canvas",
+      "status": "passed",
+      "detail": "dataURL length=769558, identical x4"
+    },
+    {
+      "id": "ROB-02",
+      "name": "Paused: no rAF scheduled; playing: rAF runs; pause stops rAF",
+      "status": "passed",
+      "detail": "paused=0, playing(1s)=62, afterPause=0"
+    },
+    {
+      "id": "ROB-03",
+      "name": "Resize 1600x1000 -> 1024x768 -> 1600x1000 while paused: state preserved, canvas resized, no horizontal overflow",
+      "status": "passed",
+      "detail": "canvas 1552x873 -> 976x549 -> 1552x873; scrollW@1024=1024"
+    },
+    {
+      "id": "ROB-04",
+      "name": "Large dt (simulated 5s frame jump) is capped: no scene skip / no jump to end",
+      "status": "passed",
+      "detail": "t 20.12 -> 20.55 after +5s rAF timestamp jump"
+    },
+    {
+      "id": "ROB-05",
+      "name": "Rapid ArrowRight x12 / ArrowLeft x12: clamps to boundaries, no wrap, state consistent",
+      "status": "passed",
+      "detail": "clamped at output/input"
+    },
+    {
+      "id": "ROB-06",
+      "name": "Viewport 1600x1000 and 1024x768: full shell below the fold? (measure scroll/layout)",
+      "status": "passed",
+      "detail": "1600x1000: scrollH=1182 stage=[85,958] caption=[970,1054] tabs=[1066,1102] controls=[1112,1150] | 1024x768: scrollH=858 stage=[85,634] caption=[646,730] tabs=[742,778] controls=[788,826] scrollW=1024"
+    },
+    {
+      "id": "ROB-07",
+      "name": "Performance: rAF cadence while playing over 1s (informational)",
+      "status": "passed",
+      "detail": "rAF calls in 1s=61, t=1.00"
+    },
+    {
+      "id": "ROB-08",
+      "name": "Copy to another directory with spaces loads and runs (file:// self-contained)",
+      "status": "passed",
+      "detail": "copy at C:\\Users\\Administrator\\AppData\\Local\\Temp\\llm anim QA copy\\copy of anim.html loaded, prefill t=5.50"
+    },
+    {
+      "id": "ROB-09",
+      "name": "Window 1600x1000: stage/canvas DPR-2 crisp scaling (deviceScaleFactor=2)",
+      "status": "passed",
+      "detail": "canvas=3104x1746 (DPR2), frame=1552x873"
+    },
+    {
+      "id": "ROB-10",
+      "name": "No console errors / uncaught exceptions during whole QA session",
+      "status": "passed",
+      "detail": "consoleErrors=0 exceptions=0"
+    },
+    {
+      "id": "ROB-11",
+      "name": "No remote network requests (http/https/ws) during whole QA session",
+      "status": "passed",
+      "detail": "requests=62 protocols=file"
+    }
+  ]
+}

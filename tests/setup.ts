@@ -1,8 +1,12 @@
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { INTRO_SEEN_KEY } from '../src/storage/intro';
 import { GAME_ANIMATION_SEEN_KEY, seriesEpisodeSeenKey } from '../src/storage/gameAnimationSeen';
 import { SERIES_EPISODE_IDS } from '../src/features/animation-series/types';
+
+// 动态导入的动画 chunk 在并行全量测试冷启动时可能超过默认 1s。
+configure({ asyncUtilTimeout: 5000 });
 
 // @testing-library/react 的 asyncWrapper 会等待一个 setTimeout(0)，且只在检测到
 // jest 假定时器时自动推进；为 vitest 假定时器提供最小 jest shim，避免 userEvent 挂起。

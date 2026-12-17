@@ -1,0 +1,206 @@
+{
+  "results": [
+    {
+      "id": "t18.timelineAllPhases",
+      "ok": true,
+      "detail": "{\"boot\":3,\"seat\":2076,\"typing\":4035,\"look\":11038,\"core\":13048,\"pan\":15043,\"dock\":18031,\"reveal\":20061}"
+    },
+    {
+      "id": "t18.phaseOrder",
+      "ok": true,
+      "detail": "{\"boot\":3,\"seat\":2076,\"typing\":4035,\"look\":11038,\"core\":13048,\"pan\":15043,\"dock\":18031,\"reveal\":20061}"
+    },
+    {
+      "id": "t18.duration18to24s",
+      "ok": true,
+      "detail": "goneAt=23056"
+    },
+    {
+      "id": "t18.seatAt2to4s",
+      "ok": true,
+      "detail": "seat=2076"
+    },
+    {
+      "id": "t18.typingAt4to11s",
+      "ok": true,
+      "detail": "typing=4035"
+    },
+    {
+      "id": "t18.lookAt11to13s",
+      "ok": true,
+      "detail": "look=11038"
+    },
+    {
+      "id": "t18.dockAt18to20s",
+      "ok": true,
+      "detail": "dock=18031"
+    },
+    {
+      "id": "t18.revealAt20to23s",
+      "ok": true,
+      "detail": "reveal=20061"
+    },
+    {
+      "id": "t18.dockTransitionWithin2s",
+      "ok": true,
+      "detail": "dockToReveal=2030"
+    },
+    {
+      "id": "t18.noCenteredViewportDom",
+      "ok": true,
+      "detail": "no .intro__viewport/.intro__frame"
+    },
+    {
+      "id": "t18.typingSceneFullscreen",
+      "ok": true,
+      "detail": "{\"x\":0,\"y\":0,\"w\":1280,\"h\":900}"
+    },
+    {
+      "id": "t18.sceneCssFullscreen",
+      "ok": true,
+      "detail": "{\"position\":\"absolute\",\"width\":\"1280px\",\"height\":\"900px\",\"inset\":\"0px\"}"
+    },
+    {
+      "id": "t18.segmentsPauseBetween",
+      "ok": true,
+      "detail": "[{\"line\":\"1\",\"clip\":\"inset(0px 0% 0px 0px)\"},{\"line\":\"2\",\"clip\":\"inset(0px 100% 0px 0px)\"}]"
+    },
+    {
+      "id": "t18.secondTypedSegmentVisible",
+      "ok": true,
+      "detail": "[{\"line\":\"1\",\"text\":\"帮我看看这份发布说明，今晚要上线\",\"w\":259.0625,\"h\":21.109375,\"clip\":\"inset(0px 0% 0px 0px)\",\"opacity\":\"1\"},{\"line\":\"2\",\"text\":\"改一下：今晚 20:00 前，负责人是谁？\",\"w\":259.0625,\"h\":21.109375,\"clip\":\"inset(0px 0% 0px 0px)\",\"opacity\":\"1\"}]"
+    },
+    {
+      "id": "t18.twoTypedSegments",
+      "ok": true,
+      "detail": "[\"帮我看看这份发布说明，今晚要上线\",\"改一下：今晚 20:00 前，负责人是谁？\"]"
+    },
+    {
+      "id": "t18.userSceneCoversViewport",
+      "ok": true,
+      "detail": "{\"x\":0,\"y\":0,\"w\":1280,\"h\":900}"
+    },
+    {
+      "id": "t18.userSceneBodyParts",
+      "ok": true,
+      "detail": "{\"keys\":13,\"hands\":2}"
+    },
+    {
+      "id": "t18.hudCorners",
+      "ok": true,
+      "detail": "[{\"x\":28,\"y\":24,\"right\":141.46875,\"bottom\":38.59375},{\"x\":1052.078125,\"y\":24,\"right\":1252,\"bottom\":36.59375},{\"x\":28,\"y\":865.40625,\"right\":197.78125,\"bottom\":878},{\"x\":1179.65625,\"y\":850.8125,\"right\":1252,\"bottom\":878}]"
+    },
+    {
+      "id": "t18.dockThumbnail",
+      "ok": true,
+      "detail": "{\"x\":7.37651252746582,\"y\":9.824167251586914,\"w\":209.50735473632812,\"h\":147.30984497070312,\"vw\":1280}"
+    },
+    {
+      "id": "t18.noPersistentCamTitle",
+      "ok": true,
+      "detail": "{\"cam\":false,\"indicator\":1}"
+    },
+    {
+      "id": "t18.titleLayoutReclaimed",
+      "ok": true,
+      "detail": "{\"padTop\":\"24px\",\"statusY\":192,\"firstButtonY\":454}"
+    },
+    {
+      "id": "t18.noFixedOverlayTitle",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "t18.overflow1280Title",
+      "ok": true,
+      "detail": "{\"scrollW\":1280,\"clientW\":1280}"
+    },
+    {
+      "id": "t18.tabReachesTitleControls",
+      "ok": true,
+      "detail": "{\"tag\":\"BUTTON\",\"inTitle\":true,\"text\":\"进入运行时\"}"
+    },
+    {
+      "id": "t18.levelsNoCam",
+      "ok": true,
+      "detail": "{\"cam\":false,\"scrollW\":1280,\"clientW\":1280}"
+    },
+    {
+      "id": "t18.overflow1280Levels",
+      "ok": true,
+      "detail": "{\"cam\":false,\"scrollW\":1280,\"clientW\":1280}"
+    },
+    {
+      "id": "t18.gameLayoutReclaimed",
+      "ok": true,
+      "detail": "{\"cam\":false,\"padTop\":\"12px\",\"topY\":12}"
+    },
+    {
+      "id": "t18.gameIndicatorNonBlocking",
+      "ok": true,
+      "detail": "{\"indicator\":1}"
+    },
+    {
+      "id": "t18.overflow1280Game",
+      "ok": true,
+      "detail": "{\"scrollW\":1265,\"clientW\":1265}"
+    },
+    {
+      "id": "t18.fullscreen1024",
+      "ok": true,
+      "detail": "{\"x\":0,\"y\":0,\"w\":1024,\"h\":800,\"vw\":1024,\"vh\":800}"
+    },
+    {
+      "id": "t18.title1024NoCam",
+      "ok": true,
+      "detail": "{\"cam\":false,\"scrollW\":1024,\"clientW\":1024}"
+    },
+    {
+      "id": "t18.overflow1024Title",
+      "ok": true,
+      "detail": "{\"cam\":false,\"scrollW\":1024,\"clientW\":1024}"
+    },
+    {
+      "id": "t18.game1024NoCam",
+      "ok": true,
+      "detail": "{\"cam\":false,\"topY\":12,\"padTop\":\"12px\",\"scrollW\":1009,\"clientW\":1009}"
+    },
+    {
+      "id": "t18.overflow1024Game",
+      "ok": true,
+      "detail": "{\"cam\":false,\"topY\":12,\"padTop\":\"12px\",\"scrollW\":1009,\"clientW\":1009}"
+    },
+    {
+      "id": "t18.reducedStaticFullscreen",
+      "ok": true,
+      "detail": "{\"phase\":\"static\",\"reduced\":\"true\",\"rect\":{\"x\":0,\"y\":0,\"w\":1280,\"h\":900},\"transform\":\"none\",\"hasViewport\":false}"
+    },
+    {
+      "id": "t18.reducedFinishesFast",
+      "ok": true,
+      "detail": "551ms"
+    },
+    {
+      "id": "t18.noExceptions",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "t18.noConsoleErrors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "t18.resourceErrorsOnlyExpected",
+      "ok": true,
+      "detail": "{\"all\":[\"http://127.0.0.1:4192/favicon.ico\",\"http://127.0.0.1:4192/api/health\",\"http://127.0.0.1:4192/api/health\"],\"unexpected\":[]}"
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "resourceErrors": [
+    "http://127.0.0.1:4192/favicon.ico",
+    "http://127.0.0.1:4192/api/health",
+    "http://127.0.0.1:4192/api/health"
+  ]
+}

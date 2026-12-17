@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react';
 import { createDrillLevel, dailySeed, DRILL_LABELS, type DrillScenario } from './engine/modes';
 import type { GameState, HabitId, LevelDefinition, LevelResult, StaticLevelId } from './engine/types';
 import {
@@ -45,11 +45,15 @@ import {
 import { LevelSelectScreen } from './ui/screens/LevelSelectScreen';
 import { TitleScreen } from './ui/screens/TitleScreen';
 import { GameScreen } from './ui/screens/GameScreen';
-import { LlmAnimationScreen } from './ui/screens/LlmAnimationScreen';
 import { IntroSequence } from './ui/components/IntroSequence';
 import { usePrefersReducedMotion } from './ui/hooks/usePrefersReducedMotion';
 import { buildSettlementView } from './ui/workbench/adapter';
 import type { ResultSettlementView, WorkbenchViewModel } from './ui/workbench/types';
+
+const LlmAnimationScreen = lazy(async () => {
+  const module = await import('./ui/screens/LlmAnimationScreen');
+  return { default: module.LlmAnimationScreen };
+});
 
 type Screen = 'title' | 'levels' | 'game' | 'animation';
 type PlayMode =
@@ -636,15 +640,23 @@ export function App(): JSX.Element {
     );
   } else if (screen === 'animation') {
     content = (
-      <LlmAnimationScreen
-        onBack={() => {
-          bumpSeenVersion();
-          setScreen(animationReturn);
-        }}
-        backLabel={animationReturn === 'title' ? '返回标题' : '返回关卡'}
-        reduced={systemReduceMotion || save.prefs.reduceMotion}
-        progress={save.progress}
-      />
+      <Suspense
+        fallback={
+          <main className="screen" data-testid="animation-screen-loading">
+            <p role="status">正在加载推理动画…</p>
+          </main>
+        }
+      >
+        <LlmAnimationScreen
+          onBack={() => {
+            bumpSeenVersion();
+            setScreen(animationReturn);
+          }}
+          backLabel={animationReturn === 'title' ? '返回标题' : '返回关卡'}
+          reduced={systemReduceMotion || save.prefs.reduceMotion}
+          progress={save.progress}
+        />
+      </Suspense>
     );
   } else {
     const level = specialLevel ?? sandboxLevel ?? LEVELS[activeLevelId];
@@ -760,7 +772,11 @@ export function App(): JSX.Element {
 
   return (
     <>
-      <div className="app-root" data-reduce-motion={reduceMotionEffective ? 'true' : 'false'}>
+      <div
+        className="app-root"
+        data-reduce-motion={reduceMotionEffective ? 'true' : 'false'}
+        {...(introPlaying ? { inert: '' } : {})}
+      >
         {content}
       </div>
       {/* 放在内容之后：首次开场卸载时不会因 fragment 位置变化导致主界面重挂载。 */}

@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2026-12-16T01:10:57.422Z",
+  "cases": {
+    "A_noParams": {
+      "prefersReducedMotion": false,
+      "at0": {
+        "sceneId": "input",
+        "t": 0,
+        "playing": true,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.00",
+        "domPlaying": "true",
+        "btnLabel": "暂停",
+        "btnMode": "playing"
+      },
+      "after1500ms": {
+        "sceneId": "input",
+        "t": 0,
+        "playing": true,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.00",
+        "domPlaying": "true",
+        "btnLabel": "暂停",
+        "btnMode": "playing"
+      }
+    },
+    "B_paused0": {
+      "at0": {
+        "sceneId": "prefill",
+        "t": 0,
+        "playing": true,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.00",
+        "domPlaying": "true",
+        "btnLabel": "暂停",
+        "btnMode": "playing"
+      },
+      "after1500ms": {
+        "sceneId": "prefill",
+        "t": 0,
+        "playing": true,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.00",
+        "domPlaying": "true",
+        "btnLabel": "暂停",
+        "btnMode": "playing"
+      }
+    },
+    "C_clickSequence": {
+      "initial": {
+        "sceneId": "input",
+        "t": 0,
+        "playing": true,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.00",
+        "domPlaying": "true",
+        "btnLabel": "暂停",
+        "btnMode": "playing"
+      },
+      "afterClick1": {
+        "sceneId": "input",
+        "t": 0,
+        "playing": false,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.00",
+        "domPlaying": "false",
+        "btnLabel": "播放",
+        "btnMode": "paused"
+      },
+      "afterClick1Plus600ms": {
+        "sceneId": "input",
+        "t": 0,
+        "playing": false,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.00",
+        "domPlaying": "false",
+        "btnLabel": "播放",
+        "btnMode": "paused"
+      },
+      "afterClick2Plus650ms": {
+        "sceneId": "input",
+        "t": 0.67,
+        "playing": true,
+        "reduced": false,
+        "speed": 1,
+        "domT": "0.67",
+        "domPlaying": "true",
+        "btnLabel": "暂停",
+        "btnMode": "playing"
+      }
+    },
+    "D_handlePlay": {
+      "sceneId": "input",
+      "t": 0,
+      "playing": true,
+      "reduced": false,
+      "speed": 1,
+      "domT": "0.00",
+      "domPlaying": "true",
+      "btnLabel": "暂停",
+      "btnMode": "playing"
+    },
+    "E_fullPlayback": {
+      "timeline": [
+        {
+          "wallMs": 231,
+          "sceneId": "input",
+          "t": 1.4,
+          "playing": true
+        },
+        {
+          "wallMs": 1877,
+          "sceneId": "tokenize",
+          "t": 1.3,
+          "playing": true
+        },
+        {
+          "wallMs": 4214,
+          "sceneId": "vision",
+          "t": 1.3,
+          "playing": true
+        },
+        {
+          "wallMs": 6776,
+          "sceneId": "fuse",
+          "t": 0.7,
+          "playing": true
+        },
+        {
+          "wallMs": 8877,
+          "sceneId": "prefill",
+          "t": 1.3,
+          "playing": true
+        },
+        {
+          "wallMs": 12678,
+          "sceneId": "decode",
+          "t": 1,
+          "playing": true
+        },
+        {
+          "wallMs": 16651,
+          "sceneId": "output",
+          "t": 0.8,
+          "playing": true
+        }
+      ],
+      "endState": {
+        "sceneId": "output",
+        "t": 14,
+        "playing": false,
+        "reduced": false,
+        "speed": 1,
+        "domT": "14.00",
+        "domPlaying": "false",
+        "btnLabel": "重播",
+        "btnMode": "ended"
+      },
+      "wallMs": 18976,
+      "reachedEnd": true,
+      "btnLabelAtEnd": "重播",
+      "rafAfterEnd500ms": 1
+    }
+  },
+  "consoleErrors": []
+}

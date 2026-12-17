@@ -1,0 +1,28 @@
+import { spawn } from 'node:child_process';
+import os from 'node:os'; import path from 'node:path'; import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const EDGE='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const fileUrl=pathToFileURL(path.join(process.cwd(),'standalone','llm-process-animation.html')).href;
+const port=9393; const udd=path.join(os.tmpdir(),'edge-qa-end-'+Date.now()); fs.mkdirSync(udd,{recursive:true});
+const child=spawn(EDGE,['--headless=new', '--disable-features=AutofillAiWalletPrivatePasses,AutofillAmbientAutofill','--disable-gpu','--no-first-run','--remote-debugging-port='+port,'--user-data-dir='+udd,'about:blank'],{stdio:'ignore'});
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+async function target(){for(let i=0;i<60;i++){try{const l=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();const p=l.find(t=>t.type==='page');if(p)return p;}catch{}await sleep(200);}throw new Error('no target');}
+const t=await target(); const ws=new WebSocket(t.webSocketDebuggerUrl); let seq=0; const pend=new Map();
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data); if(m.id&&pend.has(m.id)){const p=pend.get(m.id);pend.delete(m.id);m.error?p.reject(new Error(JSON.stringify(m.error))):p.resolve(m.result);}});
+await new Promise((r,j)=>{ws.addEventListener('open',r);ws.addEventListener('error',j);});
+const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pend.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+const ev=async(x)=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true}); if(r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails)); return r.result.value;};
+await send('Page.enable'); await send('Runtime.enable');
+await send('Page.navigate',{url:fileUrl+'?reduced=0&scene=output&t=13.8&paused=1'}); await sleep(700);
+await ev(`(() => { const orig = window.requestAnimationFrame.bind(window); window.__rafCount = 0; window.requestAnimationFrame = function (cb) { window.__rafCount++; return orig(cb); }; return true; })()`);
+await ev(`document.getElementById('btn-play').click(); true`);
+await sleep(800);
+const s1=await ev(`JSON.stringify(window.__LLM_ANIM__.getState())`);
+await ev(`window.__rafCount = 0; true`);
+await sleep(600);
+const c1=await ev(`window.__rafCount`);
+await sleep(600);
+const c2=await ev(`window.__rafCount`);
+console.log('state after 800ms:', s1);
+console.log('rAF count 0-600ms after end:', c1, ' | 600-1200ms:', c2);
+ws.close(); child.kill();

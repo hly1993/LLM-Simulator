@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Poster 03 — Agent Internals 2.0 Operations Map</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .poster { width: 1200px; height: 1800px; }
+
+  .head { position: relative; }
+  .head h1 { margin-top: 12px; font-size: 98px; line-height: 1.06; }
+  .head h1 .row2 { display: block; }
+  .head h1 em { font-style: normal; color: var(--cyan); }
+
+  .head-side {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    width: 310px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 2.05;
+    letter-spacing: 0.1em;
+    color: var(--faint);
+  }
+  .head-side .big {
+    display: block;
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 78%;
+    font-size: 104px;
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(70, 214, 228, 0.62);
+    margin-bottom: 6px;
+  }
+  .head-side b { color: var(--dim); font-weight: 600; }
+
+  .lede {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.72;
+    color: var(--dim);
+  }
+  .lede b { color: var(--text); font-weight: 600; }
+
+  /* Ops map */
+  .map {
+    position: relative;
+    margin-top: 18px;
+    padding-left: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .map::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 18px;
+    bottom: 18px;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      var(--amber) 0%,
+      var(--cyan) 20%,
+      var(--purple) 40%,
+      var(--green) 60%,
+      var(--warn) 80%,
+      var(--red) 100%
+    );
+    opacity: 0.75;
+  }
+  .mission {
+    --c: var(--line);
+    --c-soft: rgba(120, 150, 200, 0.1);
+    position: relative;
+    height: 121px;
+    display: grid;
+    grid-template-columns: 104px 1fr 296px 102px;
+    align-items: center;
+    border: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(18, 27, 48, 0.92), rgba(9, 14, 26, 0.84));
+  }
+  .mission::before {
+    content: '';
+    position: absolute;
+    left: -35px;
+    top: 50%;
+    margin-top: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--void);
+    border: 2px solid var(--c);
+    box-shadow: 0 0 14px var(--c);
+    z-index: 2;
+  }
+  .mission::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--c);
+  }
+  .m-amber { --c: var(--amber); --c-soft: rgba(245, 164, 60, 0.13); }
+  .m-cyan { --c: var(--cyan); --c-soft: rgba(70, 214, 228, 0.12); }
+  .m-purple { --c: var(--purple); --c-soft: rgba(169, 139, 250, 0.14); }
+  .m-green { --c: var(--green); --c-soft: rgba(99, 214, 164, 0.12); }
+  .m-warn { --c: var(--warn); --c-soft: rgba(245, 196, 81, 0.13); }
+  .m-red { --c: var(--red); --c-soft: rgba(255, 92, 87, 0.12); }
+
+  .m-index {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding-left: 18px;
+    border-right: 1px solid var(--line);
+  }
+  .m-index .op {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--c);
+  }
+  .m-index b {
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: 82%;
+    font-variation-settings: 'wdth' 82, 'wght' 700;
+    font-size: 52px;
+    line-height: 0.92;
+    letter-spacing: 0;
+    color: var(--c);
+  }
+  .m-main { padding-left: 20px; padding-right: 12px; }
+  .m-title {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: #f0f6ff;
+  }
+  .m-sub {
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+  }
+  .m-cap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    white-space: nowrap;
+  }
+  .m-cap .clabel {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--faint);
+    margin-right: 1px;
+  }
+  .m-cap .tag {
+    padding: 2px 7px;
+    border: 1px solid var(--c);
+    background: var(--c-soft);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    color: var(--c);
+  }
+  .m-concept {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 18px;
+    padding-right: 10px;
+    border-left: 1px solid var(--line);
+  }
+  .m-concept .clabel {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: var(--faint);
+  }
+  .m-concept .cval {
+    margin-top: 5px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--c);
+  }
+  .m-concept .cnote {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: var(--dim);
+  }
+  .m-time { text-align: right; padding-right: 18px; }
+  .m-time .tnum {
+    display: block;
+    font-family: var(--display);
+    font-weight: 600;
+    font-stretch: 90%;
+    font-size: 27px;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  .m-time .tunit {
+    display: block;
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--faint);
+  }
+
+  /* Lower: challenge modes + live board */
+  .lower {
+    display: grid;
+    grid-template-columns: 1fr 450px;
+    gap: 16px;
+    margin-top: 16px;
+    align-items: start;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .section-head b { color: var(--text); font-weight: 600; }
+  .section-head .r { color: var(--faint); letter-spacing: 0.06em; }
+
+  .modes { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+  .mode {
+    display: grid;
+    grid-template-columns: 124px 1fr;
+    align-items: center;
+    height: 66px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    background: rgba(14, 21, 38, 0.72);
+  }
+  .mode-k { display: flex; flex-direction: column; gap: 3px; }
+  .mode-k .eh {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: var(--amber);
+  }
+  .mode:nth-child(2) .eh { color: var(--cyan); }
+  .mode:nth-child(3) .eh { color: var(--purple); }
+  .mode:nth-child(4) .eh { color: var(--green); }
+  .mode-k .et { font-size: 15.5px; font-weight: 700; color: var(--text); letter-spacing: 0.01em; }
+  .mode .ed { font-size: 11px; line-height: 1.55; color: var(--dim); }
+
+  .board { min-width: 0; }
+  .board .shot-bar { height: 28px; padding: 0 12px; font-size: 9.5px; letter-spacing: 0.1em; }
+  .board .shot-bar .leds { gap: 5px; margin-right: 8px; }
+  .board .shot-bar .leds i { width: 6px; height: 6px; }
+  .board-crop { height: 262px; overflow: hidden; }
+  .board-crop img { display: block; width: 100%; height: auto; }
+  .board figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 7px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .board figcaption b { color: var(--dim); font-weight: 600; }
+
+  /* After-action strip */
+  .after {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border: 1px solid rgba(110, 160, 220, 0.22);
+    background: linear-gradient(90deg, rgba(169, 139, 250, 0.09), transparent 72%);
+    font-size: 12.5px;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .after .ak {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    color: var(--purple);
+    margin-right: 4px;
+  }
+  .after b { color: var(--text); font-weight: 700; }
+  .after .arr { color: var(--faint); font-family: var(--mono); }
+
+  .cta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 13px 20px;
+    border: 1px solid rgba(245, 164, 60, 0.38);
+    background: linear-gradient(90deg, rgba(245, 164, 60, 0.11), rgba(245, 164, 60, 0.02) 62%, transparent);
+  }
+  .cta .prompt {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--amber);
+  }
+  .cta .cta-text { font-size: 22px; font-weight: 800; letter-spacing: 0.01em; color: #f2f7ff; }
+  .cta .cta-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    text-align: right;
+    line-height: 1.75;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="frame"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+
+  <div class="rail">
+    <div><b>AGENT INTERNALS</b>&nbsp;&nbsp;//&nbsp;&nbsp;FIELD POSTER 03 / 05</div>
+    <div class="rail-right">
+      <span><span class="led">●</span>&nbsp; OPERATIONS MAP</span>
+      <span>SIX CAPABILITY MISSIONS</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <section class="head">
+      <p class="kicker">主线关卡<span class="sep">/</span>OPERATIONS MAP</p>
+      <h1 class="cjk-display">六个真实任务，<span class="row2">一条<em>内部管线</em>。</span></h1>
+      <div class="head-side">
+        <span class="big">06</span>
+        <b>OPS</b> 主线关卡 · <b>∞</b> 无尽沙盒<br>
+        每关预计 4–12 分钟 · 一关一项能力测试<br>
+        上下文 10–16 格 · 12 个工具（含代码子 Agent）<br>
+        6 个真实任务 · 沙盒第 3 关 1 星解锁
+      </div>
+      <p class="lede">
+        从值班问答到知识库检索：你坐在模型的位置，用六关学会同一件事——<b>说得出处的话，花得住预算。</b>每关都是一项能力测试，12 个工具按通关解锁、挂载即占 1 格上下文。
+      </p>
+    </section>
+
+    <ul class="map">
+      <li class="mission m-amber">
+        <div class="m-index"><span class="op">OP-01</span><b>01</b></div>
+        <div class="m-main">
+          <div class="m-title">值班问答</div>
+          <div class="m-sub">知识问答 · 查了再说</div>
+          <div class="m-cap"><span class="clabel">能力测试</span><span class="tag">幻觉抑制</span><span class="tag">接地</span></div>
+        </div>
+        <div class="m-concept">
+          <span class="clabel">CONCEPT CARD // 概念卡</span>
+          <span class="cval">接地：说得出处的话</span>
+        </div>
+        <div class="m-time"><span class="tnum">4–5</span><span class="tunit">MIN · 预计</span></div>
+      </li>
+      <li class="mission m-cyan">
+        <div class="m-index"><span class="op">OP-02</span><b>02</b></div>
+        <div class="m-main">
+          <div class="m-title">把纪要变成发布说明</div>
+          <div class="m-sub">文档处理 · 保真与窗口</div>
+          <div class="m-cap"><span class="clabel">能力测试</span><span class="tag">指令遵循</span><span class="tag">引用保真</span><span class="tag">上下文管理</span></div>
+        </div>
+        <div class="m-concept">
+          <span class="clabel">CONCEPT CARD // 概念卡</span>
+          <span class="cval">窗口：被挤掉的依据就没了</span>
+        </div>
+        <div class="m-time"><span class="tnum">5–6</span><span class="tunit">MIN · 预计</span></div>
+      </li>
+      <li class="mission m-purple">
+        <div class="m-index"><span class="op">OP-03</span><b>03</b></div>
+        <div class="m-main">
+          <div class="m-title">把红变绿</div>
+          <div class="m-sub">代码编辑 · schema 与迭代</div>
+          <div class="m-cap"><span class="clabel">能力测试</span><span class="tag">工具调用</span><span class="tag">迭代验证</span></div>
+        </div>
+        <div class="m-concept">
+          <span class="clabel">CONCEPT CARD // 概念卡</span>
+          <span class="cval">工具：schema 与迭代验证</span>
+          <span class="cnote">L2 通关解锁 code_subagent · 120T · 3.0s</span>
+        </div>
+        <div class="m-time"><span class="tnum">7–8</span><span class="tunit">MIN · 预计</span></div>
+      </li>
+      <li class="mission m-green">
+        <div class="m-index"><span class="op">OP-04</span><b>04</b></div>
+        <div class="m-main">
+          <div class="m-title">客户只说了一半</div>
+          <div class="m-sub">需求澄清 · 先问再做</div>
+          <div class="m-cap"><span class="clabel">能力测试</span><span class="tag">澄清</span><span class="tag">隐藏约束</span></div>
+        </div>
+        <div class="m-concept">
+          <span class="clabel">CONCEPT CARD // 概念卡</span>
+          <span class="cval">澄清：不问就是猜</span>
+        </div>
+        <div class="m-time"><span class="tnum">6–8</span><span class="tunit">MIN · 预计</span></div>
+      </li>
+      <li class="mission m-warn">
+        <div class="m-index"><span class="op">OP-05</span><b>05</b></div>
+        <div class="m-main">
+          <div class="m-title">上线前半小时</div>
+          <div class="m-sub">综合交付 · 外部内容只当数据</div>
+          <div class="m-cap"><span class="clabel">能力测试</span><span class="tag">综合交付</span><span class="tag">指令遵循</span><span class="tag">抗注入</span></div>
+        </div>
+        <div class="m-concept">
+          <span class="clabel">CONCEPT CARD // 概念卡</span>
+          <span class="cval">综合：最后一刻按流程走</span>
+        </div>
+        <div class="m-time"><span class="tnum">9–12</span><span class="tunit">MIN · 预计</span></div>
+      </li>
+      <li class="mission m-red">
+        <div class="m-index"><span class="op">OP-06</span><b>06</b></div>
+        <div class="m-main">
+          <div class="m-title">知识库</div>
+          <div class="m-sub">检索 · 相似度不是真相</div>
+          <div class="m-cap"><span class="clabel">能力测试</span><span class="tag">检索</span><span class="tag">RAG</span><span class="tag">版本判断</span></div>
+        </div>
+        <div class="m-concept">
+          <span class="clabel">CONCEPT CARD // 概念卡</span>
+          <span class="cval">检索：相似度不是真相</span>
+          <span class="cnote">build_index → vector_search → view_chunk</span>
+        </div>
+        <div class="m-time"><span class="tnum">5–7</span><span class="tunit">MIN · 预计</span></div>
+      </li>
+    </ul>
+
+    <section class="lower">
+      <div class="modes-wrap">
+        <div class="section-head">
+          <span><b>CHALLENGE MODES</b>&nbsp;&nbsp;//&nbsp;&nbsp;更多模式</span>
+          <span class="r">通完主线，继续值班</span>
+        </div>
+        <div class="modes">
+          <div class="mode">
+            <div class="mode-k"><span class="eh">SANDBOX</span><span class="et">无尽夜班</span></div>
+            <div class="ed">问答 / 文档 / 代码三套模板，按 seed 参数化；代码模板支持代码子 Agent</div>
+          </div>
+          <div class="mode">
+            <div class="mode-k"><span class="eh">DAILY</span><span class="et">今日挑战</span></div>
+            <div class="ed">同一天同一关、同一 seed；本地日期 YYYYMMDD 生成</div>
+          </div>
+          <div class="mode">
+            <div class="mode-k"><span class="eh">EXPERT</span><span class="et">专家模式</span></div>
+            <div class="ed">沿用玩家上下文 10–16 格；禁用 LLM 建议与撤回；不写进度 / 最佳成绩 / Token 钱包</div>
+          </div>
+          <div class="mode">
+            <div class="mode-k"><span class="eh">DRILLS</span><span class="et">短局训练</span></div>
+            <div class="ed">过期依据 / 窗口淘汰 / schema 与验证 / 不可信文档 · 预计 2–3 分钟</div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="board">
+        <div class="shot">
+          <div class="shot-bar">
+            <span><span class="leds"><i></i><i></i><i></i></span>LIVE BOARD&nbsp;&nbsp;//&nbsp;&nbsp;<b>关卡选择</b></span>
+            <span>6 关 + 无尽夜班</span>
+          </div>
+          <div class="board-crop"><img src="../assets/wb-level-select.png" alt="当前关卡选择实机：六个真实任务与无尽夜班、能力测试标签、挑战模式"></div>
+        </div>
+        <figcaption><span><b>当前实机</b> · 6 关能力测试标签逐关列出</span><span>SELECT NODE · CLEARANCE 6 / 6</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="after">
+      <span class="ak">AFTER ACTION // 每关之后</span>
+      <span><b>每回合效果卡</b></span><span class="arr">→</span>
+      <span><b>首次合格：满意度 / Token 结算</b></span><span class="arr">→</span>
+      <span><b>复盘 + 失败验尸报告</b></span><span class="arr">→</span>
+      <span><b>徽章与习惯建议</b></span><span class="arr">→</span>
+      <span><b>下次改一个习惯</b></span>
+    </section>
+
+    <section class="cta">
+      <span class="prompt">▸_</span>
+      <span class="cta-text">挑一关，从「值班问答」开始。</span>
+      <span class="cta-meta">沙盒在第 3 关拿到 1 星后解锁 · 每关可重玩刷星<br>6 个能力关卡 · 12 个工具（含代码子 Agent）· 浏览器教学游戏，打开即玩</span>
+    </section>
+
+    <div class="foot-rail">
+      <span><b>六关 · 六项能力测试</b> · 接地 / 窗口 / 工具 / 澄清 / 综合 / 检索</span>
+      <span>AGENT INTERNALS 2.0&nbsp;&nbsp;//&nbsp;&nbsp;2026</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

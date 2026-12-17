@@ -782,6 +782,10 @@ kbd {
   letter-spacing: 0.04em;
 }
 
+.confirm-dialog {
+  width: min(460px, 100%);
+}
+
 .overlay__reason {
   color: var(--c-risk);
   font-size: 12px;
@@ -3997,8 +4001,19 @@ kbd {
    ═══════════════════════════════════════════════════════════════════════ */
 .intro {
   display: block;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: #02040a;
   transition: background-color 600ms ease;
+}
+
+.intro::backdrop {
+  background: transparent;
 }
 
 .intro__scene {
@@ -4029,6 +4044,12 @@ kbd {
   /* 素材自带外圈黑边与 Kling 角标：轻微放大裁掉外圈，保留中间第一人称画面。 */
   transform: scale(1.28);
   transform-origin: center;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.intro__video--ready {
+  opacity: 1;
 }
 
 .intro__fallback .user-scene {
@@ -4736,7 +4757,8 @@ kbd {
   flex-direction: column;
   gap: var(--sp-1);
   min-width: 0;
-  max-height: 58vh;
+  /* 输入区最多占中央可用高度的一半，保证聊天/效果流始终是主可视区域。 */
+  max-height: 50%;
   overflow-y: auto;
   border: 1px solid var(--c-line);
   border-radius: var(--r-md);
@@ -5141,6 +5163,6 @@ kbd {
   }
 
   .wb-input-dock {
-    max-height: 52vh;
+    max-height: 50%;
   }
 }

@@ -122,6 +122,41 @@ describe('useSuggestions', () => {
     expect(view.result.current.suggestions.map((item) => item.id)).toContain(first.id);
   });
 
+  it('离线模式“换一批”会轮换本地候选，不再返回同一批', async () => {
+    const initial = createGame(level1);
+    const view = renderHook(() =>
+      useSuggestions({ client: null, state: initial, enabled: true, draft: '' }),
+    );
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    const first = view.result.current.suggestions.map((item) => item.text);
+    expect(first.length).toBeGreaterThan(0);
+
+    act(() => view.result.current.reload());
+    await waitFor(() =>
+      expect(view.result.current.suggestions.map((item) => item.text)).not.toEqual(first),
+    );
+  });
+
+  it('客户端内部回退为 script 时“换一批”仍轮换本地候选', async () => {
+    const initial = createGame(level1);
+    const client = fakeClient({
+      suggestReply: async (request) => ({
+        suggestions: localSuggestions(request),
+        source: 'script',
+      }),
+    });
+    const view = renderHook(() =>
+      useSuggestions({ client, state: initial, enabled: true, draft: '' }),
+    );
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    const first = view.result.current.suggestions.map((item) => item.text);
+
+    act(() => view.result.current.reload());
+    await waitFor(() =>
+      expect(view.result.current.suggestions.map((item) => item.text)).not.toEqual(first),
+    );
+  });
+
   it('撤回改变上下文后建议会重新请求（requestKey 纳入 undo/上下文版本）', async () => {
     const start = createGame(level1);
     const searched = applyAction(start, {
