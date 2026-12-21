@@ -68,6 +68,7 @@ function renderResult(state: ReturnType<typeof failedState>) {
 describe('失败验尸 UI（A3）', () => {
   it('失败时逐条卡片：原话 / 事实 / 依据在哪 / 建议', () => {
     renderResult(failedState());
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     const autopsy = screen.getByTestId('autopsy');
     expect(autopsy).toHaveTextContent('失败验尸');
     expect(autopsy).toHaveTextContent('灰度比例是 20%');
@@ -86,6 +87,7 @@ describe('失败验尸 UI（A3）', () => {
 describe('目标缺失复盘', () => {
   it('未聚焦旧记忆时显示目标缺失和对应建议，不归因为凭印象', () => {
     renderResult(missedObjectiveState());
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     expect(screen.getByTestId('autopsy-0')).toHaveTextContent('目标未达成');
     expect(screen.getByTestId('autopsy-0')).toHaveTextContent('类型：必需目标未完成');
     expect(screen.getByTestId('autopsy-0')).not.toHaveTextContent('凭印象');

@@ -4905,6 +4905,25 @@ kbd {
   gap: 4px;
   border-top: 1px solid var(--c-line);
   padding-top: var(--sp-2);
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--c-bg);
+  padding-bottom: var(--sp-2);
+}
+
+.wb-tool-locked {
+  margin-top: var(--sp-2);
+}
+
+.wb-tool-locked > summary {
+  cursor: pointer;
+  padding: 4px 0;
+  color: var(--c-text-dim);
+}
+
+.wb-tool-locked .wb-tool-list {
+  margin-top: var(--sp-2);
 }
 
 .wb-prep-warning {

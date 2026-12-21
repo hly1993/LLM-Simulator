@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { GameState, LevelResult, ToolId } from '../../src/engine/types';
+import { applyActionAndWorld, createGame } from '../../src/engine/engine';
 import { localSuggestions, type LlmClient } from '../../src/llm/client';
 import { level1 } from '../../src/levels/level1-qa';
 import { defaultProfile } from '../../src/features/player-profile/profile';
@@ -110,4 +111,19 @@ export function renderGame(overrides: RenderGameOptions = {}): RenderGameResult 
     startMissionWithTools(mountTools ?? 'all');
   }
   return { props, onResult, onExit, onAnimationSeen, renderResult };
+}
+
+/** L1 已检索出普通事实（非 ask/rule/kb 元事实）的运行中状态，用于建议栏测试。 */
+export function groundedL1State(): GameState {
+  let state = createGame(level1, {
+    mountedTools: ['search_docs', 'ask_user'],
+    tokenLimit: 160,
+    contextCapacity: 8,
+  });
+  state = applyActionAndWorld(state, {
+    kind: 'tool',
+    tool: 'search_docs',
+    argsText: '{"query":"灰度"}',
+  }).state;
+  return state;
 }

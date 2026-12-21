@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { applyAction, createGame } from '../../src/engine/engine';
 import { createSandboxLevel } from '../../src/engine/sandbox';
 import { LEVELS, LEVEL_ORDER } from '../../src/levels';
@@ -14,6 +14,7 @@ describe('全流程 playthrough（6 关 + 沙盒）', () => {
     const level = LEVELS[id];
     renderGame({ level, initialState: endedLevel(level) });
     expect(await screen.findByRole('dialog', { name: /交付/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     expect(screen.getByTestId('debrief')).toBeInTheDocument();
     expect(screen.getByTestId('debrief-summary').textContent?.length ?? 0).toBeGreaterThan(0);
   });

@@ -38,8 +38,13 @@ export function isDelayedAction(action: Action): boolean {
   return action.kind === 'speak' || action.kind === 'think' || action.kind === 'tool';
 }
 
-/** 等待秒数 = base / reasoningSpeed（速度非法/非正时按 1 处理）。 */
-export function waitSecondsForAction(action: Action, reasoningSpeed: number): number {
+/** 等待秒数 = base / reasoningSpeed；快速模式只压缩真实等待，不改变引擎统计。 */
+export function waitSecondsForAction(
+  action: Action,
+  reasoningSpeed: number,
+  quickMode = false,
+): number {
   const speed = reasoningSpeed > 0 ? reasoningSpeed : 1;
-  return responseBaseSecondsForAction(action) / speed;
+  const seconds = responseBaseSecondsForAction(action) / speed;
+  return quickMode ? seconds * 0.25 : seconds;
 }

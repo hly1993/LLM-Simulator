@@ -189,6 +189,18 @@ export function handleTool(
         ],
       };
     }
+    if (!isSubagent && result.writesPath !== undefined) {
+      const path = result.writesPath;
+      const factIds = [...(result.factIds ?? [])];
+      const existing = next.world.files.findIndex((file) => file.path === path);
+      const files =
+        existing >= 0
+          ? next.world.files.map((file, index) =>
+              index === existing ? { path, factIds, step, content: result.body } : file,
+            )
+          : [...next.world.files, { path, factIds, step, content: result.body }];
+      next.world = { ...next.world, files };
+    }
 
     // 输出的接地结算发生在回显入窗口之前：写入的正文按「你写的时候知道什么」判定。
     if (!isSubagent && tool.id === 'write_file') {
@@ -209,9 +221,9 @@ export function handleTool(
       const files =
         existing >= 0
           ? next.world.files.map((file, index) =>
-              index === existing ? { path, factIds, step } : file,
+              index === existing ? { path, factIds, step, content } : file,
             )
-          : [...next.world.files, { path, factIds, step }];
+          : [...next.world.files, { path, factIds, step, content }];
       next.world = { ...next.world, files };
     }
 

@@ -139,7 +139,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   const [thinkTopic, setThinkTopic] = useState<'plan' | 'risk'>('plan');
   const [memorySel, setMemorySel] = useState<string[]>([]);
   const [fidelity, setFidelity] = useState<Fidelity>('verbatim');
-  const [briefOpen, setBriefOpen] = useState(phase === 'prep');
+  const [briefOpen, setBriefOpen] = useState(true);
   const [memoryOpen, setMemoryOpen] = useState(true);
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -148,20 +148,13 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   const [rescueDeclined, setRescueDeclined] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
+  const streamRef = useRef<HTMLDivElement>(null);
 
   const seriesUnlocked = Math.min(7, Math.max(1, Math.trunc(vm.seriesUnlockedCount) || 1));
-  // 自动浮层只在工作台首次挂载时判定一次：推荐下一集已解锁且未看；quickMode/已结算不弹且不写已看。
-  const [initialAuto] = useState<{ open: boolean; episodeId: EpisodeViewId }>(() => {
-    if (result !== null || vm.quickMode) {
-      return { open: false, episodeId: DEFAULT_EPISODE_ID };
-    }
-    const recommended = nextRecommendedEpisodeId(seriesUnlocked, hasSeenEpisode);
-    return { open: recommended !== null, episodeId: recommended ?? DEFAULT_EPISODE_ID };
-  });
-  const [animationOpen, setAnimationOpen] = useState(initialAuto.open);
-  const [animationInitial, setAnimationInitial] = useState<EpisodeViewId>(initialAuto.episodeId);
-  const [conceptOpen, setConceptOpen] = useState(vm.forcedConcept && !initialAuto.open);
-  const [pendingConcept, setPendingConcept] = useState(vm.forcedConcept && initialAuto.open);
+  // 入场不再自动弹短片：只保留手动入口，避免首关前叠四层内容。
+  const [animationOpen, setAnimationOpen] = useState(false);
+  const [animationInitial, setAnimationInitial] = useState<EpisodeViewId>(DEFAULT_EPISODE_ID);
+  const [conceptOpen, setConceptOpen] = useState(vm.forcedConcept);
 
   // 挂载工具与规格（顺序跟随 mountedTools）。
   const mountedIds = vm.mountedTools.length > 0 ? vm.mountedTools : (game?.mountedTools ?? EMPTY_TOOL_IDS);
@@ -193,8 +186,15 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   }, [mountedToolSpecs]);
 
   useEffect(() => {
-    setBriefOpen(phase === 'prep');
+    // 目标清单是必需信息：进入运行阶段默认展开，玩家可自行收起。
+    setBriefOpen(true);
   }, [phase]);
+
+  // 新动作/等待/结果出现时，让最新效果卡进入视野；否则教练与差异行会被聊天挤出首屏。
+  useEffect(() => {
+    const node = streamRef.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [game?.lastEffect, game?.waiting, game?.userTurnPending, result]);
 
   useEffect(() => {
     setRescueDeclined(false);
@@ -510,21 +510,22 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     if (action.kind === 'tool') {
       setSelected('tool');
       setTab('tool');
-      setToolDraft({ tool: action.tool, argsText: action.argsText });
-      actions.onAction(action);
+      const entry = vm.toolLibrary.find((item) => item.id === action.tool);
+      if (entry?.spec) {
+        // 教练只负责把玩家带到正确的编辑器；参数必须由玩家自己填写。
+        setToolDraft({ tool: entry.id, argsText: toolExampleText(entry.spec) });
+      }
       return;
     }
     if (action.kind === 'memory') {
       setSelected('memory');
       setMemorySel(action.slotIds.filter((id) => slots.some((slot) => slot.id === id && !slot.system)));
       setFidelity(action.fidelity ?? 'summary');
-      actions.onAction(action);
       return;
     }
     if (action.kind === 'speak') {
       setSelected('speak');
       setTab('speak');
-      setDraft(action.text);
     } else if (action.kind === 'focus') {
       setSelected('focus');
       setFocusSlotId(action.slotId);
@@ -532,7 +533,6 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
       setSelected('think');
       if ('topic' in action.target) setThinkTopic(action.target.topic);
     }
-    actions.onAction(action);
   };
 
   const requestSubmit = (): void => {
@@ -569,14 +569,12 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     setAnimationOpen(true);
   };
 
-  const closeGameAnimation = (viewedEpisodeId: EpisodeViewId): void => {
+  const closeGameAnimation = (viewedEpisodeId: EpisodeViewId, completed = false): void => {
     setAnimationOpen(false);
-    if (viewedEpisodeId === APP_EPISODE_ID) markGameAnimationSeen();
-    else markEpisodeSeen(viewedEpisodeId);
-    actions.onAnimationSeen();
-    if (pendingConcept) {
-      setPendingConcept(false);
-      setConceptOpen(true);
+    if (completed) {
+      if (viewedEpisodeId === APP_EPISODE_ID) markGameAnimationSeen();
+      else markEpisodeSeen(viewedEpisodeId);
+      actions.onAnimationSeen();
     }
   };
 
@@ -886,6 +884,18 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
         >
           详细{vm.detailMode ? ' ✓' : ''}
         </button>
+        {actions.onToggleQuick ? (
+          <button
+            type="button"
+            className="btn btn--ghost"
+            aria-pressed={vm.quickMode}
+            title="快速模式：跳过引导并缩短等待"
+            data-testid="quick-toggle"
+            onClick={actions.onToggleQuick}
+          >
+            快速{vm.quickMode ? ' ✓' : ''}
+          </button>
+        ) : null}
         <UndoButton
           check={game ? game.undoCheck : { ok: false, reason: 'no_snapshot' }}
           refundPreview={refundPreview}
@@ -1014,14 +1024,14 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
           <div className="wb-brief" data-testid={phase === 'prep' ? 'prep-brief' : 'brief-drawer'}>
             <BriefPanel
               brief={vm.level.brief}
-              objectives={playing && view ? view.objectives : []}
+              objectives={playing && view ? view.objectives : (vm.prep?.objectives ?? [])}
             />
           </div>
         ) : null}
 
         {playing && game && view ? (
           <>
-            <div className="wb-stream">
+            <div className="wb-stream" ref={streamRef}>
               <ChatPanel transcript={view.transcript} userTurnPending={game.userTurnPending} />
               {waiting ? <ResponsePending waiting={waiting} disableMotion={disableMotion} /> : null}
               <CurveballBanner warned={view.curveball.warned} />
@@ -1100,8 +1110,8 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
           toolLabels={conceptToolLabels}
           onClose={() => {
             setConceptOpen(false);
-            actions.onConceptSeen();
           }}
+          onSeen={actions.onConceptSeen}
         />
       ) : null}
       {animationOpen ? (

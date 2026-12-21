@@ -6,6 +6,10 @@ import {
   hasSeenConcept,
   isUnlocked,
   markConceptSeen,
+  recordDailyScore,
+  recordDrillScore,
+  recordEarnedBadges,
+  recordExpertScore,
   recordResult,
   recordSandboxRun,
   setHabitCommitment,
@@ -120,6 +124,39 @@ describe('教学进度（v2 新增字段）', () => {
     expect(currentHabit(committed)?.id).toBe('H1.collect-first');
     const cleared = setHabitCommitment(committed, null);
     expect(currentHabit(cleared)).toBeNull();
+  });
+});
+
+describe('长期记录：徽章与挑战模式', () => {
+  it('徽章跨局收藏：只记仍获得的徽章，首次时间不被覆盖；丢失的不记', () => {
+    const badges = [
+      { id: 'zero-hallucination', earnedAtStep: 2, lostAtStep: null, reason: 'ok' },
+      { id: 'clean-context', earnedAtStep: 1, lostAtStep: 3, reason: '失去' },
+    ] as unknown as Parameters<typeof recordEarnedBadges>[1];
+    const first = recordEarnedBadges(emptyProgress(), badges, NOW);
+    expect(first.badges).toEqual({ 'zero-hallucination': NOW });
+    const second = recordEarnedBadges(first, badges, '2026-12-15T00:00:00.000Z');
+    expect(second).toBe(first);
+    expect(second.badges?.['zero-hallucination']).toBe(NOW);
+  });
+
+  it('专家/短训/每日记录：只保留更高分，短训累计次数，每日按日期累计', () => {
+    let progress = recordExpertScore(emptyProgress(), 'level-1', result(80, 2));
+    progress = recordExpertScore(progress, 'level-1', result(70, 2));
+    progress = recordExpertScore(progress, 'level-1', failedResult(99, 0));
+    expect(progress.challenge?.expertBest?.['level-1']).toBe(80);
+
+    progress = recordDrillScore(progress, 'stale', result(82, 2));
+    progress = recordDrillScore(progress, 'stale', result(90, 3));
+    progress = recordDrillScore(progress, 'stale', failedResult(95, 0));
+    expect(progress.challenge?.drillBest?.stale).toBe(90);
+    expect(progress.challenge?.drillRuns?.stale).toBe(3);
+
+    progress = recordDailyScore(progress, '20261221', result(78, 2));
+    progress = recordDailyScore(progress, '20261221', failedResult(99, 0));
+    expect(progress.challenge?.daily).toEqual([
+      { date: '20261221', runs: 2, best: 78, completed: true },
+    ]);
   });
 });
 

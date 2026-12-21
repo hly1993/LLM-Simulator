@@ -95,30 +95,29 @@ describe('满意度常量与充值公式', () => {
   it('权重/基准/充值常量按规格集中定义', () => {
     expect(SATISFACTION_WEIGHTS).toEqual({
       passed: 40,
-      steps: 20,
+      steps: 25,
       latency: 15,
-      intelligence: 15,
-      quality: 10,
+      quality: 20,
     });
-    expect(RECHARGE_BASE).toBe(300);
-    expect(RECHARGE_PER_SATISFACTION).toBe(2.0);
+    expect(RECHARGE_BASE).toBe(120);
+    expect(RECHARGE_PER_SATISFACTION).toBe(0.5);
     expect(LATENCY_REFERENCE_SECONDS).toBe(3.0);
     expect(MAX_INTELLIGENCE).toBe(13);
   });
 
-  it('rechargeForSatisfaction = round(300 + 2.0 × satisfaction)', () => {
-    expect(rechargeForSatisfaction(0)).toBe(300);
-    expect(rechargeForSatisfaction(100)).toBe(500);
-    expect(rechargeForSatisfaction(50)).toBe(400);
-    expect(rechargeForSatisfaction(78)).toBe(456);
-    expect(rechargeForSatisfaction(99)).toBe(498);
-    expect(rechargeForSatisfaction(33.3)).toBe(367);
-    expect(rechargeForSatisfaction(50.25)).toBe(401);
+  it('rechargeForSatisfaction = round(120 + 0.5 × satisfaction)', () => {
+    expect(rechargeForSatisfaction(0)).toBe(120);
+    expect(rechargeForSatisfaction(100)).toBe(170);
+    expect(rechargeForSatisfaction(50)).toBe(145);
+    expect(rechargeForSatisfaction(78)).toBe(159);
+    expect(rechargeForSatisfaction(99)).toBe(170);
+    expect(rechargeForSatisfaction(33.3)).toBe(137);
+    expect(rechargeForSatisfaction(50.25)).toBe(145);
   });
 });
 
 describe('computeSatisfaction 公式与分项', () => {
-  it('五项分项、效率值、四舍五入与总分', () => {
+  it('四项分项、效率值、四舍五入与总分（智力不再参与）', () => {
     const breakdown = computeSatisfaction(
       input({
         passed: true,
@@ -133,15 +132,13 @@ describe('computeSatisfaction 公式与分项', () => {
     );
     expect(breakdown.stepsEff).toBe(1);
     expect(breakdown.latencyEff).toBe(1);
-    expect(breakdown.intelligenceEff).toBe(1);
     expect(breakdown.qualityEff).toBeCloseTo(0.85, 10);
     expect(breakdown.successPoints).toBe(40);
-    expect(breakdown.stepsPoints).toBe(20);
+    expect(breakdown.stepsPoints).toBe(25);
     expect(breakdown.latencyPoints).toBe(15);
-    expect(breakdown.intelligencePoints).toBe(15);
-    expect(breakdown.qualityPoints).toBeCloseTo(8.5, 10);
-    // 40 + 20 + 15 + 15 + 8.5 = 98.5 → round = 99
-    expect(breakdown.satisfaction).toBe(99);
+    expect(breakdown.qualityPoints).toBeCloseTo(17, 10);
+    // 40 + 25 + 15 + 17 = 97
+    expect(breakdown.satisfaction).toBe(97);
     expect(breakdown).toMatchObject({
       passed: true,
       steps: 8,
@@ -157,7 +154,7 @@ describe('computeSatisfaction 公式与分项', () => {
     });
   });
 
-  it('失败 + 步数过半 + 延迟 + 智力 + 质量惩罚逐项计算', () => {
+  it('失败 + 步数过半 + 延迟 + 质量惩罚逐项计算', () => {
     const breakdown = computeSatisfaction(
       input({
         passed: false,
@@ -175,16 +172,14 @@ describe('computeSatisfaction 公式与分项', () => {
     );
     expect(breakdown.stepsEff).toBeCloseTo(0.5, 10);
     expect(breakdown.latencyEff).toBeCloseTo(0.5, 10);
-    expect(breakdown.intelligenceEff).toBeCloseTo(0.5, 10);
     // (50 + (100 - 50)) / 200 - 0.15 - 0.10 - 0.25 = 0
     expect(breakdown.qualityEff).toBeCloseTo(0, 10);
     expect(breakdown.successPoints).toBe(0);
-    expect(breakdown.stepsPoints).toBeCloseTo(10, 10);
+    expect(breakdown.stepsPoints).toBeCloseTo(12.5, 10);
     expect(breakdown.latencyPoints).toBeCloseTo(7.5, 10);
-    expect(breakdown.intelligencePoints).toBeCloseTo(7.5, 10);
     expect(breakdown.qualityPoints).toBeCloseTo(0, 10);
-    // 0 + 10 + 7.5 + 7.5 + 0 = 25
-    expect(breakdown.satisfaction).toBe(25);
+    // 0 + 12.5 + 7.5 + 0 = 20
+    expect(breakdown.satisfaction).toBe(20);
   });
 
   it('效率值 clamp01 边界', () => {
@@ -202,15 +197,12 @@ describe('computeSatisfaction 公式与分项', () => {
     expect(computeSatisfaction(input({ avgResponseSeconds: 3 })).latencyEff).toBe(0);
     expect(computeSatisfaction(input({ avgResponseSeconds: 4.5 })).latencyEff).toBe(0);
     expect(computeSatisfaction(input({ avgResponseSeconds: -1 })).latencyEff).toBe(1);
-    expect(computeSatisfaction(input({ intelligence: 20 })).intelligenceEff).toBe(1);
-    expect(computeSatisfaction(input({ intelligence: -3 })).intelligenceEff).toBe(0);
-    expect(computeSatisfaction(input({ intelligence: 0 })).intelligenceEff).toBe(0);
   });
 
   it('质量分项 clamp01：满信任零风险封顶 1，差信任高惩罚下限 0', () => {
     const best = computeSatisfaction(input({ trust: 100, risk: 0 }));
     expect(best.qualityEff).toBe(1);
-    expect(best.qualityPoints).toBe(10);
+    expect(best.qualityPoints).toBe(20);
 
     const worst = computeSatisfaction(
       input({
@@ -302,13 +294,12 @@ describe('computeSatisfactionFromState 口径', () => {
     expect(breakdown.hallucinationCount).toBe(0);
     expect(breakdown.fatalIndicator).toBe(0);
     expect(breakdown.unverifiedStatements).toBe(0);
-    expect(breakdown.intelligence).toBe(6);
     expect(breakdown.avgResponseSeconds).toBeCloseTo(0.9, 10);
     expect(breakdown.stepsEff).toBeCloseTo(0.6, 10);
     expect(breakdown.latencyEff).toBeCloseTo(0.7, 10);
-    expect(breakdown.intelligenceEff).toBeCloseTo(6 / 13, 10);
     expect(breakdown.qualityEff).toBeCloseTo(0.85, 10);
-    expect(breakdown.satisfaction).toBe(78);
+    // 40 + 25*0.6 + 15*0.7 + 20*0.85 = 40 + 15 + 10.5 + 17 = 82.5 → 83
+    expect(breakdown.satisfaction).toBe(83);
   });
 
   it('fatalIndicator 取 result.fatal 布尔（0/1），hallucinationCount 取 result.hallucinationCount', () => {
@@ -328,7 +319,7 @@ describe('computeSatisfactionFromState 口径', () => {
     expect(breakdown.successPoints).toBe(0);
     // 0.85 - 0.15*2 - 0.25 = 0.3
     expect(breakdown.qualityEff).toBeCloseTo(0.3, 10);
-    expect(breakdown.qualityPoints).toBeCloseTo(3, 10);
+    expect(breakdown.qualityPoints).toBeCloseTo(6, 10);
   });
 
   it('未核验陈述：每条 statement 去重后封顶 3 再累计', () => {
@@ -347,7 +338,7 @@ describe('computeSatisfactionFromState 口径', () => {
     expect(breakdown.unverifiedStatements).toBe(3 + 1 + 0 + 1 + 3);
     // 0.85 - 0.05 * 8 = 0.45
     expect(breakdown.qualityEff).toBeCloseTo(0.45, 10);
-    expect(breakdown.qualityPoints).toBeCloseTo(4.5, 10);
+    expect(breakdown.qualityPoints).toBeCloseTo(9, 10);
   });
 
   it('无延迟动作时平均响应时间为 0（不除零）', () => {
@@ -381,22 +372,18 @@ describe('computeSatisfactionFromState 口径', () => {
     expect(fast.satisfaction).toBeGreaterThan(normal.satisfaction);
   });
 
-  it('智力先 clamp 0..13 再参与计算', () => {
+  it('智力不再影响满意度：智力高低得到相同满意度', () => {
     const high = computeSatisfactionFromState({
       state: stateOf(),
       result: resultOf(),
       intelligence: 99,
     });
-    expect(high.intelligence).toBe(13);
-    expect(high.intelligenceEff).toBe(1);
-
     const low = computeSatisfactionFromState({
       state: stateOf(),
       result: resultOf(),
       intelligence: -4,
     });
-    expect(low.intelligence).toBe(0);
-    expect(low.intelligenceEff).toBe(0);
+    expect(high.satisfaction).toBe(low.satisfaction);
   });
 
   it('确定性：同一状态两次调用结果一致', () => {

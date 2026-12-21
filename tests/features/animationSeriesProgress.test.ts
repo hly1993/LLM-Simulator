@@ -17,65 +17,64 @@ const stars = (n: 0 | 1 | 2 | 3): BestScore => ({
 });
 
 describe('解锁进度：clearedStoryLevelCount / unlockedEpisodeCount / isEpisodeUnlocked / unlockHint', () => {
-  it('无通关只解锁第 1 集；每通关一个剧情关多解锁一集；0 星/失败不计', () => {
+  it('按顺序看完一集才解锁下一集；与主线通关数无关；非连续已看不越过前置', () => {
     const empty: Progress = { ...emptyProgress() };
     expect(clearedStoryLevelCount(empty)).toBe(0);
-    expect(unlockedEpisodeCount(empty)).toBe(1);
-    expect(isEpisodeUnlocked({ order: 1 }, empty)).toBe(true);
-    expect(isEpisodeUnlocked({ order: 2 }, empty)).toBe(false);
+    const noneSeen = () => false;
+    expect(unlockedEpisodeCount(empty, noneSeen)).toBe(1);
+    expect(isEpisodeUnlocked({ order: 1 }, empty, noneSeen)).toBe(true);
+    expect(isEpisodeUnlocked({ order: 2 }, empty, noneSeen)).toBe(false);
     expect(unlockHint({ order: 1 })).toBeNull();
-    expect(unlockHint({ order: 2 })).toBe('通关第 1 关解锁');
-    expect(unlockHint({ order: 7 })).toBe('通关第 6 关解锁');
+    expect(unlockHint({ order: 2 })).toBe('看完第 1 集解锁');
+    expect(unlockHint({ order: 7 })).toBe('看完第 6 集解锁');
 
-    const one: Progress = { ...empty, best: { 'level-1': stars(1) } };
-    expect(clearedStoryLevelCount(one)).toBe(1);
-    expect(unlockedEpisodeCount(one)).toBe(2);
-    expect(isEpisodeUnlocked({ order: 2 }, one)).toBe(true);
-    expect(isEpisodeUnlocked({ order: 3 }, one)).toBe(false);
-
-    const zero: Progress = { ...empty, best: { 'level-1': stars(0) } };
-    expect(clearedStoryLevelCount(zero)).toBe(0);
-    expect(unlockedEpisodeCount(zero)).toBe(1);
-
-    const all: Progress = {
+    // 通关数再多，只要没看过第 1 集也仍只解锁第 1 集。
+    const allCleared: Progress = {
       ...empty,
       best: Object.fromEntries(
         ['level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'level-6'].map((id) => [id, stars(2)]),
       ),
     };
-    expect(clearedStoryLevelCount(all)).toBe(6);
-    expect(unlockedEpisodeCount(all)).toBe(7);
-    expect(isEpisodeUnlocked({ order: 7 }, all)).toBe(true);
+    expect(unlockedEpisodeCount(allCleared, noneSeen)).toBe(1);
+
+    const oneSeen = (id: string) => id === 'attention';
+    expect(unlockedEpisodeCount(empty, oneSeen)).toBe(2);
+    expect(isEpisodeUnlocked({ order: 2 }, empty, oneSeen)).toBe(true);
+    expect(isEpisodeUnlocked({ order: 3 }, empty, oneSeen)).toBe(false);
+
+    const allSeen = () => true;
+    expect(unlockedEpisodeCount(empty, allSeen)).toBe(7);
+    expect(isEpisodeUnlocked({ order: 7 }, empty, allSeen)).toBe(true);
   });
 
-  it('按通关剧情关数量解锁：跳关种子也只按数量计，不读取 progress.unlocked', () => {
+  it('非连续已看不越过缺失前置；clearedStoryLevelCount 仍只统计 ≥1 星主线', () => {
     const skipped: Progress = {
       ...emptyProgress(),
-      best: { 'level-2': stars(3) },
+      best: { 'level-2': stars(3), 'level-3': stars(0) },
       unlocked: ['level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'level-6'],
     };
     expect(clearedStoryLevelCount(skipped)).toBe(1);
-    expect(unlockedEpisodeCount(skipped)).toBe(2);
-    expect(isEpisodeUnlocked({ order: 2 }, skipped)).toBe(true);
-    expect(isEpisodeUnlocked({ order: 3 }, skipped)).toBe(false);
+    // 没看第 1 集，即使第 2 集已看也只解锁第 1 集。
+    const seenSecondOnly = (id: string) => id === 'self-attention';
+    expect(unlockedEpisodeCount(skipped, seenSecondOnly)).toBe(1);
+    expect(isEpisodeUnlocked({ order: 2 }, skipped, seenSecondOnly)).toBe(false);
 
     const zeroAndOne: Progress = {
       ...emptyProgress(),
       best: { 'level-1': stars(0), 'level-2': stars(0), 'level-3': stars(1) },
     };
     expect(clearedStoryLevelCount(zeroAndOne)).toBe(1);
-    expect(unlockedEpisodeCount(zeroAndOne)).toBe(2);
   });
 
   it('unlockHint 按 order 生成固定文案', () => {
     expect(unlockHint({ order: 1 })).toBeNull();
     const expected: Record<number, string> = {
-      2: '通关第 1 关解锁',
-      3: '通关第 2 关解锁',
-      4: '通关第 3 关解锁',
-      5: '通关第 4 关解锁',
-      6: '通关第 5 关解锁',
-      7: '通关第 6 关解锁',
+      2: '看完第 1 集解锁',
+      3: '看完第 2 集解锁',
+      4: '看完第 3 集解锁',
+      5: '看完第 4 集解锁',
+      6: '看完第 5 集解锁',
+      7: '看完第 6 集解锁',
     };
     for (const [order, hint] of Object.entries(expected)) {
       expect(unlockHint({ order: Number(order) as 2 | 3 | 4 | 5 | 6 | 7 })).toBe(hint);

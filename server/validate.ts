@@ -307,7 +307,6 @@ export function validateUserOutput(raw: unknown, request: SimulateUserRequest): 
     request.persona.name,
     request.persona.brief,
     request.persona.tone ?? '',
-    ...request.transcript.map((turn) => turn.text),
   ];
   if (!userTextIsGrounded(text, sources)) {
     return { ok: false, reason: 'ungrounded_fact' };

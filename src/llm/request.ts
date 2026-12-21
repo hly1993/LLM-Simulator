@@ -17,6 +17,13 @@ function factLabel(state: GameState, id: string): string {
   return state.level.facts.find((fact) => fact.id === id)?.label ?? id;
 }
 
+/** 元事实（用户问了什么 / 规则说明 / 知识库索引）不是可回复的答案事实。 */
+const META_FACT_PREFIXES = ['ask.', 'rule.', 'kb.'] as const;
+
+function isMetaFactId(id: string): boolean {
+  return META_FACT_PREFIXES.some((prefix) => id.startsWith(prefix));
+}
+
 /**
  * 用户轮请求（规格 §12.4）：只发送 plan 里的事实与可见对话，
  * **不发送隐藏目标、phantom 事实、关卡谓词**。
@@ -126,7 +133,15 @@ function groundedFactList(
   const out: Array<{ id: string; label: string }> = [];
   const added = new Set<string>();
   const add = (id: string): void => {
-    if (out.length >= 20 || added.has(id) || !ground.has(id) || unsafeFacts.has(id)) return;
+    if (
+      out.length >= 20 ||
+      added.has(id) ||
+      isMetaFactId(id) ||
+      !ground.has(id) ||
+      unsafeFacts.has(id)
+    ) {
+      return;
+    }
     const fact = factById.get(id);
     if (!fact || fact.secret === true || fact.phantom === true) return;
     added.add(id);
@@ -213,7 +228,7 @@ function normalizeCitation(value: string): string {
 
 /**
  * 允许出现在建议里的非断言脚手架（归一化后）：
- * 本地候选 `我按「label」来回复。`、服务端回退模板 `关于「label」，我先按这个处理。` /
+ * 本地候选 `label。`（旧模板 `我按「label」来回复。` 仍兼容）、服务端回退模板 `关于「label」，我先按这个处理。` /
  * `补充一点：label。` / `已确认：label。`，以及常见客套连接词。
  */
 const SUGGESTION_SCAFFOLD: readonly string[] = [

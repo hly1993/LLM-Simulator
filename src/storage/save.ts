@@ -7,6 +7,8 @@ import type {
   StaticLevelId,
   ToolId,
 } from '../engine/types';
+import type { DrillScenario } from '../engine/modes';
+import { BADGE_ORDER } from '../engine/constants';
 import { HABITS } from '../levels/habits';
 import { normalizeVectorState } from '../engine/vector';
 import {
@@ -63,6 +65,15 @@ export interface Progress {
   habit: HabitCommitment | null;
   habitHistory: HabitHistoryRecord[];
   migratedFromV1: boolean;
+  /** 跨局徽章收藏：首次获得时间（ISO）。 */
+  badges?: Partial<Record<BadgeId, string>>;
+  /** 专家 / 短训 / 每日的轻量记录。 */
+  challenge?: {
+    expertBest?: Partial<Record<StaticLevelId, number>>;
+    drillBest?: Partial<Record<DrillScenario, number>>;
+    drillRuns?: Partial<Record<DrillScenario, number>>;
+    daily?: Array<{ date: string; runs: number; best: number; completed: boolean }>;
+  };
 }
 
 export interface RunSnapshot {
@@ -190,6 +201,8 @@ export function emptyProgress(): Progress {
     habit: null,
     habitHistory: [],
     migratedFromV1: false,
+    badges: {},
+    challenge: { expertBest: {}, drillBest: {}, drillRuns: {}, daily: [] },
   };
 }
 
@@ -766,6 +779,14 @@ function sanitizeProgress(value: unknown): Progress {
         runs: isNumber(value.sandbox.runs) ? value.sandbox.runs : 0,
       }
     : base.sandbox;
+  const badges: Partial<Record<BadgeId, string>> = {};
+  if (isRecord(value.badges)) {
+    for (const id of BADGE_ORDER) {
+      const at = value.badges[id];
+      if (typeof at === 'string') badges[id] = at;
+    }
+  }
+  const challenge = sanitizeChallenge(value.challenge);
   return {
     unlocked: unlocked.length > 0 ? unlocked : base.unlocked,
     best: sanitizeBest(value.best),
@@ -775,7 +796,59 @@ function sanitizeProgress(value: unknown): Progress {
     habit: sanitizeHabit(value.habit),
     habitHistory: sanitizeHabitHistory(value.habitHistory),
     migratedFromV1: value.migratedFromV1 === true,
+    badges,
+    challenge,
   };
+}
+
+function sanitizeChallenge(value: unknown): NonNullable<Progress['challenge']> {
+  const empty: NonNullable<Progress['challenge']> = {
+    expertBest: {},
+    drillBest: {},
+    drillRuns: {},
+    daily: [],
+  };
+  if (!isRecord(value)) return empty;
+  const expertBest: Partial<Record<StaticLevelId, number>> = {};
+  if (isRecord(value.expertBest)) {
+    for (const id of STATIC_LEVEL_IDS) {
+      const score = value.expertBest[id];
+      if (isNumber(score) && score >= 0) expertBest[id] = score;
+    }
+  }
+  const drillBest: Partial<Record<DrillScenario, number>> = {};
+  const drillRuns: Partial<Record<DrillScenario, number>> = {};
+  const drills = ['stale', 'eviction', 'schema', 'untrusted'] as const;
+  if (isRecord(value.drillBest)) {
+    for (const id of drills) {
+      const score = value.drillBest[id];
+      if (isNumber(score) && score >= 0) drillBest[id] = score;
+    }
+  }
+  if (isRecord(value.drillRuns)) {
+    for (const id of drills) {
+      const runs = value.drillRuns[id];
+      if (isNumber(runs) && runs >= 0) drillRuns[id] = Math.trunc(runs);
+    }
+  }
+  const daily = Array.isArray(value.daily)
+    ? value.daily
+        .filter(
+          (entry): entry is { date: string; runs: number; best: number; completed: boolean } =>
+            isRecord(entry) &&
+            typeof entry.date === 'string' &&
+            isNumber(entry.runs) &&
+            isNumber(entry.best),
+        )
+        .map((entry) => ({
+          date: entry.date,
+          runs: Math.max(0, Math.trunc(entry.runs)),
+          best: Math.max(0, entry.best),
+          completed: entry.completed === true,
+        }))
+        .slice(-14)
+    : [];
+  return { expertBest, drillBest, drillRuns, daily };
 }
 
 function sanitizePrefs(value: unknown): Prefs {

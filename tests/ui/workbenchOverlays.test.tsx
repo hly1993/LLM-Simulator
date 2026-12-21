@@ -36,20 +36,23 @@ describe('概念卡与动画浮层（§6.2 / §8.8）', () => {
     fireEvent.click(screen.getByRole('button', { name: '概念' }));
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '跳过简报' }));
+    expect(actions.onConceptSeen).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: '概念' }));
+    fireEvent.click(screen.getByRole('button', { name: '开始' }));
     expect(actions.onConceptSeen).toHaveBeenCalledTimes(2);
   });
 
-  it('动画浮层自动推荐首次：打开不写已看，关闭后写已看并调用 onAnimationSeen', async () => {
+  it('不再自动弹动画浮层；手动打开后未播完就关闭不写已看', async () => {
     clearAllAnimationSeen();
     const { actions } = renderWorkbench(makePlayingVm());
-    const modal = await screen.findByTestId('game-animation-modal');
-    expect(modal).toHaveAttribute('open');
-    expect(hasSeenEpisode('attention')).toBe(false);
-    expect(hasSeenGameAnimation()).toBe(false);
+    expect(screen.queryByTestId('game-animation-modal')).toBeNull();
+    fireEvent.click(screen.getByTestId('open-game-animation'));
+    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
-    expect(hasSeenEpisode('attention')).toBe(true);
-    expect(actions.onAnimationSeen).toHaveBeenCalled();
+    expect(hasSeenEpisode('attention')).toBe(false);
+    expect(hasSeenGameAnimation()).toBe(false);
+    expect(actions.onAnimationSeen).not.toHaveBeenCalled();
     expect(screen.queryByTestId('concept-card')).toBeNull();
   });
 
@@ -62,28 +65,26 @@ describe('概念卡与动画浮层（§6.2 / §8.8）', () => {
     expect(actions.onAnimationSeen).not.toHaveBeenCalled();
   });
 
-  it('forcedConcept 与动画浮层排队：不双开，动画关闭后再弹概念卡', async () => {
+  it('forcedConcept 直接显示概念卡，不自动叠动画浮层', async () => {
     clearAllAnimationSeen();
     const { actions } = renderWorkbench(makePlayingVm({ forcedConcept: true }));
-    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
-    expect(screen.queryByTestId('concept-card')).toBeNull();
-    fireEvent.click(screen.getByTestId('game-animation-close'));
-    expect(screen.queryByTestId('game-animation-modal')).toBeNull();
-    expect(actions.onAnimationSeen).toHaveBeenCalled();
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
+    expect(screen.queryByTestId('game-animation-modal')).toBeNull();
+    expect(actions.onAnimationSeen).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: '开始' }));
     expect(actions.onConceptSeen).toHaveBeenCalled();
   });
 
-  it('手动「推理动画」入口打开浮层，关闭调用 onAnimationSeen', async () => {
+  it('手动「推理动画」入口打开浮层；未播完关闭不调用 onAnimationSeen', async () => {
+    clearAllAnimationSeen();
     const { actions } = renderWorkbench(makePlayingVm());
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
     fireEvent.click(screen.getByTestId('open-game-animation'));
     expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('game-animation-close'));
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
-    expect(actions.onAnimationSeen).toHaveBeenCalled();
-    expect(hasSeenGameAnimation() || hasSeenEpisode('attention')).toBe(true);
+    expect(actions.onAnimationSeen).not.toHaveBeenCalled();
+    expect(hasSeenGameAnimation() || hasSeenEpisode('attention')).toBe(false);
   });
 });
 

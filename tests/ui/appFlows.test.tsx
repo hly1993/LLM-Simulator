@@ -222,7 +222,7 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     render(<App />);
     openLevelSelect();
     fireEvent.click(screen.getByRole('button', { name: '今日挑战' }));
-    const dailyLevel = createSandboxLevel(dailySeed(date));
+    const dailyLevel = createSandboxLevel(dailySeed(date), { daily: true, round: 0 });
     expect(screen.getByTestId('mode-label')).toHaveTextContent('今日挑战');
     expectLevelBrief(dailyLevel);
     startCurrentPrep('all');
@@ -250,8 +250,8 @@ describe('每日挑战与沙盒结算（App 级）', () => {
       progress: allUnlockedProgress({ sandbox: { best: 0, runs: 0 } }),
       prefs: { llmAssist: false },
     });
-    const todayLevel = createSandboxLevel(dailySeed(today));
-    const tomorrowLevel = createSandboxLevel(dailySeed(tomorrow));
+    const todayLevel = createSandboxLevel(dailySeed(today), { daily: true, round: 0 });
+    const tomorrowLevel = createSandboxLevel(dailySeed(tomorrow), { daily: true, round: 0 });
     expect(tomorrowLevel.brief.body).not.toBe(todayLevel.brief.body);
 
     render(<App />);
@@ -299,7 +299,7 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     openLevelSelect();
     fireEvent.click(screen.getByRole('button', { name: '今日挑战' }));
     const seed = dailySeed(date);
-    const level0 = createSandboxLevel(seed);
+    const level0 = createSandboxLevel(seed, { daily: true, round: 0 });
     expectLevelBrief(level0);
     startCurrentPrep('all');
     playSandboxLevel(level0);
@@ -310,7 +310,7 @@ describe('每日挑战与沙盒结算（App 级）', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /下一轮/ }));
     expect(await screen.findByTestId('mode-label')).toHaveTextContent('今日挑战');
-    const level1 = createSandboxLevel(nextSandboxSeed(seed, 1));
+    const level1 = createSandboxLevel(nextSandboxSeed(seed, 1), { daily: true, round: 1 });
     expectLevelBrief(level1);
     expect(screen.getByTestId('sandbox-note')).toHaveTextContent('第 2 轮');
     startCurrentPrep('all');
@@ -389,6 +389,7 @@ describe('非标准模式进度隔离与习惯作用域（App 级）', () => {
     startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     const habit = screen.getByTestId('habit-commit');
     expect(habit).toBeInTheDocument();
     expect(habit).toHaveTextContent('已记下');

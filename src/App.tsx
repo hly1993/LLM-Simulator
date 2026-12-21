@@ -9,6 +9,8 @@ import {
   type SandboxRun,
 } from './engine/sandbox';
 import {
+  campaignRetryFee,
+  campaignTokenLimit,
   contextCapacity as deriveContextCapacity,
   intelligence as deriveIntelligence,
   isLevelCleared,
@@ -37,7 +39,12 @@ import { hasSeenIntro, markIntroSeen } from './storage/intro';
 import { clearAllAnimationSeen } from './storage/gameAnimationSeen';
 import { unlockedEpisodeCount } from './features/animation-series/progress';
 import {
+  dailyDateKey,
   markConceptSeen,
+  recordDailyScore,
+  recordDrillScore,
+  recordEarnedBadges,
+  recordExpertScore,
   recordResult,
   recordSandboxRun,
   setHabitCommitment,
@@ -223,7 +230,7 @@ export function App(): JSX.Element {
     setPlayMode({ kind: 'daily' });
     setSpecialLevel(null);
     setSandboxRun(run);
-    setSandboxLevel(createSandboxLevel(seed));
+    setSandboxLevel(createSandboxLevel(seed, { daily: true, round: 0 }));
     setRevived(null);
     pendingResultRef.current = null;
     settledRunIdRef.current = null;
@@ -320,12 +327,29 @@ export function App(): JSX.Element {
    * - 非 campaign（标准重玩/沙盒/每日/专家/短训）：练习展示、不写 profile，保留既有进度规则。
    */
   const handleResult = (result: LevelResult, state: GameState): void => {
-    const current = saveRef.current;
+    let current = saveRef.current;
     const now = nowIso();
     // 同一 run 的重复结果通知/重放：已结算则直接忽略，不重复发放、不覆盖已保存面板。
     if (settledRunIdRef.current !== null && state.runId === settledRunIdRef.current) return;
+    // 徽章是跨局收藏：先合并，再进入各模式的结算流程。
+    const progressWithBadges = recordEarnedBadges(current.progress, state.badges, now);
+    if (progressWithBadges !== current.progress) {
+      current = { ...current, savedAt: now, progress: progressWithBadges };
+      persist(current);
+    }
     const intelligenceForResult = deriveIntelligence(current.progress);
     if (playMode.kind === 'expert' || playMode.kind === 'drill') {
+      let progress = current.progress;
+      if (playMode.kind === 'expert' && state.levelId !== 'sandbox') {
+        progress = recordExpertScore(progress, state.levelId as StaticLevelId, result);
+      }
+      if (playMode.kind === 'drill' && playMode.scenario) {
+        progress = recordDrillScore(progress, playMode.scenario, result);
+      }
+      if (progress !== current.progress) {
+        current = { ...current, savedAt: now, progress };
+        persist(current);
+      }
       pendingResultRef.current = null;
       const breakdown = computeSatisfactionFromState({
         state,
@@ -476,10 +500,30 @@ export function App(): JSX.Element {
     if (pending.scope === 'mainline') {
       const levelId = pending.levelId;
       if (!levelId) return;
+      const wasClearedBefore = isLevelCleared(current.progress, levelId);
       const baseProgress = { ...current.progress, habit: pending.habitBefore };
       const recorded = recordResult(baseProgress, levelId, pending.result, now, pending.state);
       const progress = { ...recorded, habit: current.progress.habit };
-      persist({ ...current, savedAt: now, run: null, progress });
+      const failedCampaign =
+        !wasClearedBefore && !(pending.result.passed && pending.result.stars >= 1);
+      const retryFee =
+        decision === 'retry' && failedCampaign
+          ? Math.min(
+              current.profile.tokenWallet,
+              campaignRetryFee(pending.state.resources.tokensSpent),
+            )
+          : 0;
+      const profile =
+        retryFee > 0
+          ? { ...current.profile, tokenWallet: current.profile.tokenWallet - retryFee }
+          : current.profile;
+      persist({
+        ...current,
+        savedAt: now,
+        run: null,
+        progress,
+        ...(profile !== current.profile ? { profile } : {}),
+      });
       // 结算面板里可能刚提交了新习惯；重试同一关时提醒/上次承诺必须与最新承诺一致。
       if (decision === 'retry') setHabitAtStart(progress.habit);
       return;
@@ -493,9 +537,12 @@ export function App(): JSX.Element {
         decision === 'exit' ||
         decision === 'retry' ||
         decision === 'decline';
-      const progress = shouldRecord
+      let progress = shouldRecord
         ? recordSandboxRun(current.progress, nextRun.runScore)
         : current.progress;
+      if (pending.scope === 'daily') {
+        progress = recordDailyScore(progress, dailyDateKey(new Date(now)), pending.result);
+      }
       persist({ ...current, savedAt: now, run: null, progress });
     }
   };
@@ -526,7 +573,9 @@ export function App(): JSX.Element {
       setScreen('levels');
       return;
     }
-    setSandboxLevel(sandboxLevelForRun(run));
+    setSandboxLevel(
+      sandboxLevelForRun(run, playMode.kind === 'daily' ? { daily: true } : {}),
+    );
     setResultSettlement(null);
     setHabitAtStart(saveRef.current.progress.habit);
     setGameKey((key) => key + 1);
@@ -667,7 +716,7 @@ export function App(): JSX.Element {
       isStaticMainline && !isLevelCleared(save.progress, activeLevelId);
     const toolAccess: ToolAccessMode = campaignPending ? 'campaign' : 'practice';
     const tokenLimit = campaignPending
-      ? profileNow.tokenWallet
+      ? campaignTokenLimit(level, profileNow.tokenWallet)
       : level.resources.tokenBudget;
     const modeKind: WorkbenchViewModel['modeKind'] =
       playMode.kind === 'expert'
@@ -715,6 +764,7 @@ export function App(): JSX.Element {
         reasoningSpeed={REASONING_SPEED}
         detailMode={save.prefs.detailMode}
         onToggleDetail={() => updatePrefs({ detailMode: !saveRef.current.prefs.detailMode })}
+        onToggleQuick={() => updatePrefs({ quickMode: !saveRef.current.prefs.quickMode })}
         reduceMotion={reduceMotionEffective}
         quickMode={save.prefs.quickMode}
         seriesUnlockedCount={unlockedEpisodeCount(save.progress)}

@@ -308,7 +308,7 @@ export const level1: LevelDefinition = {
     },
     {
       when: { topic: 'plan' },
-      note: '先检索灰度与负责人，再打字回答；两句话都要有依据。',
+      note: '先找依据，再回答；答案里的每个数字和名字都要能在资料里查到。',
       confidence: 10,
     },
   ],

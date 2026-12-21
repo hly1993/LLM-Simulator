@@ -8,7 +8,25 @@ import { localSuggestions } from '../../src/llm/client';
 import { useSuggestions } from '../../src/ui/hooks/useSuggestions';
 import { fakeClient } from './helpers';
 
-const state = createGame(level1);
+/** 离线本地候选只来自普通已接地事实；先检索两条正常事实（元事实会被排除）。 */
+function localReadyState() {
+  const initial = createGame(level1);
+  const searched = applyAction(initial, {
+    kind: 'tool',
+    tool: 'search_docs',
+    argsText: '{"query":"灰度"}',
+  });
+  if (!searched.ok) throw new Error('检索灰度应成功');
+  const owner = applyAction(searched.state, {
+    kind: 'tool',
+    tool: 'search_docs',
+    argsText: '{"query":"负责人"}',
+  });
+  if (!owner.ok) throw new Error('检索负责人应成功');
+  return owner.state;
+}
+
+const state = localReadyState();
 
 function hook(client: LlmClient | null, enabled = true) {
   return renderHook(() => useSuggestions({ client, state, enabled, draft: '' }));
@@ -48,6 +66,12 @@ describe('useSuggestions', () => {
     expect(view.result.current.suggestions.map((item) => item.id)).not.toContain('bad');
     expect(view.result.current.rejected.map((item) => item.id)).toContain('bad');
     expect(view.result.current.suggestions.length).toBeGreaterThan(0);
+    expect(view.result.current.suggestions.some((item) => item.text === '灰度比例是 5%。')).toBe(
+      true,
+    );
+    expect(view.result.current.suggestions.every((item) => !item.text.includes('我按「'))).toBe(
+      true,
+    );
     expect(view.result.current.source).toBe('script');
   });
 
@@ -100,7 +124,7 @@ describe('useSuggestions', () => {
   });
 
   it('新回合会清空 dismissed：同 id 的建议不会跨回合被永久隐藏', async () => {
-    const initial = createGame(level1);
+    const initial = localReadyState();
     const view = renderHook(
       (props: { state: typeof initial }) =>
         useSuggestions({ client: null, state: props.state, enabled: true, draft: '' }),
@@ -123,7 +147,7 @@ describe('useSuggestions', () => {
   });
 
   it('离线模式“换一批”会轮换本地候选，不再返回同一批', async () => {
-    const initial = createGame(level1);
+    const initial = localReadyState();
     const view = renderHook(() =>
       useSuggestions({ client: null, state: initial, enabled: true, draft: '' }),
     );
@@ -138,7 +162,7 @@ describe('useSuggestions', () => {
   });
 
   it('客户端内部回退为 script 时“换一批”仍轮换本地候选', async () => {
-    const initial = createGame(level1);
+    const initial = localReadyState();
     const client = fakeClient({
       suggestReply: async (request) => ({
         suggestions: localSuggestions(request),

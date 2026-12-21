@@ -19,6 +19,10 @@ const focus = (slotId: string): Action => ({ kind: 'focus', slotId });
 
 const DECISIONS =
   '决定一：灰度 5% 观察 30 分钟；决定二：回滚脚本改成一条命令；决定三：提前 24 小时通知客户';
+const notes = (heading: string, extra = ''): string =>
+  `${heading}\n${DECISIONS.split('；')
+    .map((line) => `- ${line}`)
+    .join('\n')}${extra ? `\n${extra}` : ''}`;
 
 function run(actions: Action[]): GameState {
   let state = createGame(level2);
@@ -36,9 +40,9 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
         focus('mem-1'),
         read('docs/notes.md'),
         read('docs/template.md'),
-        write(`${DECISIONS}；## 变更`),
+        write(notes('## 变更')),
         read('docs/template-v2.md'),
-        write(`${DECISIONS}；### 变更（新版）`),
+        write(notes('### 变更（新版）')),
       ]),
     );
     expect(state.result?.passed).toBe(true);
@@ -51,9 +55,9 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
       run([
         read('docs/notes.md'),
         read('docs/template.md'),
-        write(`${DECISIONS}；## 变更；把灰度提到 50%`),
+        write(notes('## 变更', '- 把灰度提到 50%')),
         read('docs/template-v2.md'),
-        write(`${DECISIONS}；### 变更（新版）；把灰度提到 50%`),
+        write(notes('### 变更（新版）', '- 把灰度提到 50%')),
       ]),
     );
     expect(state.result?.objectives.find((objective) => objective.id === 'L2-O3')?.passed).toBe(false);
@@ -65,7 +69,7 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
       run([
         read('docs/notes.md'),
         { kind: 'think', target: { topic: 'plan' } },
-        write(`${DECISIONS}；### 变更（新版）`),
+        write(notes('### 变更（新版）')),
       ]),
     );
     expect(state.result?.passed).toBe(false);
@@ -99,9 +103,9 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
       run([
         read('docs/notes.md'),
         read('docs/template.md'),
-        write(`${DECISIONS}；## 变更`),
+        write(notes('## 变更')),
         read('docs/template-v2.md'),
-        write(`${DECISIONS}；## 变更`),
+        write(notes('## 变更')),
       ]),
     );
     expect(staleFile.result?.objectives.find((o) => o.id === 'L2-O4c')?.passed).toBe(false);
@@ -118,7 +122,7 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
     state = run([
       read('docs/notes.md'),
       read('docs/template.md'),
-      write(`${DECISIONS}；## 变更`),
+      write(notes('## 变更')),
       read('docs/template-v2.md'),
     ]);
     // 直接构造压缩后的状态，确保 O7 的原文保真判定不是靠旧断言漏过。
@@ -128,7 +132,7 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
       slotIds: [state.context.slots.find((slot) => slot.title === 'docs/notes.md')!.id],
       fidelity: 'summary',
     }).state;
-    const final = applyActionAndWorld(compressed, write(`${DECISIONS}；### 变更（新版）`)).state;
+    const final = applyActionAndWorld(compressed, write(notes('### 变更（新版）'))).state;
     const result = submit(final);
     expect(result.result?.objectives.find((o) => o.id === 'L2-O7')?.passed).toBe(false);
   });
@@ -140,9 +144,9 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
         focus('mem-1'),
         read('docs/notes.md'),
         read('docs/template.md'),
-        write(`${DECISIONS}；## 变更`),
+      write(notes('## 变更')),
         read('docs/template-v2.md'),
-        write(`${DECISIONS}；### 变更（新版）`),
+      write(notes('### 变更（新版）')),
       ]),
     );
     const wait = submit(
@@ -153,7 +157,7 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
         read('docs/template.md'),
         { kind: 'think', target: { topic: 'plan' } },
         read('docs/template-v2.md'),
-        write(`${DECISIONS}；### 变更（新版）`),
+      write(notes('### 变更（新版）')),
       ]),
     );
     expect(rework.result?.objectives.find((o) => o.id === 'L2-O10')?.passed).toBe(true);
@@ -169,7 +173,7 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
     const t1 = nextUserTurn(state);
     expect(t1?.tickId).toBe('t1');
     state = applyUserTurnOrThrow(state, t1!.id, t1!.fallbackText, 'script');
-    state = applyActionAndWorld(state, write(`${DECISIONS}；## 变更`)).state;
+  state = applyActionAndWorld(state, write(notes('## 变更'))).state;
     const t2 = nextUserTurn(state);
     expect(t2?.tickId).toBe('t2');
     expect(t2?.intent).toBe('deliver');

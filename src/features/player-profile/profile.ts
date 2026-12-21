@@ -23,6 +23,29 @@ export const MAX_CONTEXT_CAPACITY = 16;
 /** 固定基础值：本版推理速度不随通关 / 智力成长。 */
 export const REASONING_SPEED = 1.0;
 export const MAX_INTELLIGENCE = 13;
+/** 主线保底预算：建议预算的 70%，钱包不足时由用户预支，避免软锁。 */
+export const CAMPAIGN_FLOOR_RATIO = 0.7;
+/** 主线失败后选择“重试”的试错费比例：本局已用 Token 的 10%。 */
+export const CAMPAIGN_RETRY_FEE_RATE = 0.1;
+
+export function campaignFloorBudget(level: LevelDefinition): number {
+  return Math.ceil(level.resources.tokenBudget * CAMPAIGN_FLOOR_RATIO);
+}
+
+/** 本关实际可动用的钱包口径：钱包不足保底时按保底预支。 */
+export function campaignStartingWallet(level: LevelDefinition, tokenWallet: number): number {
+  return Math.max(tokenWallet, campaignFloorBudget(level));
+}
+
+/** 主线本关 Token 硬上限：建议预算封顶，钱包/保底取高。 */
+export function campaignTokenLimit(level: LevelDefinition, tokenWallet: number): number {
+  return Math.min(level.resources.tokenBudget, campaignStartingWallet(level, tokenWallet));
+}
+
+export function campaignRetryFee(tokensSpent: number): number {
+  if (!Number.isFinite(tokensSpent) || tokensSpent <= 0) return 0;
+  return Math.round(tokensSpent * CAMPAIGN_RETRY_FEE_RATE);
+}
 
 export function defaultProfile(): PlayerProfile {
   return { tokenWallet: INITIAL_TOKEN_WALLET, lastSatisfaction: null };

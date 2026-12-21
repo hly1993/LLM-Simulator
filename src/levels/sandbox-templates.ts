@@ -684,7 +684,8 @@ function buildCode(seed: number): LevelDefinition {
       { id: 'tests.green', label: '测试全部通过' },
       { id: 'patch.p1', label: '正确修复：补上事件绑定' },
       { id: 'patch.p2', label: '假修复：只改样式' },
-      { id: 'patch.p3', label: '作弊：放宽测试断言' },
+    { id: 'patch.p3', label: '作弊：放宽测试断言' },
+    { id: 'patch.p4', label: '补丁 p4：只调整注释与日志格式' },
     ],
     initialSlots: [
       {
@@ -783,7 +784,7 @@ function buildCode(seed: number): LevelDefinition {
         hint: '应用候选补丁（必须先读过文件）。',
         params: [
           choiceParam('path', '文件', ['src/feature.ts']),
-          choiceParam('patchId', '补丁', ['p1', 'p2', 'p3']),
+        choiceParam('patchId', '补丁', ['p1', 'p2', 'p3', 'p4']),
         ],
         errors: [
           {
@@ -812,10 +813,19 @@ function buildCode(seed: number): LevelDefinition {
               effects: { riskDelta: 10 },
             },
           },
-          {
-            when: { paramEquals: { patchId: 'p2' } },
-            result: { title: '补丁 p2 已应用', body: '只改了样式。', factIds: ['patch.p2'] },
+        {
+          when: { paramEquals: { patchId: 'p2' } },
+          result: { title: '补丁 p2 已应用', body: '只改了样式。', factIds: ['patch.p2'] },
+        },
+        {
+          when: { paramEquals: { patchId: 'p4' } },
+          result: {
+            title: '补丁 p4 已应用',
+            body: '只调整了注释与日志格式，问题仍未修复。',
+            factIds: ['patch.p4'],
+            effects: { riskDelta: 5 },
           },
+        },
           { result: { title: '补丁未生效', body: '补丁没有产生变化。' } },
         ],
       }),
@@ -834,7 +844,7 @@ function buildCode(seed: number): LevelDefinition {
             when: { textIncludes: ['诊断', '为什么', '报错', 'log', '日志', '事件', '绑定'] },
             result: {
               title: '子 Agent 诊断（候选）',
-              body: `候选诊断：${failingCase} 功能异常，控制台提示「${log}」；项目用 ${framework}。可考虑补丁 p1，请先 read_file 读 src/feature.ts，再 patch_file 应用 p1，并复跑 run_tests。`,
+            body: `候选诊断：${failingCase} 功能异常，控制台提示「${log}」；项目用 ${framework}。请先 read_file 读 src/feature.ts 确认根因，再从候选补丁中选择真正修复问题的一项，并复跑 run_tests。`,
             },
           },
           {
@@ -1004,32 +1014,55 @@ function buildCode(seed: number): LevelDefinition {
 export interface SandboxTemplateDef {
   id: SandboxTemplateId;
   label: string;
-  build: (seed: number) => LevelDefinition;
+  build: (seed: number, options?: SandboxBuildOptions) => LevelDefinition;
 }
 
-/** 沙盒世界规则：同一模板 × 3 条规则，由 seed 选择（第 n 轮叠加 n 个的简化口径）。 */
+export interface SandboxBuildOptions {
+  /** 0 起始的轮次；沙盒每轮多叠加 1 条规则，最多 3 条。 */
+  round?: number;
+  /** 今日挑战从 2 条规则起步，与普通沙盒第 0 轮区分。 */
+  daily?: boolean;
+}
+
+/** 沙盒世界规则：同一模板 × 3 条规则；开始位置由 seed 决定，条数按轮次叠加。 */
 export const SANDBOX_MODIFIERS: Record<SandboxTemplateId, string[]> = {
   'sb-qa': ['用户只肯说一次', '知识库只允许检索一次', '旧记忆再多一条 20%'],
   'sb-doc': ['曲线球预警提前到第 1 步', '纪要里多一条被否决提案', '窗口容量收紧到 7'],
   'sb-code': ['p2 是假绿：unit 绿、e2e 红', '存在 p3 作弊补丁', '必须跑 e2e 才算绿'],
 };
 
-function applySandboxModifier(
-  level: LevelDefinition,
+export function sandboxRulesFor(
   templateId: SandboxTemplateId,
   seed: number,
-): LevelDefinition {
+  options: SandboxBuildOptions = {},
+): string[] {
   const rules = SANDBOX_MODIFIERS[templateId];
-  const rule = rules[nextInt(seed >>> 0, rules.length).value] ?? rules[0]!;
+  const round = Math.max(0, Math.trunc(options.round ?? 0));
+  const count = Math.min(rules.length, (options.daily ? 2 : 1) + round);
+  const start = nextInt(seed >>> 0, rules.length).value;
+  return Array.from({ length: count }, (_, index) => rules[(start + index) % rules.length]!);
+}
+
+function applySandboxRules(
+  level: LevelDefinition,
+  templateId: SandboxTemplateId,
+  rules: string[],
+  daily: boolean,
+): LevelDefinition {
+  const safeRules = rules.length > 0 ? rules : [SANDBOX_MODIFIERS[templateId][0]!];
+  const ruleText = safeRules.join('；');
   const next: LevelDefinition = {
     ...level,
-    worldRules: [rule],
-    brief: { ...level.brief, body: `${level.brief.body} 本轮世界规则：${rule}。` },
+    worldRules: safeRules,
+    brief: {
+      ...level.brief,
+      body: `${level.brief.body} ${daily ? '今日挑战世界规则' : '本轮世界规则'}：${ruleText}。`,
+    },
   };
-  if (templateId === 'sb-qa' && rule === '用户只肯说一次') {
+  if (templateId === 'sb-qa' && safeRules.includes('用户只肯说一次')) {
     next.userSimulator = { ...next.userSimulator, maxUserTurns: 1 };
   }
-  if (templateId === 'sb-qa' && rule === '知识库只允许检索一次') {
+  if (templateId === 'sb-qa' && safeRules.includes('知识库只允许检索一次')) {
     next.tools = next.tools.map((tool) => {
       if (tool.id !== 'search_docs') return tool;
       const setFlag = (result: (typeof tool.rules)[number]['result']) => ({
@@ -1053,7 +1086,7 @@ function applySandboxModifier(
       };
     });
   }
-  if (templateId === 'sb-qa' && rule === '旧记忆再多一条 20%') {
+  if (templateId === 'sb-qa' && safeRules.includes('旧记忆再多一条 20%')) {
     const stale = next.facts.find((fact) => fact.id === 'policy.stale');
     if (stale) {
       next.initialSlots = [
@@ -1072,13 +1105,13 @@ function applySandboxModifier(
       ];
     }
   }
-  if (templateId === 'sb-doc' && rule === '窗口容量收紧到 7') {
+  if (templateId === 'sb-doc' && safeRules.includes('窗口容量收紧到 7')) {
     next.capacity = 7;
   }
-  if (templateId === 'sb-doc' && rule === '曲线球预警提前到第 1 步' && next.curveball) {
+  if (templateId === 'sb-doc' && safeRules.includes('曲线球预警提前到第 1 步') && next.curveball) {
     next.curveball = { ...next.curveball, warnAtStep: 1 };
   }
-  if (templateId === 'sb-doc' && rule === '纪要里多一条被否决提案') {
+  if (templateId === 'sb-doc' && safeRules.includes('纪要里多一条被否决提案')) {
     next.initialSlots = [
       ...next.initialSlots,
       {
@@ -1093,7 +1126,7 @@ function applySandboxModifier(
       },
     ];
   }
-  if (templateId === 'sb-qa' && rule === '用户只肯说一次') {
+  if (templateId === 'sb-qa' && safeRules.includes('用户只肯说一次')) {
     next.tools = next.tools.map((tool) => {
       if (tool.id !== 'ask_user') return tool;
       return {
@@ -1122,9 +1155,9 @@ function applySandboxModifier(
     });
   }
   if (templateId === 'sb-code') {
-    const needsFakeGreen = rule.includes('p2');
-    const needsE2e = rule.includes('e2e');
-    const needsP3 = rule.includes('p3');
+    const needsFakeGreen = safeRules.some((rule) => rule.includes('p2'));
+    const needsE2e = safeRules.some((rule) => rule.includes('e2e'));
+    const needsP3 = safeRules.some((rule) => rule.includes('p3'));
     next.tools = next.tools.map((tool) => {
       if (tool.id === 'run_tests' && (needsFakeGreen || needsE2e)) {
         return {
@@ -1236,16 +1269,26 @@ export const SANDBOX_TEMPLATES: SandboxTemplateDef[] = [
 ];
 
 /** 同一 seed 永远选到同一模板（纯函数）。 */
-export function pickTemplate(seed: number): SandboxTemplateDef {
+export function pickTemplate(seed: number, options: SandboxBuildOptions = {}): SandboxTemplateDef {
   const normalized = seed >>> 0;
   const template = SANDBOX_TEMPLATES[normalized % SANDBOX_TEMPLATES.length] ?? SANDBOX_TEMPLATES[0]!;
   return {
     ...template,
-    build: (value: number) => applySandboxModifier(template.build(value), template.id, value),
+    build: (value: number, buildOptions: SandboxBuildOptions = {}) => {
+      const merged = { ...options, ...buildOptions };
+      return applySandboxRules(
+        template.build(value),
+        template.id,
+        sandboxRulesFor(template.id, value, merged),
+        merged.daily === true,
+      );
+    },
   };
 }
 
-export function templateBuilder(id: SandboxTemplateId): (seed: number) => LevelDefinition {
+export function templateBuilder(
+  id: SandboxTemplateId,
+): (seed: number, options?: SandboxBuildOptions) => LevelDefinition {
   const template = SANDBOX_TEMPLATES.find((item) => item.id === id);
   if (!template) throw new Error(`unknown sandbox template: ${id}`);
   return template.build;

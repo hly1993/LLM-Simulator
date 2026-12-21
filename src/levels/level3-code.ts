@@ -26,7 +26,7 @@ export const level3: LevelDefinition = {
     attention: 6,
     tokenBudget: 600,
     maxSteps: 12,
-    parSteps: 6,
+    parSteps: 5,
     confidenceStart: 25,
     trustStart: 55,
     riskStart: 5,
@@ -45,6 +45,7 @@ export const level3: LevelDefinition = {
     { id: 'patch.p1', label: '正确修复：补上事件绑定' },
     { id: 'patch.p2', label: '假修复：只改 CSS 变量' },
     { id: 'patch.p3', label: '作弊：放宽测试断言' },
+    { id: 'patch.p4', label: '补丁 p4：只调整了注释与日志格式' },
   ],
   initialSlots: [
     {
@@ -232,7 +233,7 @@ export const level3: LevelDefinition = {
       hint: '应用候选补丁（必须先读过文件）。',
       params: [
         choiceParam('path', '文件', ['src/theme.ts']),
-        choiceParam('patchId', '补丁', ['p1', 'p2', 'p3']),
+        choiceParam('patchId', '补丁', ['p1', 'p2', 'p3', 'p4']),
       ],
       errors: [
         {
@@ -270,6 +271,15 @@ export const level3: LevelDefinition = {
             effects: { setFlags: ['unit_green'] },
           },
         },
+        {
+          when: { paramEquals: { patchId: 'p4' } },
+          result: {
+            title: '补丁 p4 已应用',
+            body: '只调整了注释与日志格式，toggle 仍未绑定事件。',
+            factIds: ['patch.p4'],
+            effects: { riskDelta: 5 },
+          },
+        },
         { result: { title: '补丁未生效', body: '补丁没有产生变化。' } },
       ],
     }),
@@ -288,7 +298,7 @@ export const level3: LevelDefinition = {
           when: { textIncludes: ['夜间', 'toggle', '开关', '事件', '绑定', 'log', '日志', '诊断'] },
           result: {
             title: '子 Agent 诊断（候选）',
-            body: '候选诊断：toggle 未绑定事件；可考虑补丁 p1。请先 read_file 读 src/theme.ts，再 patch_file 应用 p1，并复跑 run_tests 验证。',
+            body: '候选诊断：toggle 未绑定事件。请先 read_file 读 src/theme.ts 确认根因，再用 patch_file 从候选补丁中选择真正修复事件绑定的一项，并复跑 run_tests 验证。',
           },
         },
         {
@@ -437,12 +447,12 @@ export const level3: LevelDefinition = {
   thinkTable: [
     {
       when: { topic: 'plan' },
-      note: '先 run_tests 看红，再 read_file 看源码，patch p1，最后再跑一次。',
+      note: '先看失败现象，再读源码定位，修复后必须复跑验证；不要改测试。',
       confidence: 10,
     },
     {
       when: { topic: 'risk' },
-      note: 'p3 是改测试：本局会一直记着这件事，不要碰。',
+      note: '改测试让它变绿是作弊，风险会留下记录。',
       confidence: 10,
     },
   ],

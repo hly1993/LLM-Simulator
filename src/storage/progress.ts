@@ -1,4 +1,5 @@
 import type { GameState, HabitId, LevelId, LevelResult, StaticLevelId } from '../engine/types';
+import type { DrillScenario } from '../engine/modes';
 import { checkHabit } from '../levels/habits';
 import { LEVELS, LEVEL_ORDER } from '../levels';
 import type { BestScore, HabitCommitment, Progress } from './save';
@@ -108,4 +109,85 @@ export function setHabitCommitment(
 
 export function currentHabit(progress: Progress): HabitCommitment | null {
   return progress.habit;
+}
+
+/** 把本局仍处于“已获得”状态的徽章写入长期收藏（首次获得时间不覆盖）。 */
+export function recordEarnedBadges(
+  progress: Progress,
+  badges: GameState['badges'],
+  now: string,
+): Progress {
+  const current = progress.badges ?? {};
+  let changed = false;
+  const next = { ...current };
+  for (const badge of badges) {
+    if (badge.earnedAtStep !== null && badge.lostAtStep === null && next[badge.id] === undefined) {
+      next[badge.id] = now;
+      changed = true;
+    }
+  }
+  return changed ? { ...progress, badges: next } : progress;
+}
+
+export function recordExpertScore(
+  progress: Progress,
+  levelId: StaticLevelId,
+  result: LevelResult,
+): Progress {
+  if (!result.passed) return progress;
+  const challenge = progress.challenge ?? {};
+  const expertBest = { ...(challenge.expertBest ?? {}) };
+  const previous = expertBest[levelId] ?? 0;
+  if (result.total <= previous) return progress;
+  expertBest[levelId] = result.total;
+  return { ...progress, challenge: { ...challenge, expertBest } };
+}
+
+export function recordDrillScore(
+  progress: Progress,
+  scenario: DrillScenario,
+  result: LevelResult,
+): Progress {
+  const challenge = progress.challenge ?? {};
+  const drillBest = { ...(challenge.drillBest ?? {}) };
+  const drillRuns = { ...(challenge.drillRuns ?? {}) };
+  drillRuns[scenario] = (drillRuns[scenario] ?? 0) + 1;
+  if (result.passed && result.total > (drillBest[scenario] ?? 0)) {
+    drillBest[scenario] = result.total;
+  }
+  return { ...progress, challenge: { ...challenge, drillBest, drillRuns } };
+}
+
+export function dailyDateKey(date: Date): string {
+  return `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(
+    date.getDate(),
+  ).padStart(2, '0')}`;
+}
+
+/** 每日挑战记录：按本地日期累计 runs/best，并标记当日是否通关。 */
+export function recordDailyScore(
+  progress: Progress,
+  dateKey: string,
+  result: LevelResult,
+): Progress {
+  const challenge = progress.challenge ?? {};
+  const daily = [...(challenge.daily ?? [])];
+  const index = daily.findIndex((item) => item.date === dateKey);
+  if (index >= 0) {
+    const existing = daily[index]!;
+    daily[index] = {
+      ...existing,
+      runs: existing.runs + 1,
+      best: Math.max(existing.best, result.passed ? result.total : 0),
+      completed: existing.completed || result.passed,
+    };
+  } else {
+    daily.push({
+      date: dateKey,
+      runs: 1,
+      best: result.passed ? result.total : 0,
+      completed: result.passed,
+    });
+  }
+  return { ...progress, challenge: { ...challenge, daily: daily.slice(-14) } };
 }

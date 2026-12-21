@@ -8,7 +8,13 @@ import type {
 import { LEVELS } from '../../levels';
 import { recordResult } from '../../storage/progress';
 import type { Progress } from '../../storage/save';
-import { contextCapacity, isLevelCleared, unlockedTools, type PlayerProfile } from './profile';
+import {
+  campaignStartingWallet,
+  contextCapacity,
+  isLevelCleared,
+  unlockedTools,
+  type PlayerProfile,
+} from './profile';
 import {
   computeSatisfactionFromState,
   rechargeForSatisfaction,
@@ -95,7 +101,9 @@ export function settleCampaignClear(input: CampaignClearInput): CampaignClearOut
     };
   }
 
-  const leftover = Math.max(0, input.profile.tokenWallet - input.state.resources.tokensSpent);
+  // 钱包不足保底时视为用户预支：以保底预算作为本关实际可动用余额，避免负数与软锁。
+  const startingWallet = campaignStartingWallet(input.state.level, input.profile.tokenWallet);
+  const leftover = Math.max(0, startingWallet - input.state.resources.tokensSpent);
   const recharge = rechargeForSatisfaction(satisfaction.satisfaction);
   const nextWallet = leftover + recharge;
   const profileAfter: PlayerProfile = {

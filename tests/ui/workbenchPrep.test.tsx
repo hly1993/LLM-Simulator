@@ -17,6 +17,8 @@ describe('准备阶段：简报、初始上下文与文件区（§6.2 / §8.7）
     expect(screen.getByTestId('slot-count').textContent).toBe('5/10');
     expect(screen.getByTestId('files-panel')).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('SECRET_BODY_SHOULD_NOT_LEAK_7f3a');
+    expect(screen.getByTestId('brief').textContent).toContain('目标');
+    expect(screen.getByTestId('goal-list')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('brief-toggle'));
     expect(screen.queryByTestId('brief')).toBeNull();
@@ -52,6 +54,7 @@ describe('准备阶段：工具库挂载与容量（§5.6 / §6.2）', () => {
       makePrepVm({ mountedTools: ['search_docs'], lockedTools: ['read_file'] }),
     );
     const panel = screen.getByTestId('tools-panel');
+    expect(screen.getByTestId('tool-library-locked-group')).toBeInTheDocument();
     expect(screen.getByTestId('tool-library-mode').textContent).toContain('准备');
     const item = screen.getByTestId('tool-library-item-code_subagent');
     expect(item.textContent).toContain('代码子 Agent');
@@ -95,8 +98,14 @@ describe('准备阶段：工具库挂载与容量（§5.6 / §6.2）', () => {
     expect(screen.getByTestId('mount-toggle-send_message')).toBeDisabled();
   });
 
-  it('容量摘要、起始 Token、速度、智力与开始任务按钮；允许 0 工具开始', () => {
-    const { actions } = renderWorkbench(makePrepVm({ mountedTools: [] }));
+  it('容量摘要、起始 Token、速度、知识收藏与开始任务按钮；主线 0 工具禁用并说明原因', () => {
+    renderWorkbench(
+      makePrepVm({
+        mountedTools: [],
+        startEnabled: false,
+        startDisabledReason: '主线至少挂载 1 件工具后再开始任务',
+      }),
+    );
     expect(screen.getByTestId('prep-capacity').textContent).toContain('已选 0');
     expect(screen.getByTestId('prep-capacity').textContent).toContain('剩余 6');
     expect(screen.getByTestId('prep-token-start').textContent).toContain('500');
@@ -105,10 +114,9 @@ describe('准备阶段：工具库挂载与容量（§5.6 / §6.2）', () => {
     expect(screen.getByTestId('prep-intelligence').textContent).toContain('5/13');
     const start = screen.getByTestId('start-mission');
     expect(start).toHaveTextContent('开始任务');
-    expect(start).not.toBeDisabled();
+    expect(start).toBeDisabled();
+    expect(screen.getByTestId('prep-start-reason').textContent).toContain('至少挂载 1 件工具');
     expect(screen.queryByTestId('prep-capacity-warning')).toBeNull();
-    fireEvent.click(start);
-    expect(actions.onStartMission).toHaveBeenCalledOnce();
   });
 
   it('练习模式预算：起始 Token 显示建议预算而非钱包', () => {

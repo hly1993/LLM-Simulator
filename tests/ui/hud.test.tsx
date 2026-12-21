@@ -36,7 +36,7 @@ describe('工作台 HUD（Part A 迁移）', () => {
     expect(screen.queryByTestId('agent-os-status')).toBeNull();
     const attr = screen.getByTestId('attribute-bar');
     expect(attr).toHaveTextContent('推理速度 1.0x');
-    expect(attr).toHaveTextContent('智力 7/13');
+    expect(attr).toHaveTextContent('知识收藏 7/13（不计分）');
     expect(attr).toHaveTextContent('上下文');
   });
 
@@ -182,7 +182,7 @@ describe('工作台 HUD（Part A 迁移）', () => {
       />,
     );
     expect(screen.getByTestId('mission-debrief')).toBeInTheDocument();
-    expect(screen.getByTestId('debrief-rating')).toHaveTextContent('RATING');
+    expect(screen.getByTestId('result-total')).toBeInTheDocument();
     expect(screen.getByTestId('mission-stamp')).toHaveTextContent(result.passed ? 'PASS' : 'FAIL');
     expect(screen.getByTestId('debrief-roll')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: '复盘' }));

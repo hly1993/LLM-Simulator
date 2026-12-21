@@ -82,6 +82,8 @@ function v2Raw(): Record<string, unknown> {
       habit: { id: 'H1.collect-first', levelId: 'level-1', at: NOW },
       habitHistory: [{ habitId: 'H2.clarify-first', levelId: 'level-1', achieved: true, at: NOW }],
       migratedFromV1: false,
+      badges: {},
+      challenge: { expertBest: {}, drillBest: {}, drillRuns: {}, daily: [] },
     },
     prefs: {
       sound: true,
@@ -683,6 +685,8 @@ describe('存档迁移 v1/v2 → v3', () => {
       habit: { id: 'H1.collect-first', levelId: 'level-1', at: NOW },
       habitHistory: [{ habitId: 'H2.clarify-first', levelId: 'level-1', achieved: true, at: NOW }],
       migratedFromV1: false,
+      badges: {},
+      challenge: { expertBest: {}, drillBest: {}, drillRuns: {}, daily: [] },
     });
   });
 
@@ -751,6 +755,8 @@ describe('存档迁移 v1/v2 → v3', () => {
       habit: null,
       habitHistory: [{ habitId: 'H1.collect-first', levelId: 'level-1', achieved: true, at: NOW }],
       migratedFromV1: true,
+      badges: {},
+      challenge: { expertBest: {}, drillBest: {}, drillRuns: {}, daily: [] },
     });
     expect(migrated!.prefs).toEqual({
       sound: false,

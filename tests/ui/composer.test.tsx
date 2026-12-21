@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { advanceTimersByTime, renderGame } from './helpers';
+import { advanceTimersByTime, groundedL1State, renderGame } from './helpers';
 
 function input(): HTMLTextAreaElement {
   return screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement;
@@ -47,13 +47,13 @@ describe('聊天式输入（Composer）', () => {
     renderGame();
     await user.type(input(), '先说一句。');
     const palette = screen.getByLabelText('参考句');
-    const chip = within(palette).getByRole('button', { name: /插入参考句：灰度比例是 5%/ });
+    const chip = within(palette).getByRole('button', { name: /插入参考句：灰度比例是 20%/ });
     await user.click(chip);
-    expect(input().value).toBe('先说一句。灰度比例是 5%。');
+    expect(input().value).toBe('先说一句。灰度比例是 20%。');
   });
 
   it('建议可采纳 / 编辑 / 忽略（离线本地候选）', async () => {
-    renderGame({ llmAssist: false });
+    renderGame({ llmAssist: false, initialState: groundedL1State() });
     const suggestions = await screen.findByTestId('suggestions');
     const acceptButtons = await within(suggestions).findAllByRole('button', { name: '采纳' });
     await user.click(acceptButtons[0]!);
@@ -66,7 +66,7 @@ describe('聊天式输入（Composer）', () => {
     const dismissBefore = within(suggestions).getAllByRole('button', { name: /忽略建议/ });
     const countBefore = dismissBefore.length;
     await user.click(dismissBefore[0]!);
-    expect(within(suggestions).getAllByRole('button', { name: /忽略建议/ })).toHaveLength(
+    expect(within(suggestions).queryAllByRole('button', { name: /忽略建议/ })).toHaveLength(
       countBefore - 1,
     );
   });

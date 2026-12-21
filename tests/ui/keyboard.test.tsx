@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { advanceTimersByTime, renderGame } from './helpers';
+import { advanceTimersByTime, groundedL1State, renderGame } from './helpers';
 
 let user: ReturnType<typeof userEvent.setup>;
 beforeEach(() => {
@@ -67,7 +67,7 @@ describe('键盘（v2）', () => {
   });
 
   it('按钮上的 Enter/Space 不被全局动作吞掉（采纳/工具页签/提交）', async () => {
-    renderGame();
+    renderGame({ initialState: groundedL1State() });
     const accepts = await screen.findAllByRole('button', { name: '采纳' });
     const accept = accepts[0] as HTMLElement;
     accept.focus();
@@ -98,7 +98,7 @@ describe('键盘（v2）', () => {
   });
 
   it('鼠标点击仍可采纳 / 切工具页签 / 换一批 / 提交（回归对照）', async () => {
-    renderGame();
+    renderGame({ initialState: groundedL1State() });
     const accepts = await screen.findAllByRole('button', { name: '采纳' });
     await user.click(accepts[0] as HTMLElement);
     expect((screen.getByLabelText(/对用户说话/) as HTMLTextAreaElement).value.length).toBeGreaterThan(0);

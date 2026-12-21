@@ -3,8 +3,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { TOOL_LABELS } from '../../engine/constants';
 import type { GameState, LevelDefinition, ToolId } from '../../engine/types';
-import type { SlotView } from '../../engine/view';
+import type { ObjectiveView, SlotView } from '../../engine/view';
 import {
+  campaignFloorBudget,
+  campaignTokenLimit,
   MAX_INTELLIGENCE,
   toolLibrary,
   validateMountLoadout,
@@ -442,17 +444,31 @@ export function buildPrepView(input: BuildPrepViewInput): PrepView {
     mountedTools: input.mountedTools,
   });
   const tokenMode: 'wallet' | 'budget' = input.mode === 'campaign' ? 'wallet' : 'budget';
+  const tokenFloor = campaignFloorBudget(input.level);
   const tokenStart =
-    tokenMode === 'wallet' ? input.profile.tokenWallet : input.level.resources.tokenBudget;
+    tokenMode === 'wallet'
+      ? (input.tokenLimit ?? campaignTokenLimit(input.level, input.profile.tokenWallet))
+      : input.level.resources.tokenBudget;
+  const tokenAdvanced =
+    tokenMode === 'wallet' ? Math.max(0, tokenFloor - input.profile.tokenWallet) : 0;
   const capacityMessage = validation.overCapacity
     ? `初始槽 ${validation.initialSlotCount} + 已挂载 ${validation.mountedCount} 超过上下文容量 ${validation.playerContextCapacity}，请卸载工具后再开始。`
     : null;
+  const noMountCampaign = input.mode === 'campaign' && validation.mountedCount === 0;
   const startDisabledReason =
     validation.reason === 'over_capacity'
       ? (capacityMessage ?? '上下文超出容量，无法开始任务。')
       : validation.reason === 'tool_not_mountable'
         ? '存在不可挂载的工具，请调整挂载后再开始。'
-        : null;
+        : noMountCampaign
+          ? '主线至少挂载 1 件工具后再开始任务'
+          : null;
+  const objectives: ObjectiveView[] = input.level.objectives.map((objective) => ({
+    id: objective.id,
+    label: objective.label,
+    required: objective.required,
+    state: 'unmet',
+  }));
   return {
     initialSlotCount: validation.initialSlotCount,
     playerContextCapacity: validation.playerContextCapacity,
@@ -463,15 +479,18 @@ export function buildPrepView(input: BuildPrepViewInput): PrepView {
     capacityMessage,
     tokenStart,
     tokenWallet: input.profile.tokenWallet,
+    tokenFloor,
+    tokenAdvanced,
     tokenMode,
-    startEnabled: validation.ok,
+    startEnabled: validation.ok && !noMountCampaign,
     startDisabledReason,
     initialSlots: prepInitialSlotViews(input.level),
     brief: input.level.brief,
+    objectives,
   };
 }
 
-/** 满意度分项 → 呈现层视图（intelligenceMax 固定 13）。 */
+/** 满意度分项 → 呈现层视图（智力不再参与满意度）。 */
 export function toSatisfactionBreakdownView(
   breakdown: SatisfactionBreakdown,
 ): SatisfactionBreakdownView {
@@ -483,9 +502,6 @@ export function toSatisfactionBreakdownView(
     stepsEff: breakdown.stepsEff,
     avgResponseSeconds: breakdown.avgResponseSeconds,
     latencyEff: breakdown.latencyEff,
-    intelligence: breakdown.intelligence,
-    intelligenceMax: MAX_INTELLIGENCE,
-    intelligenceEff: breakdown.intelligenceEff,
     trust: breakdown.trust,
     risk: breakdown.risk,
     hallucinationCount: breakdown.hallucinationCount,
@@ -495,7 +511,6 @@ export function toSatisfactionBreakdownView(
     successPoints: breakdown.successPoints,
     stepsPoints: breakdown.stepsPoints,
     latencyPoints: breakdown.latencyPoints,
-    intelligencePoints: breakdown.intelligencePoints,
     qualityPoints: breakdown.qualityPoints,
     satisfaction: breakdown.satisfaction,
   };

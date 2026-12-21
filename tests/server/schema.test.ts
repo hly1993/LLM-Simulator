@@ -208,6 +208,24 @@ describe('server/validate 输出校验（simulate-user）', () => {
     expect(validateUserOutput({ text: '灰度比例是 5%。' }, selected).ok).toBe(false);
     expect(validateUserOutput({ text: '好的，我这边还在等，有进展叫我。' }, selected).ok).toBe(true);
   });
+
+  it('不能复述玩家刚说错的话当作事实（transcript 不作为接地来源）', () => {
+    const request = sampleSimulateUserRequest({
+      plan: {
+        id: 'level-1/t2',
+        intent: 'confirm',
+        fallbackText: '明白，以你查到的为准。',
+        factIds: [],
+      },
+      facts: [],
+      transcript: [
+        { role: 'user', text: '灰度比例是多少？' },
+        { role: 'player', text: '发布负责人是张伟。' },
+      ],
+    });
+    expect(validateUserOutput({ text: '发布负责人是张伟。' }, request).ok).toBe(false);
+    expect(validateUserOutput({ text: '明白，以你查到的为准。' }, request).ok).toBe(true);
+  });
 });
 
 describe('server/validate 输出校验（suggest-reply）', () => {

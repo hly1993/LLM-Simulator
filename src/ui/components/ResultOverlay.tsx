@@ -74,7 +74,6 @@ export function ResultOverlay({
   nextLevelId,
   nextLevelLabel,
   sandboxNote,
-  hasViolations,
   previousHabit,
   committedHabitId,
   showHabitCommit = true,
@@ -89,11 +88,11 @@ export function ResultOverlay({
   settlement = null,
   capabilityLabel = null,
 }: ResultOverlayProps): JSX.Element {
-  const [tab, setTab] = useState<ResultTab>(
-    !result.passed || hasViolations ? 'debrief' : 'result',
-  );
+  // 失败时也要先看到未完成目标：结算页签始终默认展示“本局结果”，复盘由玩家主动切换。
+  const [tab, setTab] = useState<ResultTab>('result');
   const [roll, setRoll] = useState(reduceMotion ? result.total : 0);
-  const primaryRef = useRef<HTMLButtonElement>(null);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -116,22 +115,13 @@ export function ResultOverlay({
       : failedRequired.length > 0
         ? REASON_TEXT.objective_failed ?? ''
         : null;
-  const rating = !result.passed
-    ? 'F'
-    : result.total >= 90
-      ? 'S'
-      : result.total >= 75
-        ? 'A'
-        : result.total >= 60
-          ? 'B'
-          : 'C';
 
   return (
     <ModalDialog
       className={`overlay__panel result-panel${reduceMotion ? ' is-static' : ''}`}
       labelledBy="result-title"
       onClose={onExit}
-      initialFocusRef={primaryRef}
+      initialFocusRef={result.passed && onNext ? nextRef : retryRef}
       data-testid="mission-debrief"
     >
         <header className="overlay__head">
@@ -163,10 +153,6 @@ export function ResultOverlay({
             </p>
           ) : null}
           <div className="overlay__scoreline result-panel__scoreline">
-            <span className={`result-rating result-rating--${result.passed ? 'pass' : 'fail'}`} data-testid="debrief-rating">
-              <span className="mono-label">RATING</span>
-              <strong>{rating}</strong>
-            </span>
             <span className="overlay__total" data-testid="result-total">
               总分 {result.total}
             </span>
@@ -229,24 +215,20 @@ export function ResultOverlay({
                       成功 {settlement.breakdown.successPoints.toFixed(1)} / 40
                     </li>
                     <li data-testid="sat-steps">
-                      步数 {settlement.breakdown.stepsPoints.toFixed(1)} / 20
+                      步数 {settlement.breakdown.stepsPoints.toFixed(1)} / 25
                     </li>
                     <li data-testid="sat-latency">
                       响应 {settlement.breakdown.latencyPoints.toFixed(1)} / 15
                     </li>
-                    <li data-testid="sat-intelligence">
-                      智力 {settlement.breakdown.intelligencePoints.toFixed(1)} / 15
-                    </li>
                     <li data-testid="sat-quality">
-                      质量 {settlement.breakdown.qualityPoints.toFixed(1)} / 10
+                      质量 {settlement.breakdown.qualityPoints.toFixed(1)} / 20
                     </li>
                   </ul>
                   <p className="satisfaction-breakdown__inputs">
                     步数 {settlement.breakdown.steps} / {settlement.breakdown.maxSteps}（par{' '}
                     {settlement.breakdown.parSteps}） · 平均响应{' '}
-                    {settlement.breakdown.avgResponseSeconds.toFixed(2)} 秒 · 智力{' '}
-                    {settlement.breakdown.intelligence} / {settlement.breakdown.intelligenceMax} ·
-                    信任 {settlement.breakdown.trust} · 风险 {settlement.breakdown.risk} · 幻觉{' '}
+                    {settlement.breakdown.avgResponseSeconds.toFixed(2)} 秒 · 信任{' '}
+                    {settlement.breakdown.trust} · 风险 {settlement.breakdown.risk} · 幻觉{' '}
                     {settlement.breakdown.hallucinationCount} · 未核验{' '}
                     {settlement.breakdown.unverifiedStatements}（每条陈述去重、每条封顶 3） ·
                     fatal {settlement.breakdown.fatalIndicator}
@@ -262,7 +244,7 @@ export function ResultOverlay({
                     <dd data-testid="result-suggested-budget">{settlement.suggestedBudget}</dd>
                   </div>
                   <div>
-                    <dt className="mono-label">节余</dt>
+                    <dt className="mono-label">钱包节余</dt>
                     <dd data-testid="result-leftover">
                       {settlement.leftover === null ? '—' : settlement.leftover}
                     </dd>
@@ -354,10 +336,17 @@ export function ResultOverlay({
               previousHabit={previousHabit}
               committedHabitId={committedHabitId}
               showHabitCommit={showHabitCommit}
+              nextLevelId={nextLevelId}
               onCommitHabit={onCommitHabit}
             />
           )}
         </div>
+
+        {settlement?.outcome === 'campaign-failed' ? (
+          <p className="overlay__note" data-testid="retry-fee-note">
+            重试会扣除本局已用 Token 的 10% 作为试错费；选择应急修正则不扣。
+          </p>
+        ) : null}
 
         {result.fatal && rescueAvailable && onRescue ? (
           <div className="rescue" data-testid="rescue-offer">
@@ -379,11 +368,11 @@ export function ResultOverlay({
           {result.passed && onNext ? (
             <span className="overlay__next-tag mono-label">NEXT MISSION</span>
           ) : null}
-          <button type="button" className="btn" ref={primaryRef} onClick={onRetry}>
+          <button type="button" className="btn" ref={retryRef} onClick={onRetry}>
             重试
           </button>
           {result.passed && onNext ? (
-            <button type="button" className="btn btn--primary" onClick={onNext}>
+            <button type="button" className="btn btn--primary" ref={nextRef} onClick={onNext}>
               {nextLevelId === 'sandbox' ? '下一轮 ▸' : `下一关${nextLevelLabel ? `：${nextLevelLabel}` : ''} ▸`}
             </button>
           ) : null}

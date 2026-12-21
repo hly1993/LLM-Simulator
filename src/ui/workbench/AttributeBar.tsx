@@ -36,7 +36,7 @@ export function AttributeBar({
             推理速度 {player.reasoningSpeed.toFixed(1)}x
           </span>
           <span className="wb-attr" data-testid="player-intelligence">
-            智力 {player.intelligence}/{player.maxIntelligence}
+            知识收藏 {player.intelligence}/{player.maxIntelligence}（不计分）
           </span>
           <span className="wb-attr" data-testid="player-token">
             Token 余额 {player.tokenWallet} · 本关可用 {player.tokensAvailable}（上限{' '}

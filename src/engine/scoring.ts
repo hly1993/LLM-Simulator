@@ -83,7 +83,15 @@ export function scoreOf(state: GameState, objectives: ObjectiveResult[]): ScoreO
       ),
     ),
   );
-  const computedStars: 0 | 1 | 2 | 3 = !passed || fatal ? 0 : total >= 85 ? 3 : total >= 65 ? 2 : 1;
+  // 3★ 需要真正的效率：分数 >= 90 且步数不超过 par（不能只靠其他分项堆上去）。
+  const computedStars: 0 | 1 | 2 | 3 =
+    !passed || fatal
+      ? 0
+      : total >= 90 && state.step <= level.resources.parSteps
+        ? 3
+        : total >= 65
+          ? 2
+          : 1;
   const stars: 0 | 1 | 2 | 3 = state.rescueUsed && computedStars > 1 ? 1 : computedStars;
 
   return { score, total, stars };

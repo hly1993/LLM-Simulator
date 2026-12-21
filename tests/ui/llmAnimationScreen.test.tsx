@@ -141,7 +141,7 @@ describe('LlmAnimationScreen：系列主页默认状态', () => {
         expect(button).toHaveAttribute('data-state', 'locked');
         expect(button).not.toHaveAttribute('aria-current');
         expect(button).toHaveTextContent('锁定');
-        expect(button).toHaveTextContent(`通关第 ${ep.order - 1} 关解锁`);
+        expect(button).toHaveTextContent(`看完第 ${ep.order - 1} 集解锁`);
       }
     }
 
@@ -203,10 +203,10 @@ describe('LlmAnimationScreen：系列主页默认状态', () => {
     expectNoSeenKeys();
   });
 
-  it('按 progress 星级解锁；已看计数不含应用篇；默认选中下一集已解锁未看', () => {
+  it('按已看顺序解锁；已看计数不含应用篇；默认选中下一集已解锁未看', () => {
     clearAllAnimationSeen();
     markEpisodeSeen('attention');
-    renderScreen(progressWithCleared(1)); // 通关 1 关 → 解锁 2 集
+    renderScreen(progressWithCleared(1)); // 解锁只由已看决定，与通关数无关
 
     expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 2 / 7 · 已看 1 / 7');
     expect(screen.getByTestId('series-episode-attention')).toHaveAttribute('data-state', 'seen');
@@ -217,7 +217,7 @@ describe('LlmAnimationScreen：系列主页默认状态', () => {
     expect(second).toHaveAttribute('aria-current', 'true');
     const third = screen.getByTestId('series-episode-transformer');
     expect(third).toBeDisabled();
-    expect(third).toHaveTextContent('通关第 2 关解锁');
+    expect(third).toHaveTextContent('看完第 2 集解锁');
     expect(rootEl()).toHaveAttribute('data-episode-id', 'self-attention');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(SERIES_EPISODES[1].title);
@@ -238,30 +238,28 @@ describe('LlmAnimationScreen：系列主页默认状态', () => {
     expect(screen.getByTestId('series-app-entry')).toHaveAttribute('data-state', 'seen');
   });
 
-  it('progress 变化导致当前选中概念集锁定则回退第 1 集，不写已看', () => {
+  it('通关数不再解锁剧集：通关 2 关但未看第 1 集时第 2 集仍锁定', () => {
     clearAllAnimationSeen();
-    const { rerender } = render(<LlmAnimationScreen onBack={vi.fn()} progress={progressWithCleared(2)} />);
-    fireEvent.click(screen.getByTestId('series-episode-transformer'));
-    expect(rootEl()).toHaveAttribute('data-episode-id', 'transformer');
-    expect(hasSeenEpisode('transformer')).toBe(true);
-
-    rerender(<LlmAnimationScreen onBack={vi.fn()} progress={progressWithCleared(0)} />);
+    renderScreen(progressWithCleared(6));
+    expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 1 / 7 · 已看 0 / 7');
+    expect(screen.getByTestId('series-episode-self-attention')).toBeDisabled();
+    expect(screen.getByTestId('series-episode-self-attention')).toHaveTextContent('看完第 1 集解锁');
     expect(screen.getByTestId('series-episode-attention')).toHaveAttribute('aria-current', 'true');
     expect(rootEl()).toHaveAttribute('data-episode-id', 'attention');
-    expect(hasSeenEpisode('attention')).toBe(false);
+    expectNoSeenKeys();
   });
 });
 
 describe('LlmAnimationScreen：选择、已看与 onEnd', () => {
   it('默认选中播放到终点时写当前集已看并刷新进度；点击已解锁集切换并从 t=0 播放并写已看', () => {
     clearAllAnimationSeen();
-    renderScreen(progressWithCleared(2)); // 解锁 3 集：attention / self-attention / transformer
+    renderScreen(progressWithCleared(2)); // 初始仅第 1 集解锁，播完 attention 才解锁第 2 集
     expect(rootEl()).toHaveAttribute('data-episode-id', 'attention');
     expect(hasSeenEpisode('attention')).toBe(false);
 
     driveConceptToEnd();
     expect(hasSeenEpisode('attention')).toBe(true);
-    expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 3 / 7 · 已看 1 / 7');
+    expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 2 / 7 · 已看 1 / 7');
     expect(screen.getByTestId('series-episode-attention')).toHaveAttribute('data-state', 'seen');
     expect(screen.getByTestId('series-episode-attention')).toHaveTextContent('已看');
     expect(rootEl()).toHaveAttribute('data-scene-id', 'attention-formula');
@@ -315,7 +313,7 @@ describe('LlmAnimationScreen：搜索', () => {
     const kv = screen.getByTestId('series-episode-kv-cache-generation');
     expect(kv).toBeDisabled();
     expect(kv).toHaveAttribute('data-state', 'locked');
-    expect(kv).toHaveTextContent('通关第 6 关解锁');
+    expect(kv).toHaveTextContent('看完第 6 集解锁');
     expect(screen.getByTestId('series-search-clear')).toHaveAttribute('aria-label', '清除搜索');
     expect(screen.getByTestId('series-app-entry')).toBeInTheDocument();
 
@@ -404,7 +402,7 @@ describe('LlmAnimationScreen：应用篇（既有功能兼容）', () => {
     expect(rootEl()).toHaveAttribute('data-t', '0.00');
     expect(rootEl()).toHaveAttribute('data-playing', 'true');
     expect(hasSeenEpisode('attention')).toBe(true);
-    expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 1 / 7 · 已看 1 / 7');
+    expect(screen.getByTestId('series-progress')).toHaveTextContent('已解锁 2 / 7 · 已看 1 / 7');
     expect(screen.getByTestId('series-app-entry')).toHaveAttribute('data-state', 'seen');
     expect(screen.getByTestId('series-app-entry')).not.toHaveAttribute('aria-current');
 
@@ -763,21 +761,22 @@ describe('LlmAnimationScreen+App：入口、进度与存档', () => {
     expect(screen.getByTestId('open-llm-animation')).toBeInTheDocument();
   });
 
-  it('App 把 save.progress 传给系列页：解锁数量/默认推荐来自存档且不写存档', async () => {
+  it('App 用已看标记派生解锁/默认推荐：不依赖通关数，也不写存档', async () => {
     clearAllAnimationSeen();
+    markEpisodeSeen('attention');
     seedSave({ progress: allUnlockedProgress({ best: { 'level-1': stars(1) } }) });
     const before = JSON.stringify(readSave());
     render(<App />);
     fireEvent.click(screen.getByTestId('open-llm-animation'));
-    expect(await screen.findByTestId('series-progress')).toHaveTextContent('已解锁 2 / 7 · 已看 0 / 7');
+    expect(await screen.findByTestId('series-progress')).toHaveTextContent('已解锁 2 / 7 · 已看 1 / 7');
     expect(screen.getByTestId('series-episode-self-attention')).toBeEnabled();
     expect(screen.getByTestId('series-episode-transformer')).toBeDisabled();
-    expect(screen.getByTestId('series-episode-transformer')).toHaveTextContent('通关第 2 关解锁');
-    // 默认推荐：第 1 集未看 → attention。
-    expect(rootEl()).toHaveAttribute('data-episode-id', 'attention');
+    expect(screen.getByTestId('series-episode-transformer')).toHaveTextContent('看完第 2 集解锁');
+    // 默认推荐：attention 已看 → self-attention。
+    expect(rootEl()).toHaveAttribute('data-episode-id', 'self-attention');
     expect(JSON.stringify(readSave())).toBe(before);
-    // 打开系列页本身不写已看。
-    expectNoSeenKeys();
+    // 打开系列页本身不写新已看。
+    expect(hasSeenEpisode('self-attention')).toBe(false);
 
     fireEvent.click(screen.getByTestId('series-episode-self-attention'));
     expect(hasSeenEpisode('self-attention')).toBe(true);

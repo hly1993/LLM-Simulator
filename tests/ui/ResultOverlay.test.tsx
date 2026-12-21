@@ -76,6 +76,12 @@ describe('ResultOverlay（结算弹层）', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onExit).toHaveBeenCalled();
   });
+
+  it('通过局初始焦点在「下一关」，而不是误触重试', () => {
+    renderOverlay();
+    const active = document.activeElement as HTMLElement | null;
+    expect(active?.textContent ?? '').toContain('下一关');
+  });
 });
 
 

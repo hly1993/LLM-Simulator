@@ -194,7 +194,7 @@ describe('第 6 关工具：view_chunk', () => {
     expect(result.state.vector.viewedChunkIds).toEqual(['policy-v2']);
     expect(result.state.context.slots.length).toBe(slotsBefore + 1);
     const slot = result.state.context.slots[result.state.context.slots.length - 1];
-    expect(slot?.title).toBe('发布政策 v2.1（现行）');
+    expect(slot?.title).toBe('发布政策 v2.1');
     expect(slot?.source).toBe('external');
     expect(slot?.trust).toBe('unverified');
     expect(slot?.factIds).toContain('policy.canaryV2');

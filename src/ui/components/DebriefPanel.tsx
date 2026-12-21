@@ -1,6 +1,8 @@
 import { BADGE_NAMES, BADGE_ORDER } from '../../engine/constants';
 import type { DebriefReport, HabitId, LevelDefinition } from '../../engine/types';
 import { habitCandidates } from '../../levels/habits';
+import { LEVELS } from '../../levels';
+import type { StaticLevelId } from '../../engine/types';
 import { AutopsyList } from './AutopsyList';
 import { HabitCommit } from './HabitCommit';
 
@@ -16,6 +18,7 @@ export interface DebriefPanelProps {
   previousHabit: PreviousHabitView | null;
   committedHabitId: HabitId | null;
   showHabitCommit?: boolean;
+  nextLevelId?: StaticLevelId | 'sandbox' | null;
   onCommitHabit: (id: HabitId | null) => void;
 }
 
@@ -26,9 +29,14 @@ export function DebriefPanel({
   previousHabit,
   committedHabitId,
   showHabitCommit = true,
+  nextLevelId = null,
   onCommitHabit,
 }: DebriefPanelProps): JSX.Element {
-  const candidates = habitCandidates(debrief.advice);
+  const nextTools =
+    nextLevelId !== null && nextLevelId !== 'sandbox'
+      ? LEVELS[nextLevelId as StaticLevelId].tools.map((tool) => tool.id)
+      : undefined;
+  const candidates = habitCandidates(debrief.advice, nextTools);
   return (
     <div className="debrief" data-testid="debrief">
       {previousHabit ? (

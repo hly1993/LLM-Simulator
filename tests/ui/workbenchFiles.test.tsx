@@ -145,4 +145,25 @@ describe('屏幕辅助呈现：能力标签与可选档案摘要（§6.5）', ()
     expect(summary.textContent).toContain('5');
     expect(summary.textContent).toContain('—');
   });
+
+  it('知识收藏 13/13 时标题页显示集齐提示', () => {
+    render(
+      <TitleScreen
+        progress={emptyProgress()}
+        prefs={defaultPrefs()}
+        hasRun={false}
+        notice={null}
+        onStart={vi.fn()}
+        onLevels={vi.fn()}
+        onContinue={vi.fn()}
+        onReset={vi.fn()}
+        onReplayIntro={vi.fn()}
+        onToggleLlmAssist={vi.fn()}
+        onToggleDetail={vi.fn()}
+        profileSummary={{ tokenWallet: 500, intelligence: 13, lastSatisfaction: 90 }}
+      />,
+    );
+    expect(screen.getByTestId('profile-summary')).toHaveTextContent('知识收藏 13/13（不计分）');
+    expect(screen.getByTestId('collection-complete')).toHaveTextContent('全部推理短片与概念卡已集齐');
+  });
 });
