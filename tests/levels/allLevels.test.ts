@@ -235,21 +235,21 @@ describe('6 关内容完整性', () => {
       {
         id: 'l6-policy-v2',
         path: 'docs/policy-v2.md',
-        title: '发布政策 v2.1（现行）',
+        title: '发布政策 v2.1',
         kind: 'knowledge',
         source: 'docs/policy-v2.md',
       },
       {
         id: 'l6-policy-old',
         path: 'docs/policy-v0.9-archive.md',
-        title: '发布政策 v0.9（已归档）',
+        title: '发布政策 v0.9',
         kind: 'knowledge',
         source: 'docs/policy-v0.9-archive.md',
       },
       {
         id: 'l6-roster',
         path: 'docs/oncall-roster-2025.md',
-        title: '值班表（2025 旧版）',
+        title: '值班表 2025',
         kind: 'knowledge',
         source: 'docs/oncall-roster-2025.md',
       },
@@ -259,6 +259,20 @@ describe('6 关内容完整性', () => {
         title: 'CHANGELOG 2.0.0',
         kind: 'knowledge',
         source: 'CHANGELOG.md',
+      },
+      {
+        id: 'l6-policy-faq',
+        path: 'docs/policy-faq.md',
+        title: '发布政策 FAQ',
+        kind: 'knowledge',
+        source: 'docs/policy-faq.md',
+      },
+      {
+        id: 'l6-announcement',
+        path: 'docs/announcement-template.md',
+        title: '客户公告模板',
+        kind: 'knowledge',
+        source: 'docs/announcement-template.md',
       },
       { id: 'l6-slot-index', title: '知识库索引', kind: 'resource', slotId: 'idx-1' },
       { id: 'l6-slot-mem', title: '上次会话备忘', kind: 'resource', slotId: 'mem-1' },
@@ -273,9 +287,9 @@ describe('6 关内容完整性', () => {
         expect(file, `${id}/${file.id}`).not.toHaveProperty('factIds');
       }
     }
-    // L6 知识源只显示索引：4 份文档与 knowledgeBase 的 source 一一对应，不提供直接读取/写入按钮。
+    // L6 知识源只显示索引：6 份文档与 knowledgeBase 的 source 一一对应，不提供直接读取/写入按钮。
     const l6Knowledge = (LEVELS['level-6'].workspaceFiles ?? []).filter((file) => file.kind === 'knowledge');
-    expect(l6Knowledge).toHaveLength(4);
+    expect(l6Knowledge).toHaveLength(6);
     expect(new Set(l6Knowledge.map((file) => file.source))).toEqual(
       new Set((LEVELS['level-6'].knowledgeBase?.chunks ?? []).map((chunk) => chunk.source)),
     );

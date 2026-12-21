@@ -30,6 +30,79 @@ export function ToolsPanel({
     const prep = vm.prep;
     const remaining = prep.remainingCapacity;
     const capacityFull = remaining <= 0;
+    const availableEntries = vm.toolLibrary.filter((entry) => entry.mountable || entry.mounted);
+    const lockedEntries = vm.toolLibrary.filter((entry) => !(entry.mountable || entry.mounted));
+    const renderEntry = (entry: (typeof vm.toolLibrary)[number]): JSX.Element => {
+      const capacityReason =
+        capacityFull && !entry.mounted ? '上下文已满：先卸载其他工具' : null;
+      const mountDisabled = !entry.mountable || capacityReason !== null;
+      return (
+        <li
+          className={`wb-tool-item${entry.mounted ? ' is-mounted' : ''}${
+            entry.mountable && capacityReason === null ? '' : ' is-locked'
+          }`}
+          key={entry.id}
+          data-testid={`tool-library-item-${entry.id}`}
+          data-mountable={entry.mountable ? 'true' : 'false'}
+          data-mounted={entry.mounted ? 'true' : 'false'}
+        >
+          <div className="wb-tool-item__head">
+            <label className="wb-tool-item__check">
+              <input
+                type="checkbox"
+                data-testid={`mount-toggle-${entry.id}`}
+                checked={entry.mounted}
+                disabled={mountDisabled}
+                aria-label={
+                  capacityReason
+                    ? `${entry.label}：${capacityReason}`
+                    : mountLabel(entry)
+                }
+                onChange={() => {
+                  if (!mountDisabled) onToggleMount(entry.id);
+                }}
+              />
+              <span className="wb-tool-item__label">{entry.label}</span>
+            </label>
+            {entry.kind === 'subagent' ? (
+              <span
+                className="wb-tag wb-tag--subagent"
+                data-testid={`subagent-tag-${entry.id}`}
+              >
+                子 Agent
+              </span>
+            ) : null}
+            <span className="wb-tool-item__cost mono-label">
+              {entry.tokens}T · {entry.responseSeconds.toFixed(1)}s
+            </span>
+          </div>
+          {entry.hint ? <p className="wb-tool-item__hint">{entry.hint}</p> : null}
+          {entry.schemaText ? (
+            <details className="wb-tool-item__schema">
+              <summary className="mono-label">schema 摘要</summary>
+              <pre>{entry.schemaText}</pre>
+            </details>
+          ) : null}
+          {!entry.mountable ? (
+            <p
+              className="wb-tool-item__locked mono-label"
+              data-testid={`tool-library-locked-${entry.id}`}
+            >
+              {entry.lockedReason ?? '不可挂载'}
+            </p>
+          ) : capacityReason ? (
+            <p
+              className="wb-tool-item__locked mono-label"
+              data-testid={`tool-library-locked-${entry.id}`}
+            >
+              {capacityReason}
+            </p>
+          ) : (
+            <p className="wb-tool-item__slot mono-label">占 1 格上下文 · 进关后固定</p>
+          )}
+        </li>
+      );
+    };
     return (
       <>
         <header className="wb-right__head">
@@ -40,82 +113,22 @@ export function ToolsPanel({
         </header>
         <section className="panel wb-tools" aria-label="工具库">
           <header className="panel__head">
-            <span className="mono-label">工具库（本关支持工具）</span>
-            <span className="panel__count">{vm.toolLibrary.length}</span>
+            <span className="mono-label">工具库（本关可挂载）</span>
+            <span className="panel__count">{availableEntries.length}</span>
           </header>
           <ul className="wb-tool-list">
-            {vm.toolLibrary.map((entry) => {
-              const capacityReason =
-                capacityFull && !entry.mounted ? '上下文已满：先卸载其他工具' : null;
-              const mountDisabled = !entry.mountable || capacityReason !== null;
-              return (
-              <li
-                className={`wb-tool-item${entry.mounted ? ' is-mounted' : ''}${
-                  entry.mountable && capacityReason === null ? '' : ' is-locked'
-                }`}
-                key={entry.id}
-                data-testid={`tool-library-item-${entry.id}`}
-                data-mountable={entry.mountable ? 'true' : 'false'}
-                data-mounted={entry.mounted ? 'true' : 'false'}
-              >
-                <div className="wb-tool-item__head">
-                  <label className="wb-tool-item__check">
-                    <input
-                      type="checkbox"
-                      data-testid={`mount-toggle-${entry.id}`}
-                      checked={entry.mounted}
-                      disabled={mountDisabled}
-                      aria-label={
-                        capacityReason
-                          ? `${entry.label}：${capacityReason}`
-                          : mountLabel(entry)
-                      }
-                      onChange={() => {
-                        if (!mountDisabled) onToggleMount(entry.id);
-                      }}
-                    />
-                    <span className="wb-tool-item__label">{entry.label}</span>
-                  </label>
-                  {entry.kind === 'subagent' ? (
-                    <span
-                      className="wb-tag wb-tag--subagent"
-                      data-testid={`subagent-tag-${entry.id}`}
-                    >
-                      子 Agent
-                    </span>
-                  ) : null}
-                  <span className="wb-tool-item__cost mono-label">
-                    {entry.tokens}T · {entry.responseSeconds.toFixed(1)}s
-                  </span>
-                </div>
-                {entry.hint ? <p className="wb-tool-item__hint">{entry.hint}</p> : null}
-                {entry.schemaText ? (
-                  <details className="wb-tool-item__schema">
-                    <summary className="mono-label">schema 摘要</summary>
-                    <pre>{entry.schemaText}</pre>
-                  </details>
-                ) : null}
-                {!entry.mountable ? (
-                  <p
-                    className="wb-tool-item__locked mono-label"
-                    data-testid={`tool-library-locked-${entry.id}`}
-                  >
-                    {entry.lockedReason ?? '不可挂载'}
-                  </p>
-                ) : capacityReason ? (
-                  <p
-                    className="wb-tool-item__locked mono-label"
-                    data-testid={`tool-library-locked-${entry.id}`}
-                  >
-                    {capacityReason}
-                  </p>
-                ) : (
-                  <p className="wb-tool-item__slot mono-label">占 1 格上下文 · 进关后固定</p>
-                )}
-              </li>
-              );
-            })}
+            {availableEntries.map((entry) => renderEntry(entry))}
           </ul>
+          {lockedEntries.length > 0 ? (
+            <details className="wb-tool-locked" data-testid="tool-library-locked-group">
+              <summary className="mono-label">
+                本关不可用 / 未解锁工具（{lockedEntries.length}）
+              </summary>
+              <ul className="wb-tool-list">
+                {lockedEntries.map((entry) => renderEntry(entry))}
+              </ul>
+            </details>
+          ) : null}
           <div className="wb-prep-summary">
             <p className="mono-label" data-testid="prep-capacity">
               已选 {prep.mountedCount} 件 / 动态容量 {prep.dynamicCapacity} 格 · 剩余 {remaining} 格
@@ -128,13 +141,17 @@ export function ToolsPanel({
             ) : null}
             <p className="mono-label" data-testid="prep-token-start">
               起始 Token {prep.tokenStart}（
-              {prep.tokenMode === 'wallet' ? '钱包余额' : '建议预算'}；钱包 {prep.tokenWallet}）
+              {prep.tokenMode === 'wallet' ? '钱包余额' : '建议预算'}；钱包 {prep.tokenWallet}
+              {prep.tokenMode === 'wallet'
+                ? `；保底 ${prep.tokenFloor}${prep.tokenAdvanced > 0 ? `；用户预支 ${prep.tokenAdvanced}` : ''}`
+                : ''}
+              ）
             </p>
             <p className="mono-label" data-testid="prep-speed">
               推理速度 {vm.player.reasoningSpeed.toFixed(1)}x
             </p>
             <p className="mono-label" data-testid="prep-intelligence">
-              智力 {vm.player.intelligence}/{vm.player.maxIntelligence}
+              知识收藏 {vm.player.intelligence}/{vm.player.maxIntelligence}（不计分）
             </p>
             <button
               type="button"

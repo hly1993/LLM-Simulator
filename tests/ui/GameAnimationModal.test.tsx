@@ -123,7 +123,7 @@ describe('GameAnimationModal：系列浮层默认状态', () => {
         expect(chip).toBeDisabled();
         expect(chip).toHaveAttribute('data-state', 'locked');
         expect(chip).not.toHaveAttribute('aria-current');
-        expect(chip).toHaveTextContent(`通关第 ${ep.order - 1} 关解锁`);
+    expect(chip).toHaveTextContent(`看完第 ${ep.order - 1} 集解锁`);
       }
     }
     const appChip = screen.getByTestId('game-animation-app');
@@ -173,7 +173,7 @@ describe('GameAnimationModal：系列浮层默认状态', () => {
     const locked = screen.getByTestId('game-animation-episode-tokens-embeddings');
     expect(locked).toBeDisabled();
     expect(locked).toHaveAttribute('data-state', 'locked');
-    expect(locked).toHaveTextContent('通关第 3 关解锁');
+    expect(locked).toHaveTextContent('看完第 3 集解锁');
     fireEvent.click(locked);
     expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'self-attention');
     expect(screen.getByTestId('game-animation-current')).toHaveTextContent('第 2 / 7 集');
@@ -239,7 +239,7 @@ describe('GameAnimationModal：搜索', () => {
     const kv = screen.getByTestId('game-animation-episode-kv-cache-generation');
     expect(kv).toBeDisabled();
     expect(kv).toHaveAttribute('data-state', 'locked');
-    expect(kv).toHaveTextContent('通关第 6 关解锁');
+    expect(kv).toHaveTextContent('看完第 6 集解锁');
     expect(screen.getByTestId('game-animation-search-clear')).toBeInTheDocument();
     // 应用篇 chip 不受搜索过滤。
     expect(screen.getByTestId('game-animation-app')).toBeInTheDocument();

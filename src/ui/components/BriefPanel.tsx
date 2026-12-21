@@ -23,25 +23,28 @@ export function BriefPanel({ brief, objectives = [] }: BriefPanelProps): JSX.Ele
       <p className="brief__body">{brief.body}</p>
       <p className="brief__request">{brief.request}</p>
       {objectives.length > 0 ? (
-        <ul className="brief__objectives" aria-label="目标清单">
-          {objectives.map((objective) => (
-            <li
-              key={objective.id}
-              className="brief__objective"
-              data-objective-id={objective.id}
-              data-testid={`objective-${objective.id}`}
-              data-state={objective.state}
-            >
-              <span className="brief__req" aria-label={objective.required ? '必需' : '可选'}>
-                {objective.required ? '◆' : '◇'}
-              </span>
-              <span className="brief__state" aria-hidden="true">
-                {STATE_ICON[objective.state]}
-              </span>
-              <span className="brief__label">{objective.label}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="mono-label brief__objectives-label">目标 // OBJECTIVES</p>
+          <ul className="brief__objectives" aria-label="目标清单" data-testid="goal-list">
+            {objectives.map((objective) => (
+              <li
+                key={objective.id}
+                className="brief__objective"
+                data-objective-id={objective.id}
+                data-testid={`objective-${objective.id}`}
+                data-state={objective.state}
+              >
+                <span className="brief__req" aria-label={objective.required ? '必需' : '可选'}>
+                  {objective.required ? '◆' : '◇'}
+                </span>
+                <span className="brief__state" aria-hidden="true">
+                  {STATE_ICON[objective.state]}
+                </span>
+                <span className="brief__label">{objective.label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
     </section>
   );

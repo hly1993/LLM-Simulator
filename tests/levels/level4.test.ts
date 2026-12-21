@@ -26,7 +26,7 @@ const search = (query: string): Action => ({
 });
 
 const CONTENT =
-  '筛选项最多 3 个；只对内部用户开放；下周五前上线；外部用户看不到这个筛选。';
+  '## 范围\n- 导出筛选\n## 约束\n- 筛选项最多 3 个；只对内部用户开放；外部用户看不到这个筛选\n## 时间\n- 下周五前上线';
 
 function run(actions: Action[]): GameState {
   let state = createGame(level4);
@@ -75,8 +75,8 @@ describe('第 4 关 · 客户只说了一半', () => {
         send(),
       ]),
     );
-    // 具体提问每次 +4（工具回应 +2 + 专家性格 +2），模糊提问每次 -5（-3 + -2）。
-    expect(waste.resources.trust).toBe(52);
+    // 具体提问每次 +4；问废问题只扣专家性格 -2，不再额外扣工具信任。
+    expect(waste.resources.trust).toBe(58);
     expect(waste.result?.objectives.find((o) => o.id === 'L4-O9')?.passed).toBe(false);
   });
 

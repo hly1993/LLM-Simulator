@@ -466,7 +466,7 @@ describe('workbench adapter：工具库与玩家属性', () => {
     expect(intelligence(progressWithCleared(6))).toBeGreaterThanOrEqual(7);
   });
 
-  it('准备视图：超容禁用开始并给出原因；主线起始=钱包，练习起始=建议预算', () => {
+  it('准备视图：超容禁用开始并给出原因；主线 0 挂载禁用；练习起始=建议预算', () => {
     const fixture: LevelDefinition = fixtureLevel();
     const allTools = fixtureTools().map((tool) => tool.id);
     const over = buildPrepView({
@@ -500,13 +500,16 @@ describe('workbench adapter：工具库与玩家属性', () => {
       intelligence: 7,
       reasoningSpeed: 1,
     });
-    expect(campaign.startEnabled).toBe(true);
-    expect(campaign.startDisabledReason).toBeNull();
+    expect(campaign.startEnabled).toBe(false);
+    expect(campaign.startDisabledReason).toContain('至少挂载 1 件工具');
     expect(campaign.tokenMode).toBe('wallet');
-    expect(campaign.tokenStart).toBe(650);
+    expect(campaign.tokenStart).toBe(LEVELS['level-1'].resources.tokenBudget);
     expect(campaign.tokenWallet).toBe(650);
+    expect(campaign.tokenFloor).toBe(Math.ceil(LEVELS['level-1'].resources.tokenBudget * 0.7));
     expect(campaign.remainingCapacity).toBe(10 - LEVELS['level-1'].initialSlots.length);
     expect(campaign.brief).toEqual(LEVELS['level-1'].brief);
+    expect(campaign.objectives.length).toBeGreaterThan(0);
+    expect(campaign.objectives.every((item) => item.state === 'unmet')).toBe(true);
 
     const practice = buildPrepView({
       level: LEVELS['level-1'],
@@ -522,6 +525,18 @@ describe('workbench adapter：工具库与玩家属性', () => {
     expect(practice.tokenStart).toBe(LEVELS['level-1'].resources.tokenBudget);
     expect(practice.tokenWallet).toBe(650);
     expect(practice.startEnabled).toBe(true);
+
+    const practiceZero = buildPrepView({
+      level: LEVELS['level-1'],
+      progress: emptyProgress(),
+      profile: { tokenWallet: 650, lastSatisfaction: 80 },
+      mode: 'practice',
+      mountedTools: [],
+      contextCapacity: 10,
+      intelligence: 7,
+      reasoningSpeed: 1,
+    });
+    expect(practiceZero.startEnabled).toBe(true);
   });
 });
 
@@ -540,10 +555,10 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
       now: '2026-12-16T00:00:00.000Z',
     });
     expect(outcome.settled).toBe(true);
-    expect(outcome.satisfaction.satisfaction).toBe(86);
+    expect(outcome.satisfaction.satisfaction).toBe(90);
     expect(outcome.leftover).toBe(413);
-    expect(outcome.recharge).toBe(472);
-    expect(outcome.nextWallet).toBe(885);
+    expect(outcome.recharge).toBe(165);
+    expect(outcome.nextWallet).toBe(578);
 
     const view = buildSettlementView({
       kind: 'campaign-settled',
@@ -554,16 +569,15 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
     expect(view.outcome).toBe('campaign-settled');
     expect(view.statusLabel).toBe(SETTLEMENT_STATUS.campaignSettled);
     expect(view.statusLabel).toBe('已结算 · 用户已充值');
-    expect(view.satisfaction).toBe(86);
+    expect(view.satisfaction).toBe(90);
     expect(view.tokensSpent).toBe(87);
     expect(view.suggestedBudget).toBe(160);
     expect(view.leftover).toBe(413);
-    expect(view.recharge).toBe(472);
-    expect(view.nextWallet).toBe(885);
-    expect(view.walletBalance).toBe(885);
+    expect(view.recharge).toBe(165);
+    expect(view.nextWallet).toBe(578);
+    expect(view.walletBalance).toBe(578);
     expect(view.breakdown).toEqual(toSatisfactionBreakdownView(outcome.satisfaction));
-    expect(view.breakdown.intelligenceMax).toBe(13);
-    expect(view.breakdown.satisfaction).toBe(86);
+    expect(view.breakdown.satisfaction).toBe(90);
     expect(view.growth).toEqual({
       nextLevelLabel: '把纪要变成发布说明',
       contextCapacityBefore: 10,
@@ -647,9 +661,6 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
     expect(view.nextWallet).toBeNull();
     expect(view.growth).toBeNull();
     expect(view.walletBalance).toBe(500);
-    expect(view.breakdown.intelligence).toBe(13);
-    expect(view.breakdown.intelligenceMax).toBe(13);
-    expect(view.breakdown.intelligenceEff).toBe(1);
   });
 
   it('settleCampaignClear 幂等：已通关后重复调用返回 already_cleared，不重复发放', () => {

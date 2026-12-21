@@ -152,6 +152,28 @@ describe('习惯承诺（A6）', () => {
     expect(checkHabit('H4.read-schema', dirty, evaluate(dirty))).toBe(false);
   });
 
+  it('H3/H4 空局不算做到：必须真实写记忆/调用工具', () => {
+    const level = testLevel();
+    const empty = createGame(level);
+    expect(checkHabit('H3.compress-early', empty, evaluate(empty))).toBe(false);
+    expect(checkHabit('H4.read-schema', empty, evaluate(empty))).toBe(false);
+
+    const withNote = applyAction(empty, {
+      kind: 'memory',
+      op: 'compress',
+      slotIds: ['usr-1'],
+      fidelity: 'summary',
+    }).state;
+    expect(checkHabit('H3.compress-early', withNote, evaluate(withNote))).toBe(true);
+
+    const withTool = applyAction(empty, {
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: '{"path":"x.md"}',
+    }).state;
+    expect(checkHabit('H4.read-schema', withTool, evaluate(withTool))).toBe(true);
+  });
+
   it('habitCandidates 从建议映射出 2–3 个候选', () => {
     const advice: HabitAdvice[] = [
       {
@@ -165,6 +187,16 @@ describe('习惯承诺（A6）', () => {
     expect(candidates.length).toBeGreaterThanOrEqual(2);
     expect(candidates.length).toBeLessThanOrEqual(3);
     expect(candidates[0]?.id).toBe('H2.clarify-first');
+  });
+
+  it('habitCandidates 过滤下一关无法兑现的承诺：无 run_tests 时不推荐 H6', () => {
+    const advice: HabitAdvice[] = [
+      { ruleId: 'R11', text: '复跑', conceptId: 'C5.iterate', habitId: 'H6.verify-report' },
+    ];
+    const withoutTests = habitCandidates(advice, ['read_file', 'write_file', 'send_message']);
+    expect(withoutTests.some((habit) => habit.id === 'H6.verify-report')).toBe(false);
+    const withTests = habitCandidates(advice, ['read_file', 'run_tests']);
+    expect(withTests.some((habit) => habit.id === 'H6.verify-report')).toBe(true);
   });
 });
 

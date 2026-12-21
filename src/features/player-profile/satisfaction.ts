@@ -3,15 +3,14 @@ import { MAX_INTELLIGENCE, REASONING_SPEED } from './profile';
 
 export { MAX_INTELLIGENCE };
 
-export const RECHARGE_BASE = 300;
-export const RECHARGE_PER_SATISFACTION = 2.0;
+export const RECHARGE_BASE = 120;
+export const RECHARGE_PER_SATISFACTION = 0.5;
 export const LATENCY_REFERENCE_SECONDS = 3.0;
 export const SATISFACTION_WEIGHTS = {
   passed: 40,
-  steps: 20,
+  steps: 25,
   latency: 15,
-  intelligence: 15,
-  quality: 10,
+  quality: 20,
 } as const;
 
 export interface SatisfactionInput {
@@ -20,7 +19,8 @@ export interface SatisfactionInput {
   maxSteps: number;
   parSteps: number;
   avgResponseSeconds: number;
-  intelligence: number;
+  /** 仅作为玩家档案/展示字段保留；不再参与满意度公式。 */
+  intelligence?: number;
   trust: number;
   risk: number;
   hallucinationCount: number;
@@ -31,12 +31,10 @@ export interface SatisfactionInput {
 export interface SatisfactionBreakdown extends SatisfactionInput {
   stepsEff: number;
   latencyEff: number;
-  intelligenceEff: number;
   qualityEff: number;
   successPoints: number;
   stepsPoints: number;
   latencyPoints: number;
-  intelligencePoints: number;
   qualityPoints: number;
   satisfaction: number;
 }
@@ -47,7 +45,8 @@ function clamp01(value: number): number {
 
 /**
  * 每关用户满意度（0–100，规格 §6.4）：
- * round(clamp(40*passed + 20*stepsEff + 15*latencyEff + 15*intelligenceEff + 10*qualityEff, 0, 100))。
+ * round(clamp(40*passed + 25*stepsEff + 15*latencyEff + 20*qualityEff, 0, 100))。
+ * 智力（看过的动画/概念卡）不再影响满意度与充值，避免被动观看直接换分。
  * 纯函数、确定性：不读时钟/随机数。
  */
 export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreakdown {
@@ -55,7 +54,6 @@ export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreak
     (input.maxSteps - input.steps) / Math.max(1, input.maxSteps - input.parSteps),
   );
   const latencyEff = clamp01(1 - input.avgResponseSeconds / LATENCY_REFERENCE_SECONDS);
-  const intelligenceEff = clamp01(input.intelligence / MAX_INTELLIGENCE);
   const qualityEff = clamp01(
     (input.trust + (100 - input.risk)) / 200 -
       0.15 * input.hallucinationCount -
@@ -65,20 +63,17 @@ export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreak
   const successPoints = SATISFACTION_WEIGHTS.passed * (input.passed ? 1 : 0);
   const stepsPoints = SATISFACTION_WEIGHTS.steps * stepsEff;
   const latencyPoints = SATISFACTION_WEIGHTS.latency * latencyEff;
-  const intelligencePoints = SATISFACTION_WEIGHTS.intelligence * intelligenceEff;
   const qualityPoints = SATISFACTION_WEIGHTS.quality * qualityEff;
-  const raw = successPoints + stepsPoints + latencyPoints + intelligencePoints + qualityPoints;
+  const raw = successPoints + stepsPoints + latencyPoints + qualityPoints;
   const satisfaction = Math.round(Math.max(0, Math.min(100, raw)));
   return {
     ...input,
     stepsEff,
     latencyEff,
-    intelligenceEff,
     qualityEff,
     successPoints,
     stepsPoints,
     latencyPoints,
-    intelligencePoints,
     qualityPoints,
     satisfaction,
   };
@@ -104,9 +99,6 @@ export function computeSatisfactionFromState(input: {
   const { responseBaseSeconds, responseActions } = state.stats;
   const avgResponseSeconds =
     responseActions > 0 ? responseBaseSeconds / speed / responseActions : 0;
-  const intelligenceValue = Number.isFinite(input.intelligence)
-    ? Math.max(0, Math.min(MAX_INTELLIGENCE, input.intelligence))
-    : 0;
   const unverifiedStatements = state.output.statements.reduce(
     (sum, statement) => sum + Math.min(3, new Set(statement.unverifiedText).size),
     0,
@@ -118,7 +110,6 @@ export function computeSatisfactionFromState(input: {
     maxSteps: state.level.resources.maxSteps,
     parSteps: state.level.resources.parSteps,
     avgResponseSeconds,
-    intelligence: intelligenceValue,
     trust: state.resources.trust,
     risk: state.resources.risk,
     hallucinationCount: result.hallucinationCount,
@@ -127,7 +118,7 @@ export function computeSatisfactionFromState(input: {
   });
 }
 
-/** 用户充值：round(300 + 2.0 × 满意度)，仅主线首次合格通关使用。 */
+/** 用户充值：round(120 + 0.5 × 满意度)，仅主线首次合格通关使用。 */
 export function rechargeForSatisfaction(satisfaction: number): number {
   return Math.round(RECHARGE_BASE + RECHARGE_PER_SATISFACTION * satisfaction);
 }

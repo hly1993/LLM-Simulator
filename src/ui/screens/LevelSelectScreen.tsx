@@ -17,7 +17,7 @@ export interface LevelSelectScreenProps {
   onDaily?: () => void;
   onExpert?: (id: StaticLevelId) => void;
   onDrill?: (scenario: DrillScenario) => void;
-  /** 可选档案摘要（Token 余额/智力/上次满意度）；缺省不渲染。 */
+  /** 可选档案摘要（Token 余额/知识收藏/上次满意度）；缺省不渲染。 */
   profileSummary?: { tokenWallet: number; intelligence: number; lastSatisfaction: number | null } | null;
 }
 
@@ -42,6 +42,10 @@ export function LevelSelectScreen({
   const [expertLevel, setExpertLevel] = useState<StaticLevelId>('level-1');
   const unlocked = unlockedAfter(progress);
   const sandboxLocked = !unlocked.includes('sandbox');
+  const badgeCount = Object.keys(progress.badges ?? {}).length;
+  const expertCount = Object.keys(progress.challenge?.expertBest ?? {}).length;
+  const drillCount = Object.keys(progress.challenge?.drillBest ?? {}).length;
+  const dailyDays = (progress.challenge?.daily ?? []).filter((item) => item.completed).length;
 
   return (
     <main className="screen screen--levels hud-screen" data-testid="level-select">
@@ -52,6 +56,9 @@ export function LevelSelectScreen({
           <p className="levels__sub mono-label">
             SELECT NODE · CLEARANCE {unlocked.filter((id) => id !== 'sandbox').length}/6 · SANDBOX{' '}
             {sandboxLocked ? 'LOCKED' : 'READY'}
+          </p>
+          <p className="levels__sub mono-label" data-testid="challenge-summary">
+            徽章 {badgeCount}/8 · 专家 {expertCount}/6 · 短训 {drillCount}/4 · 每日已完成 {dailyDays} 天
           </p>
         </div>
         {onOpenAnimation ? (
@@ -75,7 +82,8 @@ export function LevelSelectScreen({
       ) : null}
       {profileSummary ? (
         <p className="profile-summary mono-label" data-testid="profile-summary">
-          Token 余额 {profileSummary.tokenWallet} · 智力 {profileSummary.intelligence} · 上次满意度{' '}
+          Token 余额 {profileSummary.tokenWallet} · 知识收藏 {profileSummary.intelligence}/13（不计分）
+          {' '}· 上次满意度{' '}
           {profileSummary.lastSatisfaction === null ? '—' : profileSummary.lastSatisfaction}
         </p>
       ) : null}

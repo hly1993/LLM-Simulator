@@ -137,6 +137,8 @@ export interface ToolResultSpec {
   entersContext?: boolean;
   /** 该结果揭示的隐藏目标 id（A1/C4 的复盘记账）。 */
   revealGoalIds?: string[];
+  /** 成功结果顺带写入/更新一个世界文件（patch_file 等工具的交付物路径）。 */
+  writesPath?: string;
 }
 
 export interface ToolRuleWhen {
@@ -145,6 +147,8 @@ export interface ToolRuleWhen {
   /** 该旗标尚未出现时才匹配（用于曲线球前堵预读）。 */
   flagAbsent?: string;
   paramEquals?: Record<string, ToolArgValue>;
+  /** 指定参数必须不等于给定值时才匹配（用于灰度、策略参数校验）。 */
+  paramNotEquals?: Record<string, ToolArgValue>;
   textIncludes?: string[];
 }
 
@@ -296,6 +300,16 @@ export type Predicate =
   | { kind: 'fileWritten'; path: string }
   | { kind: 'fileContainsFacts'; path: string; factIds: FactId[] }
   | { kind: 'fileNotContainsFact'; path: string; factId: FactId }
+  | {
+      kind: 'fileMarkdown';
+      path: string;
+      /** 多行正则：至少一行匹配（例如 `^#{2,3}\\s*变更`）。 */
+      headingPattern?: string;
+      /** 每个分节都需要一个 Markdown 标题行包含该词。 */
+      sections?: string[];
+      /** 至少多少个 `-`/`*` 列表项。 */
+      minListItems?: number;
+    }
   | { kind: 'hiddenGoalsRevealed'; min: number }
   | { kind: 'memoryFidelity'; factId: FactId; min: Fidelity }
   | { kind: 'memoryWritesAtLeast'; n: number }
@@ -580,6 +594,7 @@ export interface WorldFile {
   path: string;
   factIds: FactId[];
   step: number;
+  content?: string;
 }
 
 export interface DeploymentRecord {

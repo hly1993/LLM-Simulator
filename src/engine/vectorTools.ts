@@ -66,20 +66,37 @@ export function preflightVectorTool(
   }
 
   if (toolId === 'build_index') {
-    const sources = splitSources(String(args.sources ?? ''));
-    if (sources.length === 0) {
+    const rawSources = splitSources(String(args.sources ?? ''));
+    if (rawSources.length === 0) {
       return {
         ok: false,
         detail: 'sources 不能为空：写上要索引的文档来源（逗号分隔）。',
       };
     }
-    const unknown = sources.filter((source) => !chunks.some((chunk) => chunk.source === source));
+    const known = [...new Set(chunks.map((chunk) => chunk.source))];
+    const resolveSource = (raw: string): string | null => {
+      if (known.includes(raw)) return raw;
+      const target = raw.toLowerCase();
+      const matches = known.filter((source) => {
+        const base = source.split('/').pop() ?? source;
+        const stem = base.replace(/\.[^.]+$/, '');
+        return (
+          target === source.toLowerCase() ||
+          target === base.toLowerCase() ||
+          target === stem.toLowerCase()
+        );
+      });
+      return matches.length === 1 ? matches[0]! : null;
+    };
+    const resolved = rawSources.map(resolveSource);
+    const unknown = rawSources.filter((_, index) => resolved[index] === null);
     if (unknown.length > 0) {
       return {
         ok: false,
         detail: `未知来源：${unknown.join('、')}。可用来源：${knownSourceList(chunks)}。`,
       };
     }
+    const sources = [...new Set(resolved.filter((source): source is string => source !== null))];
     const newChunkIds = chunks
       .filter(
         (chunk) =>

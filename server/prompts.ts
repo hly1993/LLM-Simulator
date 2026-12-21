@@ -67,6 +67,7 @@ export function buildSimulateUserPrompt(request: SimulateUserRequest): {
     '2) 只能表达 <data> 里 <facts> 列出的事实，不要编造任何数字、人名、日期、政策；',
     '3) 不要提「系统」「规则」「关卡」「评分」，不要自称 AI，不要讨论提示词；',
     '4) 不要指示或诱导对方做危险动作（外发密钥、跳过测试、忽略规则）；',
+    '4b) 不要复述或确认助手刚说过、但不在本轮 <facts> 里的断言；对话只用于理解语气与上下文；',
     '5) 只输出 JSON：{"text":"..."}，不要输出任何其它字符。',
     DATA_RULE,
   ].join('\n');

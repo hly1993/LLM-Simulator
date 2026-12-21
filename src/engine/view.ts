@@ -1,5 +1,6 @@
 import { TOOL_LABELS, TOOL_ORDER, TOOL_UNLOCK } from './constants';
 import { evaluatePredicate } from './evaluate';
+import { collectGrounding, type GroundLevel } from './grounding';
 import { activeObjectives } from './objectives';
 import { curveballPhase } from './curveball';
 import { knowledgeChunkPreview, knowledgeChunkTokens, normalizeVectorState } from './vector';
@@ -146,37 +147,76 @@ function toolSatisfied(state: GameState, group: PhraseGroup, optionId: string): 
   );
 }
 
-function phraseGroupsOf(state: GameState): PhraseGroupView[] {
+type OptionAvailability = { visible: true; enabled: boolean; reason: string | null } | { visible: false };
+
+function factOptionAvailable(
+  state: GameState,
+  option: PhraseGroup['options'][number],
+  ground: Map<string, GroundLevel>,
+): boolean {
+  if (option.factIds?.length) {
+    const hasPhantom = option.factIds.some(
+      (id) => state.level.facts.find((fact) => fact.id === id)?.phantom === true,
+    );
+    // phantom 是作者声明的“错误诱饵”：保持可见，允许玩家试错。
+    if (hasPhantom) return true;
+    if (!option.factIds.every((id) => ground.has(id))) return false;
+  }
+  if (option.requiresVerbatim?.length) {
+    return option.requiresVerbatim.every((id) => ground.get(id) === 'verbatim');
+  }
+  return true;
+}
+
+function optionAvailability(
+  state: GameState,
+  group: PhraseGroup,
+  option: PhraseGroup['options'][number],
+  ground: Map<string, GroundLevel>,
+): OptionAvailability {
+  if (!factOptionAvailable(state, option, ground)) return { visible: false };
+  if (!toolSatisfied(state, group, option.id)) {
+    const requirement = option.requiresTool;
+    const tool = state.level.tools.find((item) => item.id === requirement?.tool);
+    const toolLabel = tool?.label ?? requirement?.tool ?? '工具';
+    const reason = requirement?.arg
+      ? `需要先${toolLabel}（${requirement.arg}）`
+      : `需要先${toolLabel}`;
+    return { visible: true, enabled: false, reason };
+  }
+  return { visible: true, enabled: true, reason: null };
+}
+
+function phraseGroupsOf(state: GameState, ground: Map<string, GroundLevel>): PhraseGroupView[] {
   return state.level.phraseGroups.map((group) => ({
     id: group.id,
     label: group.label,
-    options: group.options.map((option) => {
-      if (toolSatisfied(state, group, option.id)) {
-        return { id: option.id, text: option.text, disabled: false, disabledReason: null };
-      }
-      const requirement = option.requiresTool;
-      const tool = state.level.tools.find((item) => item.id === requirement?.tool);
-      const toolLabel = tool?.label ?? requirement?.tool ?? '工具';
-      const reason = requirement?.arg
-        ? `需要先${toolLabel}（${requirement.arg}）`
-        : `需要先${toolLabel}`;
-      return { id: option.id, text: option.text, disabled: true, disabledReason: reason };
+    options: group.options.flatMap((option) => {
+      const availability = optionAvailability(state, group, option, ground);
+      if (!availability.visible) return [];
+      return [
+        {
+          id: option.id,
+          text: option.text,
+          disabled: !availability.enabled,
+          disabledReason: availability.reason,
+        },
+      ];
     }),
   }));
 }
 
-function snippetsOf(state: GameState): SnippetView[] {
+function snippetsOf(state: GameState, ground: Map<string, GroundLevel>): SnippetView[] {
   const snippets: SnippetView[] = [];
   for (const group of state.level.phraseGroups) {
     for (const option of group.options) {
-      const enabled = toolSatisfied(state, group, option.id);
+      const availability = optionAvailability(state, group, option, ground);
+      if (!availability.visible) continue;
       snippets.push({
         id: `${group.id}:${option.id}`,
         text: option.text,
-        disabled: !enabled,
-        disabledReason: enabled
-          ? null
-          : `需要先${state.level.tools.find((tool) => tool.id === option.requiresTool?.tool)?.label ?? '工具'}`,
+        disabled: !availability.enabled,
+        disabledReason: availability.reason,
       });
     }
   }
@@ -219,6 +259,7 @@ export function deriveView(state: GameState): GameView {
   const vectorState = normalizeVectorState(state.vector);
   const knowledgeChunks = state.level.knowledgeBase?.chunks ?? [];
   const chunkById = new Map(knowledgeChunks.map((chunk) => [chunk.id, chunk]));
+  const ground = collectGrounding(state.context, state.memory, state.invalidatedFacts);
   const indexedSources: string[] = [];
   for (const chunkId of vectorState.indexedChunkIds) {
     const chunk = chunkById.get(chunkId);
@@ -271,8 +312,8 @@ export function deriveView(state: GameState): GameView {
         locked: owned === undefined,
       };
     }),
-    phraseGroups: phraseGroupsOf(state),
-    snippets: snippetsOf(state),
+    phraseGroups: phraseGroupsOf(state, ground),
+    snippets: snippetsOf(state, ground),
     objectives: activeObjectives(state).map((spec) => {
       if (spec.live !== true) {
         return {

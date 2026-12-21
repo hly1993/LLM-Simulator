@@ -18,7 +18,7 @@ import type {
   ToolSpec,
 } from '../../engine/types';
 import type { UndoCheck } from '../../engine/undo';
-import type { GameView, SlotView } from '../../engine/view';
+import type { GameView, ObjectiveView, SlotView } from '../../engine/view';
 import type { LlmClient } from '../../llm/client';
 import type { HabitCommitment } from '../../storage/save';
 
@@ -108,12 +108,18 @@ export interface PrepView {
   capacityMessage: string | null;
   tokenStart: number;
   tokenWallet: number;
+  /** 主线保底预算（建议预算的 70%）；练习模式仅作展示。 */
+  tokenFloor: number;
+  /** 钱包不足保底时的预支额度。 */
+  tokenAdvanced: number;
   tokenMode: 'wallet' | 'budget';
   startEnabled: boolean;
   startDisabledReason: string | null;
   /** 仅预览/标题/来源；body=null。 */
   initialSlots: SlotView[];
   brief: LevelDefinition['brief'];
+  /** 准备阶段展示的结果型目标（尚未开始，全部为未达成）。 */
+  objectives: ObjectiveView[];
 }
 
 export interface WaitingView {
@@ -134,9 +140,6 @@ export interface SatisfactionBreakdownView {
   stepsEff: number;
   avgResponseSeconds: number;
   latencyEff: number;
-  intelligence: number;
-  intelligenceMax: number;
-  intelligenceEff: number;
   trust: number;
   risk: number;
   hallucinationCount: number;
@@ -146,7 +149,6 @@ export interface SatisfactionBreakdownView {
   successPoints: number;
   stepsPoints: number;
   latencyPoints: number;
-  intelligencePoints: number;
   qualityPoints: number;
   satisfaction: number;
 }
@@ -239,6 +241,7 @@ export interface WorkbenchActions {
   onAction(action: Action): boolean;
   onUndo(): void;
   onToggleDetail(): void;
+  onToggleQuick?(): void;
   onConceptSeen(): void;
   /** 动画已看标记变化后通知 App 重新派生智力。 */
   onAnimationSeen(): void;

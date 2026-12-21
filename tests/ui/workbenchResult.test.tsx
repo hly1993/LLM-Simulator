@@ -70,7 +70,7 @@ describe('ResultOverlay：结算区块呈现（§6.3）', () => {
     expect(screen.getByTestId('result-total').textContent).toContain('总分');
   });
 
-  it('主线首次合格已结算：状态文案、满意度与 5 个分项、口径、Token 行与成长', () => {
+  it('主线首次合格已结算：状态文案、满意度与 4 个分项、口径、Token 行与成长', () => {
     renderOverlay({
       settlement: makeSettlementView(),
       capabilityLabel: '能力测试：工具调用 / 迭代验证',
@@ -79,22 +79,20 @@ describe('ResultOverlay：结算区块呈现（§6.3）', () => {
     expect(within(block).getByTestId('result-settlement-status').textContent).toBe(
       '已结算 · 用户已充值',
     );
-    expect(screen.getByTestId('result-satisfaction').textContent).toContain('用户满意度 82 / 100');
+    expect(screen.getByTestId('result-satisfaction').textContent).toContain('用户满意度 89 / 100');
     const breakdown = screen.getByTestId('satisfaction-breakdown');
     expect(breakdown).toBeInTheDocument();
-    for (const id of ['sat-success', 'sat-steps', 'sat-latency', 'sat-intelligence', 'sat-quality']) {
+    for (const id of ['sat-success', 'sat-steps', 'sat-latency', 'sat-quality']) {
       expect(screen.getByTestId(id).textContent?.trim().length).toBeGreaterThan(0);
     }
     expect(screen.getByTestId('sat-success').textContent).toContain('40.0');
-    expect(screen.getByTestId('sat-steps').textContent).toContain('20.0');
+    expect(screen.getByTestId('sat-steps').textContent).toContain('25.0');
     expect(screen.getByTestId('sat-latency').textContent).toContain('9.5');
-    expect(screen.getByTestId('sat-intelligence').textContent).toContain('5.8');
-    expect(screen.getByTestId('sat-quality').textContent).toContain('7.0');
+    expect(screen.getByTestId('sat-quality').textContent).toContain('14.0');
     const breakdownText = breakdown.textContent ?? '';
     expect(breakdownText).toContain('4 / 8');
     expect(breakdownText).toContain('par 4');
     expect(breakdownText).toContain('1.10');
-    expect(breakdownText).toContain('5 / 13');
     expect(breakdownText).toContain('62');
     expect(breakdownText).toContain('12');
     expect(breakdownText).toContain('幻觉 0');

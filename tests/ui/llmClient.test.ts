@@ -3,7 +3,13 @@ import { evaluate } from '../../src/engine/evaluate';
 import type { GameState } from '../../src/engine/types';
 import { level1 } from '../../src/levels/level1-qa';
 import { LEVELS } from '../../src/levels';
-import { createLlmClient, localSuggestions } from '../../src/llm/client';
+import {
+  CLIENT_DEFAULT_TIMEOUT_MS,
+  HEALTH_CACHE_TTL_MS,
+  SIMULATE_USER_TIMEOUT_MS,
+  createLlmClient,
+  localSuggestions,
+} from '../../src/llm/client';
 import {
   API_GOLDEN,
   type SimulateUserRequest,
@@ -86,6 +92,34 @@ describe('请求构造（只送该送的）', () => {
     expect(request.request.brief.length).toBeGreaterThan(0);
   });
 
+  it('buildSuggestRequest：groundedFacts 排除 ask./rule./kb. 元事实，保留普通事实', () => {
+    const initial = createGame(level1);
+    expect(buildSuggestRequest(initial).groundedFacts).toEqual([]);
+
+    const searched = applyAction(initial, {
+      kind: 'tool',
+      tool: 'search_docs',
+      argsText: '{"query":"灰度"}',
+    }).state;
+    const searchedIds = buildSuggestRequest(searched).groundedFacts.map((fact) => fact.id);
+    expect(searchedIds).toEqual(['policy.canary']);
+
+    const flowed = applyAction(initial, {
+      kind: 'tool',
+      tool: 'search_docs',
+      argsText: '{"query":"发布流程"}',
+    }).state;
+    const flowedIds = buildSuggestRequest(flowed).groundedFacts.map((fact) => fact.id);
+    expect(flowedIds).toContain('policy.freeze');
+    expect(flowedIds).not.toContain('kb.index');
+
+    for (const id of [...searchedIds, ...flowedIds]) {
+      expect(id.startsWith('ask.')).toBe(false);
+      expect(id.startsWith('rule.')).toBe(false);
+      expect(id.startsWith('kb.')).toBe(false);
+    }
+  });
+
   it('buildSuggestRequest：context / memory 不携带 secret、phantom、不可信槽与未聚焦 deferred 预览', () => {
     const initial = createGame(testLevel());
     const initialRequest = buildSuggestRequest(initial);
@@ -124,7 +158,7 @@ describe('请求构造（只送该送的）', () => {
     expect(curated.rejected.map((item) => item.id)).toEqual(['phantom', 'chat']);
   });
 
-  it('localSuggestions 是确定性的，且只引用 groundedFacts', () => {
+  it('localSuggestions 是确定性的，只引用 groundedFacts，输出自然句标签', () => {
     const request = API_GOLDEN.suggestReplyRequest as unknown as SuggestReplyRequest;
     const first = localSuggestions(request);
     expect(first).toEqual(localSuggestions(request));
@@ -132,6 +166,44 @@ describe('请求构造（只送该送的）', () => {
     expect(first.every((item) => request.groundedFacts.some((fact) => fact.id === item.factIds[0]))).toBe(
       true,
     );
+    expect(first.map((item) => item.id)).toEqual(['local-1', 'local-2']);
+    expect(first.map((item) => item.factIds)).toEqual([
+      ['notes.dec1'],
+      ['format.template'],
+    ]);
+    expect(first.map((item) => item.text)).toEqual([
+      '决定一：灰度 5% 观察 30 分钟。',
+      '模板是 ## 变更 + 三条 bullet。',
+    ]);
+    expect(first.every((item) => !item.text.includes('我按「'))).toBe(true);
+    expect(first.every((item) => item.text.length <= request.constraints.maxChars)).toBe(true);
+    expect(localSuggestions(request, 1)).not.toEqual(first);
+  });
+
+  it('localSuggestions 保留已有句末标点，超长截断且保持 id/factIds 结构', () => {
+    const base = API_GOLDEN.suggestReplyRequest as unknown as SuggestReplyRequest;
+    const request: SuggestReplyRequest = {
+      ...base,
+      constraints: { ...base.constraints, maxChars: 40 },
+      groundedFacts: [
+        { id: 'fact.punct', label: '发布负责人是林岚。' },
+        {
+          id: 'fact.long',
+          label: '这是一个非常长的已接地事实标签，用来验证本地候选不会超过字数上限并且仍然引用原事实编号。',
+        },
+      ],
+    };
+    const suggestions = localSuggestions(request);
+    expect(suggestions[0]).toEqual({
+      id: 'local-1',
+      text: '发布负责人是林岚。',
+      factIds: ['fact.punct'],
+    });
+    expect(suggestions[1]?.id).toBe('local-2');
+    expect(suggestions[1]?.factIds).toEqual(['fact.long']);
+    expect(suggestions[1]?.text.length).toBeLessThanOrEqual(40);
+    expect(suggestions[1]?.text.startsWith('这是一个非常长的已接地事实标签')).toBe(true);
+    expect(suggestions.every((item) => !item.text.includes('我按「'))).toBe(true);
   });
 
   it('新检索/聚焦的事实优先进入离线建议，offset 可轮换候选', () => {
@@ -144,12 +216,28 @@ describe('请求构造（只送该送的）', () => {
     const request = buildSuggestRequest(searched);
     expect(request.groundedFacts[0]?.id).toBe('policy.canary');
     const page0 = localSuggestions(request);
+    expect(page0[0]?.text).toBe('灰度比例是 5%。');
     expect(page0.map((item) => item.text).join('\n')).toContain('灰度比例是 5%');
-    const page1 = localSuggestions(request, 1);
+    expect(page0.map((item) => item.text).join('\n')).not.toContain('我按「');
     expect(page0.length).toBeGreaterThan(0);
-    expect(page1).not.toEqual(page0);
     expect(curateSuggestions(page0, searched).accepted).toEqual(page0);
-    expect(curateSuggestions(page1, searched).accepted).toEqual(page1);
+
+    const twoFacts = applyAction(searched, {
+      kind: 'tool',
+      tool: 'search_docs',
+      argsText: '{"query":"负责人"}',
+    }).state;
+    const twoFactRequest = buildSuggestRequest(twoFacts);
+    expect(twoFactRequest.groundedFacts.map((fact) => fact.id).sort()).toEqual([
+      'policy.canary',
+      'policy.owner',
+    ]);
+    const pageA = localSuggestions(twoFactRequest);
+    const pageB = localSuggestions(twoFactRequest, 1);
+    expect(pageA.length).toBeGreaterThan(0);
+    expect(pageB).not.toEqual(pageA);
+    expect(curateSuggestions(pageA, twoFacts).accepted).toEqual(pageA);
+    expect(curateSuggestions(pageB, twoFacts).accepted).toEqual(pageB);
 
     const focused = applyAction(initial, { kind: 'focus', slotId: 'mem-1' }).state;
     expect(buildSuggestRequest(focused).groundedFacts[0]?.id).toBe('policy.staleRatio');
@@ -157,6 +245,12 @@ describe('请求构造（只送该送的）', () => {
 });
 
 describe('createLlmClient：回退与超时', () => {
+  it('超时常量：simulateUser 8000ms、suggest 65000ms、health 缓存 10s', () => {
+    expect(SIMULATE_USER_TIMEOUT_MS).toBe(8000);
+    expect(CLIENT_DEFAULT_TIMEOUT_MS).toBe(65000);
+    expect(HEALTH_CACHE_TTL_MS).toBe(10000);
+  });
+
   it('enabled=false → 一次网络都不发', async () => {
     const fetch = fakeFetch(() => responseOf(liveHealth));
     const client = createLlmClient({ fetchImpl: fetch.impl, enabled: false });
@@ -261,6 +355,89 @@ describe('createLlmClient：回退与超时', () => {
     expect(result.source).toBe('script');
     expect(result.code).toBe('timeout');
     expect(businessCalls).toBe(1);
+  });
+
+  it('simulateUser 业务超时独立为 8000ms（不被 suggest 的 timeoutMs 放宽）：回退脚本且不重试', async () => {
+    vi.useFakeTimers();
+    try {
+      let businessCalls = 0;
+      const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).includes('/api/health')) return responseOf(liveHealth);
+        businessCalls += 1;
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        });
+      }) as typeof fetch;
+      const client = createLlmClient({
+        fetchImpl,
+        retries: 1,
+        timeoutMs: CLIENT_DEFAULT_TIMEOUT_MS,
+      });
+      const request = API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest;
+      let result: Awaited<ReturnType<typeof client.simulateUser>> | undefined;
+      void client.simulateUser(request).then((value) => {
+        result = value;
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      await Promise.resolve();
+      expect(businessCalls).toBe(1);
+
+      await vi.advanceTimersByTimeAsync(SIMULATE_USER_TIMEOUT_MS - 1);
+      expect(result).toBeUndefined();
+
+      await vi.advanceTimersByTimeAsync(1);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(result).toEqual({
+        text: request.plan.fallbackText,
+        source: 'script',
+        code: 'timeout',
+      });
+      expect(businessCalls).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('suggestReply 默认超时仍为 CLIENT_DEFAULT_TIMEOUT_MS=65000', async () => {
+    vi.useFakeTimers();
+    try {
+      let suggestCalls = 0;
+      const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).includes('/api/health')) return responseOf(liveHealth);
+        suggestCalls += 1;
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        });
+      }) as typeof fetch;
+      const client = createLlmClient({ fetchImpl });
+      const request = API_GOLDEN.suggestReplyRequest as unknown as SuggestReplyRequest;
+      let result: Awaited<ReturnType<typeof client.suggestReply>> | undefined;
+      void client.suggestReply(request).then((value) => {
+        result = value;
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      await Promise.resolve();
+      expect(suggestCalls).toBe(1);
+
+      await vi.advanceTimersByTimeAsync(SIMULATE_USER_TIMEOUT_MS);
+      expect(result).toBeUndefined();
+
+      await vi.advanceTimersByTimeAsync(CLIENT_DEFAULT_TIMEOUT_MS - SIMULATE_USER_TIMEOUT_MS);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(result).toEqual({
+        suggestions: localSuggestions(request),
+        source: 'script',
+      });
+      expect(suggestCalls).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('默认 retries=0：服务端 5xx 不自动重发业务请求', async () => {
@@ -404,8 +581,49 @@ describe('建议的完整接地复核', () => {
 });
 
 
-describe('健康检查恢复', () => {
-  it('首次探测失败后重试；恢复后的 live 结果继续缓存', async () => {
+describe('健康检查缓存与恢复', () => {
+  it('health 探测超时仍为 3000ms，超时 fallback 结果也进入 TTL 缓存', async () => {
+    vi.useFakeTimers();
+    try {
+      let healthCalls = 0;
+      const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).includes('/api/health')) {
+          healthCalls += 1;
+          return new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(new DOMException('Aborted', 'AbortError'));
+            });
+          });
+        }
+        throw new Error('fallback 状态不应发业务请求');
+      }) as typeof fetch;
+      const client = createLlmClient({ fetchImpl, now: () => 0 });
+      const request = API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest;
+      let result: Awaited<ReturnType<typeof client.simulateUser>> | undefined;
+      void client.simulateUser(request).then((value) => {
+        result = value;
+      });
+      await vi.advanceTimersByTimeAsync(2999);
+      expect(result).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(result).toEqual({
+        text: request.plan.fallbackText,
+        source: 'script',
+        code: 'no_key',
+      });
+      expect(healthCalls).toBe(1);
+
+      await client.simulateUser(request);
+      expect(healthCalls).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('首次探测失败后 TTL 内沿用缓存；TTL 过期重新探测并恢复 live', async () => {
+    let clock = 0;
     let healthCalls = 0;
     const fetch = fakeFetch((url) => {
       if (url.includes('/api/health')) {
@@ -415,10 +633,18 @@ describe('健康检查恢复', () => {
       }
       return responseOf(API_GOLDEN.simulateUserSuccess);
     });
-    const client = createLlmClient({ fetchImpl: fetch.impl, retries: 0 });
+    const client = createLlmClient({ fetchImpl: fetch.impl, retries: 0, now: () => clock });
     const request = API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest;
     expect((await client.simulateUser(request)).source).toBe('script');
+    expect(healthCalls).toBe(1);
+
+    clock += HEALTH_CACHE_TTL_MS - 1;
+    expect((await client.simulateUser(request)).source).toBe('script');
+    expect(healthCalls).toBe(1);
+
+    clock += 1;
     expect((await client.simulateUser(request)).source).toBe('llm');
+    expect(healthCalls).toBe(2);
     expect((await client.simulateUser(request)).source).toBe('llm');
     expect(healthCalls).toBe(2);
   });
@@ -498,6 +724,7 @@ describe('输出接地的客户端反例（小数 / 全角 / 同分句夹带断�
     const local = localSuggestions(request);
     const curated = curateSuggestions(local, state);
     expect(local.length).toBeGreaterThan(0);
+    expect(local.map((item) => item.text)).toEqual(['用户说过的事实。', '核心事实。']);
     expect(curated.accepted).toEqual(local);
     expect(curated.rejected).toEqual([]);
   });
@@ -656,8 +883,9 @@ describe('输出接地的客户端反例（小数 / 全角 / 同分句夹带断�
   });
 });
 
-describe('健康检查 200 fallback → live 恢复', () => {
-  it('HTTP 200 fallback 不永久缓存；服务端恢复 live 后重新探测并缓存 live', async () => {
+describe('健康检查 200 fallback → live 恢复（TTL 缓存）', () => {
+  it('fallback 结果缓存 10s，TTL 内不重复探测；过期后重新探测并恢复 live', async () => {
+    let clock = 0;
     let healthCalls = 0;
     let businessCalls = 0;
     const fetch = fakeFetch((url) => {
@@ -668,7 +896,7 @@ describe('健康检查 200 fallback → live 恢复', () => {
       businessCalls += 1;
       return responseOf(API_GOLDEN.simulateUserSuccess);
     });
-    const client = createLlmClient({ fetchImpl: fetch.impl });
+    const client = createLlmClient({ fetchImpl: fetch.impl, now: () => clock });
     const request = API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest;
 
     const first = await client.simulateUser(request);
@@ -677,14 +905,61 @@ describe('健康检查 200 fallback → live 恢复', () => {
     expect(healthCalls).toBe(1);
     expect(businessCalls).toBe(0);
 
-    const second = await client.simulateUser(request);
-    expect(second.source).toBe('llm');
+    clock += HEALTH_CACHE_TTL_MS - 1;
+    const cachedFallback = await client.simulateUser(request);
+    expect(cachedFallback.source).toBe('script');
+    expect(cachedFallback.code).toBe('no_key');
+    expect(healthCalls).toBe(1);
+    expect(businessCalls).toBe(0);
+
+    clock += 1;
+    const recovered = await client.simulateUser(request);
+    expect(recovered.source).toBe('llm');
     expect(healthCalls).toBe(2);
     expect(businessCalls).toBe(1);
 
-    const third = await client.simulateUser(request);
-    expect(third.source).toBe('llm');
+    const cachedLive = await client.simulateUser(request);
+    expect(cachedLive.source).toBe('llm');
     expect(healthCalls).toBe(2);
     expect(businessCalls).toBe(2);
+
+    clock += HEALTH_CACHE_TTL_MS;
+    const reprobed = await client.simulateUser(request);
+    expect(reprobed.source).toBe('llm');
+    expect(healthCalls).toBe(3);
+    expect(businessCalls).toBe(3);
+  });
+});
+
+describe('健康检查缓存共享存活时间（TTL）', () => {
+  it('TTL 内用户轮与建议共用同一 fallback health 缓存，不重复探测、不发业务请求', async () => {
+    let clock = 0;
+    let healthCalls = 0;
+    const fetch = fakeFetch((url) => {
+      if (url.includes('/api/health')) {
+        healthCalls += 1;
+        return responseOf(healthBody);
+      }
+      throw new Error('fallback 状态不应发业务请求');
+    });
+    const client = createLlmClient({ fetchImpl: fetch.impl, now: () => clock });
+    const userRequest = API_GOLDEN.simulateUserRequest as unknown as SimulateUserRequest;
+    const suggestRequest = API_GOLDEN.suggestReplyRequest as unknown as SuggestReplyRequest;
+
+    const user = await client.simulateUser(userRequest);
+    expect(user.source).toBe('script');
+    const reply = await client.suggestReply(suggestRequest);
+    expect(reply.source).toBe('script');
+    expect(reply.suggestions.length).toBeGreaterThan(0);
+    expect(healthCalls).toBe(1);
+
+    clock += HEALTH_CACHE_TTL_MS - 1;
+    await client.simulateUser(userRequest);
+    await client.suggestReply(suggestRequest);
+    expect(healthCalls).toBe(1);
+
+    clock += 1;
+    await client.suggestReply(suggestRequest);
+    expect(healthCalls).toBe(2);
   });
 });

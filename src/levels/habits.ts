@@ -62,14 +62,19 @@ export const HABITS: HabitDef[] = [
     label: '读完就压缩',
     promise: '这一局，读完就把细节压成便签。',
     conceptId: 'C2.context',
-    check: (state) => state.stats.evictions === 0,
+    check: (state) =>
+      (state.events ?? []).some((event) => event.type === 'note_written') &&
+      state.stats.evictions === 0,
   },
   {
     id: 'H4.read-schema',
     label: '调工具前看 schema',
     promise: '这一局，调工具前先看 schema。',
     conceptId: 'C3.toolcall',
-    check: (state) => state.stats.schemaErrors === 0 && state.stats.toolFailures === 0,
+    check: (state) =>
+      state.stats.toolCalls > 0 &&
+      state.stats.schemaErrors === 0 &&
+      state.stats.toolFailures === 0,
   },
   {
     id: 'H5.shorter',
@@ -130,17 +135,44 @@ const FALLBACK_ORDER: HabitId[] = [
   'H7.reject-untrusted',
 ];
 
-/** 由复盘建议映射出 2–3 个候选习惯（A6）。 */
-export function habitCandidates(advice: HabitAdvice[]): HabitDef[] {
+function habitApplicableToNext(
+  habit: HabitDef,
+  availableTools: readonly string[] | undefined,
+): boolean {
+  if (!availableTools) return true;
+  if (habit.id === 'H6.verify-report') return availableTools.includes('run_tests');
+  if (habit.id === 'H2.clarify-first') {
+    return availableTools.includes('ask_user') && availableTools.includes('write_file');
+  }
+  return true;
+}
+
+/** 由复盘建议映射出 2–3 个候选习惯（A6）；传入下一关工具集时过滤掉下一关无法兑现的承诺。 */
+export function habitCandidates(
+  advice: HabitAdvice[],
+  availableTools?: readonly string[],
+): HabitDef[] {
   const picked: HabitDef[] = [];
   for (const item of advice) {
     const habit = habitById(item.habitId);
-    if (habit && !picked.some((existing) => existing.id === habit.id)) picked.push(habit);
+    if (
+      habit &&
+      habitApplicableToNext(habit, availableTools) &&
+      !picked.some((existing) => existing.id === habit.id)
+    ) {
+      picked.push(habit);
+    }
   }
   for (const id of FALLBACK_ORDER) {
     if (picked.length >= 3) break;
     const habit = habitById(id);
-    if (habit && !picked.some((existing) => existing.id === habit.id)) picked.push(habit);
+    if (
+      habit &&
+      habitApplicableToNext(habit, availableTools) &&
+      !picked.some((existing) => existing.id === habit.id)
+    ) {
+      picked.push(habit);
+    }
   }
   return picked.slice(0, 3);
 }

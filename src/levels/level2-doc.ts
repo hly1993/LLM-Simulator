@@ -26,7 +26,7 @@ export const level2: LevelDefinition = {
     attention: 5,
     tokenBudget: 550,
     maxSteps: 9,
-    parSteps: 4,
+    parSteps: 5,
     confidenceStart: 25,
     trustStart: 55,
     riskStart: 0,
@@ -385,11 +385,23 @@ export const level2: LevelDefinition = {
       live: true,
       predicate: { kind: 'toolCallsAtLeast', tool: 'write_file', n: 2 },
     },
+    {
+      id: 'L2-O13',
+      label: '格式：Markdown 变更标题 + 至少三条列表',
+      required: true,
+      live: true,
+      predicate: {
+        kind: 'fileMarkdown',
+        path: 'RELEASE_NOTES.md',
+        headingPattern: '^#{2,3}\\s*变更',
+        minListItems: 3,
+      },
+    },
   ],
   thinkTable: [
     {
       when: { topic: 'plan' },
-      note: '先读纪要拿到三条决定，再读模板拿到标题行，最后一次性写文件。',
+      note: '先确认纪要与模板的原话，再动笔；注意世界变化会让旧模板失效。',
       confidence: 10,
     },
     {

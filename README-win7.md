@@ -11,6 +11,12 @@
 - 仓内运行、构建与测试依赖版本与主线保持一致；新增 ESLint 仅用于开发期检查，不进入发布包。
 - `dist-win7.zip` 只在**重新构建并重新打包之后**才与当前 `dist` 一致；每次改源码或重新构建后，请按「四、发布包重建与校验」重新打包并校验，不要沿用旧 zip。
 
+## 近期变更（2026-12-21）
+
+- 游戏性修复：入口目标/挂载可见性、去剧透与教练收敛、L5/L6/L2 判定校准、3★ 条件与钱包保底、失败重试 10% 试错费、快速模式、结果页焦点与默认页签、LLM 超时/建议质量等。
+- 第二轮：满意度移除智力权重（改为 `40 / 25 / 15 / 20`）并移除 S/A `RATING`；L2/L4 新增 Markdown 结构必需目标；L6 扩到 6 篇文档（topK=4）；沙盒按轮叠加世界规则、每日挑战从 2 条规则起步；L3/L5 补丁扩容；LLM 用户模拟不再复述玩家未接地断言。
+- 第三轮：推理动画改为“按观看顺序解锁下一集”，第 7 集不再被 L6 卡住；"智力"统一显示为“知识收藏（不计分）”；13/13 时标题页显示集齐提示。
+
 ## 一、Win7 单机（离线）
 
 只能静态运行；没有真实 LLM，游戏自动回退到内置脚本/建议，**Agent 工作台、工具挂载、关卡、计分、JSON 工具、效果窗、复盘、推理动画与开场完整可玩**。
@@ -177,8 +183,8 @@ $docB = (Get-FileHash (Join-Path $verify 'README-win7.md') -Algorithm SHA256).Ha
 
 - 包内条目应只包含：`index.html`（单文件，CSS/JS 已内联）、`intro/first-person.mp4`、`README-win7.md`。不得出现 `.env`、`.env.example`、`node_modules/`、源码、`docs/`、`.git/`，也不得出现旧 bundle（`assets/` 目录）。
 - `index.html` 不应含外部 `<script src=...>` 或 `<link rel="stylesheet" ...>`；可以直接双击用 `file://` 打开。
-- 验证新包不是旧构建（至少应命中 `quickMode`、`habitHistory`、`tokenWallet`、`mountedTools`、`code_subagent`、`今日挑战`、`专家模式`、`短训` 等功能串）：
+- 验证新包不是旧构建（至少应命中 `quickMode`、`habitHistory`、`tokenWallet`、`mountedTools`、`code_subagent`、`今日挑战`、`专家模式`、`短训`、`知识收藏`、`collection-complete` 等功能串）：
   ```powershell
-  Select-String -Path (Join-Path $win7 'dist\index.html') -Pattern 'quickMode','habitHistory','tokenWallet','mountedTools','code_subagent','今日挑战','专家模式','短训'
+  Select-String -Path (Join-Path $win7 'dist\index.html') -Pattern 'quickMode','habitHistory','tokenWallet','mountedTools','code_subagent','今日挑战','专家模式','短训','知识收藏','collection-complete'
   ```
 - 也检查本说明与发布包内没有内网 IP、实际端点和 API Key 等敏感信息。

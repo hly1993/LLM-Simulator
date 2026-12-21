@@ -54,6 +54,31 @@ describe('沙盒：3 个真实题材模板', () => {
     }
   });
 
+  it('轮次叠加规则：普通沙盒 1/2/3 条，每日挑战从 2 条起步', () => {
+    for (let seed = 0; seed < 6; seed += 1) {
+      const round0 = createSandboxLevel(seed);
+      const round1 = createSandboxLevel(seed, { round: 1 });
+      const round2 = createSandboxLevel(seed, { round: 2 });
+      const round5 = createSandboxLevel(seed, { round: 5 });
+      expect(round0.worldRules).toHaveLength(1);
+      expect(round1.worldRules).toHaveLength(2);
+      expect(round2.worldRules).toHaveLength(3);
+      expect(round5.worldRules).toHaveLength(3);
+      for (const level of [round0, round1, round2, round5]) {
+        expect(validateLevel(level)).toEqual([]);
+      }
+      const daily = createSandboxLevel(seed, { daily: true, round: 0 });
+      expect(daily.worldRules).toHaveLength(2);
+      expect(daily.brief.body).toContain('今日挑战世界规则');
+      expect(validateLevel(daily)).toEqual([]);
+    }
+    const run = createSandboxRun(7);
+    const round1 = sandboxLevelForRun({ ...run, round: 1 });
+    const round2 = sandboxLevelForRun({ ...run, round: 2 });
+    expect(round1.worldRules).toHaveLength(2);
+    expect(round2.worldRules).toHaveLength(3);
+  });
+
   it('sb-qa 最短路径通关', () => {
     const level = createSandboxLevel(0);
     expect(level.title).toContain('值班问答');

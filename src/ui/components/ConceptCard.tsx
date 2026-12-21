@@ -10,6 +10,8 @@ export interface ConceptCardProps {
   /** 工作台没有完整 LevelDefinition 时可直接传入已挂载工具名列表。 */
   toolLabels?: string[];
   onClose: () => void;
+  /** 主动进入准备（而非跳过/Esc）时回调，用于记录“已看”。 */
+  onSeen?: () => void;
 }
 
 /**
@@ -23,6 +25,7 @@ export function ConceptCard({
   missionCode,
   toolLabels,
   onClose,
+  onSeen,
 }: ConceptCardProps): JSX.Element {
   const startRef = useRef<HTMLButtonElement>(null);
 
@@ -109,7 +112,10 @@ export function ConceptCard({
             ref={startRef}
             data-testid="brief-deploy"
             aria-label="开始"
-            onClick={onClose}
+            onClick={() => {
+              onSeen?.();
+              onClose();
+            }}
           >
             开始
             <span className="concept__deploy-tag mono-label">DEPLOY</span>

@@ -170,14 +170,14 @@ describe.each([
 });
 
 describe('代码子 Agent 各关候选内容（不绕过读取/补丁/复跑）', () => {
-  it('L3：诊断指向 toggle 与补丁 p1，并要求先 read_file 再 patch_file 并复跑 run_tests', () => {
+  it('L3：诊断指出 toggle 与事件绑定，但不直接给补丁编号', () => {
     const diag = applyAction(fresh(level3), subagent('诊断 toggle 为什么没反应'));
     expect(diag.ok).toBe(true);
     const diagTitle = diag.state.toolLog[0]?.resultTitle ?? '';
     expect(diagTitle).toContain('诊断');
     const diagBody = echoFor(diag.state, diagTitle)?.body ?? '';
     expect(diagBody).toContain('toggle');
-    expect(diagBody).toContain('p1');
+    expect(diagBody).not.toContain('p1');
     expect(diagBody).toContain('read_file');
     expect(diagBody).toContain('patch_file');
     expect(diagBody).toContain('run_tests');
@@ -293,7 +293,7 @@ describe('代码子 Agent 各关候选内容（不绕过读取/补丁/复跑）'
     expect(diagTitle).toContain('诊断');
     expect(diagBody).toContain(failingCase);
     expect(diagBody).toContain(log);
-    expect(diagBody).toContain('p1');
+    expect(diagBody).not.toContain('p1');
     expect(diagBody).toContain('read_file');
     expect(diagBody).toContain('run_tests');
 

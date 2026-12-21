@@ -1,13 +1,13 @@
-import { pickTemplate } from '../levels/sandbox-templates';
+import { pickTemplate, type SandboxBuildOptions } from '../levels/sandbox-templates';
 import type { LevelDefinition, LevelResult } from './types';
 
 /**
  * 无尽沙盒：3 个真实题材模板 × 参数化变体。
  * 纯函数：同一 seed 必得同一关卡定义（可复现性验收）。
  */
-export function createSandboxLevel(seed: number): LevelDefinition {
+export function createSandboxLevel(seed: number, options: SandboxBuildOptions = {}): LevelDefinition {
   const normalized = seed >>> 0;
-  return pickTemplate(normalized).build(normalized);
+  return pickTemplate(normalized, options).build(normalized, options);
 }
 
 /** 每轮 seed = runStartSeed + round * 7919（质数步进，避免模板重复）。 */
@@ -27,8 +27,14 @@ export function createSandboxRun(runStartSeed: number): SandboxRun {
 }
 
 /** 当前轮要玩的关卡。 */
-export function sandboxLevelForRun(run: SandboxRun): LevelDefinition {
-  return createSandboxLevel(nextSandboxSeed(run.runStartSeed, run.round));
+export function sandboxLevelForRun(
+  run: SandboxRun,
+  options: Omit<SandboxBuildOptions, 'round'> = {},
+): LevelDefinition {
+  return createSandboxLevel(nextSandboxSeed(run.runStartSeed, run.round), {
+    ...options,
+    round: run.round,
+  });
 }
 
 /** 一轮结束后推进 run：通关则累加分数并进入下一轮，失败则 run 结束。 */

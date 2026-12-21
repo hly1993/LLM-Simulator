@@ -16,6 +16,7 @@ import type {
   ToolId,
 } from '../../engine/types';
 import {
+  campaignTokenLimit,
   contextCapacity as computeContextCapacity,
   defaultProfile,
   intelligence as computeIntelligence,
@@ -69,6 +70,7 @@ export interface GameScreenProps {
   reasoningSpeed?: number;
   detailMode: boolean;
   onToggleDetail: () => void;
+  onToggleQuick?: () => void;
   reduceMotion: boolean;
   quickMode?: boolean;
   llmAssist: boolean;
@@ -220,7 +222,8 @@ function PlayingGame({
   const {
     level,
     detailMode,
-    onToggleDetail,
+  onToggleDetail,
+  onToggleQuick,
     reduceMotion,
     quickMode = false,
     llmAssist,
@@ -325,7 +328,7 @@ function PlayingGame({
       return false;
     }
     const baseSeconds = responseBaseSecondsForAction(action);
-    const totalSeconds = waitSecondsForAction(action, speed);
+    const totalSeconds = waitSecondsForAction(action, speed, quickMode);
     const waitingView: WaitingView = {
       actionKind: action.kind,
       label:
@@ -380,6 +383,7 @@ function PlayingGame({
     onAction: handleAction,
     onUndo: () => gameRef.current.undo(),
     onToggleDetail,
+    ...(onToggleQuick ? { onToggleQuick } : {}),
     onConceptSeen,
     onAnimationSeen: () => onAnimationSeen?.(),
     onCommitHabit,
@@ -545,7 +549,8 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   if (phase === 'playing') {
     return (
       <PlayingGame
-        screen={props}
+        // 概念卡在准备阶段已经展示过；进入运行阶段时不再因 Workbench 重挂载而二次弹出。
+        screen={{ ...props, forcedConcept: false }}
         derived={derived}
         loadout={mountedTools}
         dynamicCapacity={dynamicCapacity}
@@ -575,6 +580,11 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     mountedTools,
     phase: 'prep',
     toolAccess: derived.toolAccess,
+    tokenLimit:
+      props.tokenLimit ??
+      (derived.toolAccess === 'campaign'
+        ? campaignTokenLimit(props.level, profile.tokenWallet)
+        : props.level.resources.tokenBudget),
   });
   const prepFiles = deriveFileCards({
     level: props.level,
@@ -593,6 +603,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
     contextCapacity: capacity,
     intelligence,
     reasoningSpeed,
+    ...(props.tokenLimit !== undefined ? { tokenLimit: props.tokenLimit } : {}),
   });
 
   const noop = (): void => undefined;

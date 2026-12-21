@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Prefs, Progress } from '../../storage/save';
 import { LEVELS } from '../../levels';
+import { BADGE_ORDER } from '../../engine/constants';
 import { HabitTrend } from '../components/HabitTrend';
 import { ModalDialog } from '../components/ModalDialog';
 
@@ -19,7 +20,7 @@ export interface TitleScreenProps {
   onToggleLlmAssist: () => void;
   onToggleDetail: () => void;
   onToggleQuick?: () => void;
-  /** 可选档案摘要（Token 余额/智力/上次满意度）；缺省不渲染。 */
+  /** 可选档案摘要（Token 余额/知识收藏/上次满意度）；缺省不渲染。 */
   profileSummary?: { tokenWallet: number; intelligence: number; lastSatisfaction: number | null } | null;
   /** 可选覆盖能力标签；缺省取 level-1 的能力标签。 */
   capabilityLabel?: string | null;
@@ -47,6 +48,12 @@ export function TitleScreen({
   const [resetOpen, setResetOpen] = useState(false);
   const cancelResetRef = useRef<HTMLButtonElement>(null);
   const cleared = Object.values(progress.best).filter((best) => (best?.stars ?? 0) > 0).length;
+  const badgeCount = Object.keys(progress.badges ?? {}).filter((id) =>
+    (BADGE_ORDER as string[]).includes(id),
+  ).length;
+  const expertCount = Object.keys(progress.challenge?.expertBest ?? {}).length;
+  const drillCount = Object.keys(progress.challenge?.drillBest ?? {}).length;
+  const dailyDays = (progress.challenge?.daily ?? []).filter((item) => item.completed).length;
   const levelOneCapability = LEVELS['level-1'].capability;
   const capabilityLine =
     capabilityLabel ??
@@ -78,8 +85,18 @@ export function TitleScreen({
       ) : null}
       {profileSummary ? (
         <p className="profile-summary mono-label" data-testid="profile-summary">
-          Token 余额 {profileSummary.tokenWallet} · 智力 {profileSummary.intelligence} · 上次满意度{' '}
+          Token 余额 {profileSummary.tokenWallet} · 知识收藏 {profileSummary.intelligence}/13（不计分）
+          {' '}· 上次满意度{' '}
           {profileSummary.lastSatisfaction === null ? '—' : profileSummary.lastSatisfaction}
+        </p>
+      ) : null}
+      {profileSummary && profileSummary.intelligence >= 13 ? (
+        <p
+          className="profile-summary mono-label"
+          data-testid="collection-complete"
+          role="status"
+        >
+          ★ 知识收藏 13/13 · 全部推理短片与概念卡已集齐
         </p>
       ) : null}
       <div className="title__actions">
@@ -156,6 +173,16 @@ export function TitleScreen({
         <div>
           <dt className="mono-label">沙盒轮次</dt>
           <dd>{progress.sandbox.runs}</dd>
+        </div>
+        <div>
+          <dt className="mono-label">徽章</dt>
+          <dd>{badgeCount} / 8</dd>
+        </div>
+        <div>
+          <dt className="mono-label">专家 / 短训 / 每日</dt>
+          <dd>
+            {expertCount} / {drillCount} / {dailyDays}
+          </dd>
         </div>
       </dl>
       {notice ? (

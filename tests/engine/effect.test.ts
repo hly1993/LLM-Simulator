@@ -209,7 +209,12 @@ describe('差异卡：delta 必须等于前后状态差', () => {
     const retrieval = buildTurnEffect(l6, searched, { action: 'tool', detailMode: true });
     expect(retrieval.rows.find((row) => row.id === 'retrieval:candidates')?.kind).toBe('retrieval');
 
-    const l5 = createGame(level5);
+    let l5 = createGame(level5);
+    l5 = applyActionAndWorld(l5, {
+      kind: 'tool',
+      tool: 'run_tests',
+      argsText: '{}',
+    }).state;
     const deployed = applyActionAndWorld(l5, {
       kind: 'tool',
       tool: 'deploy_release',

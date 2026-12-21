@@ -15,8 +15,8 @@ export interface GameAnimationModalProps {
   /** 初始选中的剧集：通常是推荐概念集；也允许 'multimodal' 兼容手动指定应用篇。 */
   initialEpisodeId: EpisodeViewId;
   reduced: boolean;
-  /** 关闭（关闭按钮或 Esc）时回调当前展示的剧集 id；不直接写存储。 */
-  onClose: (viewedEpisodeId: EpisodeViewId) => void;
+  /** 关闭（关闭按钮或 Esc）时回调当前展示的剧集 id 以及是否播放到结尾；不直接写存储。 */
+  onClose: (viewedEpisodeId: EpisodeViewId, completed?: boolean) => void;
 }
 
 type PresetId = 'lighthouse' | 'cat';
@@ -45,6 +45,7 @@ export function GameAnimationModal({
   const [selected, setSelected] = useState<EpisodeViewId>(initialEpisodeId);
   const [presetId, setPresetId] = useState<PresetId>('lighthouse');
   const [query, setQuery] = useState('');
+  const [completedKey, setCompletedKey] = useState<string | null>(null);
   const searchId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
@@ -58,6 +59,7 @@ export function GameAnimationModal({
   }, [selected, presetId]);
 
   const isApp = selected === APP_EPISODE.id;
+  const playbackKey = isApp ? `${selected}:${presetId}` : selected;
   const selectedEpisode = SERIES_EPISODES.find((episode) => episode.id === selected) ?? SERIES_EPISODES[0];
   const trimmedQuery = query.trim();
   const results = filterSeriesEpisodes(query);
@@ -65,12 +67,21 @@ export function GameAnimationModal({
   const currentLabel = isApp
     ? `应用篇 · ${APP_EPISODE.title}`
     : `第 ${selectedEpisode.order} / 7 集 · ${selectedEpisode.title}`;
+  const isCompleted = completedKey === playbackKey;
+  const closeModal = (): void => {
+    if (isCompleted) onClose(selected, true);
+    else onClose(selected);
+  };
+
+  useEffect(() => {
+    setCompletedKey(null);
+  }, [selected, presetId]);
 
   return (
     <ModalDialog
       className="llm-anim-game-modal"
       labelledBy="game-animation-title"
-      onClose={() => onClose(selected)}
+      onClose={closeModal}
       initialFocusRef={closeRef}
       data-testid="game-animation-modal"
     >
@@ -112,7 +123,7 @@ export function GameAnimationModal({
             type="button"
             className="btn btn--ghost llm-anim-game__close"
             data-testid="game-animation-close"
-            onClick={() => onClose(selected)}
+            onClick={closeModal}
           >
             关闭并继续
           </button>
@@ -214,6 +225,7 @@ export function GameAnimationModal({
             showHeader={false}
             showChrome
             headingLevel={3}
+            onEnd={() => setCompletedKey(playbackKey)}
           />
         ) : (
           <ConceptEpisodePlayer
@@ -222,6 +234,7 @@ export function GameAnimationModal({
             autoplay
             reduced={reduced}
             headingLevel={3}
+            onEnd={() => setCompletedKey(playbackKey)}
           />
         )}
       </div>

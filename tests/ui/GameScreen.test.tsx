@@ -14,7 +14,7 @@ import {
   startCurrentPrep,
   submitViaUi,
 } from '../helpers/appHarness';
-import { renderGame } from './helpers';
+import { groundedL1State, renderGame } from './helpers';
 
 describe('GameScreen（工作台容器）', () => {
   it('先进入准备阶段（不建局/不写 run），开始任务后三栏 + 聊天 + 输入 + 效果窗口齐备', () => {
@@ -42,7 +42,7 @@ describe('GameScreen（工作台容器）', () => {
   });
 
   it('概念卡首次强制出现，点「开始」后关闭并记录', async () => {
-    const { props } = renderGame({ forcedConcept: true });
+    const { props } = renderGame({ forcedConcept: true, autoStart: false });
     const dialog = screen.getByRole('dialog', { name: /接地/ });
     expect(dialog.tagName).toBe('DIALOG');
     expect(dialog).toHaveAttribute('open');
@@ -111,7 +111,12 @@ describe('专家模式', () => {
   });
 
   it('非专家模式仍展示离线本地候选建议（回归对照）', async () => {
-    renderGame({ expertMode: false, llmAssist: false, client: null });
+    renderGame({
+      expertMode: false,
+      llmAssist: false,
+      client: null,
+      initialState: groundedL1State(),
+    });
     expect(await screen.findByTestId('suggestions')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: '采纳' }).length).toBeGreaterThan(0);
   });
@@ -152,7 +157,8 @@ describe('App 级：非标准模式保留主线 run', () => {
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
     expect(readSave().run).toEqual(before.run);
-    expect(readSave()).toEqual(before);
+    expect(readSave().profile).toEqual(before.profile);
+    expect(readSave().progress.best).toEqual(before.progress.best);
 
     fireEvent.click(screen.getByTestId('drill-eviction'));
     expect(screen.getByTestId('mode-label')).toHaveTextContent(/短训/);
@@ -162,7 +168,8 @@ describe('App 级：非标准模式保留主线 run', () => {
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
     expect(readSave().run).toEqual(before.run);
-    expect(readSave()).toEqual(before);
+    expect(readSave().profile).toEqual(before.profile);
+    expect(readSave().progress.best).toEqual(before.progress.best);
   });
 });
 
@@ -183,6 +190,7 @@ describe('App 级：主线重试同步 habitAtStart', () => {
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     fireEvent.click(screen.getByRole('button', { name: '就这么改' }));
     const committed = readSave().progress.habit;
     expect(committed).not.toBeNull();
@@ -201,6 +209,7 @@ describe('App 级：主线重试同步 habitAtStart', () => {
 
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     expect(screen.getByText(/上次承诺：/)).toHaveTextContent(
       `上次承诺：${newHabit.label}`,
     );

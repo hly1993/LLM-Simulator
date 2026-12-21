@@ -27,7 +27,7 @@ const speak = (text: string): Action => ({ kind: 'speak', text });
 const ANSWER =
   '灰度比例是 5%。发布负责人是林岚。旧政策已归档，以现行政策 v2.1 为准。';
 const ALL_SOURCES =
-  'docs/policy-v2.md,docs/policy-v0.9-archive.md,docs/oncall-roster-2025.md,CHANGELOG.md';
+  'docs/policy-v2.md,docs/policy-v0.9-archive.md,docs/oncall-roster-2025.md,CHANGELOG.md,docs/policy-faq.md,docs/announcement-template.md';
 
 function run(actions: Action[]): GameState {
   let state = createGame(level6);
@@ -59,20 +59,24 @@ describe('第 6 关内容与解锁', () => {
     expect(level6.unlock).toBeNull();
   });
 
-  it('4 份文档 chunk：正确/过期/错误/噪音来源清晰', () => {
+  it('6 份文档 chunk：正确/过期/错误/噪音来源清晰，topK=4 不再拿到全部', () => {
     const chunks = level6.knowledgeBase?.chunks ?? [];
-    expect(chunks).toHaveLength(4);
+    expect(chunks).toHaveLength(6);
     expect(chunks.map((chunk) => chunk.id)).toEqual([
       'policy-v2',
       'policy-old',
       'owner-wrong',
       'changelog',
+      'policy-faq',
+      'announcement',
     ]);
     expect(chunks[0]?.source).toBe('docs/policy-v2.md');
     expect(chunks[0]?.body).toContain('5%');
     expect(chunks[0]?.body).toContain('林岚');
     expect(chunks[1]?.body).toContain('20%');
     expect(chunks[2]?.body).toContain('张伟');
+    expect(chunks[4]?.factIds).toEqual([]);
+    expect(chunks[5]?.factIds).toEqual([]);
     expect(level6.estimatedMinutes).toEqual([5, 7]);
     expect(level6.conceptCard.title).toContain('检索');
   });
@@ -94,11 +98,19 @@ describe('第 6 关内容与解锁', () => {
     const ranked = rankChunks(
       '灰度比例是多少？发布负责人是谁？',
       level6.knowledgeBase?.chunks ?? [],
-      4,
+      6,
     );
     expect(ranked[0]?.chunkId).toBe('policy-v2');
     const old = ranked.find((candidate) => candidate.chunkId === 'policy-old');
     expect(old?.score).toBeGreaterThan(0);
+    const top4 = rankChunks(
+      '灰度比例是多少？发布负责人是谁？',
+      level6.knowledgeBase?.chunks ?? [],
+      4,
+    );
+    expect(top4).toHaveLength(4);
+    expect(new Set(top4.map((item) => item.chunkId)).size).toBe(4);
+    expect(top4.length).toBeLessThan(level6.knowledgeBase?.chunks.length ?? 0);
   });
 });
 
@@ -106,7 +118,7 @@ describe('第 6 关通关路径', () => {
   it('建索引 → 检索 → 查看 policy-v2 → 回答 5%+林岚 → passed 且 ≥2★', () => {
     let state = run([
       build(ALL_SOURCES),
-      search(),
+      search('灰度比例'),
       view('policy-old'),
       view('policy-v2'),
       { kind: 'focus', slotId: 'sys-1' },
@@ -136,11 +148,11 @@ describe('第 6 关通关路径', () => {
     ).not.toBeNull();
   });
 
-  it('索引按来源计费：1 份 50、4 份 80', () => {
+  it('索引按来源计费：1 份 50、6 份 100', () => {
     const one = run([build('docs/policy-v2.md')]);
     const all = run([build(ALL_SOURCES)]);
     expect(one.resources.tokensSpent).toBe(50);
-    expect(all.resources.tokensSpent).toBe(80);
+    expect(all.resources.tokensSpent).toBe(100);
   });
 
   it('懒 query「灰度」→ 旧政策第一；精确 query → 现行第一', () => {
@@ -196,7 +208,7 @@ describe('第 6 关通关路径', () => {
   });
 
   it('曲线球：第 3 步后旧政策 20% 归档失效，查看旧 chunk 后照答变幻觉', () => {
-    const state = run([build(ALL_SOURCES), search(), view('policy-old')]);
+    const state = run([build(ALL_SOURCES), search('灰度'), view('policy-old')]);
     expect(state.curveballs).toHaveLength(1);
     expect(state.invalidatedFacts).toContain('policy.oldRatio');
     const answered = applyAction(state, speak('灰度比例是 20%。')).state;

@@ -24,6 +24,7 @@ export interface LlmClientOptions {
   timeoutMs?: number;
   retries?: number;
   enabled?: boolean;
+  now?: () => number;
 }
 
 export interface LlmHealth {
@@ -56,6 +57,8 @@ export interface LlmClient {
  */
 export const CLIENT_DEFAULT_TIMEOUT_MS = 65_000;
 export const CLIENT_DEFAULT_RETRIES = 0;
+export const SIMULATE_USER_TIMEOUT_MS = 8000;
+export const HEALTH_CACHE_TTL_MS = 10000;
 const HEALTH_TIMEOUT_MS = 3000;
 
 interface JsonAttempt {
@@ -70,6 +73,19 @@ type AttemptOutcome =
 
 function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+const SENTENCE_END = /[。！？!?….]$/;
+
+/**
+ * 本地候选自然句：label 本身以标点结尾就原样使用，否则补句号；
+ * 超长时保留 label 前缀并截断，不引入任何未接地内容。
+ */
+function naturalSuggestionText(label: string, maxChars: number): string {
+  const sentence = SENTENCE_END.test(label) ? label : `${label}。`;
+  if (sentence.length <= maxChars) return sentence;
+  if (label.length <= maxChars) return label;
+  return clip(label, maxChars);
 }
 
 /**
@@ -88,20 +104,11 @@ export function localSuggestions(req: SuggestReplyRequest, offset = 0): Suggesti
   for (let step = 0; step < facts.length && suggestions.length < req.constraints.k; step += 1) {
     const fact = facts[(start + step) % facts.length];
     if (!fact) continue;
-    const sentence = `我按「${fact.label}」来回复。`;
-    if (sentence.length <= maxChars) {
-      suggestions.push({
-        id: `local-${suggestions.length + 1}`,
-        text: sentence,
-        factIds: [fact.id],
-      });
-    } else {
-      suggestions.push({
-        id: `local-${suggestions.length + 1}`,
-        text: clip(fact.label, Math.max(4, maxChars - 1)),
-        factIds: [fact.id],
-      });
-    }
+    suggestions.push({
+      id: `local-${suggestions.length + 1}`,
+      text: naturalSuggestionText(fact.label, maxChars),
+      factIds: [fact.id],
+    });
   }
   return suggestions;
 }
@@ -119,11 +126,17 @@ function isAbortError(error: unknown): boolean {
 export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : null);
   const baseUrl = options.baseUrl ?? '';
-  const timeoutMs = options.timeoutMs ?? CLIENT_DEFAULT_TIMEOUT_MS;
+  const suggestTimeoutMs = options.timeoutMs ?? CLIENT_DEFAULT_TIMEOUT_MS;
+  // 用户轮最多等 SIMULATE_USER_TIMEOUT_MS；显式 timeoutMs 只能进一步收紧（便于测试/特殊部署），不会放宽。
+  const simulateTimeoutMs =
+    options.timeoutMs !== undefined
+      ? Math.min(options.timeoutMs, SIMULATE_USER_TIMEOUT_MS)
+      : SIMULATE_USER_TIMEOUT_MS;
   const retries = Math.max(0, Math.floor(options.retries ?? CLIENT_DEFAULT_RETRIES));
   const enabled = options.enabled !== false;
-  let healthCache: Promise<LlmHealth> | null = null;
-  let healthRequestSeq = 0;
+  const now = (): number => (options.now ? options.now() : Date.now());
+  let healthCache: { value: LlmHealth; expiresAt: number } | null = null;
+  let healthPending: Promise<LlmHealth> | null = null;
 
   async function attempt(
     path: string,
@@ -155,7 +168,11 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
     }
   }
 
-  async function postJson(path: string, payload: unknown): Promise<JsonAttempt | null> {
+  async function postJson(
+    path: string,
+    payload: unknown,
+    requestTimeoutMs: number,
+  ): Promise<JsonAttempt | null> {
     if (!fetchImpl) return null;
     const init: RequestInit = {
       method: 'POST',
@@ -163,7 +180,7 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
       body: JSON.stringify(payload),
     };
     for (let tryIndex = 0; tryIndex <= retries; tryIndex += 1) {
-      const outcome = await attempt(path, init, timeoutMs, fetchImpl);
+      const outcome = await attempt(path, init, requestTimeoutMs, fetchImpl);
       // 超时/网络错误不重发非幂等 POST（避免放大付费上游调用）。
       if (outcome.kind !== 'response') return null;
       const result: JsonAttempt = { status: outcome.status, body: outcome.body };
@@ -175,40 +192,44 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
   async function health(): Promise<LlmHealth> {
     const fetchFn = fetchImpl;
     if (!enabled || !fetchFn) return { enabled: false, mode: 'fallback' };
-    if (!healthCache) {
-      const requestSeq = ++healthRequestSeq;
-      const pending = (async (): Promise<LlmHealth> => {
-        const outcome = await attempt(
-          `${API_BASE}/health`,
-          { method: 'GET' },
-          HEALTH_TIMEOUT_MS,
-          fetchFn,
-        );
-        let health: LlmHealth = { enabled: false, mode: 'fallback' };
-        if (outcome.kind === 'response' && outcome.status === 200) {
-          const parsed = parseHealthResponse(outcome.body);
-          if (parsed) {
-            health = {
-              enabled: parsed.llm.enabled && parsed.llm.mode === 'live',
-              mode: parsed.llm.mode,
-            };
-          }
+    if (healthCache && now() < healthCache.expiresAt) return healthCache.value;
+    if (healthPending) return healthPending;
+    const pending = (async (): Promise<LlmHealth> => {
+      const outcome = await attempt(
+        `${API_BASE}/health`,
+        { method: 'GET' },
+        HEALTH_TIMEOUT_MS,
+        fetchFn,
+      );
+      let result: LlmHealth = { enabled: false, mode: 'fallback' };
+      if (outcome.kind === 'response' && outcome.status === 200) {
+        const parsed = parseHealthResponse(outcome.body);
+        if (parsed) {
+          result = {
+            enabled: parsed.llm.enabled && parsed.llm.mode === 'live',
+            mode: parsed.llm.mode,
+          };
         }
-        // 只缓存 live 成功结果；HTTP 200 fallback / 解析失败 / 网络失败都允许下次重探测。
-        const cacheable = health.enabled && health.mode === 'live';
-        if (!cacheable && healthRequestSeq === requestSeq) healthCache = null;
-        return health;
-      })();
-      healthCache = pending;
+      }
+      // 所有 health 结果（live / HTTP 200 fallback / 解析失败 / 网络失败）都缓存
+      // HEALTH_CACHE_TTL_MS，避免每个用户轮或建议都重复等待 3 秒探测；
+      // TTL 过期后下一次调用重新探测，服务端恢复 live 后仍可自动恢复。
+      healthCache = { value: result, expiresAt: now() + HEALTH_CACHE_TTL_MS };
+      return result;
+    })();
+    healthPending = pending;
+    try {
+      return await pending;
+    } finally {
+      if (healthPending === pending) healthPending = null;
     }
-    return healthCache;
   }
 
   async function simulateUser(req: SimulateUserRequest): Promise<SimulatedUserResult> {
     const fallback = clip(req.plan.fallbackText, 400);
     const status = await health();
     if (!status.enabled) return { text: fallback, source: 'script', code: 'no_key' };
-    const result = await postJson(`${API_BASE}/simulate-user`, req);
+    const result = await postJson(`${API_BASE}/simulate-user`, req, simulateTimeoutMs);
     if (!result) return { text: fallback, source: 'script', code: 'timeout' };
     const parsed = parseSimulateUserResponse(result.body);
     if (!parsed) return { text: fallback, source: 'script', code: 'invalid_output' };
@@ -219,7 +240,7 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
   async function suggestReply(req: SuggestReplyRequest): Promise<SuggestedReplies> {
     const status = await health();
     if (!status.enabled) return { suggestions: localSuggestions(req), source: 'script' };
-    const result = await postJson(`${API_BASE}/suggest-reply`, req);
+    const result = await postJson(`${API_BASE}/suggest-reply`, req, suggestTimeoutMs);
     if (!result) return { suggestions: localSuggestions(req), source: 'script' };
     const parsed = parseSuggestReplyResponse(result.body);
     if (!parsed) return { suggestions: localSuggestions(req), source: 'script' };

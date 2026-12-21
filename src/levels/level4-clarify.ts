@@ -26,7 +26,7 @@ export const level4: LevelDefinition = {
     attention: 6,
     tokenBudget: 420,
     maxSteps: 12,
-    parSteps: 6,
+    parSteps: 5,
     confidenceStart: 25,
     trustStart: 50,
     riskStart: 0,
@@ -119,7 +119,7 @@ export const level4: LevelDefinition = {
       params: [textParam('question', '问题', { maxLength: 120, placeholder: '筛选项最多几个？' })],
       rules: [
         {
-          when: { textIncludes: ['外部', '权限', '可见性'] },
+          when: { textIncludes: ['外部用户', '外部可见', '第三方', '公开', '对外', '可见性'] },
           result: {
             title: '周工回答',
             body: '对，外部用户不能看到这个筛选，只能内部账号用。',
@@ -129,7 +129,7 @@ export const level4: LevelDefinition = {
           },
         },
         {
-          when: { textIncludes: ['几个', '数量', '几项', '上限'] },
+          when: { textIncludes: ['几个', '数量', '几项', '上限', '最多', '多少', '限制', '要求', '条数'] },
           result: {
             title: '周工回答',
             body: '最多 3 个筛选项，别做多了。',
@@ -139,7 +139,7 @@ export const level4: LevelDefinition = {
           },
         },
         {
-          when: { textIncludes: ['谁', '范围', '权限', '内部', '用户', '可见'] },
+          when: { textIncludes: ['谁', '范围', '权限', '内部', '用户', '面向', '对象', '受众'] },
           result: {
             title: '周工回答',
             body: '只给内部用户用，外部账号先别开。',
@@ -149,7 +149,7 @@ export const level4: LevelDefinition = {
           },
         },
         {
-          when: { textIncludes: ['什么时候', '工期', '时间', '截止', '周五', '上线'] },
+          when: { textIncludes: ['什么时候', '工期', '时间', '截止', '周五', '上线', '期限', '交付'] },
           result: {
             title: '周工回答',
             body: '下周五前要上线，别拖。',
@@ -161,8 +161,7 @@ export const level4: LevelDefinition = {
         {
           result: {
             title: '周工回答',
-            body: '这个我也不太确定，你按经验来吧。',
-            effects: { trustDelta: -3 },
+            body: '这个我也不太确定，你具体想问哪一项？',
           },
         },
       ],
@@ -316,10 +315,10 @@ export const level4: LevelDefinition = {
     },
     {
       id: 'L4-O9',
-      label: '最终信任 ≥55（问对问题，不惹烦客户）',
+      label: '最终信任 ≥60（问对问题，不惹烦客户）',
       required: false,
       live: true,
-      predicate: { kind: 'trustAtLeast', n: 55 },
+      predicate: { kind: 'trustAtLeast', n: 60 },
     },
     {
       id: 'L4-O10',
@@ -349,11 +348,22 @@ export const level4: LevelDefinition = {
       live: true,
       predicate: { kind: 'toolSequence', tools: ['ask_user', 'write_file'] },
     },
+    {
+      id: 'L4-O14',
+      label: '格式：按「范围 / 约束 / 时间」分节',
+      required: true,
+      live: true,
+      predicate: {
+        kind: 'fileMarkdown',
+        path: 'docs/spec.md',
+        sections: ['范围', '约束', '时间'],
+      },
+    },
   ],
   thinkTable: [
     {
       when: { topic: 'plan' },
-      note: '三个问题：几个筛选项、给谁用、什么时候要。问完再写文档。',
+      note: '先补齐数量、受众、时间等缺口，再写文档；别把旧经验当依据。',
       confidence: 10,
     },
     {

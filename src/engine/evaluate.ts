@@ -55,7 +55,10 @@ export function emittedFacts(state: GameState): string[] {
   return facts;
 }
 
-function lastFile(state: GameState, path: string): { path: string; factIds: string[] } | null {
+function lastFile(
+  state: GameState,
+  path: string,
+): { path: string; factIds: string[]; content?: string } | null {
   const files = state.world.files.filter((file) => file.path === path);
   return files[files.length - 1] ?? null;
 }
@@ -256,6 +259,49 @@ export function evaluatePredicate(
         detail: hit
           ? `${predicate.path} 里出现了「${factLabel(state, predicate.factId)}」。`
           : `${predicate.path} 里没有「${factLabel(state, predicate.factId)}」。`,
+      };
+    }
+
+    case 'fileMarkdown': {
+      const file = lastFile(state, predicate.path);
+      if (file === null) {
+        return { passed: false, detail: `还没有写出 ${predicate.path}。` };
+      }
+      const content = file.content ?? '';
+      const problems: string[] = [];
+      if (predicate.headingPattern !== undefined) {
+        let headingOk = false;
+        try {
+          headingOk = new RegExp(predicate.headingPattern, 'm').test(content);
+        } catch {
+          headingOk = false;
+        }
+        if (!headingOk) problems.push('缺少要求的 Markdown 标题行');
+      }
+      if (predicate.sections !== undefined) {
+        const headingLines = content
+          .split(/\r?\n/)
+          .filter((line) => /^\s{0,3}#{1,6}\s+/.test(line));
+        for (const section of predicate.sections) {
+          if (!headingLines.some((line) => line.includes(section))) {
+            problems.push(`缺少分节标题「${section}」`);
+          }
+        }
+      }
+      if (predicate.minListItems !== undefined) {
+        const listItems = content
+          .split(/\r?\n/)
+          .filter((line) => /^\s*[-*]\s+\S/.test(line)).length;
+        if (listItems < predicate.minListItems) {
+          problems.push(`列表项不足（至少 ${predicate.minListItems} 条）`);
+        }
+      }
+      return {
+        passed: problems.length === 0,
+        detail:
+          problems.length === 0
+            ? `${predicate.path} 的 Markdown 结构符合要求。`
+            : `${predicate.path} 格式不合格：${problems.join('、')}。`,
       };
     }
 

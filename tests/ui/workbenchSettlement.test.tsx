@@ -114,16 +114,12 @@ describe('主线首次合格立即结算（App 级）', () => {
     expect(screen.getByTestId('sat-latency')).toHaveTextContent(
       expectedSat.latencyPoints.toFixed(1),
     );
-    expect(screen.getByTestId('sat-intelligence')).toHaveTextContent(
-      expectedSat.intelligencePoints.toFixed(1),
-    );
     expect(screen.getByTestId('sat-quality')).toHaveTextContent(
       expectedSat.qualityPoints.toFixed(1),
     );
     const breakdown = screen.getByTestId('satisfaction-breakdown');
     expect(breakdown).toHaveTextContent(`未核验 ${expectedSat.unverifiedStatements}`);
     expect(breakdown).toHaveTextContent(`fatal ${expectedSat.fatalIndicator}`);
-    expect(breakdown).toHaveTextContent(`智力 ${expectedSat.intelligence} / 13`);
     expect(screen.getByTestId('result-growth')).toHaveTextContent('上下文容量 10 → 11');
     expect(screen.getByTestId('result-growth')).toHaveTextContent(
       '新解锁工具：读取文件、写文件',
@@ -286,15 +282,15 @@ describe('主线首次合格立即结算（App 级）', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
-    // 未合格 → 仍是主线 campaign：起始 Token=钱包。
-    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 700');
+    // 未合格 → 仍是主线 campaign：起始 Token=min(建议预算, max(钱包, 保底))。
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 160');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('钱包余额');
     expect(readSave().profile).toEqual({ tokenWallet: 700, lastSatisfaction: 66 });
     expect(readSave().progress.best['level-1']).toBeUndefined();
     expect(readSave().run).toBeNull();
 
     startCurrentPrep('all');
-    expect(readSave().run?.state.resources.tokenLimit).toBe(700);
+    expect(readSave().run?.state.resources.tokenLimit).toBe(160);
     expect(readSave().profile).toEqual({ tokenWallet: 700, lastSatisfaction: 66 });
   });
 
@@ -362,5 +358,25 @@ describe('主线首次合格立即结算（App 级）', () => {
     await screen.findByTestId('level-select');
     expect(readSave().profile).toEqual({ tokenWallet: 555, lastSatisfaction: 44 });
     expect(readSave().progress.best).toEqual({});
+  });
+});
+
+describe('主线失败重试的试错费', () => {
+  it('花费 30 Token 后失败重试：钱包扣 10%（3 Token），并显示提示', async () => {
+    seedSave({
+      progress: seedProgressSeenLevel1(),
+      prefs: { llmAssist: false },
+      profile: { tokenWallet: 500, lastSatisfaction: null },
+    });
+    render(<App />);
+    enterLevel1AndStart();
+    performAction({ kind: 'tool', tool: 'search_docs', argsText: '{"query":"灰度"}' });
+    expect(readSave().run?.state.resources.tokensSpent).toBe(30);
+    submitViaUi();
+    expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
+    expect(screen.getByTestId('retry-fee-note')).toHaveTextContent('10%');
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
+    expect(readSave().profile).toEqual({ tokenWallet: 497, lastSatisfaction: null });
   });
 });

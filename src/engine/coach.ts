@@ -283,7 +283,8 @@ export function actionForObjective(state: GameState, predicate: Predicate): Coac
     }
     case 'fileWritten':
     case 'fileContainsFacts':
-    case 'fileNotContainsFact': {
+    case 'fileNotContainsFact':
+    case 'fileMarkdown': {
       const tool = toolById(state, 'write_file');
       return tool
         ? withFallback(state, [exampleToolAction(tool, { path: predicate.path })], 'tool')

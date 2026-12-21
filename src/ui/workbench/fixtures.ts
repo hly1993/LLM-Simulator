@@ -806,6 +806,8 @@ export function makePrepVm(options: PrepVmOptions = {}): WorkbenchViewModel {
       : null);
   const tokenStart = options.tokenStart ?? 500;
   const tokenWallet = options.tokenWallet ?? 500;
+  const tokenFloor = options.prep?.tokenFloor ?? Math.ceil(level.resources.tokenBudget * 0.7);
+  const tokenAdvanced = options.prep?.tokenAdvanced ?? 0;
   const startEnabled = options.startEnabled ?? !overCapacity;
   const startDisabledReason =
     options.startDisabledReason !== undefined
@@ -846,11 +848,19 @@ export function makePrepVm(options: PrepVmOptions = {}): WorkbenchViewModel {
     capacityMessage,
     tokenStart,
     tokenWallet,
+    tokenFloor,
+    tokenAdvanced,
     tokenMode: options.tokenMode ?? 'wallet',
     startEnabled,
     startDisabledReason,
     initialSlots: prepSlotViews(level),
     brief: level.brief,
+    objectives: level.objectives.map((objective) => ({
+      id: objective.id,
+      label: objective.label,
+      required: objective.required,
+      state: 'unmet' as const,
+    })),
     ...options.prep,
   };
   return {
@@ -906,9 +916,6 @@ export function makeBreakdown(
     stepsEff: 1,
     avgResponseSeconds: 1.1,
     latencyEff: 0.6333,
-    intelligence: 5,
-    intelligenceMax: 13,
-    intelligenceEff: 0.3846,
     trust: 62,
     risk: 12,
     hallucinationCount: 0,
@@ -916,11 +923,10 @@ export function makeBreakdown(
     fatalIndicator: 0,
     qualityEff: 0.7,
     successPoints: 40,
-    stepsPoints: 20,
+    stepsPoints: 25,
     latencyPoints: 9.5,
-    intelligencePoints: 5.77,
-    qualityPoints: 7,
-    satisfaction: 82,
+    qualityPoints: 14,
+    satisfaction: 89,
     ...overrides,
   };
 }

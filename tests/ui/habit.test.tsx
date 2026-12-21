@@ -59,6 +59,7 @@ function renderDebriefScreen(options: {
       onExit={vi.fn()}
     />,
   );
+  fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
   return { onCommitHabit, debrief };
 }
 
@@ -113,6 +114,7 @@ describe('F-02：同一结算里提交承诺后不再显示「上次承诺」', 
     enterLevel();
     submitNow();
     expect(await screen.findByRole('dialog', { name: /交付/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     const commit = await screen.findByRole('button', { name: '就这么改' });
     fireEvent.click(commit);
 
@@ -131,6 +133,7 @@ describe('F-02：同一结算里提交承诺后不再显示「上次承诺」', 
 
     submitNow();
     expect(await screen.findByRole('dialog', { name: /交付/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     const nextGameLine = await screen.findByText(/上次承诺：/);
     expect(nextGameLine.textContent).toMatch(/上次承诺：.+ — (做到|没做到)/);
   });

@@ -50,6 +50,20 @@ afterEach(() => {
 });
 
 describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
+  it('跳过概念卡后开始任务：运行阶段不会二次弹出概念卡', () => {
+    seedSave({
+      progress: emptyProgress(),
+      prefs: { llmAssist: false },
+    });
+    render(<App />);
+    enterLevel1();
+    expect(screen.getByTestId('concept-card')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('brief-skip'));
+    startCurrentPrep('all');
+    expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'playing');
+    expect(screen.queryByTestId('concept-card')).toBeNull();
+  });
+
   it('进入关卡先准备：不建局不写 run 不扣 Token；初始槽无正文；挂载/卸载切换；开始后挂载/动态容量/钱包上限持久化', () => {
     seedL1();
     render(<App />);
@@ -59,13 +73,14 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(screen.queryByTestId('concept-card')).toBeNull();
     expect(readSave().run).toBeNull();
     expect(readSave().profile).toEqual({ tokenWallet: 500, lastSatisfaction: null });
-    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 500');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 160');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('钱包余额');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('保底 112');
     expect(screen.getByTestId('prep-speed')).toHaveTextContent('推理速度 1.0x');
-    expect(screen.getByTestId('prep-intelligence')).toHaveTextContent('智力 8/13');
+    expect(screen.getByTestId('prep-intelligence')).toHaveTextContent('知识收藏 8/13（不计分）');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('已选 0 件');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 10 格');
-    expect(screen.getByTestId('start-mission')).toBeEnabled();
+    expect(screen.getByTestId('start-mission')).toBeDisabled();
     // 初始槽只显示安全预览（body=null）
     expect(screen.getByTestId('slot-mem-1')).toBeInTheDocument();
     expect(screen.queryByTestId('composer-input')).toBeNull();
@@ -74,6 +89,7 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(searchToggle.checked).toBe(false);
     fireEvent.click(searchToggle);
     expect(searchToggle.checked).toBe(true);
+    expect(screen.getByTestId('start-mission')).toBeEnabled();
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('已选 1 件');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 9 格');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('剩余 5 格');
@@ -90,7 +106,7 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(run).not.toBeNull();
     expect(run?.state.mountedTools).toEqual(['search_docs']);
     expect(run?.state.context.capacity).toBe(9);
-    expect(run?.state.resources.tokenLimit).toBe(500);
+    expect(run?.state.resources.tokenLimit).toBe(160);
 
     // 工具固定卡显示在上下文；工具编辑器只提供已挂载工具。
     expect(screen.getByTestId('mounted-tool-card-search_docs')).toBeInTheDocument();
@@ -112,20 +128,16 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(rejected.state.step).toBe(0);
   });
 
-  it('允许 0 工具开始：动态容量=属性容量，工具编辑器提示无挂载工具', () => {
+  it('主线 0 工具禁止开始并显示原因', () => {
     seedL1();
     render(<App />);
     enterLevel1();
+    expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
+    expect(screen.getByTestId('start-mission')).toBeDisabled();
+    expect(screen.getByTestId('prep-start-reason')).toHaveTextContent('至少挂载 1 件工具');
     fireEvent.click(screen.getByTestId('start-mission'));
-    expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'playing');
-    const run = readSave().run!;
-    expect(run.state.mountedTools).toEqual([]);
-    expect(run.state.context.capacity).toBe(10);
-    expect(run.state.resources.tokenLimit).toBe(500);
-    expect(screen.queryByTestId('mounted-tool-card-search_docs')).toBeNull();
-    fireEvent.click(screen.getByTestId('tab-tool'));
-    expect(screen.getByTestId('tool-empty')).toHaveTextContent('本局没有挂载工具');
-    expect(screen.getByTestId('tool-json-editor').querySelector('button.btn--primary')).toBeDisabled();
+    expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
+    expect(readSave().run).toBeNull();
   });
 
   it('准备阶段挂载受属性容量限制：上下文已满时其余工具禁用并说明原因；开始后动态容量=容量-挂载数', () => {
@@ -143,8 +155,9 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     openLevelSelect();
     fireEvent.click(screen.getByRole('button', { name: /上线前半小时/ }));
     expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
-    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 500');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 595');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('钱包余额');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('用户预支 95');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 14 格');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('剩余 7 格');
 
@@ -170,7 +183,7 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(run.state.mountedTools).toHaveLength(6);
     expect(run.state.mountedTools).not.toContain('search_docs');
     expect(run.state.context.capacity).toBe(8);
-    expect(run.state.resources.tokenLimit).toBe(500);
+    expect(run.state.resources.tokenLimit).toBe(595);
     expect(screen.getByTestId('mounted-tool-card-code_subagent')).toBeInTheDocument();
   });
 
@@ -213,7 +226,8 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(screen.getByTestId('file-reason-l2-notes')).toHaveTextContent('准备阶段不可读取');
     expect(container.textContent).not.toContain('决定二，回滚');
 
-    // 0 工具开始（read_file 未挂载）。
+    // 挂载 search_docs 后开始（read_file 未挂载）。
+    fireEvent.click(screen.getByTestId('mount-toggle-search_docs'));
     fireEvent.click(screen.getByTestId('start-mission'));
     expect(screen.getByTestId('file-card-l2-notes')).toHaveAttribute('data-status', 'unread');
     expect(screen.getByTestId('file-read-l2-notes')).toBeDisabled();
@@ -290,14 +304,13 @@ describe('真实响应等待状态机（假时钟）', () => {
     expect(afterThink.state.stats.responseActions).toBe(2);
   });
 
-  it('即时动作（聚焦/记忆）不等待；Token 不足与 schema 错误不进入等待', () => {
-    // 钱包 12：聚焦花 8 后不足说话（10+）；记忆丢弃免费。
-    seedL1({ tokenWallet: 12, lastSatisfaction: null });
+  it('即时动作（聚焦/记忆）不等待且不推进步数', () => {
+    seedL1();
     render(<App />);
     enterLevel1();
     mountById(['search_docs']);
     fireEvent.click(screen.getByTestId('start-mission'));
-    expect(screen.getByTestId('player-token')).toHaveTextContent('本关可用 12');
+    expect(screen.getByTestId('player-token')).toHaveTextContent('本关可用 160');
 
     // 点击槽卡只选中聚焦，不扣费；执行聚焦即时生效。
     fireEvent.click(screen.getByTestId('slot-mem-1'));
@@ -310,14 +323,6 @@ describe('真实响应等待状态机（假时钟）', () => {
     expect(afterFocus.state.stats.focusCount).toBe(1);
     expect(afterFocus.state.context.slots.find((slot) => slot.id === 'mem-1')?.focused).toBe(true);
 
-    // 剩余 4 token：说话被禁用，不进入等待、不扣费。
-    const speakTab = document.getElementById('action-tab-speak')!;
-    expect(speakTab).toHaveAttribute('aria-disabled', 'true');
-    expect(speakTab.textContent).toContain('token 预算不够说话。');
-    fireEvent.click(speakTab);
-    expect(document.getElementById('action-tab-speak')).toHaveAttribute('aria-selected', 'false');
-    fireEvent.keyDown(document, { key: '3' });
-    expect(screen.queryByTestId('response-pending')).toBeNull();
     expect(readSave().run?.state.resources.tokensSpent).toBe(8);
 
     // 记忆丢弃即时生效（免费）。
@@ -361,28 +366,29 @@ describe('真实响应等待状态机（假时钟）', () => {
     expect(readSave().run?.state.step).toBe(1);
   });
 
-  it('reduced-motion 与快速模式只静态化进度，不缩短等待时长', () => {
-    for (const variant of [{ quickMode: true }, { reduceMotion: true }]) {
-      const rendered = renderGame({
-        ...variant,
-        autoStart: true,
-        mountTools: 'none',
-      });
-      speakViaUi('我来查一下');
-      const pending = screen.getByTestId('response-pending');
-      expect(pending).toHaveTextContent('响应中 · 说话 · 预计 0.6 秒');
-      expect(pending).toHaveAttribute('data-action', 'speak');
-      const progress = screen.getByTestId('response-progress');
-      expect(progress.className).toContain('wb-response__bar--static');
-      expect(progress.getAttribute('style') ?? '').not.toContain('animation');
-      expect(screen.getByTestId('workbench')).toHaveAttribute('data-reduce-motion', 'true');
-      advanceTimersByTime(599);
-      expect(screen.getByTestId('response-pending')).toBeInTheDocument();
-      advanceTimersByTime(1);
-      expect(screen.queryByTestId('response-pending')).toBeNull();
-      expect(screen.getByTestId('chat-player')).toHaveTextContent('我来查一下');
-      rendered.renderResult.unmount();
-    }
+  it('reduced-motion 只静态化进度；快速模式静态化并把等待压缩到 0.25 倍', () => {
+    const quick = renderGame({ quickMode: true, autoStart: true, mountTools: 'none' });
+    speakViaUi('我来查一下');
+    expect(screen.getByTestId('response-pending')).toHaveTextContent('响应中 · 说话');
+    expect(screen.getByTestId('response-progress').className).toContain('wb-response__bar--static');
+    expect(screen.getByTestId('workbench')).toHaveAttribute('data-reduce-motion', 'true');
+    advanceTimersByTime(149);
+    expect(screen.getByTestId('response-pending')).toBeInTheDocument();
+    advanceTimersByTime(1);
+    expect(screen.queryByTestId('response-pending')).toBeNull();
+    expect(screen.getByTestId('chat-player')).toHaveTextContent('我来查一下');
+    quick.renderResult.unmount();
+
+    const reduced = renderGame({ reduceMotion: true, autoStart: true, mountTools: 'none' });
+    speakViaUi('我来查一下');
+    expect(screen.getByTestId('response-pending')).toHaveTextContent(
+      '响应中 · 说话 · 预计 0.6 秒',
+    );
+    advanceTimersByTime(599);
+    expect(screen.getByTestId('response-pending')).toBeInTheDocument();
+    advanceTimersByTime(1);
+    expect(screen.queryByTestId('response-pending')).toBeNull();
+    reduced.renderResult.unmount();
   });
 
   it('退出/卸载取消等待：不应用动作、不扣费、不计步', () => {
@@ -573,7 +579,7 @@ describe('RunSnapshot 恢复（挂载/Token 上限/响应统计）', () => {
     advanceTimersByTime(600);
     const saved = readSave().run!;
     expect(saved.state.mountedTools).toEqual(['search_docs', 'ask_user']);
-    expect(saved.state.resources.tokenLimit).toBe(500);
+    expect(saved.state.resources.tokenLimit).toBe(160);
     expect(saved.state.context.capacity).toBe(8);
     expect(saved.state.stats.responseBaseSeconds).toBe(0.6);
     expect(saved.state.stats.responseActions).toBe(1);
@@ -596,7 +602,7 @@ describe('RunSnapshot 恢复（挂载/Token 上限/响应统计）', () => {
     advanceTimersByTime(600);
     const continued = readSave().run!;
     expect(continued.state.mountedTools).toEqual(['search_docs', 'ask_user']);
-    expect(continued.state.resources.tokenLimit).toBe(500);
+    expect(continued.state.resources.tokenLimit).toBe(160);
     expect(continued.state.context.capacity).toBe(8);
     expect(continued.state.stats.responseBaseSeconds).toBeCloseTo(1.2, 5);
     expect(continued.state.stats.responseActions).toBe(2);

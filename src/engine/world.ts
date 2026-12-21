@@ -49,6 +49,11 @@ function matchesWhen(
       if (args[key] !== String(value)) return false;
     }
   }
+  if (when.paramNotEquals) {
+    for (const [key, value] of Object.entries(when.paramNotEquals)) {
+      if (args[key] === String(value)) return false;
+    }
+  }
   if (when.textIncludes && when.textIncludes.length > 0) {
     const haystack = Object.values(args).join(' ').toLowerCase();
     const hit = when.textIncludes.some((needle) => haystack.includes(needle.toLowerCase()));

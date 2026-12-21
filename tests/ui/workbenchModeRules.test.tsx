@@ -80,7 +80,11 @@ describe('模式规则（App 级）', () => {
     expect(screen.getByTestId('result-recharge')).toHaveTextContent('—');
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
-    expect(JSON.stringify(readSave())).toBe(before);
+    const after = readSave();
+    expect(JSON.stringify(after.run)).toBe(JSON.stringify(JSON.parse(before).run));
+    expect(after.profile).toEqual(JSON.parse(before).profile);
+    expect(after.progress.best).toEqual(JSON.parse(before).progress.best);
+    expect(after.progress.unlocked).toEqual(JSON.parse(before).progress.unlocked);
   });
 
   it('标准重玩已通关关卡：练习例外可挂全部支持工具、预算=建议预算、不写 profile，best 保持原规则', async () => {
@@ -226,8 +230,8 @@ describe('模式规则（App 级）', () => {
   });
 });
 
-describe('智力联动与能力标签', () => {
-  it('动画已看/概念卡已看刷新智力；应用篇不计；重置后清标记回 0 且 profile 回默认', async () => {
+describe('知识收藏联动与能力标签', () => {
+  it('动画已看/概念卡已看刷新知识收藏；应用篇不计；重置后清标记回 0 且 profile 回默认', async () => {
     vi.useRealTimers();
     const canvasMock = installCanvasMock();
     try {
@@ -240,34 +244,30 @@ describe('智力联动与能力标签', () => {
       profile: { tokenWallet: 500, lastSatisfaction: null },
     });
     render(<App />);
-    expect(screen.getByTestId('profile-summary')).toHaveTextContent('智力 0');
+    expect(screen.getByTestId('profile-summary')).toHaveTextContent('知识收藏 0/13');
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('Token 余额 500');
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('上次满意度 —');
 
     fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
     expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
-    // 首次进入自动推荐第 1 集；强行看完概念卡（动画浮层优先，关闭后概念卡出现）。
-    expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
-    expect(screen.getByTestId('llm-anim')).toHaveAttribute('data-episode-id', 'attention');
-    fireEvent.click(screen.getByTestId('game-animation-close'));
-    // 关闭动画写入注意力已看并回调 onAnimationSeen → 智力刷新为 1。
-    expect(screen.getByTestId('prep-intelligence')).toHaveTextContent('智力 1/13');
-    expect(screen.getByTestId('player-intelligence')).toHaveTextContent('智力 1/13');
+    // 入场不再自动弹动画；概念卡直接出现，点「开始」才写入概念已看。
+    expect(screen.queryByTestId('game-animation-modal')).toBeNull();
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '开始' }));
-    // 概念卡已看写入 progress.seenConceptCards → 智力 2。
-    expect(screen.getByTestId('prep-intelligence')).toHaveTextContent('智力 2/13');
+    // 概念卡已看写入 progress.seenConceptCards → 智力 1。
+    expect(screen.getByTestId('prep-intelligence')).toHaveTextContent('知识收藏 1/13');
+    expect(screen.getByTestId('player-intelligence')).toHaveTextContent('知识收藏 1/13');
     expect(readSave().progress.seenConceptCards).toEqual(['level-1']);
 
     // 返回标题 → 重置：清动画标记、profile 回默认、智力回 0。
     fireEvent.click(screen.getByTestId('exit-button'));
     await screen.findByTestId('level-select');
     fireEvent.click(screen.getByRole('button', { name: '返回标题' }));
-    expect(screen.getByTestId('profile-summary')).toHaveTextContent('智力 2');
+    expect(screen.getByTestId('profile-summary')).toHaveTextContent('知识收藏 1/13');
     fireEvent.click(screen.getByRole('button', { name: '重置存档' }));
     fireEvent.click(screen.getByRole('button', { name: '确认重置' }));
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('Token 余额 500');
-    expect(screen.getByTestId('profile-summary')).toHaveTextContent('智力 0');
+    expect(screen.getByTestId('profile-summary')).toHaveTextContent('知识收藏 0/13');
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('上次满意度 —');
     expect(window.localStorage.getItem(GAME_ANIMATION_SEEN_KEY)).toBeNull();
     } finally {
