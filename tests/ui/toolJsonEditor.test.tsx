@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { TOOL_RESPONSE_SECONDS } from '../../src/engine/responseTime';
+import { LEVELS } from '../../src/levels';
 import type { ToolCallRecord, ToolId, ToolSpec } from '../../src/engine/types';
 import { ToolJsonEditor, toolExampleText } from '../../src/ui/components/ToolJsonEditor';
 import { fixtureTools } from './fixtures';
@@ -58,6 +59,24 @@ describe('toolExampleText（新签名）', () => {
     const code = allTools.find((tool) => tool.id === 'code_subagent') ?? null;
     expect(JSON.parse(toolExampleText(code))).toHaveProperty('request');
     expect(toolExampleText(null)).toBe('{}');
+  });
+
+  it('不预填需要玩家判断的 choice 参数与关键答案参数（patchId / chunkId / sources 不送答案）', () => {
+    const patch = LEVELS['level-3'].tools.find((tool) => tool.id === 'patch_file') ?? null;
+    const patchArgs = JSON.parse(toolExampleText(patch));
+    expect(patchArgs).toHaveProperty('path', 'src/theme.ts');
+    expect(patchArgs).not.toHaveProperty('patchId');
+
+    const view = LEVELS['level-6'].tools.find((tool) => tool.id === 'view_chunk') ?? null;
+    expect(JSON.parse(toolExampleText(view))).not.toHaveProperty('chunkId');
+
+    const index = LEVELS['level-6'].tools.find((tool) => tool.id === 'build_index') ?? null;
+    expect(JSON.parse(toolExampleText(index)).sources).toBe(
+      'docs/policy-faq.md,docs/announcement-template.md',
+    );
+
+    const deploy = LEVELS['level-5'].tools.find((tool) => tool.id === 'deploy_release') ?? null;
+    expect(JSON.parse(toolExampleText(deploy))).toMatchObject({ canary: 5, skipTests: false });
   });
 });
 

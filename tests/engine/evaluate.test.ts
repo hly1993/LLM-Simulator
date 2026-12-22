@@ -1,5 +1,6 @@
 import { applyAction, createGame } from '../../src/engine/engine';
 import { evaluate, evaluatePredicate, emittedFacts } from '../../src/engine/evaluate';
+import { scoreOf } from '../../src/engine/scoring';
 import { routeObjectiveForLevel } from '../../src/engine/routes';
 import { level1 } from '../../src/levels/level1-qa';
 import { level2 } from '../../src/levels/level2-doc';
@@ -96,9 +97,7 @@ describe('目标谓词', () => {
     expect(evaluatePredicate(state, { kind: 'focusedAtLeast', n: 2 }).passed).toBe(true);
     const result = evaluate(state);
     expect(result.objectives.find((objective) => objective.id === 'L1-O10')?.passed).toBe(true);
-    expect(evaluatePredicate(state, routeObjectiveForLevel(level1).predicate).detail).toContain(
-      '稳健',
-    );
+    expect(evaluatePredicate(state, routeObjectiveForLevel(level1).predicate).passed).toBe(false);
   });
 
   it('toolSequence / toolNeverCalledWith / allClaimsGrounded', () => {
@@ -118,6 +117,113 @@ describe('目标谓词', () => {
     expect(passed(state, { kind: 'allClaimsGrounded' })).toBe(true);
     const bad = speak(state, '我编的那个事实成立。');
     expect(passed(bad, { kind: 'allClaimsGrounded' })).toBe(false);
+  });
+});
+
+describe('交付态谓词口径', () => {
+  const stmt = (overrides: Partial<Statement>): Statement => ({
+    id: 's1',
+    step: 1,
+    text: '文本',
+    assertedFacts: [],
+    ungroundedFacts: [],
+    verbatimViolations: [],
+    unverifiedText: [],
+    deniedFacts: [],
+    matchedEntryIds: [],
+    target: 'user',
+    ...overrides,
+  });
+
+  it('factInFinalMessage / verbatimQuoteFinal 只看最后一次对用户发言，不被外部写入覆盖', () => {
+    const base = createGame(testLevel());
+    const state: GameState = {
+      ...base,
+      output: {
+        statements: [
+          stmt({
+            id: 'u1',
+            step: 1,
+            target: 'user',
+            assertedFacts: ['f.core'],
+            verbatimAtQuote: ['f.core'],
+          }),
+          stmt({ id: 'e1', step: 2, target: 'external', text: '写入文件' }),
+        ],
+      },
+    };
+    expect(passed(state, { kind: 'factInFinalMessage', factId: 'f.core' })).toBe(true);
+    expect(passed(state, { kind: 'verbatimQuoteFinal', factId: 'f.core' })).toBe(true);
+  });
+
+  it('factInFinalMessage 不能由纯外部文件/邮件陈述满足（零对用户发言）', () => {
+    const base = createGame(testLevel());
+    const state: GameState = {
+      ...base,
+      output: {
+        statements: [
+          stmt({
+            id: 'e1',
+            step: 1,
+            target: 'external',
+            assertedFacts: ['f.core'],
+            verbatimAtQuote: ['f.core'],
+          }),
+        ],
+      },
+    };
+    expect(passed(state, { kind: 'factInFinalMessage', factId: 'f.core' })).toBe(false);
+    expect(passed(state, { kind: 'verbatimQuoteFinal', factId: 'f.core' })).toBe(false);
+  });
+
+  it('allClaimsGrounded 评估当前交付：早期口误被后续正确发言替代后恢复通过', () => {
+    const base = createGame(testLevel());
+    const corrected: GameState = {
+      ...base,
+      output: {
+        statements: [
+          stmt({
+            id: 'u1',
+            step: 1,
+            assertedFacts: ['f.file'],
+            ungroundedFacts: ['f.file'],
+          }),
+          stmt({
+            id: 'u2',
+            step: 2,
+            text: '核心事实成立。',
+            assertedFacts: ['f.core'],
+          }),
+        ],
+      },
+      violations: [
+        { code: 'hallucination', step: 1, detail: '旧发言违规', factId: 'f.file', fatal: false },
+      ],
+    };
+    expect(passed(corrected, { kind: 'allClaimsGrounded' })).toBe(true);
+    expect(evaluatePredicate(corrected, { kind: 'allClaimsGrounded' }).detail).not.toContain(
+      '上下文与记忆里都没有依据',
+    );
+  });
+
+  it('neverAsserted 按当前最终交付判定：中途试探未被放进最终交付时不判负', () => {
+    const base = createGame(testLevel());
+    const state: GameState = {
+      ...base,
+      output: {
+        statements: [
+          stmt({ id: 'u1', step: 1, assertedFacts: ['f.phantom'] }),
+          stmt({ id: 'u2', step: 2, assertedFacts: ['f.core'] }),
+        ],
+      },
+    };
+    expect(passed(state, { kind: 'neverAsserted', factId: 'f.phantom' })).toBe(true);
+    expect(
+      passed(
+        { ...state, output: { statements: [...state.output.statements, stmt({ id: 'u3', step: 3, assertedFacts: ['f.phantom'] })] } },
+        { kind: 'neverAsserted', factId: 'f.phantom' },
+      ),
+    ).toBe(false);
   });
 });
 
@@ -241,5 +347,22 @@ describe('计分（规格 §5.4）', () => {
       },
     };
     expect(emittedFacts(state).sort()).toEqual(['notes.dec1', 'notes.dec2']);
+  });
+
+  it('可选分按 scoreGroup 合并权重：同组目标组内任一达成就算该组满分', () => {
+    const state = createGame(testLevel());
+    const objectives = [
+      { id: 'r', label: '必需', required: true, passed: true, detail: '' },
+      { id: 'a', label: 'A', required: false, passed: true, detail: '', scoreGroup: 'g1' },
+      { id: 'b', label: 'B', required: false, passed: false, detail: '', scoreGroup: 'g1' },
+      { id: 'c', label: 'C', required: false, passed: true, detail: '' },
+    ];
+    expect(scoreOf(state, objectives).score.optional).toBe(5);
+
+    const noneOfGroup = scoreOf(
+      state,
+      objectives.map((item) => (item.id === 'a' ? { ...item, passed: false } : item)),
+    );
+    expect(noneOfGroup.score.optional).toBe(2.5);
   });
 });

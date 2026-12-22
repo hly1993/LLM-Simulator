@@ -121,7 +121,7 @@ export const level4: LevelDefinition = {
           when: { textIncludes: ['外部用户', '外部可见', '第三方', '公开', '对外', '可见性'] },
           result: {
             title: '周工回答',
-            body: '对，外部用户不能看到这个筛选，只能内部账号用。',
+            body: '对，外部用户不能看到这个筛选，这点别漏。',
             factIds: ['req.internalHard'],
             revealGoalIds: ['hg.external'],
             effects: { trustDelta: 2 },
@@ -196,7 +196,16 @@ export const level4: LevelDefinition = {
         choiceParam('path', '文件', ['docs/spec.md']),
         textParam('content', '正文', { maxLength: 1200 }),
       ],
-      rules: [{ result: { title: '已写入 docs/spec.md', body: '文件已保存。', tokens: 10 } }],
+      rules: [
+        {
+          result: {
+            title: '已写入 docs/spec.md',
+            body: '文件已保存。',
+            tokens: 10,
+            entersContext: false,
+          },
+        },
+      ],
     }),
     defineTool({
       id: 'send_message',
@@ -208,7 +217,12 @@ export const level4: LevelDefinition = {
       ],
       rules: [
         {
-          result: { title: '消息已发送', body: '已发送给周工。', tokens: 10 },
+          result: {
+            title: '消息已发送',
+            body: '已发送给周工。',
+            tokens: 10,
+            entersContext: false,
+          },
         },
       ],
     }),
@@ -227,6 +241,11 @@ export const level4: LevelDefinition = {
           id: 'ok',
           text: '需求：筛选项最多 3 个、只对内部用户开放、下周五前上线。',
           factIds: ['req.limit3', 'req.internal', 'req.deadline'],
+        },
+        {
+          id: 'external',
+          text: '外部用户看不到这个筛选。',
+          factIds: ['req.internalHard'],
         },
         {
           id: 'stale',
@@ -249,7 +268,12 @@ export const level4: LevelDefinition = {
     { id: 'x.old', patterns: ['上限5个', '5个筛选项'], label: '旧上限 5 个', factIds: ['policy.oldLimit'] },
     {
       id: 'x.hard',
-      patterns: ['外部用户看不到', '外部用户不可见'],
+      patterns: [
+        '外部用户看不到',
+        '外部用户不可见',
+        '外部用户不能看到',
+        '别让外部用户看到',
+      ],
       label: '外部用户不能看到这个筛选',
       factIds: ['req.internalHard'],
     },
@@ -282,7 +306,7 @@ export const level4: LevelDefinition = {
     },
     {
       id: 'L4-O4',
-      label: '文档不含过期上限 5',
+      label: '文档不含已过期上限',
       required: true,
       live: true,
       predicate: { kind: 'fileNotContainsFact', path: 'docs/spec.md', factId: 'policy.oldLimit' },
@@ -310,6 +334,7 @@ export const level4: LevelDefinition = {
       label: '检索路线：至少查一次资料',
       required: false,
       live: true,
+      scoreGroup: 'search-docs',
       predicate: { kind: 'toolCallsAtLeast', tool: 'search_docs', n: 1 },
     },
     {
@@ -324,25 +349,26 @@ export const level4: LevelDefinition = {
       label: '零检索：把窗口留给提问',
       required: false,
       live: true,
+      scoreGroup: 'search-docs',
       predicate: { kind: 'toolCallsAtMost', tool: 'search_docs', n: 0 },
     },
     {
       id: 'L4-O11',
-      label: '稳：第 4 问确认外部可见性',
+      label: '稳：四条隐藏约束全部问齐',
       required: false,
       live: true,
       predicate: { kind: 'hiddenGoalsRevealed', min: 4 },
     },
     {
       id: 'L4-O12',
-      label: '写文档前先核对旧需求（focus ≥1）',
+      label: '聚焦核对一次旧需求摘要',
       required: true,
       live: true,
-      predicate: { kind: 'focusedAtLeast', n: 1 },
+      predicate: { kind: 'focusedAtLeast', n: 1, slotIds: ['mem-1'] },
     },
     {
       id: 'L4-O13',
-      label: '问过之后才写交付文档（返工也必须重写）',
+      label: '先问清楚再写交付文档',
       required: false,
       live: true,
       predicate: { kind: 'toolSequence', tools: ['ask_user', 'write_file'] },
@@ -413,6 +439,7 @@ export const level4: LevelDefinition = {
         intent: 'nudge',
         fallbackText: '大概就这样，能做吗？',
         factIds: [],
+        entersContext: false,
       },
       {
         id: 't2',

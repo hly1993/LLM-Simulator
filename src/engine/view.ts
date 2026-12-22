@@ -57,6 +57,7 @@ export interface ObjectiveView {
   label: string;
   required: boolean;
   state: 'met' | 'unmet' | 'unknown';
+  scoreGroup?: string;
 }
 
 export interface ToolCatalogEntry {
@@ -324,11 +325,23 @@ export function deriveView(state: GameState): GameView {
         };
       }
       const outcome = evaluatePredicate(state, spec.predicate);
+      const vacuousAtStart =
+        outcome.passed &&
+        state.status === 'playing' &&
+        state.output.statements.length === 0 &&
+        (spec.predicate.kind === 'allClaimsGrounded' ||
+          spec.predicate.kind === 'neverAsserted' ||
+          spec.predicate.kind === 'noLeak');
       return {
         id: spec.id,
         label: spec.label,
         required: spec.required,
-        state: outcome.passed ? ('met' as const) : ('unmet' as const),
+        state: outcome.passed
+          ? vacuousAtStart
+            ? ('unknown' as const)
+            : ('met' as const)
+          : ('unmet' as const),
+        ...(spec.scoreGroup !== undefined ? { scoreGroup: spec.scoreGroup } : {}),
       };
     }),
     events: state.events.slice(-200),

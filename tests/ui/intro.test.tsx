@@ -154,7 +154,7 @@ describe('首次启动第一人称开场 v2（全屏 / 18–24s / 无常驻 USER
     expect(screen.getByTestId('intro-sequence')).toBeInTheDocument();
     expect(document.querySelector('.app-root')).toHaveAttribute('inert');
     await userEvent.click(screen.getByTestId('intro-skip'));
-    fireEvent.click(screen.getByRole('button', { name: '进入运行时' }));
+    fireEvent.click(screen.getByRole('button', { name: '开始主线任务' }));
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByTestId('concept-card')).toBeNull());

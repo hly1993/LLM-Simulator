@@ -26,7 +26,7 @@ function seedL1(profile: { tokenWallet: number; lastSatisfaction: number | null 
 }
 
 function enterLevel1(): void {
-  fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+  fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
 }
 
 function mountById(toolIds: string[]): void {
@@ -79,7 +79,7 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(screen.getByTestId('prep-speed')).toHaveTextContent('推理速度 1.0x');
     expect(screen.getByTestId('prep-intelligence')).toHaveTextContent('知识收藏 8/13（不计分）');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('已选 0 件');
-    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 10 格');
+    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 8 格');
     expect(screen.getByTestId('start-mission')).toBeDisabled();
     // 初始槽只显示安全预览（body=null）
     expect(screen.getByTestId('slot-mem-1')).toBeInTheDocument();
@@ -91,7 +91,7 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(searchToggle.checked).toBe(true);
     expect(screen.getByTestId('start-mission')).toBeEnabled();
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('已选 1 件');
-    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 9 格');
+    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 8 格');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('剩余 5 格');
     expect(screen.getByTestId('mounted-tool-card-search_docs')).toHaveTextContent('占 1 格');
     fireEvent.click(searchToggle);
@@ -105,7 +105,7 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     const run = readSave().run;
     expect(run).not.toBeNull();
     expect(run?.state.mountedTools).toEqual(['search_docs']);
-    expect(run?.state.context.capacity).toBe(9);
+    expect(run?.state.context.capacity).toBe(8);
     expect(run?.state.resources.tokenLimit).toBe(160);
 
     // 工具固定卡显示在上下文；工具编辑器只提供已挂载工具。
@@ -158,7 +158,7 @@ describe('准备/挂载/开始（App 级真实档案与引擎）', () => {
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 595');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('钱包余额');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('用户预支 95');
-    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 14 格');
+    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 8 格');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('剩余 7 格');
 
     mountToolsForPrep('all');
@@ -425,7 +425,7 @@ describe('真实响应等待状态机（假时钟）', () => {
     expect(afterUnmount.state.transcript.some((turn) => turn.text === '卸载前的话')).toBe(false);
   });
 
-  it('L3 工具/代码子 Agent：1.0s/1.5s/3.0s 真实等待、Token 120、1 步、回显、不改世界；工具卡不被淘汰', () => {
+  it('L3 工具/代码子 Agent：推理速度 1.1x 缩短真实等待（1.0/1.5/3.0s 基准）、Token 120、1 步、回显、不改世界；工具卡不被淘汰', () => {
     seedSave({
       progress: {
         ...emptyProgress(),
@@ -442,7 +442,7 @@ describe('真实响应等待状态机（假时钟）', () => {
     expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 500');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('钱包余额');
-    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 12 格');
+    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 10 格');
     expect(screen.getByTestId('prep-capacity')).toHaveTextContent('剩余 7 格');
     mountById([
       'search_docs',
@@ -478,14 +478,14 @@ describe('真实响应等待状态机（假时钟）', () => {
     expect(readSave().run?.state.step).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: /执行/ }));
     expect(screen.getByTestId('response-pending')).toHaveTextContent(
-      '响应中 · 调用工具 · 读取文件 · 预计 1.0 秒',
+      '响应中 · 调用工具 · 读取文件 · 预计 0.9 秒',
     );
     expect(screen.getByTestId('tool-args')).toBeDisabled();
     expect(screen.getByTestId('submit-button')).toBeDisabled();
     expect(readSave().run?.state.step).toBe(0);
-    advanceTimersByTime(999);
+    advanceTimersByTime(900);
     expect(screen.getByTestId('response-pending')).toBeInTheDocument();
-    advanceTimersByTime(1);
+    advanceTimersByTime(20);
     expect(screen.queryByTestId('response-pending')).toBeNull();
     expect(screen.getAllByTestId('chat-tool').at(-1)).toHaveTextContent('src/theme.ts');
     expect(screen.getByTestId('file-card-l3-theme')).toHaveAttribute('data-status', 'read');
@@ -502,7 +502,7 @@ describe('真实响应等待状态机（假时钟）', () => {
     fireEvent.change(screen.getByTestId('tool-args'), { target: { value: '{}' } });
     fireEvent.click(screen.getByRole('button', { name: /执行/ }));
     expect(screen.getByTestId('response-pending')).toHaveTextContent(
-      '响应中 · 调用工具 · 运行测试 · 预计 1.5 秒',
+      '响应中 · 调用工具 · 运行测试 · 预计 1.4 秒',
     );
     advanceTimersByTime(1500);
     expect(screen.queryByTestId('response-pending')).toBeNull();
@@ -523,15 +523,15 @@ describe('真实响应等待状态机（假时钟）', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /执行/ }));
     expect(screen.getByTestId('response-pending')).toHaveTextContent(
-      '响应中 · 调用工具 · 代码子 Agent · 预计 3.0 秒',
+      '响应中 · 调用工具 · 代码子 Agent · 预计 2.7 秒',
     );
     expect(readSave().run?.state.step).toBe(2);
     expect(readSave().run?.state.resources.tokensSpent).toBe(100);
     expect(screen.getByTestId('submit-button')).toBeDisabled();
-    advanceTimersByTime(2999);
+    advanceTimersByTime(2700);
     expect(screen.getByTestId('response-pending')).toBeInTheDocument();
     expect(readSave().run?.state.step).toBe(2);
-    advanceTimersByTime(1);
+    advanceTimersByTime(50);
     expect(screen.queryByTestId('response-pending')).toBeNull();
     expect(screen.getAllByTestId('chat-tool').at(-1)).toHaveTextContent('子 Agent 诊断');
     const afterSub = readSave().run!;

@@ -41,6 +41,14 @@ export function BriefPanel({ brief, objectives = [] }: BriefPanelProps): JSX.Ele
                   {STATE_ICON[objective.state]}
                 </span>
                 <span className="brief__label">{objective.label}</span>
+                {objective.scoreGroup ? (
+                  <span
+                    className="brief__group mono-label"
+                    title="同组目标在可选分中合并计 1 项：组内任一达成即算该组达成"
+                  >
+                    组内任一
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>

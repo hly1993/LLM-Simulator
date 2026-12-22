@@ -4,7 +4,7 @@ import { SAVE_KEY, SAVE_REJECTED_KEY, SAVE_V1_BACKUP_KEY } from '../../src/stora
 import { closeConceptIfOpen, startMissionWithTools } from '../helpers/appHarness';
 
 async function enterLevel(): Promise<void> {
-  fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+  fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
   closeConceptIfOpen();
   startMissionWithTools('all');
   await screen.findByText('本地候选（离线）');

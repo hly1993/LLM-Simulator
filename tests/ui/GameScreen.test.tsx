@@ -185,7 +185,7 @@ describe('App 级：主线重试同步 habitAtStart', () => {
       }),
     });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
     startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();

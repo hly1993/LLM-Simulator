@@ -1,4 +1,5 @@
 import type { GameState, LevelResult } from '../../engine/types';
+import { TOOL_RESPONSE_SECONDS } from '../../engine/responseTime';
 import { MAX_INTELLIGENCE, REASONING_SPEED } from './profile';
 
 export { MAX_INTELLIGENCE };
@@ -20,6 +21,7 @@ export interface SatisfactionInput {
   parSteps: number;
   avgResponseSeconds: number;
   trust: number;
+  confidence: number;
   risk: number;
   hallucinationCount: number;
   unverifiedStatements: number;
@@ -42,9 +44,9 @@ function clamp01(value: number): number {
 }
 
 /**
- * 每关用户满意度（0–100，规格 §6.4）：
+ * 每关用户满意度（0–100）：
  * round(clamp(40*passed + 25*stepsEff + 15*latencyEff + 20*qualityEff, 0, 100))。
- * 知识收藏（看过的动画/概念卡）只作玩家档案展示，不进入本公式。
+ * qualityEff 取信任、把握度、（100 − 风险）三者均值；知识收藏不参与公式。
  * 纯函数、确定性：不读时钟/随机数。
  */
 export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreakdown {
@@ -53,7 +55,7 @@ export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreak
   );
   const latencyEff = clamp01(1 - input.avgResponseSeconds / LATENCY_REFERENCE_SECONDS);
   const qualityEff = clamp01(
-    (input.trust + (100 - input.risk)) / 200 -
+    (input.trust + input.confidence + (100 - input.risk)) / 300 -
       0.15 * input.hallucinationCount -
       0.05 * input.unverifiedStatements -
       0.25 * input.fatalIndicator,
@@ -79,9 +81,9 @@ export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreak
 
 /**
  * 从结算状态派生满意度：
- * - avgResponseSeconds = responseActions > 0 ? (responseBaseSeconds / reasoningSpeed) / responseActions : 0
- * - unverifiedStatements = 每条 statement 的 unverifiedText 去重、每条封顶 3 再累计（与 scoring.ts 一致）
- * - fatalIndicator = result.fatal ? 1 : 0；hallucinationCount = result.hallucinationCount
+ * - avgResponseSeconds 只统计生成类动作（说话/思考/子 Agent），查询类工具耗时不会稀释该均值；
+ *   没有生成类动作时取中性基准一半（latencyEff = 0.5），不白送满分。
+ * - unverifiedStatements 与 fatalIndicator 口径与计分一致。
  */
 export function computeSatisfactionFromState(input: {
   state: GameState;
@@ -93,9 +95,19 @@ export function computeSatisfactionFromState(input: {
     input.reasoningSpeed !== undefined && input.reasoningSpeed > 0
       ? input.reasoningSpeed
       : REASONING_SPEED;
-  const { responseBaseSeconds, responseActions } = state.stats;
+  let lookupToolSeconds = 0;
+  let lookupToolCount = 0;
+  for (const record of state.toolLog) {
+    if (record.tool === 'code_subagent') continue;
+    lookupToolSeconds += TOOL_RESPONSE_SECONDS[record.tool] ?? 0;
+    lookupToolCount += 1;
+  }
+  const generationBaseSeconds = Math.max(0, state.stats.responseBaseSeconds - lookupToolSeconds);
+  const generationActions = Math.max(0, state.stats.responseActions - lookupToolCount);
   const avgResponseSeconds =
-    responseActions > 0 ? responseBaseSeconds / speed / responseActions : 0;
+    generationActions > 0
+      ? generationBaseSeconds / speed / generationActions
+      : LATENCY_REFERENCE_SECONDS / 2;
   const unverifiedStatements = state.output.statements.reduce(
     (sum, statement) => sum + Math.min(3, new Set(statement.unverifiedText).size),
     0,
@@ -108,6 +120,7 @@ export function computeSatisfactionFromState(input: {
     parSteps: state.level.resources.parSteps,
     avgResponseSeconds,
     trust: state.resources.trust,
+    confidence: state.resources.confidence,
     risk: state.resources.risk,
     hallucinationCount: result.hallucinationCount,
     unverifiedStatements,

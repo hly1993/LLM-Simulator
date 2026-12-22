@@ -36,7 +36,7 @@ export function DebriefPanel({
     nextLevelId !== null && nextLevelId !== 'sandbox'
       ? LEVELS[nextLevelId as StaticLevelId].tools.map((tool) => tool.id)
       : undefined;
-  const candidates = habitCandidates(debrief.advice, nextTools);
+  const candidates = habitCandidates(debrief.advice, nextTools, debrief.metHabitIds);
   return (
     <div className="debrief" data-testid="debrief">
       {previousHabit ? (
@@ -107,11 +107,21 @@ export function DebriefPanel({
       </section>
 
       {showHabitCommit ? (
-        <HabitCommit
-          candidates={candidates}
-          committedId={committedHabitId}
-          onCommit={onCommitHabit}
-        />
+        candidates.length > 0 || committedHabitId ? (
+          <HabitCommit
+            candidates={candidates}
+            committedId={committedHabitId}
+            onCommit={onCommitHabit}
+          />
+        ) : (
+          <section className="habit" data-testid="habit-commit">
+            <h3 className="mono-label">下次改一个习惯</h3>
+            <p className="habit__done">本局这些习惯都已做到，无需新增承诺。</p>
+            <button type="button" className="btn btn--ghost" onClick={() => onCommitHabit(null)}>
+              这次不改
+            </button>
+          </section>
+        )
       ) : null}
 
       <p className="debrief__summary" data-testid="debrief-summary">

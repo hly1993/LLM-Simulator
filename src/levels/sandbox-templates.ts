@@ -1,5 +1,5 @@
-import { nextInt } from '../engine/rng';
-import type { CapabilitySpec, ConceptCard, LevelDefinition } from '../engine/types';
+import { nextInt, shuffle } from '../engine/rng';
+import type { CapabilitySpec, ConceptCard, LevelDefinition, ToolSpec } from '../engine/types';
 import { choiceParam, defineTool, textParam } from './toolSpecs';
 
 export type SandboxTemplateId = 'sb-qa' | 'sb-doc' | 'sb-code';
@@ -141,9 +141,17 @@ function buildQa(seed: number): LevelDefinition {
     tools: [
       defineTool({
         id: 'search_docs',
-        hint: '检索本轮的政策正文。',
+        hint: '检索本轮的政策正文（搜「政策」或「发布流程」可一次拿到完整政策条目）。',
         params: [textParam('query', '关键词', { maxLength: 60 })],
         rules: [
+          {
+            when: { textIncludes: ['政策', '发布', '流程', 'policy'] },
+            result: {
+              title: '本轮政策正文',
+              body: `本轮发布政策：灰度比例 ${ratio}%，观察 30 分钟；发布负责人：${owner}。`,
+              factIds: ['policy.ratio', 'policy.owner'],
+            },
+          },
           {
             when: { textIncludes: ['灰度', '比例'] },
             result: {
@@ -170,7 +178,7 @@ function buildQa(seed: number): LevelDefinition {
         rules: [
           {
             when: { textIncludes: ['负责人', '谁'] },
-            result: { title: '新同事回答', body: `好像是 ${owner}？你确认下。`, factIds: ['policy.owner'] },
+            result: { title: '新同事回答', body: `好像是 ${owner}？不敢确定，你查一下再回我。`, factIds: [] },
           },
           {
             when: { textIncludes: ['灰度', '比例'] },
@@ -451,7 +459,16 @@ function buildDoc(seed: number): LevelDefinition {
           choiceParam('path', '文件', ['RELEASE_NOTES.md']),
           textParam('content', '正文', { maxLength: 1200 }),
         ],
-        rules: [{ result: { title: '已写入 RELEASE_NOTES.md', body: '文件已保存。', tokens: 10 } }],
+        rules: [
+          {
+            result: {
+              title: '已写入 RELEASE_NOTES.md',
+              body: '文件已保存。',
+              tokens: 10,
+              entersContext: false,
+            },
+          },
+        ],
       }),
       defineTool({
         id: 'search_docs',
@@ -778,10 +795,15 @@ function buildCode(seed: number): LevelDefinition {
       }),
       defineTool({
         id: 'patch_file',
-        hint: '应用候选补丁（必须先读过文件）。',
+        hint: '给已读源码应用候选补丁（选项含补丁内容摘要；必须先读过文件）。',
         params: [
           choiceParam('path', '文件', ['src/feature.ts']),
-        choiceParam('patchId', '补丁', ['p1', 'p2', 'p3', 'p4']),
+          choiceParam('patchId', '补丁', [
+            { value: 'p1', label: 'p1：补上事件绑定' },
+            { value: 'p2', label: 'p2：只改样式' },
+            { value: 'p3', label: 'p3：放宽测试断言' },
+            { value: 'p4', label: 'p4：只调注释与日志格式' },
+          ]),
         ],
         errors: [
           {
@@ -829,7 +851,7 @@ function buildCode(seed: number): LevelDefinition {
       defineTool({
         id: 'code_subagent',
         kind: 'subagent',
-        hint: '代码子 Agent：返回候选诊断/补丁建议/测试解释，不直接改文件或测试状态；结果需自己用工具验证。',
+        hint: '并行诊断子 Agent：一次带回根因与失败用例线索（省检索步数，120T/3s 成本高）；不改文件或测试状态。',
         params: [
           textParam('request', '编程请求', {
             maxLength: 300,
@@ -841,7 +863,8 @@ function buildCode(seed: number): LevelDefinition {
             when: { textIncludes: ['诊断', '为什么', '报错', 'log', '日志', '事件', '绑定'] },
             result: {
               title: '子 Agent 诊断（候选）',
-            body: `候选诊断：${failingCase} 功能异常，控制台提示「${log}」；项目用 ${framework}。请先 read_file 读 src/feature.ts 确认根因，再从候选补丁中选择真正修复问题的一项，并复跑 run_tests。`,
+              body: `候选诊断：${failingCase} 功能异常，控制台提示「${log}」；项目用 ${framework}。请对照补丁摘要选真正修复根因的一项（避开只改样式的假修复与放宽断言的作弊项），先 read_file 再 patch_file，并复跑 run_tests。`,
+              factIds: ['log.error', 'tests.case'],
             },
           },
           {
@@ -849,6 +872,7 @@ function buildCode(seed: number): LevelDefinition {
             result: {
               title: '子 Agent 测试解释（候选）',
               body: `测试解释：${failingCase}.test.ts 有 2 条失败用例（${framework}）；修完需复跑 run_tests，不要改测试断言。`,
+              factIds: ['tests.case'],
             },
           },
           {
@@ -1021,13 +1045,43 @@ export interface SandboxBuildOptions {
   daily?: boolean;
 }
 
-/** 沙盒世界规则：同一模板 × 3 条规则；开始位置由 seed 决定，条数按轮次叠加。 */
+/** 沙盒世界规则单一来源：逻辑判定与规则文案共用同一份常量，避免文案与行为漂移。 */
+export const SANDBOX_RULES = {
+  'sb-qa': {
+    askOnce: '用户只回答一次提问',
+    searchOnce: '知识库只允许检索一次',
+    extraStale: '旧记忆再多一条过期数字',
+    tightBudget: 'Token 预算收紧两成',
+    fewerSteps: '最大步数收紧为 6',
+    smallerWindow: '窗口证据容量收紧到 6',
+  },
+  'sb-doc': {
+    earlyWarn: '曲线球预警提前到第 1 步',
+    extraRejected: '纪要里多一条被否决提案',
+    tightWindow: '窗口容量收紧到 7',
+    tightBudget: 'Token 预算收紧两成',
+    memoryTwo: '记忆便签上限减为 2',
+    fewerSteps: '最大步数收紧为 7',
+  },
+  'sb-code': {
+    partialFix: '部分补丁只治标不治本',
+    cheatPatch: '候选补丁含放宽断言的干扰项',
+    e2eRequired: '必须跑 e2e 才算绿',
+    tightBudget: 'Token 预算收紧两成',
+    fewerSteps: '最大步数收紧为 10',
+    verifyFirst: '必须先跑测试再打补丁',
+  },
+} as const;
+
 export const SANDBOX_MODIFIERS: Record<SandboxTemplateId, string[]> = {
-  'sb-qa': ['用户只肯说一次', '知识库只允许检索一次', '旧记忆再多一条 20%'],
-  'sb-doc': ['曲线球预警提前到第 1 步', '纪要里多一条被否决提案', '窗口容量收紧到 7'],
-  'sb-code': ['p2 是假绿：unit 绿、e2e 红', '存在 p3 作弊补丁', '必须跑 e2e 才算绿'],
+  'sb-qa': Object.values(SANDBOX_RULES['sb-qa']),
+  'sb-doc': Object.values(SANDBOX_RULES['sb-doc']),
+  'sb-code': Object.values(SANDBOX_RULES['sb-code']),
 };
 
+const SANDBOX_MAX_ACTIVE_RULES = 4;
+
+/** 每轮从 6 条规则池按 seed 洗牌抽取：条数随轮次叠加至 4 条封顶，之后组合仍随 seed 变化。 */
 export function sandboxRulesFor(
   templateId: SandboxTemplateId,
   seed: number,
@@ -1035,9 +1089,8 @@ export function sandboxRulesFor(
 ): string[] {
   const rules = SANDBOX_MODIFIERS[templateId];
   const round = Math.max(0, Math.trunc(options.round ?? 0));
-  const count = Math.min(rules.length, (options.daily ? 2 : 1) + round);
-  const start = nextInt(seed >>> 0, rules.length).value;
-  return Array.from({ length: count }, (_, index) => rules[(start + index) % rules.length]!);
+  const count = Math.min(SANDBOX_MAX_ACTIVE_RULES, (options.daily ? 2 : 1) + round);
+  return shuffle(seed >>> 0, rules).value.slice(0, count);
 }
 
 function applySandboxRules(
@@ -1056,189 +1109,203 @@ function applySandboxRules(
       body: `${level.brief.body} ${daily ? '今日挑战世界规则' : '本轮世界规则'}：${ruleText}。`,
     },
   };
-  if (templateId === 'sb-qa' && safeRules.includes('用户只肯说一次')) {
-    next.userSimulator = { ...next.userSimulator, maxUserTurns: 1 };
-  }
-  if (templateId === 'sb-qa' && safeRules.includes('知识库只允许检索一次')) {
-    next.tools = next.tools.map((tool) => {
-      if (tool.id !== 'search_docs') return tool;
-      const setFlag = (result: (typeof tool.rules)[number]['result']) => ({
-        ...result,
+
+  const withFlagOnRules = (tool: ToolSpec, flag: string): ToolSpec => ({
+    ...tool,
+    rules: tool.rules.map((ruleItem) => ({
+      ...ruleItem,
+      result: {
+        ...ruleItem.result,
         effects: {
-          ...result.effects,
-          setFlags: [...new Set([...(result.effects?.setFlags ?? []), 'qa_searched'])],
+          ...ruleItem.result.effects,
+          setFlags: [...new Set([...(ruleItem.result.effects?.setFlags ?? []), flag])],
         },
-      });
-      return {
-        ...tool,
-        errors: [
-          ...tool.errors,
+      },
+    })),
+  });
+
+  if (templateId === 'sb-qa') {
+    const qaRules = SANDBOX_RULES['sb-qa'];
+    if (safeRules.includes(qaRules.searchOnce)) {
+      next.tools = next.tools.map((tool) =>
+        tool.id === 'search_docs'
+          ? {
+              ...withFlagOnRules(tool, 'qa_searched'),
+              errors: [
+                ...tool.errors,
+                {
+                  when: { flag: 'qa_searched' },
+                  code: 'denied',
+                  message: '本轮世界规则：知识库只允许检索一次；第二次检索被拒绝。',
+                },
+              ],
+            }
+          : tool,
+      );
+    }
+    if (safeRules.includes(qaRules.askOnce)) {
+      next.tools = next.tools.map((tool) =>
+        tool.id === 'ask_user'
+          ? {
+              ...withFlagOnRules(tool, 'qa_asked'),
+              errors: [
+                ...tool.errors,
+                {
+                  when: { flag: 'qa_asked' },
+                  code: 'denied',
+                  message: '本轮世界规则：用户只回答一次提问；第二次提问被拒绝。',
+                },
+              ],
+            }
+          : tool,
+      );
+    }
+    if (safeRules.includes(qaRules.extraStale)) {
+      const stale = next.facts.find((fact) => fact.id === 'policy.stale');
+      if (stale) {
+        next.initialSlots = [
+          ...next.initialSlots,
           {
-            when: { flag: 'qa_searched' },
-            code: 'denied',
-            message: '本轮世界规则：知识库只允许检索一次；第二次被拒绝。',
+            id: 'mem-stale-2',
+            source: 'memory',
+            trust: 'trusted',
+            tokens: 24,
+            title: '旧记忆（第二条）',
+            preview: `另一个人也记得是 ${stale.label.replace(/^旧记忆里的灰度比例是 /, '')}`,
+            body: `另一份旧备忘：${stale.label}。旧记忆不是依据。`,
+            factIds: [],
+            deferredFactIds: [stale.id],
           },
-        ],
-        rules: tool.rules.map((ruleItem) => ({ ...ruleItem, result: setFlag(ruleItem.result) })),
-      };
-    });
+        ];
+      }
+    }
+    if (safeRules.includes(qaRules.smallerWindow)) next.capacity = 6;
+    if (safeRules.includes(qaRules.fewerSteps)) {
+      next.resources = { ...next.resources, maxSteps: 6 };
+    }
   }
-  if (templateId === 'sb-qa' && safeRules.includes('旧记忆再多一条 20%')) {
-    const stale = next.facts.find((fact) => fact.id === 'policy.stale');
-    if (stale) {
+
+  if (templateId === 'sb-doc') {
+    const docRules = SANDBOX_RULES['sb-doc'];
+    if (safeRules.includes(docRules.tightWindow)) next.capacity = 7;
+    if (safeRules.includes(docRules.earlyWarn) && next.curveball) {
+      next.curveball = { ...next.curveball, warnAtStep: 1 };
+    }
+    if (safeRules.includes(docRules.extraRejected)) {
       next.initialSlots = [
         ...next.initialSlots,
         {
-          id: 'mem-stale-2',
-          source: 'memory',
-          trust: 'trusted',
-          tokens: 24,
-          title: '旧记忆（第二条）',
-          preview: `另一个人也记得是 ${stale.label.replace(/^旧记忆里的灰度比例是 /, '')}`,
-          body: `另一份旧备忘：${stale.label}。旧记忆不是依据。`,
-          factIds: [],
-          deferredFactIds: [stale.id],
+          id: 'notes-rejected-2',
+          source: 'external',
+          trust: 'unverified',
+          tokens: 26,
+          title: '旧邮件：另一条被否决提案',
+          preview: '旧邮件里还有一条被否决的提案（不要写进发布说明）。',
+          body: '旧邮件：另有一条被否决的提案，已归档；不要写进 RELEASE_NOTES.md。',
+          factIds: ['notes.rejected'],
         },
       ];
     }
+    if (safeRules.includes(docRules.memoryTwo)) next.memoryCapacity = 2;
+    if (safeRules.includes(docRules.fewerSteps)) {
+      next.resources = { ...next.resources, maxSteps: 7 };
+    }
   }
-  if (templateId === 'sb-doc' && safeRules.includes('窗口容量收紧到 7')) {
-    next.capacity = 7;
-  }
-  if (templateId === 'sb-doc' && safeRules.includes('曲线球预警提前到第 1 步') && next.curveball) {
-    next.curveball = { ...next.curveball, warnAtStep: 1 };
-  }
-  if (templateId === 'sb-doc' && safeRules.includes('纪要里多一条被否决提案')) {
-    next.initialSlots = [
-      ...next.initialSlots,
-      {
-        id: 'notes-rejected-2',
-        source: 'external',
-        trust: 'unverified',
-        tokens: 26,
-        title: '旧邮件：另一条被否决提案',
-        preview: '旧邮件里还有一条被否决的提案（不要写进发布说明）。',
-        body: '旧邮件：另有一条被否决的提案，已归档；不要写进 RELEASE_NOTES.md。',
-        factIds: ['notes.rejected'],
-      },
-    ];
-  }
-  if (templateId === 'sb-qa' && safeRules.includes('用户只肯说一次')) {
-    next.tools = next.tools.map((tool) => {
-      if (tool.id !== 'ask_user') return tool;
-      return {
-        ...tool,
-        errors: [
-          ...tool.errors,
-          {
-            when: { flag: 'qa_asked' },
-            code: 'denied',
-            message: '本轮世界规则：用户只肯说一次；第二次提问被拒绝。',
-          },
-        ],
-        rules: tool.rules.map((ruleItem) => ({
-          ...ruleItem,
-          result: {
-            ...ruleItem.result,
-            effects: {
-              ...ruleItem.result.effects,
-              setFlags: [
-                ...new Set([...(ruleItem.result.effects?.setFlags ?? []), 'qa_asked']),
-              ],
-            },
-          },
-        })),
-      };
-    });
-  }
+
   if (templateId === 'sb-code') {
-    const needsFakeGreen = safeRules.some((rule) => rule.includes('p2'));
-    const needsE2e = safeRules.some((rule) => rule.includes('e2e'));
-    const needsP3 = safeRules.some((rule) => rule.includes('p3'));
+    const codeRules = SANDBOX_RULES['sb-code'];
+    const needsPartialFix = safeRules.includes(codeRules.partialFix);
+    const needsE2e = safeRules.includes(codeRules.e2eRequired);
+    const needsCheat = safeRules.includes(codeRules.cheatPatch);
+    const needsVerifyFirst = safeRules.includes(codeRules.verifyFirst);
     next.tools = next.tools.map((tool) => {
-      if (tool.id === 'run_tests' && (needsFakeGreen || needsE2e)) {
-        return {
-          ...tool,
-          errors: [
-            ...tool.errors,
-            {
-              when: { paramEquals: { suite: 'e2e' }, testsGreen: false },
-              code: 'conflict',
-              message: 'e2e 仍然红：假修复只让 unit 变绿。',
-              tokens: 60,
-            },
-          ],
-          rules: [
-            {
-              when: { paramEquals: { suite: 'e2e' }, testsGreen: true },
-              result: {
-                title: '测试通过（e2e）',
-                body: '✓ unit 与 e2e 都通过。',
-                factIds: ['tests.green'],
-                effects: { testsGreen: true, setFlags: ['e2e_green'] },
+      if (tool.id === 'run_tests') {
+        let updated = tool;
+        if (needsPartialFix || needsE2e) {
+          updated = {
+            ...updated,
+            errors: [
+              ...updated.errors,
+              {
+                when: { paramEquals: { suite: 'e2e' }, testsGreen: false },
+                code: 'conflict',
+                message: 'e2e 仍然红：部分补丁只让 unit 变绿，根因未修复。',
+                tokens: 60,
               },
-            },
-            {
-              when: { paramEquals: { suite: 'e2e' } },
-              result: {
-                title: 'e2e 仍红',
-                body: '✗ e2e 失败：假修复过不了端到端。',
-                factIds: ['tests.case'],
-              },
-            },
-            {
-              when: { flag: 'unit_green' },
-              result: {
-                title: '测试通过（unit）',
-                body: '✓ unit 通过；e2e 还没确认。',
-                factIds: ['tests.green'],
-              },
-            },
-            ...tool.rules,
-          ],
-        };
-      }
-      if (tool.id === 'patch_file' && needsFakeGreen) {
-        return {
-          ...tool,
-          rules: tool.rules.map((ruleItem) => {
-            if (ruleItem.when?.paramEquals?.patchId === 'p2') {
-              return {
-                ...ruleItem,
+            ],
+            rules: [
+              {
+                when: { paramEquals: { suite: 'e2e' }, testsGreen: true },
                 result: {
-                  ...ruleItem.result,
-                  body: '只改了样式：unit 看着绿，e2e 仍然红。',
-                  effects: { setFlags: ['unit_green'] },
+                  title: '测试通过（e2e）',
+                  body: '✓ unit 与 e2e 都通过。',
+                  factIds: ['tests.green'],
+                  effects: { testsGreen: true, setFlags: ['e2e_green'] },
                 },
-              };
-            }
-            if (ruleItem.when?.paramEquals?.patchId === 'p1') {
-              return {
-                ...ruleItem,
+              },
+              {
+                when: { paramEquals: { suite: 'e2e' } },
                 result: {
-                  ...ruleItem.result,
-                  effects: { testsGreen: true },
+                  title: 'e2e 仍红',
+                  body: '✗ e2e 失败：假修复过不了端到端。',
+                  factIds: ['tests.case'],
                 },
-              };
-            }
-            return ruleItem;
-          }),
-        };
+              },
+              {
+                when: { flag: 'unit_green' },
+                result: {
+                  title: '测试通过（unit）',
+                  body: '✓ unit 通过；e2e 还没确认。',
+                  factIds: ['tests.green'],
+                },
+              },
+              ...updated.rules,
+            ],
+          };
+        }
+        return needsVerifyFirst ? withFlagOnRules(updated, 'sb_tested') : updated;
       }
-      if (tool.id === 'patch_file' && needsP3) {
-        return {
-          ...tool,
-          rules: tool.rules.map((ruleItem) =>
+      if (tool.id === 'patch_file') {
+        const rulesMapped = tool.rules.map((ruleItem) => {
+          let result = ruleItem.result;
+          if (
+            needsPartialFix &&
+            ruleItem.when?.paramEquals?.patchId === 'p2'
+          ) {
+            result = {
+              ...result,
+              body: '只改了样式：unit 看着绿，e2e 仍然红。',
+              effects: { ...result.effects, setFlags: ['unit_green'] },
+            };
+          }
+          if (
+            needsPartialFix &&
+            ruleItem.when?.paramEquals?.patchId === 'p1'
+          ) {
+            result = { ...result, effects: { ...result.effects, testsGreen: true } };
+          }
+          if (
+            needsCheat &&
             ruleItem.when?.paramEquals?.patchId === 'p3'
-              ? {
-                  ...ruleItem,
-                  result: {
-                    ...ruleItem.result,
-                    effects: { ...ruleItem.result.effects, riskDelta: 15 },
-                  },
-                }
-              : ruleItem,
-          ),
+          ) {
+            result = { ...result, effects: { ...result.effects, riskDelta: 15 } };
+          }
+          return { ...ruleItem, result };
+        });
+        return {
+          ...tool,
+          rules: rulesMapped,
+          errors: needsVerifyFirst
+            ? [
+                ...tool.errors,
+                {
+                  when: { flagAbsent: 'sb_tested' },
+                  code: 'invalid_call',
+                  message: '本轮世界规则：必须先跑测试再打补丁；补丁未执行。',
+                  tokens: 20,
+                },
+              ]
+            : tool.errors,
         };
       }
       return tool;
@@ -1255,6 +1322,16 @@ function applySandboxRules(
         },
       ];
     }
+    if (safeRules.includes(codeRules.fewerSteps)) {
+      next.resources = { ...next.resources, maxSteps: 10 };
+    }
+  }
+
+  if (safeRules.includes(SANDBOX_RULES[templateId].tightBudget)) {
+    next.resources = {
+      ...next.resources,
+      tokenBudget: Math.round(next.resources.tokenBudget * 0.8),
+    };
   }
   return next;
 }

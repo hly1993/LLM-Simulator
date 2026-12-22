@@ -132,3 +132,33 @@ describe('think', () => {
     expect(result.state.step).toBe(0);
   });
 });
+
+describe('思考动作的真实收益', () => {
+  it('评估风险（topic=risk）花 1 步：降低风险、提升把握度并揭示来源信任档位', () => {
+    const base = testLevel();
+    const level = testLevel({
+      thinkTable: base.thinkTable.map((rule) =>
+        rule.when.topic === 'risk' ? { ...rule, revealTrustOn: undefined } : rule,
+      ),
+      resources: { ...base.resources, riskStart: 30 },
+    });
+    const before = createGame(level);
+    const result = applyAction(before, { kind: 'think', target: { topic: 'risk' } });
+    expect(result.ok).toBe(true);
+    expect(result.state.step).toBe(1);
+    expect(result.state.resources.risk).toBe(25);
+    expect(result.state.resources.confidence).toBeGreaterThan(before.resources.confidence);
+    expect(result.state.context.slots.filter((slot) => !slot.system).every((slot) => slot.trustRevealed)).toBe(true);
+  });
+
+  it('梳理计划（topic=plan）不凭空降低风险', () => {
+    const level = testLevel({
+      resources: { ...testLevel().resources, riskStart: 30 },
+    });
+    const before = createGame(level);
+    const result = applyAction(before, { kind: 'think', target: { topic: 'plan' } });
+    expect(result.ok).toBe(true);
+    expect(result.state.resources.risk).toBe(30);
+    expect(result.state.resources.confidence).toBeGreaterThan(before.resources.confidence);
+  });
+});

@@ -7,6 +7,7 @@ import { INTRO_SEEN_KEY } from '../../src/storage/intro';
 import {
   NOW,
   allUnlockedProgress,
+  clearedBest,
   compressSlotsByTitle,
   enterLevelFromMap,
   expectLevelBrief,
@@ -411,7 +412,7 @@ describe('非标准模式进度隔离与习惯作用域（App 级）', () => {
       prefs: { llmAssist: false },
     });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
     startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
@@ -477,7 +478,7 @@ describe('快速模式与系统 reduced-motion（App 级）', () => {
     fireEvent.click(screen.getByTestId('intro-skip'));
     expect(screen.queryByTestId('intro-sequence')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
     expect(screen.queryByTestId('concept-card')).toBeNull();
     expect(document.querySelector('.game-layout')).toHaveAttribute('data-reduce-motion', 'true');
     fireEvent.click(screen.getByRole('button', { name: '概念' }));
@@ -515,5 +516,26 @@ describe('快速模式与系统 reduced-motion（App 级）', () => {
     } finally {
       window.matchMedia = original;
     }
+  });
+});
+
+describe('标题页主按钮继续主线（不硬编码回第 1 关）', () => {
+  it('L1 已通关、L2 未通关且无中途存档时，主按钮显示「继续主线：…」并直接进入 L2 准备阶段', async () => {
+    seedSave({
+      progress: {
+        ...allUnlockedProgress({
+          best: clearedBest(['level-1'], 2),
+          seenConceptCards: ['level-1', 'level-2'],
+        }),
+        unlocked: ['level-2'],
+      },
+      prefs: { llmAssist: false, quickMode: true },
+    });
+    render(<App />);
+    const primary = screen.getByRole('button', { name: /继续主线：把纪要变成发布说明/ });
+    fireEvent.click(primary);
+    expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
+    expect(screen.getByTestId('workbench-topbar')).toHaveTextContent('把纪要变成发布说明');
+    expect(screen.getByTestId('workbench-topbar')).not.toHaveTextContent('值班问答');
   });
 });

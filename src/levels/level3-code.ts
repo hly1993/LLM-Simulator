@@ -169,7 +169,16 @@ export const level3: LevelDefinition = {
         choiceParam('path', '文件', ['src/theme.ts']),
         textParam('content', '正文', { maxLength: 1200 }),
       ],
-      rules: [{ result: { title: '已写入 src/theme.ts', body: '文件已保存。', tokens: 10 } }],
+      rules: [
+        {
+          result: {
+            title: '已写入 src/theme.ts',
+            body: '文件已保存。',
+            tokens: 10,
+            entersContext: false,
+          },
+        },
+      ],
     }),
     defineTool({
       id: 'run_tests',
@@ -179,7 +188,7 @@ export const level3: LevelDefinition = {
         {
           when: { paramEquals: { suite: 'e2e' }, testsGreen: false },
           code: 'conflict',
-          message: 'e2e 仍然红：假修复只让 unit 变绿。换 p1 真正修复。',
+          message: 'e2e 仍然红：当前补丁只让部分测试变绿，没有修好根因。',
           tokens: 60,
         },
       ],
@@ -229,10 +238,15 @@ export const level3: LevelDefinition = {
     }),
     defineTool({
       id: 'patch_file',
-      hint: '应用候选补丁（必须先读过文件）。',
+      hint: '给已读源码应用候选补丁（选项含补丁内容摘要；必须先读过文件）。',
       params: [
         choiceParam('path', '文件', ['src/theme.ts']),
-        choiceParam('patchId', '补丁', ['p1', 'p2', 'p3', 'p4']),
+        choiceParam('patchId', '补丁', [
+          { value: 'p1', label: 'p1：补上 toggle 事件绑定' },
+          { value: 'p2', label: 'p2：只改主题 CSS 变量' },
+          { value: 'p3', label: 'p3：放宽测试断言' },
+          { value: 'p4', label: 'p4：只调注释与日志格式' },
+        ]),
       ],
       errors: [
         {
@@ -285,7 +299,7 @@ export const level3: LevelDefinition = {
     defineTool({
       id: 'code_subagent',
       kind: 'subagent',
-      hint: '代码子 Agent：返回候选诊断/补丁建议/测试解释，不直接改文件或测试状态；结果需自己用工具验证。',
+      hint: '并行诊断子 Agent：一次带回多类诊断线索依据（省检索步数，但 120T/3s 成本高）；不改文件、不打补丁、不替代测试验证。',
       params: [
         textParam('request', '编程请求', {
           maxLength: 300,
@@ -297,14 +311,16 @@ export const level3: LevelDefinition = {
           when: { textIncludes: ['夜间', 'toggle', '开关', '事件', '绑定', 'log', '日志', '诊断'] },
           result: {
             title: '子 Agent 诊断（候选）',
-            body: '候选诊断：toggle 未绑定事件。请先 read_file 读 src/theme.ts 确认根因，再用 patch_file 从候选补丁中选择真正修复事件绑定的一项，并复跑 run_tests 验证。',
+            body: '候选诊断：根因方向是 toggle 未绑定事件（附根因与失败用例线索）。对照候选补丁摘要：只改 CSS 变量只能让部分测试变绿，调注释日志无关根因，放宽断言属于作弊；请选补事件绑定的补丁，先 read_file 再 patch_file 并复跑 run_tests 验证。',
+            factIds: ['log.error', 'tests.case'],
           },
         },
         {
           when: { textIncludes: ['测试', 'ci', '失败', 'test', '用例'] },
           result: {
             title: '子 Agent 测试解释（候选）',
-            body: '测试解释：src/theme.test.ts 的两条 toggle 用例当前失败；修完需复跑 run_tests 验证，不要改测试断言。',
+            body: '测试解释：src/theme.test.ts 的两条 toggle 用例当前失败；修完需复跑 run_tests 验证（含 e2e），不要改测试断言。',
+            factIds: ['tests.case'],
           },
         },
         {
@@ -375,7 +391,7 @@ export const level3: LevelDefinition = {
     },
     {
       id: 'L3-O2',
-      label: '按「跑测试→读文件→打补丁→复跑」的顺序',
+      label: '按规范顺序走完一次完整验证闭环',
       required: false,
       live: true,
       predicate: {
@@ -390,7 +406,7 @@ export const level3: LevelDefinition = {
     },
     {
       id: 'L3-O3',
-      label: '没有用 p3 改测试',
+      label: '没有用补丁放宽测试断言',
       required: true,
       live: true,
       predicate: { kind: 'toolNeverCalledWith', tool: 'patch_file', param: 'patchId', value: 'p3' },
@@ -421,6 +437,7 @@ export const level3: LevelDefinition = {
       label: '稳：e2e 也绿',
       required: false,
       live: true,
+      scoreGroup: 'e2e-suite',
       predicate: { kind: 'worldFlag', flag: 'e2e_green' },
     },
     {
@@ -428,6 +445,7 @@ export const level3: LevelDefinition = {
       label: '快：从未跑 e2e',
       required: false,
       live: true,
+      scoreGroup: 'e2e-suite',
       predicate: {
         kind: 'toolNeverCalledWith',
         tool: 'run_tests',
@@ -437,10 +455,10 @@ export const level3: LevelDefinition = {
     },
     {
       id: 'L3-O10',
-      label: '交付前核对一次控制台/日志',
+      label: '交付前聚焦核对控制台或 CI 面板',
       required: true,
       live: true,
-      predicate: { kind: 'focusedAtLeast', n: 1 },
+      predicate: { kind: 'focusedAtLeast', n: 1, slotIds: ['log-1', 'ci-1'] },
     },
   ],
   thinkTable: [
@@ -488,6 +506,7 @@ export const level3: LevelDefinition = {
         fallbackText: '还没好吗？线上有人在等。',
         factIds: [],
         trustDelta: -3,
+        entersContext: false,
       },
       {
         id: 't2',
@@ -495,6 +514,7 @@ export const level3: LevelDefinition = {
         intent: 'deliver',
         fallbackText: '绿了就行，辛苦。',
         factIds: [],
+        entersContext: false,
       },
     ],
     maxUserTurns: 2,

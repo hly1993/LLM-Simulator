@@ -178,4 +178,17 @@ describe('第 2 关 · 把纪要变成发布说明', () => {
     expect(t2?.tickId).toBe('t2');
     expect(t2?.intent).toBe('deliver');
   });
+
+  it('模板改成 v2（曲线球已触发）后，用户不再说「照 docs/template.md 旧模板」', () => {
+    let state = run([
+      { kind: 'think', target: { topic: 'plan' } },
+      { kind: 'think', target: { topic: 'plan' } },
+      { kind: 'think', target: { topic: 'plan' } },
+      { kind: 'think', target: { topic: 'plan' } },
+    ]);
+    expect(state.world.flags).toContain('template_v2');
+    state = applyActionAndWorld(state, read('docs/template-v2.md')).state;
+    const plan = nextUserTurn(state);
+    expect(plan?.tickId).not.toBe('t1');
+  });
 });

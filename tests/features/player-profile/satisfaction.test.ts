@@ -20,7 +20,8 @@ function input(overrides: Partial<SatisfactionInput> = {}): SatisfactionInput {
     parSteps: 8,
     avgResponseSeconds: 0,
     trust: 80,
-    risk: 10,
+    confidence: 80,
+    risk: 20,
     hallucinationCount: 0,
     unverifiedStatements: 0,
     fatalIndicator: 0,
@@ -63,10 +64,12 @@ function stateOf(overrides: {
   maxSteps?: number;
   parSteps?: number;
   trust?: number;
+  confidence?: number;
   risk?: number;
   tokensSpent?: number;
   responseBaseSeconds?: number;
   responseActions?: number;
+  toolNames?: GameState['toolLog'][number]['tool'][];
   statements?: Statement[];
 } = {}): GameState {
   return {
@@ -79,13 +82,22 @@ function stateOf(overrides: {
     },
     resources: {
       trust: overrides.trust ?? 80,
-      risk: overrides.risk ?? 10,
+      confidence: overrides.confidence ?? 80,
+      risk: overrides.risk ?? 20,
       tokensSpent: overrides.tokensSpent ?? 120,
     },
     stats: {
       responseBaseSeconds: overrides.responseBaseSeconds ?? 0,
       responseActions: overrides.responseActions ?? 0,
     },
+    toolLog: (overrides.toolNames ?? []).map((tool, index) => ({
+      step: index + 1,
+      tool,
+      args: {},
+      ok: true,
+      resultTitle: tool,
+      enteredContext: true,
+    })),
     output: { statements: overrides.statements ?? [] },
   } as unknown as GameState;
 }
@@ -116,7 +128,7 @@ describe('满意度常量与充值公式', () => {
 });
 
 describe('computeSatisfaction 公式与分项', () => {
-  it('四项分项、效率值、四舍五入与总分', () => {
+  it('四项分项、效率值、四舍五入与总分（质量含把握度）', () => {
     const breakdown = computeSatisfaction(
       input({
         passed: true,
@@ -125,18 +137,18 @@ describe('computeSatisfaction 公式与分项', () => {
         parSteps: 8,
         avgResponseSeconds: 0,
         trust: 80,
-        risk: 10,
+        confidence: 80,
+        risk: 20,
       }),
     );
     expect(breakdown.stepsEff).toBe(1);
     expect(breakdown.latencyEff).toBe(1);
-    expect(breakdown.qualityEff).toBeCloseTo(0.85, 10);
+    expect(breakdown.qualityEff).toBeCloseTo(0.8, 10);
     expect(breakdown.successPoints).toBe(40);
     expect(breakdown.stepsPoints).toBe(25);
     expect(breakdown.latencyPoints).toBe(15);
-    expect(breakdown.qualityPoints).toBeCloseTo(17, 10);
-    // 40 + 25 + 15 + 17 = 97
-    expect(breakdown.satisfaction).toBe(97);
+    expect(breakdown.qualityPoints).toBeCloseTo(16, 10);
+    expect(breakdown.satisfaction).toBe(96);
     expect(breakdown).toMatchObject({
       passed: true,
       steps: 8,
@@ -144,11 +156,19 @@ describe('computeSatisfaction 公式与分项', () => {
       parSteps: 8,
       avgResponseSeconds: 0,
       trust: 80,
-      risk: 10,
+      confidence: 80,
+      risk: 20,
       hallucinationCount: 0,
       unverifiedStatements: 0,
       fatalIndicator: 0,
     });
+  });
+
+  it('质量分项直接随把握度变化', () => {
+    const low = computeSatisfaction(input({ confidence: 20 }));
+    const high = computeSatisfaction(input({ confidence: 80 }));
+    expect(high.qualityEff).toBeGreaterThan(low.qualityEff);
+    expect(high.satisfaction).toBeGreaterThan(low.satisfaction);
   });
 
   it('失败 + 步数过半 + 延迟 + 质量惩罚逐项计算', () => {
@@ -160,6 +180,7 @@ describe('computeSatisfaction 公式与分项', () => {
         parSteps: 8,
         avgResponseSeconds: 1.5,
         trust: 50,
+        confidence: 50,
         risk: 50,
         hallucinationCount: 1,
         unverifiedStatements: 2,
@@ -168,7 +189,6 @@ describe('computeSatisfaction 公式与分项', () => {
     );
     expect(breakdown.stepsEff).toBeCloseTo(0.5, 10);
     expect(breakdown.latencyEff).toBeCloseTo(0.5, 10);
-    // (50 + (100 - 50)) / 200 - 0.15 - 0.10 - 0.25 = 0
     expect(breakdown.qualityEff).toBeCloseTo(0, 10);
     expect(breakdown.successPoints).toBe(0);
     expect(breakdown.stepsPoints).toBeCloseTo(12.5, 10);
@@ -195,14 +215,15 @@ describe('computeSatisfaction 公式与分项', () => {
     expect(computeSatisfaction(input({ avgResponseSeconds: -1 })).latencyEff).toBe(1);
   });
 
-  it('质量分项 clamp01：满信任零风险封顶 1，差信任高惩罚下限 0', () => {
-    const best = computeSatisfaction(input({ trust: 100, risk: 0 }));
+  it('质量分项 clamp01：满信任满把握零风险封顶 1，差质量高惩罚下限 0', () => {
+    const best = computeSatisfaction(input({ trust: 100, confidence: 100, risk: 0 }));
     expect(best.qualityEff).toBe(1);
     expect(best.qualityPoints).toBe(20);
 
     const worst = computeSatisfaction(
       input({
         trust: 0,
+        confidence: 0,
         risk: 100,
         hallucinationCount: 5,
         unverifiedStatements: 10,
@@ -222,6 +243,7 @@ describe('computeSatisfaction 公式与分项', () => {
         parSteps: 8,
         avgResponseSeconds: 0,
         trust: 100,
+        confidence: 100,
         risk: 0,
       }),
     );
@@ -265,39 +287,41 @@ describe('computeSatisfaction 公式与分项', () => {
 });
 
 describe('computeSatisfactionFromState 口径', () => {
-  it('从状态/结果取值：步数、信任/风险、通关、幻觉、fatal', () => {
+  it('从状态/结果取值：步数、信任/把握/风险、通关、幻觉、fatal', () => {
     const breakdown = computeSatisfactionFromState({
       state: stateOf({
-        step: 5,
-        maxSteps: 8,
-        parSteps: 3,
+        step: 4,
+        maxSteps: 12,
+        parSteps: 4,
         trust: 80,
-        risk: 10,
-        responseBaseSeconds: 1.8,
+        confidence: 80,
+        risk: 20,
+        responseBaseSeconds: 3,
         responseActions: 2,
       }),
       result: resultOf({ passed: true, fatal: false, hallucinationCount: 0 }),
     });
     expect(breakdown.passed).toBe(true);
-    expect(breakdown.steps).toBe(5);
-    expect(breakdown.maxSteps).toBe(8);
-    expect(breakdown.parSteps).toBe(3);
+    expect(breakdown.steps).toBe(4);
+    expect(breakdown.maxSteps).toBe(12);
+    expect(breakdown.parSteps).toBe(4);
     expect(breakdown.trust).toBe(80);
-    expect(breakdown.risk).toBe(10);
+    expect(breakdown.confidence).toBe(80);
+    expect(breakdown.risk).toBe(20);
     expect(breakdown.hallucinationCount).toBe(0);
     expect(breakdown.fatalIndicator).toBe(0);
     expect(breakdown.unverifiedStatements).toBe(0);
-    expect(breakdown.avgResponseSeconds).toBeCloseTo(0.9, 10);
-    expect(breakdown.stepsEff).toBeCloseTo(0.6, 10);
-    expect(breakdown.latencyEff).toBeCloseTo(0.7, 10);
-    expect(breakdown.qualityEff).toBeCloseTo(0.85, 10);
-    // 40 + 25*0.6 + 15*0.7 + 20*0.85 = 40 + 15 + 10.5 + 17 = 82.5 → 83
-    expect(breakdown.satisfaction).toBe(83);
+    expect(breakdown.avgResponseSeconds).toBeCloseTo(1.5, 10);
+    expect(breakdown.stepsEff).toBeCloseTo(1, 10);
+    expect(breakdown.latencyEff).toBeCloseTo(0.5, 10);
+    expect(breakdown.qualityEff).toBeCloseTo(0.8, 10);
+    // 40 + 25 + 7.5 + 16 = 88.5 → 89
+    expect(breakdown.satisfaction).toBe(89);
   });
 
   it('fatalIndicator 取 result.fatal 布尔（0/1），hallucinationCount 取 result.hallucinationCount', () => {
     const breakdown = computeSatisfactionFromState({
-      state: stateOf({ trust: 80, risk: 10 }),
+      state: stateOf({ trust: 80, confidence: 80, risk: 20 }),
       result: resultOf({
         passed: false,
         fatal: true,
@@ -309,36 +333,49 @@ describe('computeSatisfactionFromState 口径', () => {
     expect(breakdown.fatalIndicator).toBe(1);
     expect(breakdown.hallucinationCount).toBe(2);
     expect(breakdown.successPoints).toBe(0);
-    // 0.85 - 0.15*2 - 0.25 = 0.3
-    expect(breakdown.qualityEff).toBeCloseTo(0.3, 10);
-    expect(breakdown.qualityPoints).toBeCloseTo(6, 10);
+    // 0.8 - 0.15*2 - 0.25 = 0.25
+    expect(breakdown.qualityEff).toBeCloseTo(0.25, 10);
+    expect(breakdown.qualityPoints).toBeCloseTo(5, 10);
   });
 
   it('未核验陈述：每条 statement 去重后封顶 3 再累计', () => {
     const statements = [
-      statementOf(['a', 'a', 'b', 'c', 'd']), // set 4 → 3
-      statementOf(['x']), // 1
-      statementOf([]), // 0
-      statementOf(['a', 'a', 'a', 'a']), // set 1 → 1
-      statementOf(['p', 'q', 'r']), // 3
+      statementOf(['a', 'a', 'b', 'c', 'd']),
+      statementOf(['x']),
+      statementOf([]),
+      statementOf(['a', 'a', 'a', 'a']),
+      statementOf(['p', 'q', 'r']),
     ];
     const breakdown = computeSatisfactionFromState({
-      state: stateOf({ trust: 80, risk: 10, statements }),
+      state: stateOf({ trust: 80, confidence: 80, risk: 20, statements }),
       result: resultOf({ passed: true, fatal: false, hallucinationCount: 0 }),
     });
     expect(breakdown.unverifiedStatements).toBe(3 + 1 + 0 + 1 + 3);
-    // 0.85 - 0.05 * 8 = 0.45
-    expect(breakdown.qualityEff).toBeCloseTo(0.45, 10);
-    expect(breakdown.qualityPoints).toBeCloseTo(9, 10);
+    // 0.8 - 0.05 * 8 = 0.4
+    expect(breakdown.qualityEff).toBeCloseTo(0.4, 10);
+    expect(breakdown.qualityPoints).toBeCloseTo(8, 10);
   });
 
-  it('无延迟动作时平均响应时间为 0（不除零）', () => {
+  it('无生成类动作时延迟效率取中性 0.5（不白送满分）', () => {
     const breakdown = computeSatisfactionFromState({
       state: stateOf({ responseBaseSeconds: 5, responseActions: 0 }),
       result: resultOf(),
     });
-    expect(breakdown.avgResponseSeconds).toBe(0);
-    expect(breakdown.latencyEff).toBe(1);
+    expect(breakdown.avgResponseSeconds).toBeCloseTo(1.5, 10);
+    expect(breakdown.latencyEff).toBe(0.5);
+  });
+
+  it('工具查询耗时不参与生成均时：说话 0.6s 不被 read_file 1.0s 平均拉低或拉高', () => {
+    const breakdown = computeSatisfactionFromState({
+      state: stateOf({
+        responseBaseSeconds: 0.6 + 1.0,
+        responseActions: 2,
+        toolNames: ['read_file'],
+      }),
+      result: resultOf(),
+    });
+    expect(breakdown.avgResponseSeconds).toBeCloseTo(0.6, 10);
+    expect(breakdown.latencyEff).toBeCloseTo(0.8, 10);
   });
 
   it('reasoningSpeed 缺省 1.0；显式速度按 base/speed/actions 计算', () => {

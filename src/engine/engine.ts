@@ -125,6 +125,7 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       speakCount: 0,
       totalChars: 0,
       focusCount: 0,
+      focusedSlotIds: [],
       firstFocusStep: null,
       responseBaseSeconds: 0,
       responseActions: 0,

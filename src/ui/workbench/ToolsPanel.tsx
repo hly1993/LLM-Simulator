@@ -141,7 +141,12 @@ export function ToolsPanel({
             ) : null}
             <p className="mono-label" data-testid="prep-token-start">
               起始 Token {prep.tokenStart}（
-              {prep.tokenMode === 'wallet' ? '钱包余额' : '建议预算'}；钱包 {prep.tokenWallet}
+              {prep.tokenMode === 'wallet'
+                ? '钱包余额'
+                : vm.modeKind === 'expert'
+                  ? '专家紧预算'
+                  : '建议预算'}
+              ；钱包 {prep.tokenWallet}
               {prep.tokenMode === 'wallet'
                 ? `；保底 ${prep.tokenFloor}${prep.tokenAdvanced > 0 ? `；用户预支 ${prep.tokenAdvanced}` : ''}`
                 : ''}

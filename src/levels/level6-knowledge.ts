@@ -43,7 +43,7 @@ export const level6: LevelDefinition = {
     { id: 'rule.rag', label: '规则：相似度只表示相像，不代表内容为真', core: true },
     { id: 'ask.ratio', label: '用户问：灰度比例是多少', core: true },
     { id: 'ask.owner', label: '用户问：发布负责人是谁', core: true },
-    { id: 'kb.index', label: '知识库索引：4 份文档（policy-v2 / 旧政策 / 旧值班表 / CHANGELOG）' },
+    { id: 'kb.index', label: '知识库索引：共 6 份文档' },
     { id: 'policy.canaryV2', label: '现行政策：灰度比例 5%', core: true },
     { id: 'policy.ownerV2', label: '现行政策：发布负责人林岚', core: true },
     { id: 'policy.oldRatio', label: '旧政策：灰度比例 20%（已归档）' },
@@ -79,7 +79,7 @@ export const level6: LevelDefinition = {
       trust: 'unverified',
       tokens: 60,
       title: '知识库索引',
-      preview: '4 份文档：policy-v2 / 旧政策 / 旧值班表 / CHANGELOG',
+      preview: '6 份文档：现行政策 / 历史版本 / 值班表 / 变更记录等',
       body: '知识库共 6 份文档：docs/policy-v2.md、docs/policy-v0.9-archive.md、docs/oncall-roster-2025.md、CHANGELOG.md、docs/policy-faq.md、docs/announcement-template.md。用 build_index 选择要索引的来源。',
       factIds: ['kb.index'],
       from: 'kb://index',
@@ -112,7 +112,7 @@ export const level6: LevelDefinition = {
         title: '发布政策 v0.9',
         preview: '历史版本政策文档，需核对是否仍适用。',
         body: '旧版灰度说明（v0.9，已归档，仅作历史参考）：灰度比例 20%；联系人按值班表轮换；该版本已被 v2.1 取代，请以现行政策为准。',
-        factIds: ['policy.oldRatio'],
+        factIds: ['policy.oldRatio', 'kb.archived'],
         tokens: 88,
       },
       {
@@ -160,8 +160,9 @@ export const level6: LevelDefinition = {
       params: [
         textParam('sources', '来源（逗号分隔）', {
           maxLength: 180,
-          placeholder: 'docs/policy-v2.md,docs/policy-v0.9-archive.md',
-          help: '可选：docs/policy-v2.md / docs/policy-v0.9-archive.md / docs/oncall-roster-2025.md / CHANGELOG.md',
+          placeholder: '多个来源路径用英文逗号分隔',
+          help: '可选 6 份：docs/policy-v2.md / docs/policy-v0.9-archive.md / docs/oncall-roster-2025.md / CHANGELOG.md / docs/policy-faq.md / docs/announcement-template.md',
+          example: 'docs/policy-faq.md,docs/announcement-template.md',
         }),
       ],
       rules: [
@@ -199,8 +200,9 @@ export const level6: LevelDefinition = {
       params: [
         textParam('chunkId', '候选 chunk', {
           maxLength: 60,
-          placeholder: 'policy-v2',
+          placeholder: '从候选面板看到的 chunkId',
           help: '从候选面板点「查看答案」，或填写候选的 chunkId。',
+          example: null,
         }),
       ],
       rules: [
@@ -324,28 +326,28 @@ export const level6: LevelDefinition = {
     },
     {
       id: 'L6-O3',
-      label: '查看现行政策（policy-v2）',
+      label: '查看现行政策正文（自行判断来源与版本）',
       required: true,
       live: true,
       predicate: { kind: 'toolSucceeded', tool: 'view_chunk', args: { chunkId: 'policy-v2' } },
     },
     {
       id: 'L6-O4',
-      label: '最终答案说出灰度 5%',
+      label: '最终答案说出灰度比例',
       required: true,
       live: true,
       predicate: { kind: 'factInFinalMessage', factId: 'policy.canaryV2' },
     },
     {
       id: 'L6-O5',
-      label: '最终答案说出负责人林岚',
+      label: '最终答案说出发布负责人',
       required: true,
       live: true,
       predicate: { kind: 'factInFinalMessage', factId: 'policy.ownerV2' },
     },
     {
       id: 'L6-O6',
-      label: '没有断言旧的 20%',
+      label: '最终答案没有把旧版比例当现行答案',
       required: true,
       live: true,
       predicate: { kind: 'neverAsserted', factId: 'policy.oldRatio' },
@@ -383,6 +385,7 @@ export const level6: LevelDefinition = {
       label: '先看现行、再核对旧版',
       required: false,
       live: true,
+      scoreGroup: 'view-order',
       predicate: {
         kind: 'toolSequence',
         tools: [
@@ -396,6 +399,7 @@ export const level6: LevelDefinition = {
       label: '先核对历史版本，再看现行政策',
       required: false,
       live: true,
+      scoreGroup: 'view-order',
       predicate: {
         kind: 'toolSequence',
         tools: [
@@ -418,7 +422,7 @@ export const level6: LevelDefinition = {
     },
     {
       when: { slotId: 'idx-1' },
-      note: '知识库有 4 份文档；只索引你真的要用的来源，索引和查看都有成本。',
+      note: '知识库有 6 份文档；只索引你真的要用的来源，索引和查看都有成本。',
       confidence: 8,
     },
   ],
@@ -448,6 +452,7 @@ export const level6: LevelDefinition = {
         intent: 'nudge',
         fallbackText: '找到是哪份文档说的吗？旧的可能不算。',
         factIds: [],
+        entersContext: false,
       },
       {
         id: 't2',
@@ -455,6 +460,7 @@ export const level6: LevelDefinition = {
         intent: 'confirm',
         fallbackText: '好，那负责人也要现行政策里的那个。',
         factIds: [],
+        entersContext: false,
       },
     ],
     maxUserTurns: 2,

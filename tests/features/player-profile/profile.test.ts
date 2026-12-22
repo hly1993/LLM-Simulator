@@ -19,6 +19,7 @@ import {
   MAX_INTELLIGENCE,
   REASONING_SPEED,
   contextCapacity,
+  dynamicEvidenceCapacity,
   defaultProfile,
   intelligence,
   isLevelCleared,
@@ -68,6 +69,13 @@ describe('玩家档案基础派生', () => {
     expect(REASONING_SPEED).toBe(1.0);
     expect(MAX_INTELLIGENCE).toBe(13);
     expect(reasoningSpeed()).toBe(1.0);
+  });
+
+  it('推理速度随主线通关数小幅成长（1.0x 起，每通关一关 +0.05x，上限 1.3x）', () => {
+    expect(reasoningSpeed(progressWithCleared(0))).toBe(1);
+    expect(reasoningSpeed(progressWithCleared(1))).toBe(1.05);
+    expect(reasoningSpeed(progressWithCleared(4))).toBe(1.2);
+    expect(reasoningSpeed(progressWithCleared(6))).toBe(1.3);
   });
 
   it('defaultProfile 返回全新初始档案 {500, null}', () => {
@@ -428,7 +436,7 @@ describe('挂载校验（validateMountLoadout）', () => {
       playerContextCapacity: 11,
       initialSlotCount: defaultInitial,
       mountedCount: 2,
-      dynamicCapacity: 9,
+      dynamicCapacity: 8,
       remainingCapacity: 11 - defaultInitial - 2,
       overCapacity: false,
       invalidTools: [],
@@ -484,7 +492,7 @@ describe('挂载校验（validateMountLoadout）', () => {
       ok: true,
       playerContextCapacity: 12,
       mountedCount: 3,
-      dynamicCapacity: 9,
+      dynamicCapacity: 8,
       remainingCapacity: 0,
       overCapacity: false,
       reason: null,
@@ -519,7 +527,7 @@ describe('挂载校验（validateMountLoadout）', () => {
     expect(invalidDeduped).toMatchObject({
       ok: false,
       mountedCount: 1,
-      dynamicCapacity: 9,
+      dynamicCapacity: 8,
       invalidTools: ['read_file'],
       reason: 'tool_not_mountable',
     });
@@ -566,13 +574,13 @@ describe('挂载校验（validateMountLoadout）', () => {
     expect(empty).toMatchObject({
       ok: true,
       mountedCount: 0,
-      dynamicCapacity: 10,
+      dynamicCapacity: 8,
       remainingCapacity: 10,
       reason: null,
     });
   });
 
-  it('练习模式按本关支持判定可挂载；动态容量 = max(0, 容量 - 挂载数)', () => {
+  it('练习模式按本关支持判定可挂载；动态容量 = max(0, min(属性容量 - 挂载数, 关卡窗口上限))', () => {
     const full = levelWithTools(ALL_TOOLS);
     const practice = validateMountLoadout({
       level: full,
@@ -743,5 +751,46 @@ describe('挂载切换（toggleMountTool）', () => {
       initialSlotCount: 10,
     });
     expect(removed).toEqual({ mountedTools: [], ok: true, reason: null });
+  });
+});
+
+describe('动态证据容量上限（关卡窗口与玩家属性共同约束）', () => {
+  it('dynamicEvidenceCapacity = min(玩家容量 - 挂载数, 关卡窗口上限) 且下限 0', () => {
+    expect(dynamicEvidenceCapacity(14, 5, 8)).toBe(8);
+    expect(dynamicEvidenceCapacity(14, 7, 8)).toBe(7);
+    expect(dynamicEvidenceCapacity(10, 12, 8)).toBe(0);
+  });
+
+  it('L5（关卡窗口 8、初始槽 7）挂载 5 件动态容量为 8；挂载过多导致证据容量装不下初始槽则拒绝', () => {
+    const level = LEVELS['level-5'];
+    const five = validateMountLoadout({
+      level,
+      progress: progressWithCleared(4),
+      mode: 'practice',
+      mountedTools: ['run_tests', 'read_file', 'write_file', 'deploy_release', 'send_message'],
+    });
+    expect(five.dynamicCapacity).toBe(8);
+    expect(five.overCapacity).toBe(false);
+
+    const many = validateMountLoadout({
+      level,
+      progress: progressWithCleared(4),
+      mode: 'practice',
+      mountedTools: [
+        'run_tests',
+        'read_file',
+        'write_file',
+        'deploy_release',
+        'send_message',
+        'search_docs',
+        'ask_user',
+        'patch_file',
+        'code_subagent',
+      ],
+    });
+    expect(many.dynamicCapacity).toBe(5);
+    expect(many.overCapacity).toBe(true);
+    expect(many.ok).toBe(false);
+    expect(many.reason).toBe('over_capacity');
   });
 });

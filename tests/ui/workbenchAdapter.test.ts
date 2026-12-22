@@ -103,7 +103,7 @@ describe('workbench adapter：文件卡派生（无正文泄漏）', () => {
   const level2 = LEVELS['level-2'];
   const playerTools: ToolId[] = ['search_docs', 'ask_user', 'read_file', 'write_file'];
 
-  it('准备阶段：未读文件不可读取、资料不可聚焦、知识源提示 RAG，且无正文键', () => {
+  it('准备阶段：未读文件不可读取、资料不可聚焦、槽位知识源提示聚焦查看，且无正文键', () => {
     const cards = deriveFileCards({
       level: level2,
       progress: progressWithCleared(1),
@@ -143,7 +143,8 @@ describe('workbench adapter：文件卡派生（无正文泄漏）', () => {
     expect(policy?.status).toBe('unread');
     expect(policy?.action).toEqual({ kind: 'focus_slot', slotId: 'doc-1' });
     expect(policy?.enabled).toBe(false);
-    expect(policy?.note).toContain('build_index');
+    expect(policy?.note).toContain('聚焦');
+    expect(policy?.note).not.toContain('build_index');
 
     for (const card of [...cards, ...l1Cards]) {
       expect(Object.keys(card)).not.toContain('body');
@@ -555,7 +556,7 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
       now: '2026-12-16T00:00:00.000Z',
     });
     expect(outcome.settled).toBe(true);
-    expect(outcome.satisfaction.satisfaction).toBe(90);
+    expect(outcome.satisfaction.satisfaction).toBe(89);
     expect(outcome.leftover).toBe(413);
     expect(outcome.recharge).toBe(165);
     expect(outcome.nextWallet).toBe(578);
@@ -569,15 +570,16 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
     expect(view.outcome).toBe('campaign-settled');
     expect(view.statusLabel).toBe(SETTLEMENT_STATUS.campaignSettled);
     expect(view.statusLabel).toBe('已结算 · 用户已充值');
-    expect(view.satisfaction).toBe(90);
+    expect(view.satisfaction).toBe(89);
     expect(view.tokensSpent).toBe(87);
     expect(view.suggestedBudget).toBe(160);
     expect(view.leftover).toBe(413);
     expect(view.recharge).toBe(165);
+    expect(view.advanceRepaid).toBe(0);
     expect(view.nextWallet).toBe(578);
     expect(view.walletBalance).toBe(578);
     expect(view.breakdown).toEqual(toSatisfactionBreakdownView(outcome.satisfaction));
-    expect(view.breakdown.satisfaction).toBe(90);
+    expect(view.breakdown.satisfaction).toBe(89);
     expect(view.growth).toEqual({
       nextLevelLabel: '把纪要变成发布说明',
       contextCapacityBefore: 10,
@@ -694,5 +696,22 @@ describe('workbench adapter：存档档案默认值', () => {
     const save = emptySave('2026-12-16T00:00:00.000Z');
     expect(save.version).toBe(3);
     expect(save.profile).toEqual({ tokenWallet: 500, lastSatisfaction: null });
+  });
+});
+
+describe('文件卡来源提示与关卡匹配', () => {
+  it('L1 基于槽位的知识源卡提示聚焦查看，不再错误指引 L6 的 build_index/vector_search 工具', () => {
+    const cards = deriveFileCards({
+      level: LEVELS['level-1'],
+      progress: emptyProgress(),
+      mode: 'campaign',
+      state: null,
+      mountedTools: [],
+      phase: 'prep',
+    });
+    const policyCard = cards.find((card) => card.id === 'l1-policy');
+    expect(policyCard).toBeDefined();
+    expect(policyCard?.note ?? '').not.toContain('build_index');
+    expect(policyCard?.note ?? '').not.toContain('vector_search');
   });
 });

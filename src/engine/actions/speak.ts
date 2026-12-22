@@ -42,9 +42,14 @@ export function handleSpeak(
   const report = matchClaims(text, state.level);
   emitStatement(next, events, step, text, report, 'user');
 
+  const lastStatement = next.output.statements[next.output.statements.length - 1];
   const badThisStep = next.violations.some((violation) => violation.step === step);
-  if (!badThisStep) {
-    adjustResource(next, events, step, 'trust', TRUST.goodSpeak, '交付良好');
+  if (!badThisStep && lastStatement) {
+    if (lastStatement.unverifiedText.length > 0) {
+      adjustResource(next, events, step, 'trust', TRUST.unverified, '有未核验表述');
+    } else if (lastStatement.assertedFacts.length > 0) {
+      adjustResource(next, events, step, 'trust', TRUST.goodSpeak, '交付良好');
+    }
   }
   const personaDelta = speakTrustDelta(next.level, text);
   if (personaDelta !== 0) {

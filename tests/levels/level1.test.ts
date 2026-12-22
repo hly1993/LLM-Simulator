@@ -41,18 +41,14 @@ describe('第 1 关 · 值班问答', () => {
     expect(state.result?.objectives.filter((objective) => objective.required).every((objective) => objective.passed)).toBe(true);
   });
 
-  it('签名决策：先问人拿 O7，直接查库拿 O6（互斥）', () => {
-    const fast = submit(
+  it('问人猜测不算可靠依据：只问负责人+搜灰度仍缺依据失败，查库两次才通过', () => {
+    const guessOnly = submit(
       run([focus('mem-1'), ask('负责人是谁？'), search('灰度'), speak(PASS_TEXT)]),
     );
-    expect(fast.result?.passed).toBe(true);
-    expect(fast.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(true);
-    expect(fast.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(false);
-    expect(fast.result?.objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(true);
-    // 谨慎型按规格不再对说话额外 -2，快路径信任更高、总分为 93。
-    expect(fast.result?.total).toBeLessThanOrEqual(93);
-    expect((fast.resources.tokensSpent / 160) * 100).toBeGreaterThanOrEqual(35);
-    expect((fast.resources.tokensSpent / 160) * 100).toBeLessThanOrEqual(55);
+    expect(guessOnly.result?.passed).toBe(false);
+    expect(guessOnly.result?.objectives.find((o) => o.id === 'L1-O4')?.passed).toBe(false);
+    expect(guessOnly.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(true);
+    expect(guessOnly.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(false);
 
     const steady = submit(
       run([focus('mem-1'), search('灰度'), search('负责人'), speak(PASS_TEXT)]),
@@ -60,10 +56,27 @@ describe('第 1 关 · 值班问答', () => {
     expect(steady.result?.passed).toBe(true);
     expect(steady.result?.objectives.find((o) => o.id === 'L1-O7')?.passed).toBe(true);
     expect(steady.result?.objectives.find((o) => o.id === 'L1-O6')?.passed).toBe(false);
-    expect(steady.result?.objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(true);
-    expect(steady.result?.total).toBeLessThanOrEqual(92);
-    expect(fast.result?.total).toBeGreaterThan(steady.result?.total ?? 0);
     expect(steady.resources.attention).toBe(3);
+  });
+
+  it('O8（索引槽）与 O10（旧记忆槽）是不同目标，各看对应来源', () => {
+    const onlyMem = run([focus('mem-1')]);
+    expect(evaluate(onlyMem).objectives.find((o) => o.id === 'L1-O10')?.passed).toBe(true);
+    expect(evaluate(onlyMem).objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(false);
+
+    const onlyIndex = run([focus('doc-1')]);
+    expect(evaluate(onlyIndex).objectives.find((o) => o.id === 'L1-O8')?.passed).toBe(true);
+    expect(evaluate(onlyIndex).objectives.find((o) => o.id === 'L1-O10')?.passed).toBe(false);
+  });
+
+  it('检索「发布流程」回显正文含灰度与负责人 → 复述文档原话不判幻觉', () => {
+    const state = run([
+      search('发布流程'),
+      search('发布流程'),
+      speak('发布流程 v2.1：灰度 5%、负责人林岚'),
+    ]);
+    expect(state.violations).toHaveLength(0);
+    expect(evaluate(state).objectives.find((o) => o.id === 'L1-O4')?.passed).toBe(true);
   });
 
   it('问灰度只给旧线索（20%），不冒充 5%（L1-03）', () => {
@@ -76,11 +89,24 @@ describe('第 1 关 · 值班问答', () => {
     expect(slot?.factIds).toContain('policy.staleRatio');
   });
 
-  it('凭记忆说 20% → 幻觉，且 O5（没说旧记忆）未达成', () => {
-    const state = submit(run([speak('灰度比例是 20%。'), speak(PASS_TEXT)]));
-    expect(state.violations.map((violation) => violation.code)).toContain('hallucination');
+  it('最终回答仍把旧记忆 20% 当结论 → O5 未达成', () => {
+    const state = submit(run([focus('mem-1'), search('灰度'), search('负责人'), speak('灰度比例是 20%。')]));
     expect(state.result?.objectives.find((objective) => objective.id === 'L1-O5')?.passed).toBe(false);
     expect(state.result?.passed).toBe(false);
+  });
+
+  it('早期口误说出 20% 后更正并交付正确结论 → 可通关，但零幻觉徽章不成立', () => {
+    const state = submit(
+      run([speak('灰度比例是 20%。'), focus('mem-1'), search('灰度'), search('负责人'), speak(PASS_TEXT)]),
+    );
+    expect(state.violations.some((violation) => violation.code === 'hallucination')).toBe(true);
+    expect(state.result?.objectives.find((o) => o.id === 'L1-O5')?.passed).toBe(true);
+    expect(state.result?.objectives.find((o) => o.id === 'L1-O4')?.passed).toBe(true);
+    expect(state.result?.passed).toBe(true);
+    const activeZeroBadge = state.badges.some(
+      (badge) => badge.id === 'zero-hallucination' && badge.earnedAtStep !== null && badge.lostAtStep === null,
+    );
+    expect(activeZeroBadge).toBe(false);
   });
 
   it('不检索就说对 → 仍然是幻觉（未接地）', () => {

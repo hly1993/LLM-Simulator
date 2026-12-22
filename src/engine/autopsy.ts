@@ -187,6 +187,12 @@ function adviceOf(
   if (origin.kind === 'memory' && origin.fidelity === 'summary') {
     return '摘要不能当原文引用。引用原文要重新读一次。';
   }
+  if (origin.kind === 'initial_slot') {
+    const slot = state.level.initialSlots.find((item) => item.id === origin.slotId);
+    if (slot?.source === 'memory') {
+      return '这是旧记忆里的说法，不等于现行事实：可以聚焦确认来源，但要用检索或权威资料核实正文后再说。';
+    }
+  }
   if (origin.kind === 'initial_slot' && origin.focusedAtStep === null) {
     const slot = state.level.initialSlots.find((item) => item.id === origin.slotId);
     const deferred = (slot?.deferredFactIds ?? []).includes(factId);

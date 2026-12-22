@@ -1,6 +1,5 @@
 import type { RefObject } from 'react';
 import { EventTimeline } from '../components/EventTimeline';
-import { ResourceBar } from '../components/ResourceBar';
 import type { PlayerAttributesView, WorkbenchGameView } from './types';
 
 export interface AttributeBarProps {
@@ -11,7 +10,7 @@ export interface AttributeBarProps {
   onToggleTimeline: () => void;
 }
 
-/** 底部属性区（全宽、始终可见）：玩家属性 + 本局资源 + 可展开事件时间线抽屉。 */
+/** 底部属性区（全宽）：玩家属性 + 可展开事件时间线抽屉；本局资源条放在中央动作台上方。 */
 export function AttributeBar({
   player,
   game,
@@ -45,19 +44,6 @@ export function AttributeBar({
           <span className="wb-attr" data-testid="player-last-satisfaction">
             上次满意度 {player.lastSatisfaction === null ? '—' : player.lastSatisfaction}
           </span>
-        </div>
-        <div className="wb-attributes__resources" aria-label="本局资源">
-          {game ? (
-            <ResourceBar
-              resources={game.view.resources}
-              step={game.view.meta.step}
-              maxSteps={game.view.meta.maxSteps}
-            />
-          ) : (
-            <p className="mono-label wb-resources-empty" data-testid="resource-bar-empty">
-              本局资源：开始任务后显示
-            </p>
-          )}
         </div>
         <div className="wb-footer__timeline">
           <button

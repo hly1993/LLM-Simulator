@@ -915,6 +915,7 @@ export function makeBreakdown(
     avgResponseSeconds: 1.1,
     latencyEff: 0.6333,
     trust: 62,
+    confidence: 80,
     risk: 12,
     hallucinationCount: 0,
     unverifiedStatements: 2,
@@ -950,6 +951,7 @@ export function makeSettlementView(
     suggestedBudget: 260,
     leftover: 320,
     recharge: 464,
+    advanceRepaid: null,
     nextWallet: 784,
     walletBalance: 784,
     growth: {
