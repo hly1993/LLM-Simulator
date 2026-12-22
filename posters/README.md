@@ -59,10 +59,10 @@ CHROME_PATH=/path/to/chrome node posters/render.mjs
 - **字体**：英文展示字 `Bahnschrift`（Windows 自带的 condensed 可变字体）、中文 `Noto Sans SC`
   （缺失时回退 `Microsoft YaHei`）、等宽 `Cascadia Mono` / `Consolas` / `DejaVu Sans Mono`。
   在缺少这些字体的机器上重新渲染时会回退到系统字体，版式不变但字形略有差异。
-- **文案依据**：以下均为 2026-12-17 对照源码 / `README.md` 核对的口径，海报只使用其中的核准数字：
+- **文案依据**：以下均为对照源码 / `README.md` 核对的口径（2026-12-22 复核推理速度、专家预算与钱包/重试规则），海报只使用其中的核准数字：
   - `README.md`（当前主线界面、动画系列、应用篇与总览页章节）。
-  - `src/features/player-profile/profile.ts`：上下文容量 `min(16, 10 + 主线已通关关卡数)`、推理速度 1.0x、知识收藏（展示，不计分）0–13；挂载工具每件占 1 格容量。
-  - `src/features/player-profile/satisfaction.ts` / `settlement.ts`：满意度 0–100 = 通过 40 + 步数 25 + 响应 15 + 质量 20；首次合格充值 `round(120 + 0.5×满意度)`（120–170），Token 跨关结转；失败与练习不结算；失败重试扣 10% 试错费（放弃修正后再重试也照扣）。
+  - `src/features/player-profile/profile.ts`：上下文容量 `min(16, 10 + 主线已通关关卡数)`、推理速度随主线通关 `1.0–1.3x`（基准 1.0x，每通关一关 +0.05x）、知识收藏（展示，不计分）0–13；挂载工具每件占 1 格容量（专家模式 Token 预算为建议预算 80%）。
+  - `src/features/player-profile/satisfaction.ts` / `settlement.ts`：满意度 0–100 = 成功 40 + 步数 25 + 响应 15 + 质量 20（质量含把握度）；首次合格充值 `round(120 + 0.5×满意度)`（120–170），Token 按真实钱包跨关结转（节余 + 充值 − 归还预支 = 下一关起始余额）；失败与练习不结算，重试不扣试错费（2026-12-22 复核更新）。
   - `src/engine/constants.ts` / `responseTime.ts`：12 个 JSON 工具（含 `code_subagent`，120 token / 3.0s / 1 步；通关第 2 关后解锁）；真实等待：说话 0.6s、思考 0.9s、工具 0.5–3.0s（代码子 Agent 3.0s）；schema 错误不计步不花 Token。
   - `src/levels/level1-qa.ts` … `level6-knowledge.ts`、`src/levels/concepts.ts`：六关标题、能力标签、概念卡与预计分钟（4–12 分钟）；L1 数据仅作为 L1 示例出现（8 步 / 4 点注意力 / 建议 160 token）。
   - `src/features/animation-series/episodes/index.ts`、`mechanism/episodes/*.ts`、`progress.ts`：7 集基础概念短片，时长 53 / 53 / 53 / 47 / 46 / 52 / 54 秒，幕数 6 / 6 / 6 / 5 / 5 / 6 / 6；逐集解锁（第 1 集默认；按顺序看完前一集解锁下一集，与主线通关无关）。

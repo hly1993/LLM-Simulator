@@ -181,3 +181,26 @@ describe('说话动作：自由文本 → 断言 → 接地结算', () => {
     expect(next.output.statements[0]?.target).toBe('user');
   });
 });
+
+describe('接地判卷一致性与信任反刷', () => {
+  it('词表外编造数字：不判幻觉但不得「交付良好」加信任，反扣未核验信任', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '大概是 30% 左右吧');
+    expect(next.violations).toHaveLength(0);
+    expect(next.output.statements[0]?.unverifiedText).toHaveLength(1);
+    expect(next.resources.trust).toBeLessThan(state.resources.trust);
+  });
+
+  it('纯未确认话术（无接地断言）不刷信任、不计未核验', () => {
+    const state = createGame(testLevel());
+    const next = play(state, '我还没确认');
+    expect(next.output.statements[0]?.unverifiedText).toEqual([]);
+    expect(next.output.statements[0]?.assertedFacts).toEqual([]);
+    expect(next.resources.trust).toBe(state.resources.trust);
+  });
+
+  it('Markdown 短结构标题（## 时间 / ## 范围）不计未核验句', () => {
+    const report = matchClaims('## 范围\n## 时间', testLevel());
+    expect(report.unverifiedText).toEqual([]);
+  });
+});

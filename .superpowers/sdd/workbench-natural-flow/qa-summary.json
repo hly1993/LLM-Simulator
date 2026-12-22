@@ -1,0 +1,5059 @@
+{
+  "before": {
+    "generatedAt": "2026-12-22T10:32:32.090Z",
+    "cases": [
+      {
+        "viewport": [
+          1072,
+          879
+        ],
+        "dpr": 1,
+        "doc": [
+          1072,
+          879
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [
+          {
+            "label": "chat",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "chatList",
+            "visFrac": 0.1,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "badges",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>panel chat",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>badges",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.2,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".tool-editor",
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__status",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__actions",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__history",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.2,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".wb-brief .brief",
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          },
+          {
+            "label": ".wb-brief .brief__objectives",
+            "visFrac": 0.2,
+            "clippedBy": "wb-brief"
+          }
+        ],
+        "atTop": {
+          "stream": {
+            "w": 583.4,
+            "h": 348.2,
+            "scrollH": 510,
+            "clientH": 348,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 566.4,
+            "h": 140,
+            "scrollH": 170,
+            "clientH": 138,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "chatList": {
+            "w": 540.4,
+            "h": 120,
+            "scrollH": 120,
+            "clientH": 120,
+            "visFrac": 0.1,
+            "clippedBy": "wb-stream"
+          },
+          "badges": {
+            "w": 566.4,
+            "h": 14,
+            "scrollH": 30,
+            "clientH": 12,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "effect": {
+            "w": 566.4,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 583.4,
+            "h": 288.5,
+            "scrollH": 460,
+            "clientH": 286,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 550.4,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 550.4,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "brief": {
+            "w": 204.8,
+            "h": 298.9,
+            "scrollH": 550,
+            "clientH": 299,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 189.8,
+            "h": 550.5,
+            "scrollH": 548,
+            "clientH": 548,
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          },
+          "objectives": {
+            "w": 163.8,
+            "h": 315,
+            "scrollH": 315,
+            "clientH": 315,
+            "visFrac": 0.2,
+            "clippedBy": "wb-brief"
+          },
+          "left": {
+            "w": 221.8,
+            "h": 693.7,
+            "scrollH": 1149,
+            "clientH": 694,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 242.9,
+            "h": 693.7,
+            "scrollH": 694,
+            "clientH": 694,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1056,
+            "h": 94.5,
+            "scrollH": 95,
+            "clientH": 95,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 0
+            }
+          }
+        },
+        "afterAction": {
+          "effect": {
+            "w": 566.4,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 583.4,
+            "h": 288.5,
+            "scrollH": 460,
+            "clientH": 286,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 550.4,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 550.4,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "visFrac": 0
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 510,
+            "clientH": 348,
+            "scrollTopBefore": 162,
+            "scrollTopAfter": 162
+          },
+          "dock": {
+            "scrollH": 460,
+            "clientH": 286,
+            "scrollTopBefore": 85
+          },
+          "left": {
+            "scrollH": 1149,
+            "clientH": 694,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 550,
+            "clientH": 299,
+            "scrollTop": 0,
+            "scrollW": 190,
+            "clientW": 190,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1286,
+          1054
+        ],
+        "dpr": 1,
+        "doc": [
+          1286,
+          1054
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [
+          {
+            "label": "chat",
+            "visFrac": 0.4,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "chatList",
+            "visFrac": 0.7,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>panel chat",
+            "visFrac": 0.4,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.3,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".tool-editor",
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__status",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__actions",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__history",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.3,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".wb-brief .brief",
+            "visFrac": 0.7,
+            "clippedBy": "wb-brief"
+          },
+          {
+            "label": ".wb-brief .brief__objectives",
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          }
+        ],
+        "atTop": {
+          "stream": {
+            "w": 716,
+            "h": 427.5,
+            "scrollH": 510,
+            "clientH": 427,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 699,
+            "h": 140,
+            "scrollH": 170,
+            "clientH": 138,
+            "visFrac": 0.4,
+            "clippedBy": "wb-stream"
+          },
+          "chatList": {
+            "w": 673,
+            "h": 120,
+            "scrollH": 120,
+            "clientH": 120,
+            "visFrac": 0.7,
+            "clippedBy": "wb-stream"
+          },
+          "badges": {
+            "w": 699,
+            "h": 14,
+            "scrollH": 30,
+            "clientH": 12,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 699,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 716,
+            "h": 361.2,
+            "scrollH": 475,
+            "clientH": 359,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 683,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 683,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "brief": {
+            "w": 235.4,
+            "h": 358.4,
+            "scrollH": 501,
+            "clientH": 358,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 220.4,
+            "h": 501,
+            "scrollH": 499,
+            "clientH": 499,
+            "visFrac": 0.7,
+            "clippedBy": "wb-brief"
+          },
+          "objectives": {
+            "w": 194.4,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          },
+          "left": {
+            "w": 252.4,
+            "h": 845.7,
+            "scrollH": 1234,
+            "clientH": 846,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 277.6,
+            "h": 845.7,
+            "scrollH": 846,
+            "clientH": 846,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1262,
+            "h": 77.5,
+            "scrollH": 78,
+            "clientH": 78,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 0
+            }
+          }
+        },
+        "afterAction": {
+          "effect": {
+            "w": 699,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 716,
+            "h": 361.2,
+            "scrollH": 475,
+            "clientH": 359,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 683,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 683,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "visFrac": 0
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 510,
+            "clientH": 427,
+            "scrollTopBefore": 83,
+            "scrollTopAfter": 83
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 359,
+            "scrollTopBefore": 24
+          },
+          "left": {
+            "scrollH": 1234,
+            "clientH": 846,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 501,
+            "clientH": 358,
+            "scrollTop": 0,
+            "scrollW": 220,
+            "clientW": 220,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1600,
+          1000
+        ],
+        "dpr": 1,
+        "doc": [
+          1600,
+          1000
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [
+          {
+            "label": "chat",
+            "visFrac": 0.2,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "chatList",
+            "visFrac": 0.5,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>panel chat",
+            "visFrac": 0.2,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.3,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".tool-editor",
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__status",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__actions",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__history",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.3,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".wb-brief .brief",
+            "visFrac": 0.7,
+            "clippedBy": "wb-brief"
+          },
+          {
+            "label": ".wb-brief .brief__objectives",
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          }
+        ],
+        "atTop": {
+          "stream": {
+            "w": 898.1,
+            "h": 399.5,
+            "scrollH": 510,
+            "clientH": 399,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 881.1,
+            "h": 140,
+            "scrollH": 170,
+            "clientH": 138,
+            "visFrac": 0.2,
+            "clippedBy": "wb-stream"
+          },
+          "chatList": {
+            "w": 855.1,
+            "h": 120,
+            "scrollH": 120,
+            "clientH": 120,
+            "visFrac": 0.5,
+            "clippedBy": "wb-stream"
+          },
+          "badges": {
+            "w": 881.1,
+            "h": 14,
+            "scrollH": 30,
+            "clientH": 12,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 881.1,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 898.1,
+            "h": 338.8,
+            "scrollH": 475,
+            "clientH": 337,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 865.1,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0.5,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 865.1,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "brief": {
+            "w": 298.2,
+            "h": 340,
+            "scrollH": 484,
+            "clientH": 340,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 283.2,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 0.7,
+            "clippedBy": "wb-brief"
+          },
+          "objectives": {
+            "w": 257.2,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          },
+          "left": {
+            "w": 315.2,
+            "h": 795.2,
+            "scrollH": 1177,
+            "clientH": 795,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 346.7,
+            "h": 795.2,
+            "scrollH": 795,
+            "clientH": 795,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1576,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 0
+            }
+          }
+        },
+        "afterAction": {
+          "effect": {
+            "w": 881.1,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 898.1,
+            "h": 338.8,
+            "scrollH": 475,
+            "clientH": 337,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 865.1,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0.5,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 865.1,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "visFrac": 0
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 510,
+            "clientH": 399,
+            "scrollTopBefore": 111,
+            "scrollTopAfter": 111
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 337,
+            "scrollTopBefore": 49
+          },
+          "left": {
+            "scrollH": 1177,
+            "clientH": 795,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 340,
+            "scrollTop": 0,
+            "scrollW": 283,
+            "clientW": 283,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "doc": [
+          1920,
+          1080
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [
+          {
+            "label": "chat",
+            "visFrac": 0.5,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "chatList",
+            "visFrac": 0.9,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>panel chat",
+            "visFrac": 0.5,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.4,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".tool-editor",
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__status",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__actions",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__history",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.4,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".wb-brief .brief",
+            "visFrac": 0.8,
+            "clippedBy": "wb-brief"
+          },
+          {
+            "label": ".wb-brief .brief__objectives",
+            "visFrac": 0.6,
+            "clippedBy": "wb-brief"
+          }
+        ],
+        "atTop": {
+          "stream": {
+            "w": 944.5,
+            "h": 443.8,
+            "scrollH": 510,
+            "clientH": 444,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 927.5,
+            "h": 140,
+            "scrollH": 170,
+            "clientH": 138,
+            "visFrac": 0.5,
+            "clippedBy": "wb-stream"
+          },
+          "chatList": {
+            "w": 901.5,
+            "h": 120,
+            "scrollH": 120,
+            "clientH": 120,
+            "visFrac": 0.9,
+            "clippedBy": "wb-stream"
+          },
+          "badges": {
+            "w": 927.5,
+            "h": 14,
+            "scrollH": 30,
+            "clientH": 12,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 927.5,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 944.5,
+            "h": 374.4,
+            "scrollH": 475,
+            "clientH": 372,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 911.5,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 911.5,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "brief": {
+            "w": 314.2,
+            "h": 367.2,
+            "scrollH": 484,
+            "clientH": 367,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 299.2,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 0.8,
+            "clippedBy": "wb-brief"
+          },
+          "objectives": {
+            "w": 273.2,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 0.6,
+            "clippedBy": "wb-brief"
+          },
+          "left": {
+            "w": 331.2,
+            "h": 875.2,
+            "scrollH": 1231,
+            "clientH": 875,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 364.3,
+            "h": 875.2,
+            "scrollH": 875,
+            "clientH": 875,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1656,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 0
+            }
+          }
+        },
+        "afterAction": {
+          "effect": {
+            "w": 927.5,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 944.5,
+            "h": 374.4,
+            "scrollH": 475,
+            "clientH": 372,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 911.5,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 911.5,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "visFrac": 0
+            },
+            ".tool-editor__actions": {
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "visFrac": 0
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 510,
+            "clientH": 444,
+            "scrollTopBefore": 66,
+            "scrollTopAfter": 66
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 372,
+            "scrollTopBefore": 9
+          },
+          "left": {
+            "scrollH": 1231,
+            "clientH": 875,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 367,
+            "scrollTop": 0,
+            "scrollW": 299,
+            "clientW": 299,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "doc": [
+          1440,
+          900
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [
+          {
+            "label": "chat",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "chatList",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "badges",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>panel chat",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>badges",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.2,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".tool-editor",
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__status",
+            "visFrac": 0.4,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__actions",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__history",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.2,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".wb-brief .brief",
+            "visFrac": 0.6,
+            "clippedBy": "wb-brief"
+          },
+          {
+            "label": ".wb-brief .brief__objectives",
+            "visFrac": 0.4,
+            "clippedBy": "wb-brief"
+          }
+        ],
+        "atTop": {
+          "stream": {
+            "w": 805.3,
+            "h": 342,
+            "scrollH": 510,
+            "clientH": 342,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 788.3,
+            "h": 140,
+            "scrollH": 170,
+            "clientH": 138,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "chatList": {
+            "w": 762.3,
+            "h": 120,
+            "scrollH": 120,
+            "clientH": 120,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "badges": {
+            "w": 788.3,
+            "h": 14,
+            "scrollH": 30,
+            "clientH": 12,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "effect": {
+            "w": 788.3,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 805.3,
+            "h": 292.7,
+            "scrollH": 475,
+            "clientH": 291,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 772.3,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 772.3,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "brief": {
+            "w": 266.2,
+            "h": 306,
+            "scrollH": 484,
+            "clientH": 306,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 251.2,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 0.6,
+            "clippedBy": "wb-brief"
+          },
+          "objectives": {
+            "w": 225.2,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 0.4,
+            "clippedBy": "wb-brief"
+          },
+          "left": {
+            "w": 283.2,
+            "h": 691.7,
+            "scrollH": 1109,
+            "clientH": 692,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 311.5,
+            "h": 691.7,
+            "scrollH": 692,
+            "clientH": 692,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1416,
+            "h": 77.5,
+            "scrollH": 78,
+            "clientH": 78,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 0.4
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 0
+            }
+          }
+        },
+        "afterAction": {
+          "effect": {
+            "w": 788.3,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 805.3,
+            "h": 292.7,
+            "scrollH": 475,
+            "clientH": 291,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 772.3,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 772.3,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "visFrac": 0.8
+            },
+            ".tool-editor__tabs": {
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "visFrac": 0.4
+            },
+            ".tool-editor__actions": {
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "visFrac": 0
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 510,
+            "clientH": 342,
+            "scrollTopBefore": 168,
+            "scrollTopAfter": 168
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 291,
+            "scrollTopBefore": 101
+          },
+          "left": {
+            "scrollH": 1109,
+            "clientH": 692,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 306,
+            "scrollTop": 0,
+            "scrollW": 251,
+            "clientW": 251,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1366,
+          768
+        ],
+        "dpr": 1,
+        "doc": [
+          1366,
+          768
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [
+          {
+            "label": "chat",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "chatList",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "badges",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "effect",
+            "visFrac": 0.8,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>panel chat",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>badges",
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "stream>panel effect effect--holo is-static",
+            "visFrac": 0.8,
+            "clippedBy": "wb-stream"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.1,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".tool-editor",
+            "visFrac": 0.7,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__tabs",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__hint",
+            "visFrac": 0.9,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__status",
+            "visFrac": 0.8,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__actions",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": ".tool-editor__history",
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          {
+            "label": "left>wb-context",
+            "visFrac": 0.1,
+            "clippedBy": "wb-left"
+          },
+          {
+            "label": ".wb-brief .brief",
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          },
+          {
+            "label": ".wb-brief .brief__objectives",
+            "visFrac": 0.2,
+            "clippedBy": "wb-brief"
+          }
+        ],
+        "atTop": {
+          "stream": {
+            "w": 762.4,
+            "h": 268.8,
+            "scrollH": 510,
+            "clientH": 269,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 745.4,
+            "h": 140,
+            "scrollH": 170,
+            "clientH": 138,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "chatList": {
+            "w": 719.4,
+            "h": 120,
+            "scrollH": 120,
+            "clientH": 120,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "badges": {
+            "w": 745.4,
+            "h": 14,
+            "scrollH": 30,
+            "clientH": 12,
+            "visFrac": 0,
+            "clippedBy": "wb-stream"
+          },
+          "effect": {
+            "w": 745.4,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 0.8,
+            "clippedBy": "wb-stream"
+          },
+          "dock": {
+            "w": 762.4,
+            "h": 233.9,
+            "scrollH": 475,
+            "clientH": 232,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 729.4,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 729.4,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.6,
+            "clippedBy": "wb-input-dock"
+          },
+          "brief": {
+            "w": 251.4,
+            "h": 261.1,
+            "scrollH": 484,
+            "clientH": 261,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 236.4,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 0.5,
+            "clippedBy": "wb-brief"
+          },
+          "objectives": {
+            "w": 210.4,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 0.2,
+            "clippedBy": "wb-brief"
+          },
+          "left": {
+            "w": 268.4,
+            "h": 559.7,
+            "scrollH": 1019,
+            "clientH": 560,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 295.2,
+            "h": 559.7,
+            "scrollH": 560,
+            "clientH": 560,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1342,
+            "h": 77.5,
+            "scrollH": 78,
+            "clientH": 78,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 0.7
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 0
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 0.9
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 0.8
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 0
+            }
+          }
+        },
+        "afterAction": {
+          "effect": {
+            "w": 745.4,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 0.8,
+            "clippedBy": "wb-stream"
+          },
+          "dock": {
+            "w": 762.4,
+            "h": 233.9,
+            "scrollH": 475,
+            "clientH": 232,
+            "visFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 729.4,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 0,
+            "clippedBy": "wb-input-dock"
+          },
+          "editor": {
+            "w": 729.4,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 0.6,
+            "clippedBy": "wb-input-dock"
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "visFrac": 0.7
+            },
+            ".tool-editor__tabs": {
+              "visFrac": 0
+            },
+            ".tool-editor__hint": {
+              "visFrac": 0.9
+            },
+            ".tool-editor__schema": {
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "visFrac": 0.8
+            },
+            ".tool-editor__actions": {
+              "visFrac": 0
+            },
+            ".tool-editor__history": {
+              "visFrac": 0
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 510,
+            "clientH": 269,
+            "scrollTopBefore": 241,
+            "scrollTopAfter": 241
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 232,
+            "scrollTopBefore": 167
+          },
+          "left": {
+            "scrollH": 1019,
+            "clientH": 560,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 261,
+            "scrollTop": 0,
+            "scrollW": 236,
+            "clientW": 236,
+            "scrollLeft": 0
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "generatedAt": "2026-12-22T10:38:54.118Z",
+    "cases": [
+      {
+        "viewport": [
+          1072,
+          879
+        ],
+        "dpr": 1,
+        "doc": [
+          1057,
+          1960
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 575,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 573,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 547,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 573,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 573,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 575,
+            "h": 461.5,
+            "scrollH": 460,
+            "clientH": 460,
+            "visFrac": 1,
+            "inViewFrac": 0.5,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 557,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 557,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 218.6,
+            "h": 501,
+            "scrollH": 501,
+            "clientH": 501,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 218.6,
+            "h": 501,
+            "scrollH": 499,
+            "clientH": 499,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 192.6,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 218.6,
+            "h": 1775.2,
+            "scrollH": 1775,
+            "clientH": 1775,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 239.4,
+            "h": 1775.2,
+            "scrollH": 1775,
+            "clientH": 1775,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1041,
+            "h": 94.5,
+            "scrollH": 95,
+            "clientH": 95,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 315,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 573,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 575,
+            "h": 461.5,
+            "scrollH": 460,
+            "clientH": 460,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 557,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 557,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 1,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 460,
+            "clientH": 460,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1775,
+            "clientH": 1775,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 501,
+            "clientH": 501,
+            "scrollTop": 0,
+            "scrollW": 219,
+            "clientW": 219,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1286,
+          1054
+        ],
+        "dpr": 1,
+        "doc": [
+          1271,
+          1914
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 707.3,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 705.3,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 679.3,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 705.3,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 705.3,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 707.3,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0.8,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 689.3,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 689.3,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.7,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 249.4,
+            "h": 484.5,
+            "scrollH": 484,
+            "clientH": 484,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 249.4,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 223.4,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 249.4,
+            "h": 1705.7,
+            "scrollH": 1706,
+            "clientH": 1706,
+            "visFrac": 1,
+            "inViewFrac": 0.6,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 274.3,
+            "h": 1705.7,
+            "scrollH": 1706,
+            "clientH": 1706,
+            "visFrac": 1,
+            "inViewFrac": 0.6,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1247,
+            "h": 77.5,
+            "scrollH": 78,
+            "clientH": 78,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 343,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 705.3,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 707.3,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 689.3,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 689.3,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 1,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 475,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1706,
+            "clientH": 1706,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 484,
+            "scrollTop": 0,
+            "scrollW": 249,
+            "clientW": 249,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1600,
+          1000
+        ],
+        "dpr": 1,
+        "doc": [
+          1585,
+          1850
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 889.4,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 887.4,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 861.4,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 887.4,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 887.4,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 889.4,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0.6,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 871.4,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 871.4,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.6,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 312.2,
+            "h": 484.5,
+            "scrollH": 484,
+            "clientH": 484,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 312.2,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 286.2,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 312.2,
+            "h": 1645.7,
+            "scrollH": 1646,
+            "clientH": 1646,
+            "visFrac": 1,
+            "inViewFrac": 0.5,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 343.4,
+            "h": 1645.7,
+            "scrollH": 1646,
+            "clientH": 1646,
+            "visFrac": 1,
+            "inViewFrac": 0.5,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1561,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 343,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 887.4,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 889.4,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 871.4,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 871.4,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 1,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 475,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1646,
+            "clientH": 1646,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 484,
+            "scrollTop": 0,
+            "scrollW": 312,
+            "clientW": 312,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "doc": [
+          1905,
+          1800
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 944.5,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 942.5,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 916.5,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 942.5,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 942.5,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 944.5,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0.8,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 926.5,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 926.5,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.8,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 331.2,
+            "h": 463.7,
+            "scrollH": 464,
+            "clientH": 464,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 331.2,
+            "h": 463.7,
+            "scrollH": 462,
+            "clientH": 462,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 305.2,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 331.2,
+            "h": 1594.9,
+            "scrollH": 1595,
+            "clientH": 1595,
+            "visFrac": 1,
+            "inViewFrac": 0.6,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 364.3,
+            "h": 1594.9,
+            "scrollH": 1595,
+            "clientH": 1595,
+            "visFrac": 1,
+            "inViewFrac": 0.6,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1656,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 343,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 942.5,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 944.5,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 926.5,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 926.5,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 1,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 475,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1595,
+            "clientH": 1595,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 464,
+            "clientH": 464,
+            "scrollTop": 0,
+            "scrollW": 331,
+            "clientW": 331,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1366,
+          768
+        ],
+        "dpr": 1,
+        "doc": [
+          1351,
+          1885
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 753.7,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 751.7,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 725.7,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 751.7,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 751.7,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 753.7,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0.2,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 735.7,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 0.9,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 735.7,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 265.4,
+            "h": 484.5,
+            "scrollH": 484,
+            "clientH": 484,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 265.4,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 239.4,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 265.4,
+            "h": 1676.7,
+            "scrollH": 1677,
+            "clientH": 1677,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 291.9,
+            "h": 1676.7,
+            "scrollH": 1677,
+            "clientH": 1677,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1327,
+            "h": 77.5,
+            "scrollH": 78,
+            "clientH": 78,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 343,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 751.7,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 753.7,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0.9,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 735.7,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 735.7,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.9,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 0.9,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 0.9,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 0.5,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 0,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 475,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1677,
+            "clientH": 1677,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 484,
+            "scrollTop": 0,
+            "scrollW": 265,
+            "clientW": 265,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "doc": [
+          1425,
+          1885
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 796.6,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 794.6,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 768.6,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 794.6,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 794.6,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 796.6,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 778.6,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 778.6,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.3,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 280.2,
+            "h": 484.5,
+            "scrollH": 484,
+            "clientH": 484,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 280.2,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 254.2,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 280.2,
+            "h": 1676.7,
+            "scrollH": 1677,
+            "clientH": 1677,
+            "visFrac": 1,
+            "inViewFrac": 0.5,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 308.2,
+            "h": 1676.7,
+            "scrollH": 1677,
+            "clientH": 1677,
+            "visFrac": 1,
+            "inViewFrac": 0.5,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1401,
+            "h": 77.5,
+            "scrollH": 78,
+            "clientH": 78,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 343,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 794.6,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 796.6,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 778.6,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 778.6,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 1,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 475,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1677,
+            "clientH": 1677,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 484,
+            "scrollTop": 0,
+            "scrollW": 280,
+            "clientW": 280,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1024,
+          768
+        ],
+        "dpr": 1,
+        "doc": [
+          1009,
+          1975
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 548.1,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 546.1,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 520.1,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 546.1,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 546.1,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 548.1,
+            "h": 461.5,
+            "scrollH": 460,
+            "clientH": 460,
+            "visFrac": 1,
+            "inViewFrac": 0.2,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 530.1,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 530.1,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 208.5,
+            "h": 501,
+            "scrollH": 501,
+            "clientH": 501,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 208.5,
+            "h": 501,
+            "scrollH": 499,
+            "clientH": 499,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 182.5,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 208.5,
+            "h": 1789.7,
+            "scrollH": 1790,
+            "clientH": 1790,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 228.4,
+            "h": 1789.7,
+            "scrollH": 1790,
+            "clientH": 1790,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 993,
+            "h": 94.5,
+            "scrollH": 95,
+            "clientH": 95,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 350,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 546.1,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 548.1,
+            "h": 461.5,
+            "scrollH": 460,
+            "clientH": 460,
+            "visFrac": 1,
+            "inViewFrac": 0.9,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 530.1,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 530.1,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.9,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 0.9,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 0.9,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 0.9,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 0,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 460,
+            "clientH": 460,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1790,
+            "clientH": 1790,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 501,
+            "clientH": 501,
+            "scrollTop": 0,
+            "scrollW": 209,
+            "clientW": 209,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          2560,
+          1440
+        ],
+        "dpr": 1,
+        "doc": [
+          2545,
+          1800
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 944.5,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 942.5,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 916.5,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 942.5,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 942.5,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 944.5,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 926.5,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 926.5,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 331.2,
+            "h": 463.7,
+            "scrollH": 464,
+            "clientH": 464,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 331.2,
+            "h": 463.7,
+            "scrollH": 462,
+            "clientH": 462,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 305.2,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 331.2,
+            "h": 1594.9,
+            "scrollH": 1595,
+            "clientH": 1595,
+            "visFrac": 1,
+            "inViewFrac": 0.8,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 364.3,
+            "h": 1594.9,
+            "scrollH": 1595,
+            "clientH": 1595,
+            "visFrac": 1,
+            "inViewFrac": 0.8,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1656,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 343,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 942.5,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 944.5,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 926.5,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 926.5,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 1,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 475,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1595,
+            "clientH": 1595,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 464,
+            "clientH": 464,
+            "scrollTop": 0,
+            "scrollW": 331,
+            "clientW": 331,
+            "scrollLeft": 0
+          }
+        }
+      }
+    ]
+  },
+  "afterDpr15": {
+    "generatedAt": "2026-12-22T10:40:21.223Z",
+    "cases": [
+      {
+        "viewport": [
+          1072,
+          879
+        ],
+        "dpr": 1.5,
+        "doc": [
+          1057,
+          1960
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 575,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 573,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 547,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 573,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 573,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 575,
+            "h": 461.5,
+            "scrollH": 460,
+            "clientH": 460,
+            "visFrac": 1,
+            "inViewFrac": 0.5,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 557,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 557,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 218.6,
+            "h": 501,
+            "scrollH": 501,
+            "clientH": 501,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 218.6,
+            "h": 501,
+            "scrollH": 499,
+            "clientH": 499,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 192.6,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 218.6,
+            "h": 1775.2,
+            "scrollH": 1775,
+            "clientH": 1775,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 239.4,
+            "h": 1775.2,
+            "scrollH": 1775,
+            "clientH": 1775,
+            "visFrac": 1,
+            "inViewFrac": 0.4,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1041,
+            "h": 94.5,
+            "scrollH": 95,
+            "clientH": 95,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 315,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 573,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 575,
+            "h": 461.5,
+            "scrollH": 460,
+            "clientH": 460,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 557,
+            "h": 59,
+            "scrollH": 59,
+            "clientH": 59,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 557,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 1,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 460,
+            "clientH": 460,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1775,
+            "clientH": 1775,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 501,
+            "clientH": 501,
+            "scrollTop": 0,
+            "scrollW": 219,
+            "clientW": 219,
+            "scrollLeft": 0
+          }
+        }
+      },
+      {
+        "viewport": [
+          1366,
+          637
+        ],
+        "dpr": 1.5,
+        "doc": [
+          1351,
+          1885
+        ],
+        "horizontalOverflow": false,
+        "clippedByAncestors": [],
+        "atTop": {
+          "stream": {
+            "w": 753.7,
+            "h": 523,
+            "scrollH": 523,
+            "clientH": 523,
+            "visFrac": 1,
+            "inViewFrac": 0.9,
+            "clippedBy": null
+          },
+          "chat": {
+            "w": 751.7,
+            "h": 136,
+            "scrollH": 134,
+            "clientH": 134,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "chatList": {
+            "w": 725.7,
+            "h": 72,
+            "scrollH": 72,
+            "clientH": 72,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "badges": {
+            "w": 751.7,
+            "h": 31.5,
+            "scrollH": 30,
+            "clientH": 30,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "effect": {
+            "w": 751.7,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 0.9,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 753.7,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 735.7,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 735.7,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "brief": {
+            "w": 265.4,
+            "h": 484.5,
+            "scrollH": 484,
+            "clientH": 484,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "briefPanel": {
+            "w": 265.4,
+            "h": 484.5,
+            "scrollH": 482,
+            "clientH": 482,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "objectives": {
+            "w": 239.4,
+            "h": 265.5,
+            "scrollH": 266,
+            "clientH": 266,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "left": {
+            "w": 265.4,
+            "h": 1676.7,
+            "scrollH": 1677,
+            "clientH": 1677,
+            "visFrac": 1,
+            "inViewFrac": 0.3,
+            "clippedBy": null
+          },
+          "right": {
+            "w": 291.9,
+            "h": 1676.7,
+            "scrollH": 1677,
+            "clientH": 1677,
+            "visFrac": 1,
+            "inViewFrac": 0.3,
+            "clippedBy": null
+          },
+          "footer": {
+            "w": 1327,
+            "h": 77.5,
+            "scrollH": 78,
+            "clientH": 78,
+            "visFrac": 1,
+            "inViewFrac": 0,
+            "clippedBy": null
+          },
+          "toolParts": {
+            ".tool-editor": {
+              "scrollH": 349,
+              "clientH": 349,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "scrollH": 40,
+              "clientH": 40,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "scrollH": 15,
+              "clientH": 15,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "scrollH": 42,
+              "clientH": 42,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "scrollH": 80,
+              "clientH": 80,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "scrollH": 16,
+              "clientH": 16,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "scrollH": 34,
+              "clientH": 34,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "scrollH": 23,
+              "clientH": 23,
+              "visFrac": 1
+            }
+          }
+        },
+        "afterAction": {
+          "scrollY": 343,
+          "activeElement": "tool-args",
+          "effect": {
+            "w": 751.7,
+            "h": 339.5,
+            "scrollH": 338,
+            "clientH": 338,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "dock": {
+            "w": 753.7,
+            "h": 476.5,
+            "scrollH": 475,
+            "clientH": 475,
+            "visFrac": 1,
+            "inViewFrac": 0.6,
+            "clippedBy": null
+          },
+          "deck": {
+            "w": 735.7,
+            "h": 74,
+            "scrollH": 74,
+            "clientH": 74,
+            "visFrac": 1,
+            "inViewFrac": 1,
+            "clippedBy": null
+          },
+          "editor": {
+            "w": 735.7,
+            "h": 380.5,
+            "scrollH": 381,
+            "clientH": 381,
+            "visFrac": 1,
+            "inViewFrac": 0.5,
+            "clippedBy": null
+          },
+          "effectInView": 1,
+          "dockInView": 0.6,
+          "toolParts": {
+            ".tool-editor": {
+              "inViewFrac": 0.5,
+              "visFrac": 1
+            },
+            ".tool-editor__tabs": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__hint": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__schema": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__params": {
+              "inViewFrac": 1,
+              "visFrac": 1
+            },
+            ".tool-editor__terminal": {
+              "inViewFrac": 0.7,
+              "visFrac": 1
+            },
+            ".tool-editor__input": {
+              "inViewFrac": 0,
+              "visFrac": 1
+            },
+            ".tool-editor__status": {
+              "inViewFrac": 0,
+              "visFrac": 1
+            },
+            ".tool-editor__actions": {
+              "inViewFrac": 0,
+              "visFrac": 1
+            },
+            ".tool-editor__history": {
+              "inViewFrac": 0,
+              "visFrac": 1
+            }
+          }
+        },
+        "scrollInfo": {
+          "stream": {
+            "scrollH": 523,
+            "clientH": 523,
+            "scrollTopBefore": 0,
+            "scrollTopAfter": 0
+          },
+          "dock": {
+            "scrollH": 475,
+            "clientH": 475,
+            "scrollTopBefore": 0
+          },
+          "left": {
+            "scrollH": 1677,
+            "clientH": 1677,
+            "scrollTop": 0
+          },
+          "brief": {
+            "scrollH": 484,
+            "clientH": 484,
+            "scrollTop": 0,
+            "scrollW": 265,
+            "clientW": 265,
+            "scrollLeft": 0
+          }
+        }
+      }
+    ]
+  }
+}

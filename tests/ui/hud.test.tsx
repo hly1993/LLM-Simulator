@@ -11,6 +11,7 @@ import { ConceptCard } from '../../src/ui/components/ConceptCard';
 import { CurveballBanner } from '../../src/ui/components/CurveballBanner';
 import { EffectWindow } from '../../src/ui/components/EffectWindow';
 import { ResultOverlay } from '../../src/ui/components/ResultOverlay';
+import type { LevelResult } from '../../src/engine/types';
 import { SlotCard } from '../../src/ui/components/SlotCard';
 import { ToolJsonEditor } from '../../src/ui/components/ToolJsonEditor';
 import { LevelSelectScreen } from '../../src/ui/screens/LevelSelectScreen';
@@ -69,7 +70,7 @@ describe('工作台 HUD（Part A 迁移）', () => {
     renderGame({ initialState: state });
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     expect(screen.getByTestId('mission-stamp')).toHaveTextContent('FAIL');
-    expect(screen.getByTestId('result-reason')).toHaveTextContent('目标没有全部达成');
+    expect(screen.getByTestId('result-reason')).toHaveTextContent('未达成必需目标');
     fireEvent.click(screen.getByRole('tab', { name: '本局结果' }));
     expect(screen.getByTestId('result-settlement-status')).toHaveTextContent(
       '练习模式 · 不结算 Token',
@@ -184,7 +185,8 @@ describe('工作台 HUD（Part A 迁移）', () => {
     expect(screen.getByTestId('mission-debrief')).toBeInTheDocument();
     expect(screen.getByTestId('result-total')).toBeInTheDocument();
     expect(screen.getByTestId('mission-stamp')).toHaveTextContent(result.passed ? 'PASS' : 'FAIL');
-    expect(screen.getByTestId('debrief-roll')).toBeInTheDocument();
+    expect(screen.queryByTestId('debrief-roll')).toBeNull();
+    expect(screen.getByTestId('result-total')).toHaveTextContent(`总分 ${result.total}`);
     fireEvent.click(screen.getByRole('tab', { name: '复盘' }));
     expect(screen.getByTestId('debrief')).toHaveTextContent('徽章墙');
     expect(screen.getByText('NEXT MISSION')).toBeInTheDocument();
@@ -245,5 +247,65 @@ describe('HUD 视觉节点（纯展示，不改玩法）', () => {
       <EffectWindow report={null} detailMode={false} reducedMotion={false} undoInfo={null} />,
     );
     expect(screen.getByLabelText('本回合效果')).toBeInTheDocument();
+  });
+});
+
+describe('结果弹层焦点与目标分组', () => {
+  const renderOverlay = (
+    overrides: Partial<Omit<Parameters<typeof ResultOverlay>[0], 'result'>> & {
+      result?: Partial<LevelResult>;
+    } = {},
+  ) => {
+    const { result: resultPatch, ...rest } = overrides;
+    let state = createGame(level1);
+    state = applyAction(state, { kind: 'speak', text: '灰度比例是 20%。' }).state;
+    state = applyAction(state, { kind: 'submit' }).state;
+    const result = { ...state.result!, ...resultPatch };
+    return render(
+      <ResultOverlay
+        result={result}
+        debrief={buildDebrief(state, result)}
+        notes={level1.debriefNotes}
+        nextLevelId="level-2"
+        hasViolations
+        previousHabit={null}
+        committedHabitId={null}
+        onCommitHabit={vi.fn()}
+        onRetry={vi.fn()}
+        onExit={vi.fn()}
+        {...rest}
+      />,
+    );
+  };
+
+  it('致命失败且有应急修正时初始焦点在「应急修正」；无应急修正时才落在「重试」', () => {
+    const first = renderOverlay({
+      result: { fatal: true, fatalReason: 'hallucination' },
+      rescueAvailable: true,
+      onRescue: vi.fn(),
+      onDeclineRescue: vi.fn(),
+    });
+    expect(screen.getByTestId('rescue-button')).toHaveFocus();
+    first.unmount();
+
+    renderOverlay({ rescueAvailable: false });
+    expect(screen.getByRole('button', { name: '重试' })).toHaveFocus();
+  });
+
+  it('未达成必需目标置顶标 ✘；未达成的可选目标用中性 ○ 而非失败红叉', () => {
+    renderOverlay({
+      result: {
+        objectives: [
+          { id: 'OPT-1', label: '可选没拿到', required: false, passed: false, detail: '可选未达成' },
+          { id: 'REQ-1', label: '必需没过', required: true, passed: false, detail: '必需未达成' },
+        ],
+      },
+    });
+    const req = screen.getByTestId('result-objective-REQ-1');
+    const opt = screen.getByTestId('result-objective-OPT-1');
+    expect(req.textContent).toContain('✘');
+    expect(opt.textContent).toContain('○');
+    expect(opt.textContent).not.toContain('✘');
+    expect(req.compareDocumentPosition(opt) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
 });

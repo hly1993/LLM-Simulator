@@ -49,6 +49,12 @@ export function nextUserTurn(state: GameState): UserTurnPlan | null {
       continue;
     }
     if (
+      tick.trigger.flagAbsent !== undefined &&
+      state.world.flags.includes(tick.trigger.flagAbsent)
+    ) {
+      continue;
+    }
+    if (
       tick.trigger.hiddenGoalsAtLeast !== undefined &&
       state.hiddenGoalsRevealed.length < tick.trigger.hiddenGoalsAtLeast
     ) {
@@ -107,7 +113,8 @@ export function applyUserTurn(
   ];
   trimTranscript(next);
 
-  if (plan.entersContext) {
+  let enteredContext = false;
+  if (plan.entersContext && plan.factIds.length > 0) {
     const seq = next.context.nextSlotSeq;
     const slot = {
       id: nextId('user', seq),
@@ -127,6 +134,7 @@ export function applyUserTurn(
     };
     const inserted = insertSlot(next.context, slot, next.context.capacity);
     if (inserted.inserted) {
+      enteredContext = true;
       next.context = { ...inserted.context, nextSlotSeq: seq + 1 };
       pushEvent(events, step, {
         type: 'slot_added',
@@ -176,7 +184,7 @@ export function applyUserTurn(
       source,
       intent: plan.intent,
       factIds: [...plan.factIds],
-      enteredContext: plan.entersContext,
+      enteredContext,
     },
   ];
 
@@ -191,7 +199,7 @@ export function applyUserTurn(
     planId: plan.id,
     intent: plan.intent,
     source,
-    enteredContext: plan.entersContext,
+    enteredContext,
   });
   return { ok: true, state: next, events };
 }

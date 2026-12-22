@@ -553,8 +553,9 @@ describe('createLlmClient：回退与超时', () => {
     // 用户台词不能变成事实：用户轮与上下文槽的 factIds 都只来自 plan。
     expect(llm.state.userTurns.at(-1)?.factIds).toEqual(scripted.planFactIds);
     expect(scripted.state.userTurns.at(-1)?.factIds).toEqual(scripted.planFactIds);
-    expect(llm.userSlot?.factIds).toEqual(scripted.planFactIds);
-    expect(scripted.userSlot?.factIds).toEqual(scripted.planFactIds);
+    expect(scripted.state.userTurns.at(-1)?.enteredContext).toBe(false);
+    expect(llm.userSlot).toBeUndefined();
+    expect(scripted.userSlot).toBeUndefined();
 
     // 计分/资源/统计完全一致；脚本局应真实通过，避免空对空。
     expect(scripted.state.result?.passed).toBe(true);

@@ -173,6 +173,7 @@ export function recordDailyScore(
   const challenge = progress.challenge;
   const daily = [...challenge.daily];
   const index = daily.findIndex((item) => item.date === dateKey);
+  const alreadyCompleted = index >= 0 && daily[index]?.completed === true;
   if (index >= 0) {
     const existing = daily[index]!;
     daily[index] = {
@@ -189,5 +190,6 @@ export function recordDailyScore(
       completed: result.passed,
     });
   }
-  return { ...progress, challenge: { ...challenge, daily: daily.slice(-14) } };
+  const dailyCompleted = challenge.dailyCompleted + (!alreadyCompleted && result.passed ? 1 : 0);
+  return { ...progress, challenge: { ...challenge, daily: daily.slice(-14), dailyCompleted } };
 }

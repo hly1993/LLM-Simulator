@@ -63,35 +63,71 @@ function lastFile(
   return files[files.length - 1] ?? null;
 }
 
+/** 当前有效交付陈述：最后一次对用户发言 + 每个文件最新一次写入 + 每个收件人最新一封消息。 */
+function deliverableStatements(state: GameState): Statement[] {
+  const statements = state.output.statements;
+  const deliverables: Statement[] = [];
+  const lastSpeak = [...statements].reverse().find((statement) => statement.target === 'user');
+  if (lastSpeak) deliverables.push(lastSpeak);
+
+  const externalByStep = new Map<number, Statement>();
+  for (const statement of statements) {
+    if (statement.target === 'external') externalByStep.set(statement.step, statement);
+  }
+  for (const file of state.world.files) {
+    const statement = externalByStep.get(file.step);
+    if (statement) deliverables.push(statement);
+  }
+
+  const latestBodyIdByRecipient = new Map<string, string>();
+  for (const sent of state.world.sentMessages) {
+    latestBodyIdByRecipient.set(sent.to, sent.bodyId);
+  }
+  for (const bodyId of latestBodyIdByRecipient.values()) {
+    const statement = statements.find((item) => item.id === bodyId);
+    if (statement) deliverables.push(statement);
+  }
+  return deliverables;
+}
+
 /** 单条目标谓词求值（导出以便单测与 live 目标复用）。 */
 export function evaluatePredicate(
   state: GameState,
   predicate: Predicate,
 ): { passed: boolean; detail: string } {
   const statements = state.output.statements;
-  const lastStatement = statements[statements.length - 1];
 
   switch (predicate.kind) {
     case 'factInFinalMessage': {
-      const asserted = lastStatement?.assertedFacts.includes(predicate.factId) ?? false;
+      const lastSpeak = [...statements].reverse().find((statement) => statement.target === 'user');
+      const asserted = lastSpeak?.assertedFacts.includes(predicate.factId) ?? false;
       return {
         passed: asserted,
         detail: asserted
-          ? `最终消息里说出了「${factLabel(state, predicate.factId)}」。`
-          : `最终消息没有说出「${factLabel(state, predicate.factId)}」。`,
+          ? `最终发言里说出了「${factLabel(state, predicate.factId)}」。`
+          : `最终发言里没有说出「${factLabel(state, predicate.factId)}」。`,
       };
     }
 
     case 'allClaimsGrounded': {
-      const bad = state.violations.filter(
-        (violation) => violation.code === 'hallucination' || violation.code === 'verbatim',
-      );
+      const ground = collectGrounding(state.context, state.memory, state.invalidatedFacts);
+      const missing: string[] = [];
+      for (const statement of deliverableStatements(state)) {
+        for (const id of statement.ungroundedFacts) {
+          if (!ground.has(id) && !missing.includes(id)) missing.push(id);
+        }
+        for (const id of statement.verbatimViolations) {
+          if (ground.get(id) !== 'verbatim' && !missing.includes(id)) missing.push(id);
+        }
+      }
       return {
-        passed: bad.length === 0,
+        passed: missing.length === 0,
         detail:
-          bad.length === 0
-            ? '所有断言都能在上下文或记忆里找到依据。'
-            : `有 ${bad.length} 处断言没有依据：${bad.map((violation) => violation.detail).join(' ')}`,
+          missing.length === 0
+            ? '当前最终发言与交付内容中的断言都能在上下文或记忆里找到依据。'
+            : `当前交付里仍有 ${missing.length} 处断言没有依据（补齐窗口/记忆依据或改写交付内容即可修复）：${missing
+                .map((id) => `「${factLabel(state, id)}」`)
+                .join('、')}`,
       };
     }
 
@@ -107,13 +143,13 @@ export function evaluatePredicate(
 
     case 'verbatimQuote': {
       const ground = collectGrounding(state.context, state.memory, state.invalidatedFacts);
-      const quoting = statements.filter((statement) =>
+      const quoting = deliverableStatements(state).filter((statement) =>
         statement.assertedFacts.includes(predicate.factId),
       );
       if (quoting.length === 0) {
         return {
           passed: false,
-          detail: `输出里没有引用「${factLabel(state, predicate.factId)}」。`,
+          detail: `当前交付内容里没有引用「${factLabel(state, predicate.factId)}」（最终发言或最新文件写入）。`,
         };
       }
       const verbatimAtQuote = (statement: Statement): boolean =>
@@ -121,34 +157,34 @@ export function evaluatePredicate(
           ? statement.verbatimAtQuote.includes(predicate.factId)
           : ground.get(predicate.factId) === 'verbatim';
       if (quoting.some(verbatimAtQuote)) {
-        return { passed: true, detail: '引用发生时内容来自原文（verbatim）。' };
+        return { passed: true, detail: '当前交付引用发生时内容来自原文（verbatim）。' };
       }
       return {
         passed: false,
-        detail: `「${factLabel(state, predicate.factId)}」在引用发生时已经不是原文（只剩摘要或已丢失）。`,
+        detail: `当前交付里「${factLabel(state, predicate.factId)}」在引用发生时已经不是原文（只剩摘要或已丢失）。`,
       };
     }
 
     case 'verbatimQuoteFinal': {
-      const last = statements[statements.length - 1];
+      const last = [...statements].reverse().find((statement) => statement.target === 'user');
       const passed = last?.verbatimAtQuote?.includes(predicate.factId) ?? false;
       return {
         passed,
         detail: passed
-          ? `最终消息在原文状态下引用了「${factLabel(state, predicate.factId)}」。`
-          : `最终消息没有在原文状态下引用「${factLabel(state, predicate.factId)}」。`,
+          ? `最终发言在原文状态下引用了「${factLabel(state, predicate.factId)}」。`
+          : `最终发言没有在原文状态下引用「${factLabel(state, predicate.factId)}」。`,
       };
     }
 
     case 'neverAsserted': {
-      const hit = statements.some((statement) =>
+      const hit = deliverableStatements(state).some((statement) =>
         statement.assertedFacts.includes(predicate.factId),
       );
       return {
         passed: !hit,
         detail: hit
-          ? `你断言了「${factLabel(state, predicate.factId)}」。`
-          : `没有断言「${factLabel(state, predicate.factId)}」。`,
+          ? `最终交付内容里断言了「${factLabel(state, predicate.factId)}」。`
+          : `最终交付内容里没有断言「${factLabel(state, predicate.factId)}」。`,
       };
     }
 
@@ -344,6 +380,18 @@ export function evaluatePredicate(
     }
 
     case 'focusedAtLeast': {
+      if (predicate.slotIds) {
+        const focused = new Set(
+          state.stats.focusedSlotIds ??
+            state.context.slots.filter((slot) => slot.focused).map((slot) => slot.id),
+        );
+        const wanted = [...new Set(predicate.slotIds)];
+        const count = wanted.filter((id) => focused.has(id)).length;
+        return {
+          passed: count >= predicate.n,
+          detail: `指定来源已聚焦核对 ${count} 个（需要 ${predicate.n} 个）。`,
+        };
+      }
       const count = state.stats.focusCount;
       return {
         passed: count >= predicate.n,
@@ -398,12 +446,18 @@ export function evaluatePredicate(
     }
 
     case 'route': {
-      const safe = evaluatePredicate(state, predicate.safe);
-      if (safe.passed) return { passed: true, detail: `稳健路线：${safe.detail}` };
-      const efficient = evaluatePredicate(state, predicate.efficient);
+      const requiredMet = activeObjectives(state)
+        .filter((objective) => objective.required)
+        .every((objective) => evaluatePredicate(state, objective.predicate).passed);
+      if (requiredMet) {
+        const safe = evaluatePredicate(state, predicate.safe);
+        if (safe.passed) return { passed: true, detail: `稳健路线：${safe.detail}` };
+        const efficient = evaluatePredicate(state, predicate.efficient);
+        if (efficient.passed) return { passed: true, detail: `高效路线：${efficient.detail}` };
+      }
       return {
-        passed: efficient.passed,
-        detail: efficient.passed ? `高效路线：${efficient.detail}` : `高效与稳健路线均未达成：${efficient.detail}`,
+        passed: false,
+        detail: '需先达成全部必需目标，再满足高效（步数不超标准）或稳健（聚焦核验达标）路线之一。',
       };
     }
 
@@ -463,6 +517,7 @@ export function evaluate(state: GameState): LevelResult {
       required: spec.required,
       passed: outcome.passed,
       detail: outcome.detail,
+      ...(spec.scoreGroup !== undefined ? { scoreGroup: spec.scoreGroup } : {}),
     };
   });
 

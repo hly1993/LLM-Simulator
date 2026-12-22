@@ -79,4 +79,13 @@ describe('快速模式 / 系统 reduced-motion 的 CSS 停用动效', () => {
     expect(baseCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(componentsCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
+
+  it('动作台上方资源仪表标签与数值相邻左对齐，不被拉宽分离', () => {
+    expect(componentsCss).toMatch(
+      /\.wb-dock-resources \.meter \{[^}]*grid-template-columns:\s*max-content minmax\(0, 1fr\);[^}]*\}/,
+    );
+    expect(componentsCss).toMatch(
+      /\.wb-dock-resources \.meter__value \{[^}]*text-align:\s*left;[^}]*\}/,
+    );
+  });
 });

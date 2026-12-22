@@ -141,6 +141,7 @@ export interface SatisfactionBreakdownView {
   avgResponseSeconds: number;
   latencyEff: number;
   trust: number;
+  confidence: number;
   risk: number;
   hallucinationCount: number;
   unverifiedStatements: number;
@@ -163,6 +164,7 @@ export interface ResultSettlementView {
   suggestedBudget: number;
   leftover: number | null;
   recharge: number | null;
+  advanceRepaid: number | null;
   nextWallet: number | null;
   walletBalance: number;
   growth: {

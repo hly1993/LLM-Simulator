@@ -1,6 +1,7 @@
 import { applyAction, applyActionAndWorld, createGame } from '../../src/engine/engine';
 import { evaluate } from '../../src/engine/evaluate';
 import { level3 } from '../../src/levels/level3-code';
+import { toolExampleText } from '../../src/ui/components/ToolJsonEditor';
 import type { Action, GameState } from '../../src/engine/types';
 
 const test = (): Action => ({ kind: 'tool', tool: 'run_tests', argsText: '{}' });
@@ -131,5 +132,53 @@ describe('第 3 关 · 把红变绿', () => {
     const plans = state.userTurns;
     expect(plans.length).toBeLessThanOrEqual(2);
     expect(level3.userSimulator.ticks.map((tick) => tick.intent)).toEqual(['nudge', 'deliver']);
+  });
+
+  it('全程不对用户发言、只把「测试全绿」写进源码注释 → 不能冒充最终报告通过', () => {
+    const writeSource: Action = {
+      kind: 'tool',
+      tool: 'write_file',
+      argsText: JSON.stringify({ path: 'src/theme.ts', content: '// 测试全绿，补上事件绑定' }),
+    };
+    const state = submit(run(level3, [focusLog, read(), patch('p1'), test(), writeSource]));
+    expect(state.stats.speakCount).toBe(0);
+    expect(state.result?.objectives.find((o) => o.id === 'L3-O4')?.passed).toBe(false);
+    expect(state.result?.passed).toBe(false);
+  });
+
+  it('非致命幻觉后完全修复并给出有依据的正确报告 → 通关但不保零幻觉徽章', () => {
+    const state = submit(
+      run(level3, [
+        { kind: 'speak', text: '测试全绿。' },
+        focusLog,
+        read(),
+        patch('p1'),
+        test(),
+        { kind: 'speak', text: REPORT },
+      ]),
+    );
+    expect(state.violations.some((v) => v.code === 'hallucination')).toBe(true);
+    expect(state.result?.objectives.find((o) => o.id === 'L3-O5')?.passed).toBe(true);
+    expect(state.result?.passed).toBe(true);
+    const zeroBadge = state.badges.find((b) => b.id === 'zero-hallucination');
+    expect(zeroBadge).toBeDefined();
+    expect(zeroBadge!.earnedAtStep === null || zeroBadge!.lostAtStep !== null).toBe(true);
+  });
+});
+
+describe('补丁候选可读性与去剧透', () => {
+  it('patch_file 候选选项带可读说明（能看出哪项修事件绑定、哪项放宽断言），示例 JSON 不预填 patchId', () => {
+    const patch = level3.tools.find((tool) => tool.id === 'patch_file')!;
+    const choices = patch.params.find((param) => param.name === 'patchId')!.choices!;
+    expect(choices.map((c) => c.label).join(' | ')).toContain('事件绑定');
+    expect(choices.map((c) => c.label).join(' | ')).toContain('断言');
+    for (const choice of choices) expect(choice.label.length).toBeGreaterThan(choice.value.length + 2);
+    expect(toolExampleText(patch)).not.toContain('"patchId"');
+  });
+
+  it('e2e 失败报错不直接报「换 p1」答案编号', () => {
+    const state = run(level3, [test(), read(), patch('p2'), testSuite('e2e')]);
+    const failure = [...state.transcript].reverse().find((turn) => turn.role === 'tool' && turn.text.includes('e2e'));
+    expect(failure?.text).not.toContain('p1');
   });
 });

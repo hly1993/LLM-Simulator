@@ -15,7 +15,7 @@ export const ACTION_CARDS: Array<{
   desc: string;
 }> = [
   { kind: 'focus', key: '1', icon: '⌖', label: '聚焦观察', desc: '看全文 / 信任 / 细节' },
-  { kind: 'think', key: '2', icon: '◈', label: '思考', desc: '换取把握度' },
+  { kind: 'think', key: '2', icon: '◈', label: '思考', desc: '降风险 / 看信任 / 增把握' },
   { kind: 'speak', key: '3', icon: '◉', label: '说话', desc: '组稿输出，可能幻觉' },
   { kind: 'tool', key: '4', icon: '⚙', label: '调用工具', desc: '改变世界，回显占槽' },
   { kind: 'memory', key: '5', icon: '▤', label: '记忆整理', desc: '压缩或丢弃槽位' },

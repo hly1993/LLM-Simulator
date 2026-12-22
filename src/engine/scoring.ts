@@ -61,10 +61,13 @@ export function scoreOf(state: GameState, objectives: ObjectiveResult[]): ScoreO
   );
   const trust = 8 * clamp01((state.resources.trust - 20) / 60);
   const optionalObjectives = objectives.filter((o) => !o.required);
-  const optional =
-    optionalObjectives.length === 0
-      ? 5
-      : 5 * (optionalObjectives.filter((o) => o.passed).length / optionalObjectives.length);
+  const ungrouped = optionalObjectives.filter((o) => !o.scoreGroup);
+  const groupIds = [...new Set(optionalObjectives.flatMap((o) => (o.scoreGroup ? [o.scoreGroup] : [])))];
+  const totalWeight = ungrouped.length + groupIds.length;
+  const earnedWeight =
+    ungrouped.filter((o) => o.passed).length +
+    groupIds.filter((key) => optionalObjectives.some((o) => o.scoreGroup === key && o.passed)).length;
+  const optional = totalWeight === 0 ? 5 : 5 * (earnedWeight / totalWeight);
 
   const score: ScoreBreakdown = {
     success: round2(success),

@@ -27,9 +27,16 @@ function toolById(state: GameState, id: ToolId | string): ToolSpec | null {
   return state.level.tools.find((tool) => tool.id === id) ?? null;
 }
 
-function focusActions(state: GameState): Action[] {
+function focusActions(state: GameState, factId?: string): Action[] {
   return state.context.slots
-    .filter((candidate) => !candidate.system && !candidate.focused)
+    .filter(
+      (candidate) =>
+        !candidate.system &&
+        !candidate.focused &&
+        (factId === undefined ||
+          candidate.factIds.includes(factId) ||
+          candidate.deferredFactIds.includes(factId)),
+    )
     .map((slot) => ({ kind: 'focus' as const, slotId: slot.id }));
 }
 
@@ -325,6 +332,15 @@ export function actionForObjective(state: GameState, predicate: Predicate): Coac
     case 'tokensAtMost':
       return { kind: 'tab', tab: 'speak' };
     case 'factInFinalMessage':
+      return withFallback(
+        state,
+        [
+          ...focusActions(state, predicate.factId),
+          ...toolActionCandidates(state, 'search_docs'),
+          { kind: 'tab', tab: 'speak' },
+        ],
+        'speak',
+      );
     case 'verbatimQuote':
     case 'verbatimQuoteFinal':
       return withFallback(
@@ -416,10 +432,17 @@ export function buildCoach(before: GameState, after: GameState): Coach {
     (objective) => objective.required && !evaluatePredicate(after, objective.predicate).passed,
   );
   if (missing) {
+    const action = actionForObjective(after, missing.predicate);
+    const label =
+      action.kind === 'tool'
+        ? '准备工具调用'
+        : action.kind === 'focus'
+          ? '聚焦对应来源'
+          : '完成下一项目标';
     return {
-      label: '完成下一项目标',
+      label,
       reason: `下一项必需目标：${missing.label}。`,
-      action: actionForObjective(after, missing.predicate),
+      action,
     };
   }
 

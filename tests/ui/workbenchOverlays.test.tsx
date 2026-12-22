@@ -5,7 +5,8 @@ import {
   hasSeenEpisode,
   hasSeenGameAnimation,
 } from '../../src/storage/gameAnimationSeen';
-import { makePlayingVm } from './fixtures';
+import { makePlayingVm, makePrepVm } from './fixtures';
+import { LEVELS } from '../../src/levels';
 import { installCanvasMock, type CanvasMockHandle } from '../helpers/canvasMock';
 import { renderWorkbench } from './workbenchHelpers';
 
@@ -144,5 +145,16 @@ describe('帮助、提交确认、撤回确认与时间线抽屉（§6.2）', ()
     expect(screen.getByTestId('timeline')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('timeline-toggle'));
     expect(screen.queryByTestId('timeline-drawer')).toBeNull();
+  });
+});
+
+describe('概念卡 TOOLKIT 区块', () => {
+  it('准备阶段未挂载任何工具时也列出本关可用工具，practice 不重复出现两遍', () => {
+    const vm = makePrepVm({ mountedTools: [], forcedConcept: true, level: LEVELS['level-1'] });
+    renderWorkbench(vm);
+    const toolkit = screen.getByTestId('brief-toolkit');
+    expect(toolkit.querySelectorAll('.concept__tool').length).toBe(2);
+    const parts = (toolkit.textContent ?? '').split(vm.level.conceptCard.practice);
+    expect(parts.length - 1).toBe(1);
   });
 });

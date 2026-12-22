@@ -51,12 +51,18 @@ export function handleThink(
   next.resources.tokensSpent += COST.think.tokens;
 
   const rule = selectThinkRule(state, action.target);
+  const isRiskTopic = 'topic' in action.target && action.target.topic === 'risk';
   const note = rule?.note ?? DEFAULT_THINK_NOTE;
   adjustResource(next, events, step, 'confidence', rule?.confidence ?? CONFIDENCE.think, '思考');
-  if (rule?.riskDelta) adjustResource(next, events, step, 'risk', rule.riskDelta, '想清楚了风险');
+  const riskDelta =
+    rule?.riskDelta !== undefined ? rule.riskDelta : isRiskTopic ? -5 : 0;
+  if (riskDelta !== 0) adjustResource(next, events, step, 'risk', riskDelta, '想清楚了风险');
 
-  if (rule?.revealTrustOn && rule.revealTrustOn.length > 0) {
-    const revealed = new Set(rule.revealTrustOn);
+  const revealTrustIds =
+    rule?.revealTrustOn ??
+    (isRiskTopic ? next.context.slots.filter((slot) => !slot.system).map((slot) => slot.id) : []);
+  if (revealTrustIds.length > 0) {
+    const revealed = new Set(revealTrustIds);
     next.context.slots = next.context.slots.map((slot: ContextSlot) =>
       revealed.has(slot.id) ? { ...slot, trustRevealed: true } : slot,
     );
@@ -64,7 +70,7 @@ export function handleThink(
   if (rule?.revealDeferredOn && rule.revealDeferredOn.length > 0) {
     const revealed = new Set(rule.revealDeferredOn);
     next.context.slots = next.context.slots.map((slot: ContextSlot) =>
-      revealed.has(slot.id) ? { ...slot, focused: true } : slot,
+      revealed.has(slot.id) ? { ...slot, focused: true, trustRevealed: true } : slot,
     );
   }
 

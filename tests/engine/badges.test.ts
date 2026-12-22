@@ -124,3 +124,22 @@ describe('习惯徽章（A4）', () => {
     expect(badgeOf(evaluateBadges(trimmed), 'look-before-speak')?.earnedAtStep).toBe(0);
   });
 });
+
+describe('徽章不靠纯思考白亮', () => {
+  it('只执行「思考」（无检索/聚焦/发言/便签）不点亮零幻觉/省着花/窗口干净/句句可核', () => {
+    const afterThink = applyAction(createGame(testLevel()), {
+      kind: 'think',
+      target: { topic: 'plan' },
+    }).state;
+    for (const id of [
+      'zero-hallucination',
+      'token-thrifty',
+      'clean-context',
+      'no-unverified',
+    ] as const) {
+      expect(badgeOf(afterThink.badges, id)?.earnedAtStep, id).toBeNull();
+    }
+    const afterFocus = applyAction(afterThink, { kind: 'focus', slotId: 'usr-1' }).state;
+    expect(badgeOf(afterFocus.badges, 'zero-hallucination')?.earnedAtStep).not.toBeNull();
+  });
+});

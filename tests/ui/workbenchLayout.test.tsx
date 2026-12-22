@@ -2,9 +2,25 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { makePlayingVm, makePrepVm } from './fixtures';
+import { describe, expect, it, vi } from 'vitest';
+import type { EffectReport } from '../../src/engine/types';
+import { makePlayingVm, makePrepVm, makeWaiting } from './fixtures';
 import { actionTab, renderWorkbench } from './workbenchHelpers';
+
+const sampleEffect: EffectReport = {
+  turnId: 'turn-1',
+  step: 1,
+  action: 'tool',
+  headline: '工具 检索知识库 成功',
+  rows: [],
+  sections: [],
+  output: null,
+  userReaction: null,
+  tool: { tool: 'search_docs', ok: true, title: '政策正文（灰度）', enteredContext: true },
+  curveball: null,
+  tips: [],
+  fields: [],
+};
 
 const readCss = (name: string): string =>
   readFileSync(resolve(process.cwd(), 'src/styles', name), 'utf8');
@@ -41,7 +57,7 @@ describe('工作台布局（AC-WB-01）', () => {
     expect(footer.tagName).toBe('FOOTER');
     expect(footer).toHaveAttribute('aria-label', '属性');
     expect(screen.getByTestId('attribute-bar')).toBeInTheDocument();
-    expect(within(footer).getByTestId('resource-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('input-dock').contains(screen.getByTestId('resource-bar'))).toBe(true);
 
     const root = screen.getByTestId('workbench');
     expect(root).toHaveAttribute('data-phase', 'playing');
@@ -120,24 +136,30 @@ describe('工作台布局（AC-WB-01）', () => {
 });
 
 describe('工作台响应式与样式契约（1600×1000 / 1024×768）', () => {
-  it('三栏网格 + 底部全宽，侧栏内部滚动、无横向溢出策略', () => {
+  it('三栏网格 + 底部全宽，自然高度整页滚动、无横向溢出策略', () => {
     const root = blockOf(layoutCss, '.game-layout.workbench {');
     expect(root).toMatch(
       /grid-template-columns:\s*minmax\(220px,\s*20%\)\s+minmax\(0,\s*1fr\)\s+minmax\(220px,\s*22%\)/,
     );
     expect(root).toMatch(/grid-template-areas:\s*'top top top'\s*'left center right'\s*'foot foot foot'/);
-    expect(root).toContain('height: 100vh');
-    expect(root).toContain('overflow: hidden');
+    expect(root).toContain('min-height: 100vh');
+    expect(root).toContain('height: auto');
+    expect(root).toContain('overflow: visible');
+    expect(root).not.toMatch(/(?<!min-)height:\s*100vh/);
+    expect(root).not.toContain('overflow: hidden');
 
+    // 左右列不再各自内部滚动：随页面自然高度展开，避免与外层滚动嵌套裁切。
     const left = blockOf(layoutCss, '.wb-left {');
-    expect(left).toContain('overflow-y: auto');
-    expect(left).toContain('min-height: 0');
+    expect(left).toContain('min-width: 0');
+    expect(left).not.toContain('overflow-y: auto');
+    expect(left).not.toContain('overflow-x: hidden');
     const right = blockOf(layoutCss, '.wb-right {');
-    expect(right).toContain('overflow-y: auto');
-    expect(right).toContain('min-height: 0');
+    expect(right).toContain('min-width: 0');
+    expect(right).not.toContain('overflow-y: auto');
+    expect(right).not.toContain('overflow-x: hidden');
     const center = blockOf(layoutCss, '.wb-center {');
     expect(center).toContain('min-width: 0');
-    expect(center).toContain('min-height: 0');
+    expect(center).not.toContain('overflow: hidden');
 
     // 1024–1279px 仍保持三栏可读（不隐藏工具区）。
     const narrow = layoutCss.slice(layoutCss.indexOf('@media (max-width: 1279px)'));
@@ -159,19 +181,46 @@ describe('工作台响应式与样式契约（1600×1000 / 1024×768）', () => 
     );
   });
 
-  it('矮视口允许整页滚动，输入区最多占中央 50%，不裁切聊天流', () => {
-    // 输入区不能再用 58vh/52vh 把聊天流挤到不可见。
-    expect(componentsCss).toMatch(/\.wb-input-dock\s*\{[^}]*max-height:\s*50%/s);
-    expect(componentsCss).not.toMatch(/\.wb-input-dock\s*\{[^}]*max-height:\s*(?:58|52)vh/s);
+  it('任何视口高度都按内容自然展开：聊天/效果/输入区/简报/槽位不被内部滚动裁切', () => {
+    const stream = blockOf(componentsCss, '.wb-stream {');
+    expect(stream).toMatch(/flex:\s*0 0 auto/);
+    expect(stream).toContain('overflow: visible');
+    expect(stream).not.toContain('overflow-y: auto');
 
-    const shortIndex = layoutCss.indexOf('@media (max-height: 760px)');
-    expect(shortIndex).toBeGreaterThanOrEqual(0);
-    const short = layoutCss.slice(shortIndex);
-    expect(short).toMatch(/\.game-layout\.workbench\s*\{[^}]*height:\s*auto/s);
-    expect(short).toMatch(/\.game-layout\.workbench\s*\{[^}]*overflow:\s*visible/s);
-    expect(short).toMatch(/\.game-layout\.workbench \.wb-center\s*\{[^}]*overflow:\s*visible/s);
-    expect(short).toMatch(/\.game-layout\.workbench \.wb-stream\s*\{[^}]*overflow-y:\s*visible/s);
-    expect(short).toMatch(/\.game-layout\.workbench \.wb-input-dock\s*\{[^}]*max-height:\s*none/s);
+    const chat = blockOf(componentsCss, '.wb-stream .chat {');
+    expect(chat).toMatch(/flex:\s*0 0 auto/);
+    expect(chat).toContain('max-height: none');
+    const chatList = blockOf(componentsCss, '.wb-stream .chat__list {');
+    expect(chatList).toContain('max-height: none');
+    expect(chatList).toContain('overflow-y: visible');
+
+    const dock = blockOf(componentsCss, '.wb-input-dock {');
+    expect(dock).toMatch(/flex:\s*0 0 auto/);
+    expect(dock).not.toContain('max-height');
+    expect(dock).not.toContain('overflow-y: auto');
+
+    const brief = blockOf(componentsCss, '.wb-brief {');
+    expect(brief).not.toContain('max-height');
+    expect(brief).not.toContain('overflow-y');
+
+    const slotList = blockOf(componentsCss, '.wb-context .slot-grid__list {');
+    expect(slotList).toContain('max-height: none');
+    expect(slotList).toContain('overflow-y: visible');
+
+    const prep = blockOf(componentsCss, '.wb-prep {');
+    expect(prep).toMatch(/flex:\s*0 0 auto/);
+    expect(prep).not.toContain('overflow-y: auto');
+
+    // 不再靠 760px 媒体查询才解除裁切。
+    expect(layoutCss).not.toContain('@media (max-height: 760px)');
+    expect(componentsCss).not.toMatch(/\.wb-input-dock\s*\{[^}]*max-height:\s*50%/s);
+
+    // 整页可滚动后，模态对话框仍固定在视口顶层居中（不随文档滚动漂移）。
+    const overlayDialog = blockOf(componentsCss, 'dialog.overlay__panel,\ndialog.help--modal {');
+    expect(overlayDialog).toContain('position: fixed');
+    expect(overlayDialog).toContain('inset: 0');
+    expect(overlayDialog).toContain('margin: auto');
+    expect(overlayDialog).toContain('color: var(--c-text)');
   });
 
   it('运行阶段任务简报默认展开在左列，不占用中央聊天列高度', () => {
@@ -191,16 +240,57 @@ describe('工作台响应式与样式契约（1600×1000 / 1024×768）', () => 
     expect(screen.getByTestId('brief-drawer')).toBeInTheDocument();
   });
 
-  it('聊天流有保底可视高度，输入区可收缩，简报高度仍受 34vh 限制', () => {
-    const stream = blockOf(componentsCss, '.wb-stream {');
-    expect(stream).toContain('min-height: 180px');
-    const dock = blockOf(componentsCss, '.wb-input-dock {');
-    expect(dock).toMatch(/flex:\s*0 1 auto/);
-    expect(dock).toContain('min-height: 0');
-    expect(dock).toContain('max-height: 50%');
-    const brief = blockOf(componentsCss, '.wb-brief {');
-    expect(brief).toContain('max-height: 34vh');
-    expect(brief).toContain('overflow-y: auto');
+  it('进入关卡/阶段切换回到页面顶部', () => {
+    document.documentElement.scrollTop = 320;
+    document.body.scrollTop = 320;
+    const { rerenderWith, renderResult } = renderWorkbench(makePrepVm());
+    expect(document.documentElement.scrollTop).toBe(0);
+    expect(document.body.scrollTop).toBe(0);
+    document.documentElement.scrollTop = 280;
+    document.body.scrollTop = 280;
+    rerenderWith(makePlayingVm());
+    expect(document.documentElement.scrollTop).toBe(0);
+    expect(document.body.scrollTop).toBe(0);
+    renderResult.unmount();
+  });
+
+  it('新响应/新效果出现时滚动到对应卡片；进入页面不自动滚动，焦点回编辑器不滚动页面', () => {
+    const scrollSpy = vi.fn();
+    const originalScroll = Element.prototype.scrollIntoView;
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollSpy,
+    });
+    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
+    try {
+      const { rerenderWith } = renderWorkbench(makePlayingVm());
+      expect(scrollSpy).not.toHaveBeenCalled();
+
+      rerenderWith(makePlayingVm({ game: { waiting: makeWaiting() } }));
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+      expect(scrollSpy.mock.contexts[0]).toBe(screen.getByTestId('response-pending'));
+
+      scrollSpy.mockClear();
+      rerenderWith(makePlayingVm({ game: { waiting: null } }));
+      const input = screen.getByTestId('composer-input');
+      const focusCalls = focusSpy.mock.calls;
+      expect(focusSpy.mock.contexts[focusCalls.length - 1]).toBe(input);
+      expect(focusCalls[focusCalls.length - 1]?.[0]).toEqual({ preventScroll: true });
+
+      scrollSpy.mockClear();
+      rerenderWith(makePlayingVm({ game: { waiting: null, lastEffect: sampleEffect } }));
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+      expect(scrollSpy.mock.contexts[0]).toBe(screen.getByTestId('effect-window'));
+      expect(scrollSpy.mock.calls.at(-1)?.[0]).toEqual({ block: 'nearest' });
+    } finally {
+      Object.defineProperty(Element.prototype, 'scrollIntoView', {
+        configurable: true,
+        writable: true,
+        value: originalScroll,
+      });
+      focusSpy.mockRestore();
+    }
   });
 
   it('窄屏 matchMedia 下结构仍保留唯一 main 与左右工具区', () => {
@@ -334,5 +424,22 @@ describe('工作台键盘与焦点（AC-WB-01 / §6.2）', () => {
     expect(screen.queryByTestId('undo-confirm')).toBeNull();
     expect(actions.onAction).not.toHaveBeenCalled();
     expect(actions.onUndo).not.toHaveBeenCalled();
+  });
+});
+
+describe('运行首屏信息优先级与资源可见性', () => {
+  it('上下文槽位与文件区在简报目标列表之前，本局资源条紧邻动作台（input-dock）', () => {
+    renderWorkbench();
+    const left = screen.getByTestId('workbench-left');
+    const slotBay = screen.getByTestId('slot-bay');
+    const files = screen.getByTestId('files-panel');
+    const brief = screen.getByTestId('brief-drawer');
+    expect(left.contains(slotBay) && left.contains(brief)).toBe(true);
+    expect(slotBay.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(files.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+
+    const dock = screen.getByTestId('input-dock');
+    expect(dock.contains(screen.getByTestId('resource-bar'))).toBe(true);
+    expect(screen.getByTestId('footer').contains(screen.getByTestId('resource-bar'))).toBe(false);
   });
 });

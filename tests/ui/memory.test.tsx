@@ -21,7 +21,7 @@ describe('记忆选择失效与禁用原因', () => {
   it('槽位被淘汰后自动过滤 memorySel，压缩不再 invalid_target 且成功后清空选择', () => {
     vi.useFakeTimers();
     try {
-      const level = testLevel({ capacity: 4 });
+      const level = testLevel({ capacity: 5 });
       renderGame({ level, llmAssist: false, client: null });
 
       selectMemoryAction();
@@ -36,6 +36,9 @@ describe('记忆选择失效与禁用原因', () => {
 
       // 执行一次工具（并触发用户轮）插入 2 格：动态容量 = 玩家容量 10 - 挂载 5 = 5，淘汰最旧的 usr-1。
       fireEvent.click(document.getElementById('action-tab-tool')!);
+      fireEvent.change(screen.getByTestId('tool-args'), {
+        target: { value: JSON.stringify({ path: 'x.md' }) },
+      });
       fireEvent.click(screen.getByRole('button', { name: /执行/ }));
       advanceTimersByTime(1000);
       expect(screen.queryByTestId('rejection-toast')).toBeNull();

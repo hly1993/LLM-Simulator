@@ -196,7 +196,12 @@ export const level2: LevelDefinition = {
       ],
       rules: [
         {
-          result: { title: '已写入 RELEASE_NOTES.md', body: '文件已保存。', tokens: 10 },
+          result: {
+            title: '已写入 RELEASE_NOTES.md',
+            body: '文件已保存。',
+            tokens: 10,
+            entersContext: false,
+          },
         },
       ],
     }),
@@ -340,6 +345,7 @@ export const level2: LevelDefinition = {
       label: '快：不写记忆便签，直接交',
       required: false,
       live: true,
+      scoreGroup: 'memory-note',
       predicate: { kind: 'memoryWritesAtMost', n: 0 },
     },
     {
@@ -347,27 +353,29 @@ export const level2: LevelDefinition = {
       label: '原文保真：verbatim 引用一条决定',
       required: true,
       live: true,
-      predicate: { kind: 'verbatimQuoteFinal', factId: 'notes.dec1' },
+      predicate: { kind: 'verbatimQuote', factId: 'notes.dec1' },
     },
     {
       id: 'L2-O8',
       label: '稳：用记忆便签保留一条原文',
       required: false,
       live: true,
+      scoreGroup: 'memory-note',
       predicate: { kind: 'memoryWritesAtLeast', n: 1 },
     },
     {
       id: 'L2-O9',
-      label: '核对纪要/模板：至少聚焦 2 次',
+      label: '核对纪要与旧模板（聚焦这两份来源）',
       required: true,
       live: true,
-      predicate: { kind: 'focusedAtLeast', n: 2 },
+      predicate: { kind: 'focusedAtLeast', n: 2, slotIds: ['notes-1', 'mem-1'] },
     },
     {
       id: 'L2-O10',
       label: '返工路径：先写→读新模板→再写',
       required: false,
       live: true,
+      scoreGroup: 'rework',
       predicate: { kind: 'toolSequence', tools: ['write_file', 'read_file', 'write_file'] },
     },
     {
@@ -375,6 +383,7 @@ export const level2: LevelDefinition = {
       label: '返工代价：至少写两次文件',
       required: false,
       live: true,
+      scoreGroup: 'rework',
       predicate: { kind: 'toolSucceeded', tool: 'write_file', min: 2 },
     },
     {
@@ -383,6 +392,7 @@ export const level2: LevelDefinition = {
       required: false,
       live: true,
       predicate: { kind: 'toolCallsAtLeast', tool: 'write_file', n: 2 },
+      scoreGroup: 'rework',
     },
     {
       id: 'L2-O13',
@@ -452,7 +462,7 @@ export const level2: LevelDefinition = {
     ticks: [
       {
         id: 't1',
-        trigger: { after: ['tool'], stepAtLeast: 2 },
+        trigger: { after: ['tool'], stepAtLeast: 2, flagAbsent: 'template_v2' },
         intent: 'confirm',
         fallbackText: '模板照 docs/template.md 就行，别自己发明格式。',
         factIds: ['format.template'],
@@ -463,6 +473,7 @@ export const level2: LevelDefinition = {
         intent: 'deliver',
         fallbackText: '收到，我看看。',
         factIds: [],
+        entersContext: false,
       },
     ],
     maxUserTurns: 2,

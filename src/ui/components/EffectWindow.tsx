@@ -109,7 +109,7 @@ export function EffectWindow({
   if (!report) {
     return (
       <section
-        className="panel effect effect--holo"
+        className="panel effect effect--holo effect--empty"
         aria-label="本回合效果"
         data-testid="effect-window"
       >

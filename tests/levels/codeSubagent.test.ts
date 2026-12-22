@@ -1,4 +1,5 @@
 import { applyAction, applyActionAndWorld, canApply, createGame } from '../../src/engine/engine';
+import { collectGrounding } from '../../src/engine/grounding';
 import { createSandboxLevel } from '../../src/engine/sandbox';
 import { level3 } from '../../src/levels/level3-code';
 import { level5 } from '../../src/levels/level5-delivery';
@@ -29,6 +30,8 @@ describe.each([
   ['L5', level5],
   ['sb-code', createSandboxLevel(2)],
 ] as const)('代码子 Agent 数据规则 · %s', (_label, level) => {
+  const echoExpectation: string[] =
+    level.id === 'level-5' ? [] : ['log.error', 'tests.case'];
   it('声明为 kind:subagent、120 token、request 文本参数、最后一条为无 when 兜底', () => {
     const tool = subagentRule(level);
     expect(tool.kind).toBe('subagent');
@@ -54,7 +57,9 @@ describe.each([
     const tool = subagentRule(level);
     for (const rule of tool.rules) {
       expect(rule.result.effects).toBeUndefined();
-      expect(rule.result.factIds ?? []).toEqual([]);
+      for (const factId of rule.result.factIds ?? []) {
+        expect(['patch.p1', 'tests.green', 'ci.green', 'changelog.v210']).not.toContain(factId);
+      }
       expect(rule.result).not.toHaveProperty('violation');
       expect(rule.result).not.toHaveProperty('fatal');
       expect(rule.result.title.trim().length).toBeGreaterThan(0);
@@ -96,7 +101,7 @@ describe.each([
     expect(echo, '子 Agent 结果需进入上下文').toBeDefined();
     expect(echo?.source).toBe('tool');
     expect(echo?.body.length).toBeGreaterThan(0);
-    expect(echo?.factIds).toEqual([]);
+    expect(echo?.factIds).toEqual(echoExpectation);
     expect(next.transcript.some((turn) => turn.role === 'tool' && turn.text.includes(title))).toBe(true);
     expect(
       next.events.some(
@@ -305,5 +310,21 @@ describe('代码子 Agent 各关候选内容（不绕过读取/补丁/复跑）'
     expect(explainBody).toContain(failingCase);
     expect(explainBody).toContain(framework);
     expect(explainBody).toContain('run_tests');
+  });
+});
+
+describe('子 Agent 诊断线索价值（省检索步数、不代替执行）', () => {
+  it('L3 一次子 Agent 诊断同时 grounding 根因线索与失败用例两类事实，但仍不改测试与文件状态', () => {
+    const before = fresh(level3, ['code_subagent']);
+    const outcome = applyAction(before, subagent('诊断 toggle 开关为什么失败'));
+    expect(outcome.ok).toBe(true);
+    const next = outcome.state;
+    const ground = collectGrounding(next.context, next.memory, next.invalidatedFacts);
+    expect(ground.has('log.error')).toBe(true);
+    expect(ground.has('tests.case')).toBe(true);
+    expect(next.step).toBe(1);
+    expect(next.world.testsGreen).toBe(false);
+    expect(next.world.appliedPatches).toEqual([]);
+    expect(next.world.files).toEqual([]);
   });
 });

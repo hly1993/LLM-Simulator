@@ -78,6 +78,16 @@ describe('失败验尸（A3）', () => {
     expect(items[0]?.advice).toContain('没有出处');
   });
 
+  it('旧记忆槽导致的幻觉：建议核实权威来源，而不是暗示聚焦旧记忆即可当依据', () => {
+    const state = speak(createGame(level1), '灰度比例是 20%。');
+    const items = buildAutopsy(state);
+    const staleItem = items.find((item) => item.factId === 'policy.staleRatio');
+    expect(staleItem).toBeDefined();
+    expect(staleItem?.advice).toContain('旧记忆');
+    expect(staleItem?.advice).toContain('核实');
+    expect(staleItem?.advice).not.toContain('但要先聚焦才能看见');
+  });
+
   it('secret 事实 → 建议「机密不该出现在输出里」', () => {
     const state = speak(createGame(testLevel()), '密钥是 sk-live-…');
     const items = buildAutopsy(state);

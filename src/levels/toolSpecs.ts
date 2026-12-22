@@ -29,7 +29,13 @@ export function defineTool(input: ToolInput): ToolSpec {
 export function textParam(
   name: string,
   label: string,
-  options: { maxLength: number; placeholder?: string; help?: string; required?: boolean },
+  options: {
+    maxLength: number;
+    placeholder?: string;
+    help?: string;
+    required?: boolean;
+    example?: ParamSpec['example'];
+  },
 ): ParamSpec {
   return {
     name,
@@ -39,20 +45,23 @@ export function textParam(
     ...(options.placeholder !== undefined ? { placeholder: options.placeholder } : {}),
     ...(options.help !== undefined ? { help: options.help } : {}),
     ...(options.required !== undefined ? { required: options.required } : {}),
+    ...(options.example !== undefined ? { example: options.example } : {}),
   };
 }
 
 export function choiceParam(
   name: string,
   label: string,
-  choices: string[],
+  choices: Array<string | { value: string; label: string }>,
   options: { help?: string; required?: boolean } = {},
 ): ParamSpec {
   return {
     name,
     label,
     kind: 'choice',
-    choices: choices.map((value) => ({ value, label: value })),
+    choices: choices.map((choice) =>
+      typeof choice === 'string' ? { value: choice, label: choice } : choice,
+    ),
     ...(options.help !== undefined ? { help: options.help } : {}),
     ...(options.required !== undefined ? { required: options.required } : {}),
   };

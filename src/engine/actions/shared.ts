@@ -87,7 +87,10 @@ export function copyState(state: GameState): GameState {
       expiredObjectiveIds: [...record.expiredObjectiveIds],
     })),
     badges: state.badges.map((badge) => ({ ...badge })),
-    stats: { ...state.stats },
+    stats: {
+      ...state.stats,
+      ...(state.stats.focusedSlotIds ? { focusedSlotIds: [...state.stats.focusedSlotIds] } : {}),
+    },
     undo: { ...state.undo, snapshot: state.undo.snapshot },
     vector: normalizeVectorState(state.vector),
   };

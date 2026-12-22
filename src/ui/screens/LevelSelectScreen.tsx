@@ -45,7 +45,7 @@ export function LevelSelectScreen({
   const badgeCount = Object.keys(progress.badges ?? {}).length;
   const expertCount = Object.keys(progress.challenge.expertBest).length;
   const drillCount = Object.keys(progress.challenge.drillBest).length;
-  const dailyDays = progress.challenge.daily.filter((item) => item.completed).length;
+  const dailyDays = progress.challenge.dailyCompleted;
 
   return (
     <main className="screen screen--levels hud-screen" data-testid="level-select">
@@ -171,7 +171,12 @@ export function LevelSelectScreen({
         <section className="challenge-modes" aria-label="挑战与短训">
           <h2 className="mono-label">CHALLENGE MODES</h2>
           {onDaily ? (
-            <button type="button" className="btn btn--primary" onClick={onDaily}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              title="沙盒世界规则变体题，建议先通过第 3 关熟悉工具后再挑战"
+              onClick={onDaily}
+            >
               今日挑战
             </button>
           ) : null}

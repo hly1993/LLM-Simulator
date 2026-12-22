@@ -148,17 +148,20 @@ function habitApplicableToNext(
   return true;
 }
 
-/** 由复盘建议映射出 2–3 个候选习惯（A6）；传入下一关工具集时过滤掉下一关无法兑现的承诺。 */
+/** 由复盘建议映射出至多 3 个候选习惯（A6）：过滤下一关无法兑现项与本局已做到项，不足时不硬凑。 */
 export function habitCandidates(
   advice: HabitAdvice[],
   availableTools?: readonly string[],
+  excludeIds?: readonly HabitId[],
 ): HabitDef[] {
+  const excluded = new Set(excludeIds ?? []);
   const picked: HabitDef[] = [];
   for (const item of advice) {
     const habit = habitById(item.habitId);
     if (
       habit &&
       habitApplicableToNext(habit, availableTools) &&
+      !excluded.has(habit.id) &&
       !picked.some((existing) => existing.id === habit.id)
     ) {
       picked.push(habit);
@@ -170,6 +173,7 @@ export function habitCandidates(
     if (
       habit &&
       habitApplicableToNext(habit, availableTools) &&
+      !excluded.has(habit.id) &&
       !picked.some((existing) => existing.id === habit.id)
     ) {
       picked.push(habit);

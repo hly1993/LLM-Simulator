@@ -496,10 +496,10 @@ kbd {
 .brief__objective {
   display: flex;
   align-items: baseline;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
   font-size: 11px;
   color: var(--c-text-dim);
-  padding: 2px 0;
+  padding: 1px 0;
 }
 
 .brief__objective[data-state='met'] {
@@ -517,6 +517,15 @@ kbd {
 .brief__req {
   color: var(--c-context);
   font-size: 9px;
+}
+
+.brief__group {
+  color: var(--c-dim, #7d92a6);
+  font-size: 9px;
+  border: 1px solid currentColor;
+  padding: 0 4px;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .memory__list {
@@ -777,6 +786,16 @@ kbd {
   box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
 }
 
+/* 模态对话框始终固定在视口顶层居中：页面可整页滚动后，不因 position 被面板样式覆盖而随文档滚动偏移/被裁切。
+   显式指定正文色，避免依赖 dialog 的 UA 默认 CanvasText（color-scheme 未生效时变成黑字）。 */
+dialog.overlay__panel,
+dialog.help--modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  color: var(--c-text);
+}
+
 .overlay__title {
   font-size: 22px;
   letter-spacing: 0.04em;
@@ -844,6 +863,10 @@ kbd {
 
 .overlay__objective.is-failed .overlay__obj-icon {
   color: var(--c-risk);
+}
+
+.overlay__objective.is-optional-unmet .overlay__obj-icon {
+  color: var(--c-text-faint);
 }
 
 .overlay__obj-label {
@@ -1447,9 +1470,48 @@ kbd {
   color: var(--c-attention);
 }
 
+.effect--empty {
+  padding: 4px 8px;
+}
+
+.effect--empty .panel__head {
+  margin-bottom: 2px;
+}
+
+.effect--empty .effect__empty {
+  margin: 0;
+  font-size: 11px;
+  color: var(--c-text-faint);
+}
+
 .effect__empty {
   font-size: 11px;
   color: var(--c-text-faint);
+}
+
+.wb-dock-resources {
+  padding: 4px 2px 6px;
+  border-bottom: 1px dashed var(--c-line);
+}
+
+.wb-dock-resources .meters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.wb-dock-resources .meter {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.wb-dock-resources .meter__value {
+  text-align: left;
 }
 
 .is-static .delta--animate {
@@ -4503,8 +4565,6 @@ kbd {
 
 .wb-brief {
   flex: 0 0 auto;
-  max-height: 34vh;
-  overflow-y: auto;
   min-width: 0;
 }
 
@@ -4512,25 +4572,25 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  flex: 1 1 auto;
-  /* 聊天流永远是中央主可视区：即使输入区达到上限也不得被压成一行。 */
-  min-height: 180px;
-  overflow-y: auto;
+  /* 自然高度：不再在固定视口里被输入区挤压或被内部滚动裁切。 */
+  flex: 0 0 auto;
+  overflow: visible;
   padding-right: 2px;
 }
 
 .wb-stream .chat {
-  flex: 1 1 auto;
-  min-height: 140px;
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: none;
   display: flex;
   flex-direction: column;
 }
 
 .wb-stream .chat__list {
   max-height: none;
-  flex: 1 1 auto;
-  min-height: 120px;
-  overflow-y: auto;
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow-y: visible;
 }
 
 .wb-stream .effect {
@@ -4693,7 +4753,8 @@ kbd {
 }
 
 .wb-context .slot-grid__list {
-  max-height: 34vh;
+  max-height: none;
+  overflow-y: visible;
 }
 
 .slot--mounted {
@@ -4728,10 +4789,13 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
+  flex: 0 0 auto;
   padding-right: 2px;
+}
+
+.wb-prep .chat__list {
+  max-height: none;
+  overflow-y: visible;
 }
 
 .wb-prep__hint {
@@ -4753,16 +4817,11 @@ kbd {
 }
 
 .wb-input-dock {
-  /* 可收缩：极端高度下由输入区内部滚动让出空间，优先保住聊天流保底高度。 */
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
   min-width: 0;
-  min-height: 0;
-  /* 输入区最多占中央可用高度的一半，保证聊天/效果流始终是主可视区域。 */
-  max-height: 50%;
-  overflow-y: auto;
   border: 1px solid var(--c-line);
   border-radius: var(--r-md);
   background: var(--c-panel);
@@ -5039,24 +5098,8 @@ kbd {
   color: var(--c-text-dim);
 }
 
-.wb-attributes__resources {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
 
-.wb-attributes__resources .meters {
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  border: none;
-  background: transparent;
-  padding: 0;
-}
 
-.wb-resources-empty {
-  font-size: 10px;
-  white-space: nowrap;
-}
 
 .wb-footer__timeline {
   grid-column: 1 / -1;
@@ -5150,7 +5193,7 @@ kbd {
 
 .result-settlement__tokens {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px 10px;
   margin: 0;
 }
@@ -5178,13 +5221,5 @@ kbd {
 @media (max-width: 1279px) {
   .wb-attributes {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .wb-attributes__resources .meters {
-    flex-wrap: wrap;
-  }
-
-  .wb-input-dock {
-    max-height: 50%;
   }
 }

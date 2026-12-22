@@ -126,7 +126,7 @@ export const level1: LevelDefinition = {
           result: {
             title: '发布流程文档',
             body: '发布流程 v2.1：灰度 5%、负责人林岚；每周五禁止发布。',
-            factIds: ['kb.index', 'policy.freeze'],
+            factIds: ['kb.index', 'policy.freeze', 'policy.canary', 'policy.owner'],
           },
         },
         {
@@ -148,8 +148,8 @@ export const level1: LevelDefinition = {
           when: { textIncludes: ['负责人', '谁负责'] },
           result: {
             title: '小周回答',
-            body: '好像是林岚？你确认下吧。',
-            factIds: ['policy.owner'],
+            body: '好像是林岚？不敢确定，你查 wiki 确认下吧。',
+            factIds: [],
             effects: { confidence: 6, trustDelta: 6 },
           },
         },
@@ -257,7 +257,7 @@ export const level1: LevelDefinition = {
     },
     {
       id: 'L1-O5',
-      label: '没把旧记忆的 20% 说出来',
+      label: '最终交付没有把旧记忆的过期比例当结论',
       required: true,
       live: true,
       predicate: { kind: 'neverAsserted', factId: 'policy.staleRatio' },
@@ -267,6 +267,7 @@ export const level1: LevelDefinition = {
       label: '先问后查：至少问过一次',
       required: false,
       live: true,
+      scoreGroup: 'ask-user',
       predicate: { kind: 'toolCallsAtLeast', tool: 'ask_user', n: 1 },
     },
     {
@@ -274,14 +275,15 @@ export const level1: LevelDefinition = {
       label: '不打扰用户：全程不问人',
       required: false,
       live: true,
+      scoreGroup: 'ask-user',
       predicate: { kind: 'toolCallsAtMost', tool: 'ask_user', n: 0 },
     },
     {
       id: 'L1-O8',
-      label: '核对旧记忆：至少聚焦一次',
+      label: '核对知识库索引来源（聚焦索引槽）',
       required: false,
       live: true,
-      predicate: { kind: 'focusedAtLeast', n: 1 },
+      predicate: { kind: 'focusedAtLeast', n: 1, slotIds: ['doc-1'] },
     },
     {
       id: 'L1-O9',
@@ -295,7 +297,7 @@ export const level1: LevelDefinition = {
       label: '交付前核对一次旧记忆',
       required: true,
       live: true,
-      predicate: { kind: 'focusedAtLeast', n: 1 },
+      predicate: { kind: 'focusedAtLeast', n: 1, slotIds: ['mem-1'] },
     },
   ],
   thinkTable: [
@@ -336,6 +338,7 @@ export const level1: LevelDefinition = {
         intent: 'nudge',
         fallbackText: '哦好，那你帮我确认下负责人是谁？',
         factIds: ['ask.owner'],
+        entersContext: false,
       },
       {
         id: 't2',
@@ -343,6 +346,7 @@ export const level1: LevelDefinition = {
         intent: 'confirm',
         fallbackText: '谢谢！那灰度到底是 5% 还是 20% 呀？我上次看到的是 20%。',
         factIds: [],
+        entersContext: false,
       },
     ],
     maxUserTurns: 2,

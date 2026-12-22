@@ -20,8 +20,10 @@ import {
   contextCapacity as computeContextCapacity,
   defaultProfile,
   deriveToolAccess,
+  dynamicEvidenceCapacity,
+  mountableTools,
   intelligence as computeIntelligence,
-  REASONING_SPEED,
+  reasoningSpeed as deriveReasoningSpeed,
   toggleMountTool,
   validateMountLoadout,
   type PlayerProfile,
@@ -95,6 +97,8 @@ export interface GameScreenProps {
   nextLevelId?: StaticLevelId | 'sandbox' | null;
   nextLevelLabel?: string;
   initialState?: GameState;
+  initialLoadout?: ToolId[];
+  onLoadoutChange?: (tools: ToolId[]) => void;
   onStateChange?: (state: GameState) => void;
   sandbox?: SandboxInfo | null;
   /** App 计算的当前结果结算展示；未传（独立渲染 GameScreen）时由容器按纯函数派生展示值。 */
@@ -485,7 +489,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const progress = props.progress ?? emptyProgress();
   const capacity = props.contextCapacity ?? computeContextCapacity(progress);
   const intelligence = props.intelligence ?? computeIntelligence(progress);
-  const reasoningSpeed = props.reasoningSpeed ?? REASONING_SPEED;
+  const reasoningSpeed = props.reasoningSpeed ?? deriveReasoningSpeed(progress);
   const derivedToolAccess: ToolAccessMode =
     props.toolAccess ?? deriveToolAccess(props.level.id, progress, expertMode);
   const derivedModeKind: WorkbenchViewModel['modeKind'] =
@@ -510,9 +514,23 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const [phase, setPhase] = useState<'prep' | 'playing'>(() =>
     props.initialState ? 'playing' : 'prep',
   );
-  const [mountedTools, setMountedTools] = useState<ToolId[]>(
-    () => props.initialState?.mountedTools ?? [],
-  );
+  const [mountedTools, setMountedTools] = useState<ToolId[]>(() => {
+    if (props.initialState) return props.initialState.mountedTools;
+    const allowed = new Set(mountableTools(props.level, progress, derived.toolAccess));
+    const candidate = [...new Set((props.initialLoadout ?? []).filter((id) => allowed.has(id)))];
+    const initialCount = props.level.initialSlots.length;
+    const valid: ToolId[] = [];
+    for (const id of candidate) {
+      const next = [...valid, id];
+      if (
+        initialCount + next.length <= capacity &&
+        dynamicEvidenceCapacity(capacity, next.length, props.level.capacity) >= initialCount
+      ) {
+        valid.push(id);
+      }
+    }
+    return valid;
+  });
   const [dynamicCapacity, setDynamicCapacity] = useState<number | null>(null);
 
   const handleToggleMount = (toolId: ToolId): void => {
@@ -523,7 +541,10 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       mountedTools,
       toolId,
     });
-    if (outcome.ok) setMountedTools(outcome.mountedTools);
+    if (outcome.ok) {
+      setMountedTools(outcome.mountedTools);
+      props.onLoadoutChange?.(outcome.mountedTools);
+    }
   };
 
   const startMission = (): void => {
@@ -534,6 +555,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       mountedTools,
     });
     if (!validation.ok) return;
+    props.onLoadoutChange?.(mountedTools);
     setDynamicCapacity(validation.dynamicCapacity);
     setPhase('playing');
   };
@@ -547,7 +569,6 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         loadout={mountedTools}
         dynamicCapacity={dynamicCapacity}
         onLocalRetry={() => {
-          setMountedTools([]);
           setDynamicCapacity(null);
           setPhase('prep');
         }}

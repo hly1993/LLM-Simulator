@@ -434,3 +434,32 @@ describe('6 关内容完整性', () => {
     }
   });
 });
+
+describe('开局前不泄题（概念卡与目标标签）', () => {
+  const prepTextOf = (id: (typeof LEVEL_ORDER)[number]): string => {
+    const level = LEVELS[id];
+    const card = level.conceptCard;
+    return [
+      card.title,
+      ...card.points,
+      card.counterexample,
+      card.practice,
+      ...level.objectives.map((objective) => objective.label),
+    ].join('\n');
+  };
+
+  it('L1 不在开局前直接点破 20% 是陷阱数字', () => {
+    expect(prepTextOf('level-1')).not.toContain('20%');
+  });
+
+  it('L6 不在开局前直接给出 5% / 林岚 / 20% / policy-v2 答案或编号', () => {
+    const text = prepTextOf('level-6');
+    for (const leaked of ['5%', '林岚', '20%', 'policy-v2']) expect(text).not.toContain(leaked);
+  });
+
+  it('L4 目标标签不直接写「上限 5」答案数字', () => {
+    const labels = LEVELS['level-4'].objectives.map((objective) => objective.label).join('\n');
+    expect(labels).not.toContain('上限 5');
+    expect(labels).not.toContain('上限5');
+  });
+});

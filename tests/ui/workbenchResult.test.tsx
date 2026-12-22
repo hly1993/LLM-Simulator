@@ -91,20 +91,25 @@ describe('ResultOverlay：结算区块呈现（§6.3）', () => {
     expect(screen.getByTestId('sat-quality').textContent).toContain('14.0');
     const breakdownText = breakdown.textContent ?? '';
     expect(breakdownText).toContain('4 / 8');
-    expect(breakdownText).toContain('par 4');
+    expect(breakdownText).toContain('标准 4 步');
     expect(breakdownText).toContain('1.10');
     expect(breakdownText).toContain('62');
     expect(breakdownText).toContain('12');
     expect(breakdownText).toContain('幻觉 0');
     expect(breakdownText).toContain('未核验 2');
-    expect(breakdownText).toContain('fatal 0');
-    expect(breakdownText).toContain('去重');
+    expect(breakdownText).toContain('致命 无');
+    expect(
+      breakdown.querySelector('.satisfaction-breakdown__inputs')?.getAttribute('title'),
+    ).toContain('去重');
 
     expect(screen.getByTestId('result-tokens-spent').textContent).toContain('180');
     expect(screen.getByTestId('result-suggested-budget').textContent).toContain('260');
     expect(screen.getByTestId('result-leftover').textContent).toContain('320');
     expect(screen.getByTestId('result-recharge').textContent).toContain('464');
     expect(screen.getByTestId('result-next-wallet').textContent).toContain('784');
+    expect(screen.getByTestId('result-wallet-formula').textContent).toContain(
+      '节余 + 充值 − 归还预支 = 下一关起始余额',
+    );
 
     const growth = screen.getByTestId('result-growth');
     expect(growth.textContent).toContain('10 → 11');

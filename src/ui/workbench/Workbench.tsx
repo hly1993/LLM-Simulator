@@ -34,6 +34,7 @@ import { MemoryEditor } from '../components/MemoryEditor';
 import { MemoryPanel } from '../components/MemoryPanel';
 import { PipelineRail } from '../components/PipelineRail';
 import { RejectionToast } from '../components/RejectionToast';
+import { ResourceBar } from '../components/ResourceBar';
 import { ResultOverlay } from '../components/ResultOverlay';
 import { ShortcutHelp } from '../components/ShortcutHelp';
 import { SlotGrid } from '../components/SlotGrid';
@@ -213,10 +214,51 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     setBriefOpen(true);
   }, [phase]);
 
-  // 新动作/等待/结果出现时，让最新效果卡进入视野；否则教练与差异行会被聊天挤出首屏。
+  // 进入关卡/阶段切换（准备 → 运行）时回到页面顶部，避免沿用上一屏的滚动位置。
   useEffect(() => {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [phase]);
+
+  // 新动作/等待/结果出现时，让最新效果卡进入视野；工作台按页面自然滚动，
+  // 因此直接滚动到对应卡片（首次挂载不滚动）。
+  const prevScrollStateRef = useRef<{
+    effect: unknown;
+    waiting: unknown;
+    userTurnPending: boolean;
+    ended: boolean;
+  } | null>(null);
+  useEffect(() => {
+    const next = {
+      effect: game?.lastEffect ?? null,
+      waiting: game?.waiting ?? null,
+      userTurnPending: game?.userTurnPending ?? false,
+      ended: Boolean(result),
+    };
+    const prev = prevScrollStateRef.current;
+    prevScrollStateRef.current = next;
+    if (prev === null) return;
+    if (
+      prev.effect === next.effect &&
+      prev.waiting === next.waiting &&
+      prev.userTurnPending === next.userTurnPending &&
+      prev.ended === next.ended
+    ) {
+      return;
+    }
+    // 结算弹层盖住页面：不要滚动背后的工作台（否则「下一关」会沿用被滚走的页面位置）。
+    if (next.ended) return;
     const node = streamRef.current;
-    if (node) node.scrollTop = node.scrollHeight;
+    if (!node) return;
+    if (node.scrollHeight > node.clientHeight + 1) {
+      node.scrollTop = node.scrollHeight;
+      return;
+    }
+    const target = (
+      node.querySelector('[data-testid="response-pending"]') ??
+      node.querySelector('[data-testid="effect-window"]')
+    ) as HTMLElement | null;
+    target?.scrollIntoView?.({ block: 'nearest' });
   }, [game?.lastEffect, game?.waiting, game?.userTurnPending, result]);
 
   useEffect(() => {
@@ -366,7 +408,8 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
       }
       return null;
     })();
-    target?.focus();
+    // 不触发页面滚动：滚动位置由上面的效果卡滚动逻辑负责，避免焦点把新效果卡顶出视野。
+    target?.focus({ preventScroll: true });
   }, [interactive, selected, waiting]);
 
   // ── 派生展示数据 ─────────────────────────────────────────────────────────
@@ -393,10 +436,9 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
       achieved: checkHabit(vm.previousHabit.id, state, result),
     };
   }, [result, state, vm.previousHabit]);
-  const conceptToolLabels =
-    phase === 'prep'
-      ? vm.toolLibrary.filter((entry) => entry.mounted).map((entry) => entry.label)
-      : mountedEntries.map((entry) => entry.label);
+  const conceptToolLabels = vm.toolLibrary
+    .filter((entry) => entry.supported)
+    .map((entry) => entry.label);
   const refundPreview = useMemo(() => {
     if (!state) return 0;
     const snapshot = state.undo.snapshot;
@@ -821,7 +863,9 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
               <option value="risk">评估这次交付的风险</option>
             </select>
           </label>
-          <p className="editor__hint">思考花 25 token、1 步，换 +把握度，不会凭空产生事实。</p>
+          <p className="editor__hint">
+            思考花 25 token、1 步：提升把握度（计入满意度质量项）；选「评估风险」还会降风险并揭示来源信任档位。
+          </p>
           {disabled.think ? (
             <p className="editor__hint" role="status" data-testid="think-disabled-reason">
               {disabled.think}
@@ -866,8 +910,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   const contextCapacity = playing
     ? (state?.context.capacity ?? 0)
     : (vm.prep?.dynamicCapacity ?? 0);
-  // 运行阶段简报放在左列顶部，避免和聊天流/输入区争抢中央列高度（规格 §8.2）。
-  // 准备阶段仍保留在中央默认展开，与原准备阶段交互一致。
+  // 运行阶段简报放在左列底部，让上下文槽位与文件区优先占据首屏；准备阶段简报在中央。
   const briefDrawer = briefOpen ? (
     <div className="wb-brief" data-testid={phase === 'prep' ? 'prep-brief' : 'brief-drawer'}>
       <BriefPanel
@@ -1001,8 +1044,6 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
       </header>
 
       <aside className="wb-left" aria-label="文件与上下文" data-testid="workbench-left">
-        {phase === 'playing' ? briefDrawer : null}
-        <FilePanel files={vm.files} interactive={interactive} onFileAction={handleFileAction} />
         <div className="wb-context">
           <SlotGrid
             slots={centerSlots}
@@ -1037,6 +1078,8 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
             ) : null}
           </section>
         </div>
+        <FilePanel files={vm.files} interactive={interactive} onFileAction={handleFileAction} />
+        {phase === 'playing' ? briefDrawer : null}
       </aside>
 
       <main className="wb-center" data-testid="workbench-center">
@@ -1096,6 +1139,13 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
               />
             </div>
             <div className="wb-input-dock" data-testid="input-dock">
+              <div className="wb-dock-resources" aria-label="本局资源">
+                <ResourceBar
+                  resources={view.resources}
+                  step={view.meta.step}
+                  maxSteps={view.meta.maxSteps}
+                />
+              </div>
               <ActionDeck selected={selected} disabled={disabled} onSelect={selectAction} />
               <div
                 className="wb-editor"

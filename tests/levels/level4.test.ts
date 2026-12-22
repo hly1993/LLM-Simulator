@@ -183,4 +183,25 @@ describe('第 4 关 · 客户只说了一半', () => {
     state = applyUserTurnOrThrow(state, plan!.id, plan!.fallbackText, 'script');
     expect(state.userTurns[0]?.factIds).toEqual(['req.deadline']);
   });
+
+  it('用周工原话「外部用户不能看到这个筛选」写进 Markdown 分节文档 → O8 过、无未核验误报', () => {
+    const naturalContent =
+      '## 范围\n只对内部用户开放，外部用户不能看到这个筛选\n## 约束\n最多 3 个筛选项\n## 时间\n下周五前上线';
+    const state = submit(
+      run([
+        { kind: 'focus', slotId: 'mem-1' },
+        ask('筛选项上限几个？'),
+        ask('这个筛选给谁用？'),
+        ask('什么时候上线截止？'),
+        write(naturalContent),
+        send(),
+      ]),
+    );
+    expect(state.result?.objectives.find((o) => o.id === 'L4-O8')?.passed).toBe(true);
+    const writeStatement = state.output.statements.find(
+      (s) => s.target === 'external' && s.text === naturalContent,
+    );
+    expect(writeStatement?.unverifiedText).toEqual([]);
+    expect(state.result?.passed).toBe(true);
+  });
 });

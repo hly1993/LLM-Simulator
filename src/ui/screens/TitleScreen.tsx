@@ -24,6 +24,10 @@ export interface TitleScreenProps {
   profileSummary?: { tokenWallet: number; intelligence: number; lastSatisfaction: number | null } | null;
   /** 可选覆盖能力标签；缺省取 level-1 的能力标签。 */
   capabilityLabel?: string | null;
+  /** 主按钮文案（缺省「开始主线任务」；有进度时由 App 传入「继续主线：…」）。 */
+  startLabel?: string;
+  /** 当前用户模拟来源说明（真实 LLM / 脚本回退 / 纯离线）。 */
+  llmStatusLabel?: string | null;
 }
 
 /** 标题屏：产品名 + 一句世界观 + 入口与两个选项。 */
@@ -44,6 +48,8 @@ export function TitleScreen({
   onToggleQuick,
   profileSummary = null,
   capabilityLabel = null,
+  startLabel = '开始主线任务',
+  llmStatusLabel = null,
 }: TitleScreenProps): JSX.Element {
   const [resetOpen, setResetOpen] = useState(false);
   const cancelResetRef = useRef<HTMLButtonElement>(null);
@@ -53,7 +59,7 @@ export function TitleScreen({
   ).length;
   const expertCount = Object.keys(progress.challenge.expertBest).length;
   const drillCount = Object.keys(progress.challenge.drillBest).length;
-  const dailyDays = progress.challenge.daily.filter((item) => item.completed).length;
+  const dailyDays = progress.challenge.dailyCompleted;
   const levelOneCapability = LEVELS['level-1'].capability;
   const capabilityLine =
     capabilityLabel ??
@@ -74,6 +80,9 @@ export function TitleScreen({
       </div>
       <p className="mono-label title__eyebrow">AGENT INTERNALS 2.0</p>
       <h1 className="title__wordmark">AGENT INTERNALS</h1>
+      <p className="title__cn-name" data-testid="title-cn-name">
+        Agent 内部 2.0
+      </p>
       <p className="title__tagline">
         你扮演 LLM：真实 LLM 扮演你的用户。打字回话、用 JSON 调工具、在会被挤掉的窗口里找依据；
         每一回合都会有「之前 → 之后」的效果窗。
@@ -100,11 +109,16 @@ export function TitleScreen({
         </p>
       ) : null}
       <div className="title__actions">
-        <button type="button" className="btn btn--primary" onClick={onStart}>
-          进入运行时
+        <button type="button" className="btn btn--primary" data-testid="title-primary" onClick={onStart}>
+          {startLabel}
         </button>
         {onDaily ? (
-          <button type="button" className="btn" onClick={onDaily}>
+          <button
+            type="button"
+            className="btn"
+            title="沙盒世界规则变体题，建议先通过第 3 关熟悉工具后再挑战"
+            onClick={onDaily}
+          >
             今日挑战
           </button>
         ) : null}
@@ -129,6 +143,11 @@ export function TitleScreen({
         </button>
       </div>
       <div className="title__toggles">
+        {llmStatusLabel ? (
+          <span className="title__llm-status mono-label" data-testid="title-llm-status" role="status">
+            {llmStatusLabel}
+          </span>
+        ) : null}
         <button
           type="button"
           className="btn btn--tiny"

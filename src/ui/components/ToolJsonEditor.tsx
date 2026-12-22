@@ -18,14 +18,22 @@ export interface ToolJsonEditorProps {
   disabledReason?: string | null;
 }
 
-/** 按工具 schema 生成一份合法示例参数（只含必填参数）。 */
+/** 生成工具示例参数：choice 默认留空由玩家判断，作者可用 param.example 显式指定或跳过。 */
 export function toolExampleText(spec: ToolSpec | null): string {
   if (!spec) return '{}';
   const args: Record<string, string | number | boolean> = {};
   for (const param of spec.params) {
+    if (param.example === null) continue;
+    if (param.example !== undefined) {
+      args[param.name] = param.example;
+      continue;
+    }
     if (param.required === false) continue;
-    if (param.kind === 'choice') args[param.name] = param.choices?.[0]?.value ?? '';
-    else if (param.kind === 'number') args[param.name] = param.min ?? 1;
+    if (param.kind === 'choice') {
+      if (param.choices?.length === 1 && param.choices[0]) args[param.name] = param.choices[0].value;
+      continue;
+    }
+    if (param.kind === 'number') args[param.name] = param.min ?? 1;
     else if (param.kind === 'boolean') args[param.name] = false;
     else args[param.name] = param.placeholder ?? '示例';
   }

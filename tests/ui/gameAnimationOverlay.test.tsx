@@ -138,7 +138,7 @@ describe('App：推荐剧集与解锁传递（只手动打开）', () => {
     markEpisodeSeen('attention');
     seedSave({ progress: allUnlockedProgress({ best: { 'level-1': stars(1) } }) });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: '进入运行时' }));
+    fireEvent.click(screen.getByRole('button', { name: /继续主线/ }));
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
     fireEvent.click(screen.getByTestId('open-game-animation'));
     expect(await screen.findByTestId('game-animation-modal')).toBeInTheDocument();
@@ -182,7 +182,7 @@ describe('App：推荐剧集与解锁传递（只手动打开）', () => {
       expect(window.localStorage.getItem(seriesEpisodeSeenKey(id))).toBeNull();
     }
     expect(window.localStorage.getItem(GAME_ANIMATION_SEEN_KEY)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '进入运行时' }));
+    fireEvent.click(screen.getByRole('button', { name: '开始主线任务' }));
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();
     expect(screen.getByTestId('concept-card')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '开始' }));

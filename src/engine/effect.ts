@@ -162,6 +162,21 @@ export function buildTurnEffect(
   const contextRows: DeltaRow[] = [];
   const groundingRows: DeltaRow[] = [];
 
+  const stepDelta = after.step - before.step;
+  if (stepDelta !== 0 || detailMode) {
+    resourceRows.push({
+      id: 'resource:step',
+      kind: 'resource',
+      label: '步数',
+      before: String(before.step),
+      after: String(after.step),
+      delta: stepDelta,
+      direction: directionOf(stepDelta),
+      good: stepDelta === 0 ? null : stepDelta < 0,
+      raw: { before: before.step, after: after.step, delta: stepDelta },
+    });
+  }
+
   for (const field of RESOURCE_FIELDS) {
     const rawBefore = before.resources[field.key];
     const rawAfter = after.resources[field.key];

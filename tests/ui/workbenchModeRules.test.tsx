@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('模式规则（App 级）', () => {
-  it('专家模式：无 6 格上限、标签无「6 格」、禁建议/禁撤回、不写进度与 profile', async () => {
+  it('专家模式：紧 Token 预算（建议预算 80% = 128）、禁建议/禁撤回、不写进度与 profile', async () => {
     seedSeenL1({
       progress: { unlocked: [...LEVEL_ORDER], seenConceptCards: ['level-1'] },
       profile: { tokenWallet: 600, lastSatisfaction: 50 },
@@ -57,11 +57,11 @@ describe('模式规则（App 级）', () => {
     openLevelSelect();
     fireEvent.click(screen.getByRole('button', { name: '专家模式' }));
     expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
-    expect(screen.getByTestId('mode-label')).toHaveTextContent('专家 · 无建议 / 禁撤回');
+    expect(screen.getByTestId('mode-label')).toHaveTextContent('专家 · 紧预算 / 无建议 / 禁撤回');
     expect(screen.getByTestId('mode-label')).not.toHaveTextContent('6 格');
-    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('建议预算');
-    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 160');
-    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 10 格');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('专家紧预算');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 128');
+    expect(screen.getByTestId('prep-capacity')).toHaveTextContent('动态容量 8 格');
     startCurrentPrep('all');
     // 上下文容量为玩家属性 10（初始 4 槽 + 挂载 2 工具 = 6/10），不再是 6 格上限。
     expect(screen.getByTestId('slot-count')).toHaveTextContent('6/10');
@@ -198,7 +198,7 @@ describe('模式规则（App 级）', () => {
         profile: { tokenWallet: 500, lastSatisfaction: null },
       });
       const view = render(<App />);
-      fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+      fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
       startCurrentPrep('all');
       winLevel1ViaUi();
       submitViaUi();
@@ -248,7 +248,7 @@ describe('知识收藏联动与能力标签', () => {
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('Token 余额 500');
     expect(screen.getByTestId('profile-summary')).toHaveTextContent('上次满意度 —');
 
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
     expect(screen.getByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
     // 入场不再自动弹动画；概念卡直接出现，点「开始」才写入概念已看。
     expect(screen.queryByTestId('game-animation-modal')).toBeNull();

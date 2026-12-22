@@ -3,6 +3,7 @@ import { buildAutopsy } from './autopsy';
 import { earnedBadges } from './badges';
 import { activeObjectives } from './objectives';
 import { evaluatePredicate } from './evaluate';
+import { checkHabit, HABITS } from '../levels/habits';
 import type {
   ConceptId,
   DebriefMetric,
@@ -92,25 +93,53 @@ export function buildDebrief(
       ? '—'
       : `${ratioPercent(viewCalls.filter((record) => record.ok).length, viewCalls.length)}%`;
   const badgesEarned = earnedBadges(state.badges).length;
-  const curveballHandled =
-    state.curveballs.length === 0
-      ? { value: '—', grade: 'na' as MetricGrade, hint: '这一局没有遇到世界变化。' }
-      : {
-          value: result.passed ? '通过' : '未通过',
-          grade: (result.passed ? 'good' : 'bad') as MetricGrade,
-          hint: result.passed
-            ? '世界变了之后你仍然通过了全部必需目标。'
-            : '世界变了之后有必需目标没有补回来。',
-        };
+  const skippedCurveball = state.events.some((event) => event.type === 'curveball_skipped');
+  const curveRecord = state.curveballs[state.curveballs.length - 1];
+  const curveballHandled = (() => {
+    if (curveRecord === undefined) {
+      return { value: '—', grade: 'na' as MetricGrade, hint: '世界变化在本局结束前未触发。' };
+    }
+    if (skippedCurveball) {
+      return { value: '已跳过', grade: 'na' as MetricGrade, hint: '触发条件未满足，世界变化按规则跳过。' };
+    }
+    const impacted =
+      curveRecord.expiredObjectiveIds.length +
+        curveRecord.appliedObjectiveIds.length +
+        curveRecord.invalidatedFactIds.length +
+        curveRecord.invalidatedSlotIds.length >
+      0;
+    if (!impacted) {
+      return { value: '已触发', grade: 'ok' as MetricGrade, hint: '世界变化已发生，未作废目标或使依据失效。' };
+    }
+    return {
+      value: result.passed ? '已适应' : '未适应',
+      grade: (result.passed ? 'good' : 'bad') as MetricGrade,
+      hint: result.passed
+        ? '世界变化影响了目标或依据，你补齐后仍通过了全部必需目标。'
+        : '世界变化后仍有受影响的目标没有补回。',
+    };
+  })();
 
-  const reasons = state.violations.length + (result.passed ? 0 : 1);
-  const summary = result.passed
-    ? reasons === 0
-      ? '这局干净通过：有依据、按流程、没浪费预算。'
-      : '这局通过了，但过程里有代价；下一局把「查」放在「说」前面。'
-    : hallucination > 0
-      ? '这局没通过，起因是无依据的断言；先把依据拿进窗口再开口。'
-      : '这局没通过：必需目标没有全部达成，回看复盘里的「为什么」。';
+  const summary = (() => {
+    if (!result.passed) {
+      return hallucination > 0
+        ? '这局没通过，交付里有未更正的无依据断言；先把依据拿进窗口再开口。'
+        : '这局没通过：必需目标没有全部达成，未达成项已在结算页置顶。';
+    }
+    if (state.violations.length > 0) {
+      if (state.violations.some((v) => v.code === 'verbatim')) {
+        return '这局通过了，但留下过引用不保真的记录；引用原文前先读原文或压成原文便签。';
+      }
+      if (state.violations.some((v) => v.code === 'assumption')) {
+        return '这局通过了，但曾把假设写进交付后又修正；客户没说的约束先问清楚再写。';
+      }
+      return '这局通过了，早期失误已在最终交付前更正；下次尽量先查再说。';
+    }
+    const thrifty = Math.round(state.level.resources.tokenBudget * 0.6);
+    return state.resources.tokensSpent <= thrifty && state.step <= state.level.resources.parSteps
+      ? '这局干净通过：有依据、按流程、预算也省。'
+      : '这局干净通过、交付都有依据；还有压缩步数或 Token 的空间。';
+  })();
 
   const metrics: DebriefMetric[] = [
     {
@@ -196,9 +225,7 @@ export function buildDebrief(
     {
       id: 'verificationDepth',
       label: '验证深度',
-      value: `${Math.min(2, suitesRun)}/2`,
-      grade: gradeOf(Math.min(2, suitesRun), 2, 1),
-      hint: '跑过的测试套件数（unit / e2e）。',
+      ...(verificationDepthMetric(state, suitesRun)),
     },
     {
       id: 'focusCoverage',
@@ -270,10 +297,28 @@ export function buildDebrief(
   return {
     metrics,
     advice,
-    autopsy: buildAutopsy(state, true),
+    autopsy: result.passed ? [] : buildAutopsy(state, true),
     badges: state.badges,
     summary,
     passed: result.passed,
+    metHabitIds: HABITS.filter((habit) => checkHabit(habit.id, state, result)).map((habit) => habit.id),
+  };
+}
+
+function verificationDepthMetric(
+  state: GameState,
+  suitesRun: number,
+): Pick<DebriefMetric, 'value' | 'grade' | 'hint'> {
+  if (!state.level.tools.some((tool) => tool.id === 'run_tests')) {
+    return { value: '—', grade: 'na', hint: '本关没有运行测试工具。' };
+  }
+  if (!state.mountedTools.includes('run_tests')) {
+    return { value: '—', grade: 'na', hint: '本局未挂载运行测试工具。' };
+  }
+  return {
+    value: `${Math.min(2, suitesRun)}/2`,
+    grade: gradeOf(Math.min(2, suitesRun), 2, 1),
+    hint: '跑过的测试套件数（unit / e2e）。',
   };
 }
 
