@@ -69,7 +69,7 @@ npm run dev
 - **右列**（工具）：准备阶段为可挂载工具库（支持工具突出展示、不可用/未解锁折叠；容量摘要与「开始任务」固定在底部）；运行阶段只读，显示已挂载工具、schema、调用按钮、调用历史与 L6 候选答案面板。
 - **底部属性区**：玩家属性（上下文、推理速度、知识收藏、Token 余额/本关可用/上限/建议预算、上次满意度）与本局资源（注意力、步数、Token、把握、信任、风险）+ 事件时间线抽屉。
 - **结果弹层**（「本局结果 / 复盘」两页签）：本局结果含满意度构成、Token 结算、成长；复盘含指标、验尸、习惯建议、徽章墙与习惯承诺。默认页签始终为「本局结果」，通过时初始焦点在「下一关」。
-- **响应式与无障碍**：≥1024px 三栏 + 底部属性区；内容高度不足 760px 时整页纵向滚动；`<main>` 唯一，左右列为 `aside`，底部为 `footer[aria-label="属性"]`。
+- **响应式与无障碍**：≥1024px 三栏 + 底部属性区；任何视口高度下各区块都按内容自然高度展开（聊天流 / 徽章 / 效果卡 / 输入区 / 简报 / 槽位列表不再用内部滚动框裁切或 flex 压缩），总高度超出视口时整页纵向滚动；`<main>` 唯一，左右列为 `aside`，底部为 `footer[aria-label="属性"]`。
 
 ### 准备阶段与工具挂载
 
@@ -228,6 +228,8 @@ npm run build          # 构建 dist/（= build:client，分包：vendor-react /
 npm run preview        # 预览 dist/ 构建产物
 npm run start          # 用 tsx 起本地服务
 npm run build:win7     # Win7 离线单文件构建（内联 JS/CSS，保留相对 intro 视频）
+npm run build:linux    # Linux 发布包构建（.run 自解压安装包，产物在 dist-linux/）
+npm run smoke:linux    # Linux 安装包冒烟（临时前缀安装/启动/升级保留 .env/卸载）
 node scripts/build-all-animations.mjs  # 重建 standalone/all-animations.html
 bash deploy/cloud/verify-rollback.sh   # 本地沙箱验证云部署回滚事务
 ```
@@ -250,4 +252,5 @@ bash deploy/cloud/verify-rollback.sh   # 本地沙箱验证云部署回滚事务
 - 历史 QA 过程记录与复跑脚本：`.superpowers/sdd/`（**历史存档**，现行行为以本 README、源码与自动化测试为准）
 - 服务端契约：`shared/contract.ts` + `shared/api.ts`；客户端解析：`src/llm/contract.ts`
 - 云端部署：`deploy/cloud/README.md`；环境变量模板：`.env.example`
+- Linux `.run` 发布包（使用/构建/卸载说明）：`packaging/linux/README-linux.md`
 - 独立动画总览：`standalone/README.md`；海报组：`posters/README.md`

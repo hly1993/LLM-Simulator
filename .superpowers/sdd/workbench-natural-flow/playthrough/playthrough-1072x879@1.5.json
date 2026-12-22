@@ -1,0 +1,1194 @@
+{
+  "meta": {
+    "at": "2026-12-22T10:59:44.989Z",
+    "base": "http://127.0.0.1:4319/",
+    "viewport": [
+      1072,
+      879
+    ],
+    "dpr": 1.5,
+    "tag": "1072x879@1.5"
+  },
+  "steps": [
+    {
+      "label": "01 开场",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1072,
+        879
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "intro intro--seat intro--video",
+        "scrollH": 2044,
+        "clientH": 879,
+        "scrollTop": 0,
+        "rect": [
+          0,
+          0,
+          1072,
+          879
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "0px",
+        "maxH": "none",
+        "overflowY": "hidden",
+        "overlayRect": [
+          0,
+          0,
+          1072,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": null,
+        "active": "intro-skip"
+      },
+      "clipped": [
+        {
+          "id": "intro-video",
+          "tag": "VIDEO",
+          "w": 1372.2,
+          "h": 1125.1,
+          "visW": 1072,
+          "visH": 879,
+          "by": "intro__media"
+        }
+      ],
+      "clippedCount": 1,
+      "bodyTextHead": "● AGENT OS 2.0 // NOMINAL USER LINK ● OPS LINK · STABLE CONTEXT 10–16 AGENT INTE"
+    },
+    {
+      "label": "02 标题页（顶部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1072,
+        879
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "● AGENT OS 2.0 // NOMINAL USER LINK ● OPS LINK · STABLE CONTEXT 10–16 AGENT INTE"
+    },
+    {
+      "label": "02b 标题页（底部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1072,
+        879
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "● AGENT OS 2.0 // NOMINAL USER LINK ● OPS LINK · STABLE CONTEXT 10–16 AGENT INTE"
+    },
+    {
+      "label": "03 关卡选择（顶部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1072,
+        879
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "OPERATIONS MAP // 关卡选择 六个真实任务，一条内部管线 SELECT NODE · CLEARANCE 1/6 · SANDBOX LOCKE"
+    },
+    {
+      "label": "03b 关卡选择（底部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1072,
+        879
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "OPERATIONS MAP // 关卡选择 六个真实任务，一条内部管线 SELECT NODE · CLEARANCE 1/6 · SANDBOX LOCKE"
+    },
+    {
+      "label": "04 概念卡",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        1094
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "overlay__panel concept concept--scan",
+        "scrollH": 596,
+        "clientH": 596,
+        "scrollTop": 0,
+        "rect": [
+          148.5,
+          140.7,
+          760,
+          597.7
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "140.656px 148.5px",
+        "maxH": "773.52px",
+        "overflowY": "auto",
+        "overlayRect": [
+          0,
+          0,
+          1057,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": null,
+        "active": "brief-deploy"
+      },
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 REWIND 撤回一步 ? 提交 ▸ WORKSPACE // 文件与资料 "
+    },
+    {
+      "label": "05 准备阶段（顶部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        1094
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 REWIND 撤回一步 ? 提交 ▸ WORKSPACE // 文件与资料 "
+    },
+    {
+      "label": "05b 准备阶段（已挂载工具/开始任务）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 100,
+      "doc": [
+        1057,
+        1248
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 REWIND 撤回一步 ? 提交 ▸ WORKSPACE // 文件与资料 "
+    },
+    {
+      "label": "06 运行阶段初始（顶部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        1843
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "07 聚焦编辑器",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        1843
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "08 聚焦效果卡",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 286,
+      "doc": [
+        1057,
+        1912
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "09 工具 JSON 编辑器",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 286,
+      "doc": [
+        1057,
+        1912
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "10 工具效果卡（灰度）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 315,
+      "doc": [
+        1057,
+        2029
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "10b 快捷键帮助（页面已滚动）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 315,
+      "doc": [
+        1057,
+        2029
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "help help--modal",
+        "scrollH": 341,
+        "clientH": 341,
+        "scrollTop": 0,
+        "rect": [
+          318.5,
+          268,
+          420,
+          343
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "268px 318.5px",
+        "maxH": "720.78px",
+        "overflowY": "auto",
+        "overlayRect": [
+          0,
+          0,
+          1057,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": null,
+        "active": "关闭"
+      },
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "11 工具效果卡（负责人）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 385,
+      "doc": [
+        1057,
+        2130
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "12 说话编辑器",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 385,
+      "doc": [
+        1057,
+        2130
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "12b 说话草稿与断言预览",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 385,
+      "doc": [
+        1057,
+        2130
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "13 说话效果卡",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 456,
+      "doc": [
+        1057,
+        2378
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "13b 说话后用户回复",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 456,
+      "doc": [
+        1057,
+        2378
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "14 提交前（顶部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        2378
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "15 结算·本局结果（顶部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        2413
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "overlay__panel result-panel",
+        "scrollH": 743,
+        "clientH": 743,
+        "scrollTop": 0,
+        "rect": [
+          78.5,
+          66.9,
+          900,
+          745.2
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "66.875px 78.5px 66.8906px",
+        "maxH": "791.1px",
+        "overflowY": "auto",
+        "overlayRect": [
+          0,
+          0,
+          1057,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": {
+          "scrollH": 833,
+          "clientH": 492,
+          "scrollTop": 0
+        },
+        "active": "下一关：把纪要变成发布说明 ▸"
+      },
+      "clipped": [
+        {
+          "id": "overlay__section",
+          "tag": "SECTION",
+          "w": 843,
+          "h": 436.5,
+          "visW": 843,
+          "visH": 242.7,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-objective-L1-O6",
+          "tag": "LI",
+          "w": 843,
+          "h": 33.5,
+          "visW": 843,
+          "visH": 27.2,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-objective-L1-O7",
+          "tag": "LI",
+          "w": 843,
+          "h": 33.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-objective-L1-O8",
+          "tag": "LI",
+          "w": 843,
+          "h": 33.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-objective-L1-O9",
+          "tag": "LI",
+          "w": 843,
+          "h": 33.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-objective-L1-O10",
+          "tag": "LI",
+          "w": 843,
+          "h": 33.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-objective-level-1-ROUTE",
+          "tag": "LI",
+          "w": 843,
+          "h": 33.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "overlay__section",
+          "tag": "SECTION",
+          "w": 843,
+          "h": 147,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "mono-label",
+          "tag": "H3",
+          "w": 843,
+          "h": 15,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "overlay__score",
+          "tag": "LI",
+          "w": 843,
+          "h": 16.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "overlay__score",
+          "tag": "LI",
+          "w": 843,
+          "h": 16.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "overlay__score",
+          "tag": "LI",
+          "w": 843,
+          "h": 16.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        }
+      ],
+      "clippedCount": 15,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "15b 结算·本局结果（底部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        2413
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "overlay__panel result-panel",
+        "scrollH": 743,
+        "clientH": 743,
+        "scrollTop": 0,
+        "rect": [
+          78.5,
+          66.9,
+          900,
+          745.2
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "66.875px 78.5px 66.8906px",
+        "maxH": "791.1px",
+        "overflowY": "auto",
+        "overlayRect": [
+          0,
+          0,
+          1057,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": {
+          "scrollH": 833,
+          "clientH": 492,
+          "scrollTop": 341
+        },
+        "active": "下一关：把纪要变成发布说明 ▸"
+      },
+      "clipped": [
+        {
+          "id": "result-settlement",
+          "tag": "SECTION",
+          "w": 843,
+          "h": 249.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "mono-label",
+          "tag": "H3",
+          "w": 820,
+          "h": 15,
+          "visW": 820,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-settlement-status",
+          "tag": "P",
+          "w": 820,
+          "h": 18,
+          "visW": 820,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-satisfaction",
+          "tag": "P",
+          "w": 820,
+          "h": 22.5,
+          "visW": 820,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "satisfaction-breakdown",
+          "tag": "DIV",
+          "w": 820,
+          "h": 35.5,
+          "visW": 820,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "sat-success",
+          "tag": "LI",
+          "w": 84.1,
+          "h": 16.5,
+          "visW": 84.1,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "sat-steps",
+          "tag": "LI",
+          "w": 84.1,
+          "h": 16.5,
+          "visW": 84.1,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "sat-latency",
+          "tag": "LI",
+          "w": 84.1,
+          "h": 16.5,
+          "visW": 84.1,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "sat-quality",
+          "tag": "LI",
+          "w": 84.1,
+          "h": 16.5,
+          "visW": 84.1,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "satisfaction-breakdown__inputs",
+          "tag": "P",
+          "w": 820,
+          "h": 15,
+          "visW": 820,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-tokens-spent",
+          "tag": "DD",
+          "w": 128.3,
+          "h": 19.5,
+          "visW": 128.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "result-suggested-budget",
+          "tag": "DD",
+          "w": 128.3,
+          "h": 19.5,
+          "visW": 128.3,
+          "visH": 0,
+          "by": "overlay__body"
+        }
+      ],
+      "clippedCount": 24,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "16 结算·复盘（顶部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        2413
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "overlay__panel result-panel",
+        "scrollH": 743,
+        "clientH": 743,
+        "scrollTop": 0,
+        "rect": [
+          78.5,
+          66.9,
+          900,
+          745.2
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "66.875px 78.5px 66.8906px",
+        "maxH": "791.1px",
+        "overflowY": "auto",
+        "overlayRect": [
+          0,
+          0,
+          1057,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": {
+          "scrollH": 769,
+          "clientH": 492,
+          "scrollTop": 0
+        },
+        "active": "复盘"
+      },
+      "clipped": [
+        {
+          "id": "debrief",
+          "tag": "DIV",
+          "w": 843,
+          "h": 769,
+          "visW": 843,
+          "visH": 492.2,
+          "by": "overlay__body"
+        },
+        {
+          "id": "debrief__badges",
+          "tag": "SECTION",
+          "w": 843,
+          "h": 246,
+          "visW": 843,
+          "visH": 243.2,
+          "by": "overlay__body"
+        },
+        {
+          "id": "wall-badge-no-unverified",
+          "tag": "LI",
+          "w": 419,
+          "h": 53,
+          "visW": 419,
+          "visH": 50.2,
+          "by": "overlay__body"
+        },
+        {
+          "id": "wall-badge-clarify-first",
+          "tag": "LI",
+          "w": 419,
+          "h": 53,
+          "visW": 419,
+          "visH": 50.2,
+          "by": "overlay__body"
+        },
+        {
+          "id": "habit-commit",
+          "tag": "SECTION",
+          "w": 843,
+          "h": 184.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "mono-label",
+          "tag": "H3",
+          "w": 821,
+          "h": 15,
+          "visW": 821,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "LI",
+          "tag": "LI",
+          "w": 821,
+          "h": 28.5,
+          "visW": 821,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "LI",
+          "tag": "LI",
+          "w": 821,
+          "h": 28.5,
+          "visW": 821,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "LI",
+          "tag": "LI",
+          "w": 821,
+          "h": 28.5,
+          "visW": 821,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "btn btn--primary",
+          "tag": "BUTTON",
+          "w": 76.9,
+          "h": 34,
+          "visW": 76.9,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "btn btn--ghost",
+          "tag": "BUTTON",
+          "w": 76.9,
+          "h": 34,
+          "visW": 76.9,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "debrief-summary",
+          "tag": "P",
+          "w": 843,
+          "h": 35.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        }
+      ],
+      "clippedCount": 13,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "16b 结算·复盘（底部）",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        2413
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "overlay__panel result-panel",
+        "scrollH": 743,
+        "clientH": 743,
+        "scrollTop": 0,
+        "rect": [
+          78.5,
+          66.9,
+          900,
+          745.2
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "66.875px 78.5px 66.8906px",
+        "maxH": "791.1px",
+        "overflowY": "auto",
+        "overlayRect": [
+          0,
+          0,
+          1057,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": {
+          "scrollH": 769,
+          "clientH": 492,
+          "scrollTop": 277
+        },
+        "active": "复盘"
+      },
+      "clipped": [
+        {
+          "id": "debrief",
+          "tag": "DIV",
+          "w": 843,
+          "h": 769,
+          "visW": 843,
+          "visH": 492,
+          "by": "overlay__body"
+        },
+        {
+          "id": "debrief__metrics",
+          "tag": "SECTION",
+          "w": 843,
+          "h": 186.5,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "mono-label",
+          "tag": "H3",
+          "w": 843,
+          "h": 15,
+          "visW": 843,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-grounding",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-hallucination",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-unverified",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-tokenEfficiency",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-toolAccuracy",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-schemaErrors",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-contextPressure",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-clarify",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        },
+        {
+          "id": "metric-clarifyHitRate",
+          "tag": "LI",
+          "w": 136.3,
+          "h": 52.5,
+          "visW": 136.3,
+          "visH": 0,
+          "by": "overlay__body"
+        }
+      ],
+      "clippedCount": 27,
+      "bodyTextHead": "退出 OP-01 值班问答 能力测试：幻觉抑制 / 接地 USER LINK 详细 快速 REWIND 撤回一步 ? 提交 ▸ MISSION // 任务简报 "
+    },
+    {
+      "label": "17 第 2 关概念卡",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        1528
+      ],
+      "horizontalOverflow": false,
+      "dialogs": {
+        "cls": "overlay__panel concept concept--scan",
+        "scrollH": 596,
+        "clientH": 596,
+        "scrollTop": 0,
+        "rect": [
+          148.5,
+          140.7,
+          760,
+          597.7
+        ],
+        "modal": true,
+        "position": "fixed",
+        "margin": "140.656px 148.5px",
+        "maxH": "773.52px",
+        "overflowY": "auto",
+        "overlayRect": [
+          0,
+          0,
+          1057,
+          879
+        ],
+        "overlayPosition": "fixed",
+        "body": null,
+        "active": "brief-deploy"
+      },
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-02 把纪要变成发布说明 能力测试：指令遵循 / 引用保真 / 上下文管理 USER LINK 详细 REWIND 撤回一步 ? 提交 ▸ WORK"
+    },
+    {
+      "label": "18 第 2 关准备阶段",
+      "viewport": [
+        1072,
+        879
+      ],
+      "scrollY": 0,
+      "doc": [
+        1057,
+        1528
+      ],
+      "horizontalOverflow": false,
+      "dialogs": null,
+      "clipped": [],
+      "clippedCount": 0,
+      "bodyTextHead": "退出 OP-02 把纪要变成发布说明 能力测试：指令遵循 / 引用保真 / 上下文管理 USER LINK 详细 REWIND 撤回一步 ? 提交 ▸ WORK"
+    }
+  ],
+  "errors": [],
+  "helpScrollProbe": {
+    "before": [
+      319,
+      268,
+      420,
+      343
+    ],
+    "after": [
+      319,
+      268
+    ],
+    "scrollY": 515,
+    "pos": "fixed",
+    "modal": true
+  },
+  "modalScrollProbe": {
+    "beforeY": 67,
+    "afterY": 67,
+    "scrollYWhileScrolled": 300
+  },
+  "resultStyleProbe": {
+    ".result-panel": {
+      "color": "rgb(215, 227, 244)",
+      "opacity": "1",
+      "animation": "none",
+      "topEl": "P (in dialog)",
+      "rect": [
+        79,
+        67
+      ]
+    },
+    ".overlay__title": {
+      "color": "rgb(215, 227, 244)",
+      "opacity": "1",
+      "animation": "none",
+      "topEl": "overlay__title (in dialog)",
+      "rect": [
+        96,
+        109
+      ]
+    },
+    ".overlay__capability": {
+      "color": "rgb(70, 214, 228)",
+      "opacity": "1",
+      "animation": "none",
+      "topEl": "overlay__capability mono-label (in dialog)",
+      "rect": [
+        96,
+        144
+      ]
+    },
+    ".overlay__total": {
+      "color": "rgb(215, 227, 244)",
+      "opacity": "1",
+      "animation": "none",
+      "topEl": "overlay__total (in dialog)",
+      "rect": [
+        96,
+        167
+      ]
+    }
+  },
+  "conceptScrollProbe": {
+    "before": [
+      149,
+      141
+    ],
+    "after": [
+      149,
+      141
+    ],
+    "scrollY": 200,
+    "pos": "fixed",
+    "modal": true
+  }
+}

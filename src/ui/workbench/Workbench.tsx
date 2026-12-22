@@ -213,10 +213,51 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     setBriefOpen(true);
   }, [phase]);
 
-  // 新动作/等待/结果出现时，让最新效果卡进入视野；否则教练与差异行会被聊天挤出首屏。
+  // 进入关卡/阶段切换（准备 → 运行）时回到页面顶部，避免沿用上一屏的滚动位置。
   useEffect(() => {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [phase]);
+
+  // 新动作/等待/结果出现时，让最新效果卡进入视野；工作台按页面自然滚动，
+  // 因此直接滚动到对应卡片（首次挂载不滚动）。
+  const prevScrollStateRef = useRef<{
+    effect: unknown;
+    waiting: unknown;
+    userTurnPending: boolean;
+    ended: boolean;
+  } | null>(null);
+  useEffect(() => {
+    const next = {
+      effect: game?.lastEffect ?? null,
+      waiting: game?.waiting ?? null,
+      userTurnPending: game?.userTurnPending ?? false,
+      ended: Boolean(result),
+    };
+    const prev = prevScrollStateRef.current;
+    prevScrollStateRef.current = next;
+    if (prev === null) return;
+    if (
+      prev.effect === next.effect &&
+      prev.waiting === next.waiting &&
+      prev.userTurnPending === next.userTurnPending &&
+      prev.ended === next.ended
+    ) {
+      return;
+    }
+    // 结算弹层盖住页面：不要滚动背后的工作台（否则「下一关」会沿用被滚走的页面位置）。
+    if (next.ended) return;
     const node = streamRef.current;
-    if (node) node.scrollTop = node.scrollHeight;
+    if (!node) return;
+    if (node.scrollHeight > node.clientHeight + 1) {
+      node.scrollTop = node.scrollHeight;
+      return;
+    }
+    const target = (
+      node.querySelector('[data-testid="response-pending"]') ??
+      node.querySelector('[data-testid="effect-window"]')
+    ) as HTMLElement | null;
+    target?.scrollIntoView?.({ block: 'start' });
   }, [game?.lastEffect, game?.waiting, game?.userTurnPending, result]);
 
   useEffect(() => {
@@ -366,7 +407,8 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
       }
       return null;
     })();
-    target?.focus();
+    // 不触发页面滚动：滚动位置由上面的效果卡滚动逻辑负责，避免焦点把新效果卡顶出视野。
+    target?.focus({ preventScroll: true });
   }, [interactive, selected, waiting]);
 
   // ── 派生展示数据 ─────────────────────────────────────────────────────────

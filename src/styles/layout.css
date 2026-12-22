@@ -290,10 +290,11 @@
     'left center right'
     'foot foot foot';
   gap: var(--sp-2);
-  height: 100vh;
-  min-height: 0;
+  /* 内容决定高度：任何视口高度下都不把内容挤进固定视口，超出时整页纵向滚动。 */
+  min-height: 100vh;
+  height: auto;
   padding: var(--sp-2) var(--sp-3) var(--sp-3);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .wb-topbar {
@@ -304,35 +305,25 @@
 .wb-left {
   grid-area: left;
   min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding-right: 2px;
 }
 
 .wb-center {
   grid-area: center;
   min-width: 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  overflow: hidden;
 }
 
 .wb-right {
   grid-area: right;
   min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding-right: 2px;
 }
 
 .wb-footer {
@@ -366,38 +357,5 @@
       'left'
       'right'
       'foot';
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
-  }
-}
-
-/* 浏览器内容高度不足（如 1024×768 屏幕 + 浏览器工具栏约 637px）：
-   不再用 100vh + overflow hidden 挤占内容，改为自然高度 + 整页纵向滚动。
-   输入区/聊天流/侧栏全部按内容展开，所有元素都可滚动到达。 */
-@media (max-height: 760px) {
-  .game-layout.workbench {
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
-  }
-
-  .game-layout.workbench .wb-center {
-    overflow: visible;
-  }
-
-  .game-layout.workbench .wb-stream {
-    overflow-y: visible;
-  }
-
-  .game-layout.workbench .wb-input-dock {
-    max-height: none;
-    overflow-y: visible;
-  }
-
-  .game-layout.workbench .wb-prep,
-  .game-layout.workbench .wb-brief {
-    max-height: none;
-    overflow-y: visible;
   }
 }
