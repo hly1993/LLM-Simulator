@@ -174,6 +174,35 @@ describe('工作台响应式与样式契约（1600×1000 / 1024×768）', () => 
     expect(short).toMatch(/\.game-layout\.workbench \.wb-input-dock\s*\{[^}]*max-height:\s*none/s);
   });
 
+  it('运行阶段任务简报默认展开在左列，不占用中央聊天列高度', () => {
+    renderWorkbench();
+    const center = screen.getByTestId('workbench-center');
+    const left = screen.getByTestId('workbench-left');
+    const brief = screen.getByTestId('brief-drawer');
+    expect(left.contains(brief)).toBe(true);
+    expect(center.contains(brief)).toBe(false);
+    expect(within(brief).getByTestId('goal-list')).toBeInTheDocument();
+    expect(center.contains(screen.getByTestId('chat'))).toBe(true);
+    expect(center.contains(screen.getByTestId('input-dock'))).toBe(true);
+
+    fireEvent.click(screen.getByTestId('brief-toggle'));
+    expect(screen.queryByTestId('brief-drawer')).toBeNull();
+    fireEvent.click(screen.getByTestId('brief-toggle'));
+    expect(screen.getByTestId('brief-drawer')).toBeInTheDocument();
+  });
+
+  it('聊天流有保底可视高度，输入区可收缩，简报高度仍受 34vh 限制', () => {
+    const stream = blockOf(componentsCss, '.wb-stream {');
+    expect(stream).toContain('min-height: 180px');
+    const dock = blockOf(componentsCss, '.wb-input-dock {');
+    expect(dock).toMatch(/flex:\s*0 1 auto/);
+    expect(dock).toContain('min-height: 0');
+    expect(dock).toContain('max-height: 50%');
+    const brief = blockOf(componentsCss, '.wb-brief {');
+    expect(brief).toContain('max-height: 34vh');
+    expect(brief).toContain('overflow-y: auto');
+  });
+
   it('窄屏 matchMedia 下结构仍保留唯一 main 与左右工具区', () => {
     const original = window.matchMedia;
     window.matchMedia = ((query: string) => ({

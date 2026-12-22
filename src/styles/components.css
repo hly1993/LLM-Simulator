@@ -4513,7 +4513,8 @@ kbd {
   flex-direction: column;
   gap: var(--sp-2);
   flex: 1 1 auto;
-  min-height: 0;
+  /* 聊天流永远是中央主可视区：即使输入区达到上限也不得被压成一行。 */
+  min-height: 180px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -4752,11 +4753,13 @@ kbd {
 }
 
 .wb-input-dock {
-  flex: 0 0 auto;
+  /* 可收缩：极端高度下由输入区内部滚动让出空间，优先保住聊天流保底高度。 */
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
   min-width: 0;
+  min-height: 0;
   /* 输入区最多占中央可用高度的一半，保证聊天/效果流始终是主可视区域。 */
   max-height: 50%;
   overflow-y: auto;

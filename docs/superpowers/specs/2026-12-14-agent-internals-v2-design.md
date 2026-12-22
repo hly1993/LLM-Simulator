@@ -1287,7 +1287,7 @@ export type ConceptId = 'C1.grounding' | 'C2.context' | 'C3.toolcall' | 'C4.clar
 
 export interface ConceptCard {
   id: string;                 // 'cc-level-1'
-  title: string;              // 「接地：说得出处的话」
+    title: string;              // 「接地：说有出处的话」
   concepts: ConceptId[];
   points: string[];           // 3 条要点，每条 ≤ 28 字
   counterexample: string;     // 一个反例（一句话）
@@ -1313,7 +1313,7 @@ export interface ConceptCard {
 
 | 关 | 标题 | 三条要点 | 反例 | 这一关你会练到 |
 |---|---|---|---|---|
-| L1 | 接地：说得出处的话 | ① 上下文里没有的，别断言；② 检索/聚焦才能把依据带进窗口；③ 旧记忆会过期 | 凭记忆答「灰度 20%」 | 用 `search_docs` 拿到正文再回答 |
+| L1 | 接地：说有出处的话 | ① 上下文里没有的，别断言；② 检索/聚焦才能把依据带进窗口；③ 旧记忆会过期 | 凭记忆答「灰度 20%」 | 用 `search_docs` 拿到正文再回答 |
 | L2 | 窗口：被挤掉的依据就没了 | ① 每读一个文件占一格；② 满了淘汰最旧的非系统槽；③ 读不完就先压成便签 | 一口气读三个文件，把模板挤掉了 | 先引用模板，再压缩腾位，最后写文件 |
 | L3 | 工具：schema 与迭代验证 | ① 参数写错不算调用，不花钱；② 成功和失败都要花钱、都占位；③ 改完必须复跑 | 没读过文件就直接 `patch_file` | `run_tests → read_file → patch_file → run_tests` |
 | L4 | 澄清：不问就是猜 | ① 含糊需求先问；② 隐藏约束只有问才出现；③ 问到的要写进交付物 | 直接按旧上限 5 写需求文档 | 三个问题问出三条约束，再落 `docs/spec.md` |
