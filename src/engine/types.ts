@@ -463,7 +463,6 @@ export interface LevelDefinition {
   title: string;
   subtitle: string;
   brief: { headline: string; body: string; request: string };
-  seed: number;
   capacity: number;
   systemSlotCount: number;
   resources: {
@@ -498,6 +497,8 @@ export interface LevelDefinition {
   capability?: CapabilitySpec;
   /** 文件区索引条目（可选；缺省可由推导函数兜底）。 */
   workspaceFiles?: WorkspaceFileSpec[];
+  /** 是否注入主线「高效交付 / 稳健核验」路线目标（缺省 true；短训设为 false）。 */
+  includeRouteObjective?: boolean;
 }
 
 // ── 状态 ──────────────────────────────────────────────────────────────────
@@ -644,6 +645,8 @@ export interface GameStats {
   totalChars: number;
   /** 累计成功聚焦次数（不依赖会被裁剪的事件流）。 */
   focusCount: number;
+  /** 首次成功聚焦时的步号（旧档缺省；不依赖会被裁剪的事件流）。 */
+  firstFocusStep?: number | null;
   /** 本局已执行可延迟动作的 base 秒数总和（含运行时工具失败；schema/拒绝/即时动作不计）。 */
   responseBaseSeconds: number;
   /** 本局已执行可延迟动作数。 */
@@ -746,7 +749,6 @@ export type GameEvent =
       source: 'script' | 'llm';
       enteredContext: boolean;
     }
-  | { id: string; step: number; type: 'curveball_warned'; curveballId: string }
   | {
       id: string;
       step: number;
@@ -787,7 +789,6 @@ export interface GameState {
   status: 'playing' | 'ended';
   endCause: 'submitted' | 'steps_exhausted' | 'fatal_violation' | null;
   step: number;
-  rng: number;
   resources: Resources;
   context: ContextState;
   memory: MemoryState;
@@ -854,7 +855,6 @@ export interface LevelResult {
 }
 
 export interface CreateGameOptions {
-  seed?: number;
   runId?: string;
   /** 仅决定 undo.used 初始值；本版不再把上下文压到 6 格。 */
   expert?: boolean;

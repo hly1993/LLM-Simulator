@@ -34,7 +34,9 @@ export function responseBaseSecondsForAction(action: Action): number {
 }
 
 /** 只有说话/思考/工具（含子 Agent）属于需要真实等待的延迟动作；聚焦/记忆/提交即时。 */
-export function isDelayedAction(action: Action): boolean {
+export function isDelayedAction(
+  action: Action,
+): action is Extract<Action, { kind: 'speak' | 'think' | 'tool' }> {
   return action.kind === 'speak' || action.kind === 'think' || action.kind === 'tool';
 }
 

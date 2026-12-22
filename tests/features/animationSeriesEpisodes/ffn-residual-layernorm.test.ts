@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
-import shim from '../../../src/features/animation-series/episodes/ffn-residual-layernorm';
 import episode from '../../../src/features/animation-series/mechanism/episodes/ffn-residual-layernorm';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
@@ -109,7 +108,6 @@ describe('第 06 集 前馈·残差·层归一化：元数据锁定', () => {
       '稳定训练',
     ]);
     expect(SERIES_EPISODES[5]).toBe(episode);
-    expect(shim).toBe(episode);
     expect(SERIES_EPISODES.filter((item) => item.id === 'ffn-residual-layernorm')).toHaveLength(1);
   });
 

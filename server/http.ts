@@ -4,7 +4,7 @@
  * - `createHttpServer()` 额外返回真实 `node:http` server（index.ts / 集成测试用）；
  * - 统一错误信封 `{ ok:false, code, message }`，静态托管 `dist/`（存在时）。
  */
-import { readFile, stat } from 'node:fs/promises';
+import { open, readFile, stat } from 'node:fs/promises';
 import {
   createServer as createNodeServer,
   type IncomingMessage,
@@ -25,11 +25,9 @@ import { createProvider, type Provider } from './provider';
 import { createRateLimiter, type RateLimiter } from './limits';
 import {
   errorResult,
-  handleDebrief,
   handleHealth,
   handleSimulateUser,
   handleSuggestReply,
-  jsonResult,
   type RouteContext,
   type RouteResult,
 } from './routes';
@@ -97,6 +95,65 @@ function textResult(status: number, body: string): RouteResult {
   return { status, headers: { 'content-type': 'text/plain; charset=utf-8' }, body };
 }
 
+function methodNotAllowed(allowed: string[]): RouteResult {
+  return {
+    ...errorResult(405, 'method_not_allowed'),
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      Allow: allowed.join(', '),
+    },
+  };
+}
+
+function isPostPath(pathname: string): boolean {
+  return pathname === '/api/simulate-user' || pathname === '/api/suggest-reply';
+}
+
+function parseRangeHeader(header: string, size: number): { start: number; end: number } | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match) return null;
+  const startText = match[1] ?? '';
+  const endText = match[2] ?? '';
+  if (startText === '' && endText === '') return null;
+  if (size <= 0) return null;
+  if (startText === '') {
+    const suffix = Number.parseInt(endText, 10);
+    if (!Number.isFinite(suffix) || suffix <= 0) return null;
+    return { start: Math.max(0, size - suffix), end: size - 1 };
+  }
+  const start = Number.parseInt(startText, 10);
+  if (!Number.isFinite(start) || start < 0 || start >= size) return null;
+  let end = endText === '' ? size - 1 : Number.parseInt(endText, 10);
+  if (!Number.isFinite(end) || end < start) return null;
+  end = Math.min(end, size - 1);
+  return { start, end };
+}
+
+/** POST 端点前置校验（方法 → 同源 → Content-Type）：必须与 route() 共享同一口径。 */
+function postPrecheck(
+  pathname: string,
+  method: string,
+  headers: Record<string, string | string[] | undefined> | undefined,
+  remoteAddress: string | undefined,
+  env: AppEnv,
+): RouteResult | null {
+  if (!isPostPath(pathname)) return null;
+  if (method !== 'POST') return methodNotAllowed(['POST']);
+  const trustedProxy = isTrustedProxy(remoteAddress, env.trustedProxies);
+  const originError = browserRequestError({ headers }, trustedProxy);
+  if (originError) return originError;
+  const contentType = (headerValue(headers, 'content-type').split(';', 1)[0] ?? '')
+    .trim()
+    .toLowerCase();
+  if (contentType !== 'application/json') {
+    return errorResult(415, 'bad_request', 'Content-Type 必须是 application/json。');
+  }
+  return null;
+}
+
+/** 慢请求防护：请求体读取总时长上限（超过即 408 并断开连接）。 */
+const BODY_READ_TIMEOUT_MS = 10_000;
+
 function requestHeader(init: AppRequestInit, name: string): string {
   for (const [key, value] of Object.entries(init.headers ?? {})) {
     if (key.toLowerCase() !== name) continue;
@@ -163,39 +220,83 @@ export function createApp(options: AppOptions = {}): App {
   });
   const ctx: RouteContext = { env, provider, logger, rateLimiter };
 
-  async function serveStatic(pathname: string): Promise<AppResponse> {
+  async function serveStatic(
+    pathname: string,
+    method: string,
+    rangeHeader: string,
+  ): Promise<AppResponse> {
     const distDir = path.resolve(rootDir, 'dist');
     const cleanPath = pathname === '/' ? '/index.html' : pathname;
     const resolved = path.resolve(distDir, `.${cleanPath}`);
     if (resolved !== distDir && !resolved.startsWith(distDir + path.sep)) {
       return errorResult(404, 'not_found');
     }
+    let info;
     try {
-      const info = await stat(resolved);
-      if (!info.isFile()) return textResult(404, 'Not Found');
+      info = await stat(resolved);
+    } catch {
+      return textResult(404, 'Not Found');
+    }
+    if (!info.isFile()) return textResult(404, 'Not Found');
+    const size = info.size;
+    const headers: Record<string, string> = {
+      'content-type': contentTypeOf(resolved),
+      'x-content-type-options': 'nosniff',
+      'accept-ranges': 'bytes',
+    };
+    if (cleanPath.startsWith('/assets/')) {
+      headers['cache-control'] = 'public, max-age=31536000, immutable';
+    } else if (cleanPath === '/index.html') {
+      headers['cache-control'] = 'no-cache';
+    } else {
+      headers['cache-control'] = 'public, max-age=3600';
+    }
+    const isHead = method === 'HEAD';
+
+    if (rangeHeader) {
+      const range = parseRangeHeader(rangeHeader, size);
+      if (!range) {
+        return {
+          status: 416,
+          headers: {
+            ...headers,
+            'content-range': `bytes */${size}`,
+            'content-type': 'text/plain; charset=utf-8',
+          },
+          body: 'Range Not Satisfiable',
+        };
+      }
+      const length = range.end - range.start + 1;
+      const rangeHeaders = {
+        ...headers,
+        'content-length': String(length),
+        'content-range': `bytes ${range.start}-${range.end}/${size}`,
+      };
+      if (isHead) return { status: 206, headers: rangeHeaders, body: '' };
+      const handle = await open(resolved, 'r');
+      try {
+        const buffer = Buffer.alloc(length);
+        const { bytesRead } = await handle.read(buffer, 0, length, range.start);
+        return { status: 206, headers: rangeHeaders, body: buffer.subarray(0, bytesRead) };
+      } finally {
+        await handle.close();
+      }
+    }
+
+    if (isHead) {
+      return { status: 200, headers: { ...headers, 'content-length': String(size) }, body: '' };
+    }
+    try {
       const data = await readFile(resolved);
       return {
         status: 200,
-        headers: {
-          'content-type': contentTypeOf(resolved),
-          'content-length': String(data.byteLength),
-        },
+        headers: { ...headers, 'content-length': String(data.byteLength) },
         // 静态资源可能是 mp4 等二进制：必须按字节返回，不能按 UTF-8 字符串转码。
         body: data,
       };
     } catch {
       return textResult(404, 'Not Found');
     }
-  }
-
-  function methodNotAllowed(allowed: string[]): AppResponse {
-    return {
-      ...errorResult(405, 'method_not_allowed'),
-      headers: {
-        'content-type': 'application/json; charset=utf-8',
-        Allow: allowed.join(', '),
-      },
-    };
   }
 
   async function route(
@@ -209,20 +310,9 @@ export function createApp(options: AppOptions = {}): App {
       return handleHealth(ctx);
     }
 
-    const isPostEndpoint =
-      pathname === '/api/simulate-user' ||
-      pathname === '/api/suggest-reply' ||
-      pathname === '/api/debrief';
-
-    if (isPostEndpoint) {
-      if (method !== 'POST') return methodNotAllowed(['POST']);
-      const trustedProxy = isTrustedProxy(init.remoteAddress, env.trustedProxies);
-      const originError = browserRequestError(init, trustedProxy);
-      if (originError) return originError;
-      const contentType = requestHeader(init, 'content-type').split(';', 1)[0]?.trim().toLowerCase();
-      if (contentType !== 'application/json') {
-        return errorResult(415, 'bad_request', 'Content-Type 必须是 application/json。');
-      }
+    if (isPostPath(pathname)) {
+      const precheck = postPrecheck(pathname, method, init.headers, init.remoteAddress, env);
+      if (precheck) return precheck;
 
       const bodyText = init.body ?? '';
       if (Buffer.byteLength(bodyText, 'utf8') > MAX_BODY_BYTES) {
@@ -241,14 +331,14 @@ export function createApp(options: AppOptions = {}): App {
       if (pathname === '/api/suggest-reply') {
         return handleSuggestReply(ctx, raw, clientIp, signal);
       }
-      return handleDebrief();
+      return errorResult(404, 'not_found');
     }
 
     if (pathname === '/api' || pathname.startsWith('/api/')) {
       return errorResult(404, 'not_found');
     }
     if (method !== 'GET' && method !== 'HEAD') return textResult(404, 'Not Found');
-    return serveStatic(pathname);
+    return serveStatic(pathname, method, requestHeader(init, 'range'));
   }
 
   async function fetchApp(input: string, init: AppRequestInit = {}): Promise<AppResponse> {
@@ -270,12 +360,33 @@ export function createApp(options: AppOptions = {}): App {
     }
   }
 
+  async function writeResponse(
+    res: ServerResponse,
+    result: { status: number; headers: Record<string, string>; body: unknown },
+    method: string,
+  ): Promise<void> {
+    res.statusCode = result.status;
+    for (const [key, value] of Object.entries(result.headers)) res.setHeader(key, value);
+    if (method === 'HEAD') {
+      res.end();
+      return;
+    }
+    if (Buffer.isBuffer(result.body)) {
+      res.end(result.body);
+      return;
+    }
+    if (typeof result.body === 'string') {
+      res.end(result.body);
+      return;
+    }
+    res.setHeader('content-type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify(result.body));
+  }
+
   async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const method = (req.method ?? 'GET').toUpperCase();
     const url = req.url ?? '/';
-    const chunks: Buffer[] = [];
-    let size = 0;
-    let tooLarge = false;
+    const remoteAddress = req.socket.remoteAddress ?? undefined;
     const abortController = new AbortController();
     const onClientClose = (): void => {
       if (!res.writableEnded) abortController.abort();
@@ -284,8 +395,49 @@ export function createApp(options: AppOptions = {}): App {
     res.on('close', onClientClose);
 
     try {
-      await new Promise<void>((resolve) => {
-        req.on('data', (chunk: Buffer) => {
+      let pathname: string;
+      try {
+        const parsed = new URL(url, 'http://local.invalid');
+        pathname = decodeURIComponent(parsed.pathname);
+      } catch {
+        await writeResponse(res, errorResult(400, 'bad_request'), method);
+        return;
+      }
+
+      // 预检（方法/同源/Content-Type/Content-Length）先于读取 body，坏请求不占住连接。
+      const precheck = postPrecheck(pathname, method, req.headers, remoteAddress, env);
+      if (precheck) {
+        req.resume();
+        await writeResponse(res, precheck, method);
+        return;
+      }
+      if (isPostPath(pathname)) {
+        const declaredLength = Number(requestHeader({ headers: req.headers }, 'content-length'));
+        if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+          req.resume();
+          await writeResponse(res, errorResult(413, 'payload_too_large'), method);
+          return;
+        }
+      }
+
+      const chunks: Buffer[] = [];
+      let size = 0;
+      let tooLarge = false;
+      let bodyTimedOut = false;
+      let bodyTimer: ReturnType<typeof setTimeout> | undefined;
+      const readOutcome = await new Promise<'ended' | 'closed'>((resolve) => {
+        let settled = false;
+        function finish(outcome: 'ended' | 'closed'): void {
+          if (settled) return;
+          settled = true;
+          if (bodyTimer) clearTimeout(bodyTimer);
+          req.off('data', onData);
+          req.off('end', onEnd);
+          req.off('aborted', onAborted);
+          req.off('error', onError);
+          resolve(outcome);
+        }
+        function onData(chunk: Buffer): void {
           if (tooLarge) return;
           size += chunk.length;
           if (size > MAX_BODY_BYTES) {
@@ -294,40 +446,48 @@ export function createApp(options: AppOptions = {}): App {
             return;
           }
           chunks.push(chunk);
-        });
-        req.on('end', () => resolve());
-        req.on('aborted', () => resolve());
-        req.on('error', () => resolve());
+        }
+        function onEnd(): void {
+          finish('ended');
+        }
+        function onAborted(): void {
+          finish('closed');
+        }
+        function onError(): void {
+          finish('closed');
+        }
+        bodyTimer = setTimeout(() => {
+          bodyTimedOut = true;
+          finish('closed');
+        }, BODY_READ_TIMEOUT_MS);
+        bodyTimer.unref?.();
+        req.on('data', onData);
+        req.on('end', onEnd);
+        req.on('aborted', onAborted);
+        req.on('error', onError);
       });
 
-      if (res.writableEnded || res.destroyed) return;
+      if (bodyTimedOut) {
+        if (!res.writableEnded) {
+          await writeResponse(res, errorResult(408, 'bad_request', '请求体读取超时。'), method);
+        }
+        req.destroy();
+        return;
+      }
+      if (readOutcome === 'closed' || res.writableEnded || res.destroyed) return;
+
       const result = tooLarge
         ? errorResult(413, 'payload_too_large')
         : await fetchApp(url, {
             method,
             headers: req.headers,
-            remoteAddress: req.socket.remoteAddress ?? undefined,
+            remoteAddress,
             signal: abortController.signal,
             body: SAFE_METHODS.has(method) ? undefined : Buffer.concat(chunks).toString('utf8'),
           });
 
       if (res.writableEnded || res.destroyed) return;
-      res.statusCode = result.status;
-      for (const [key, value] of Object.entries(result.headers)) res.setHeader(key, value);
-      if (method === 'HEAD') {
-        res.end();
-        return;
-      }
-      if (Buffer.isBuffer(result.body)) {
-        res.end(result.body);
-        return;
-      }
-      if (typeof result.body === 'string') {
-        res.end(result.body);
-        return;
-      }
-      res.setHeader('content-type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify(result.body));
+      await writeResponse(res, result, method);
     } finally {
       req.off('aborted', onClientClose);
       res.off('close', onClientClose);
@@ -358,7 +518,8 @@ export function createHttpServer(options: AppOptions = {}): { app: App; server: 
   const server = createNodeServer((req, res) => {
     void app.handle(req, res);
   });
+  // 防慢请求：限制「收完请求头 + 请求体」的总时长（不影响已受理请求等待上游 LLM 的时长）。
+  server.requestTimeout = 30_000;
+  server.headersTimeout = 15_000;
   return { app, server };
 }
-
-export { jsonResult };

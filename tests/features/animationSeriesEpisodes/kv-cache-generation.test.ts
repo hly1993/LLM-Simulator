@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
-import kvCacheShim from '../../../src/features/animation-series/episodes/kv-cache-generation';
 import kvCacheGeneration from '../../../src/features/animation-series/mechanism/episodes/kv-cache-generation';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
 import {
@@ -85,7 +84,7 @@ function hasText(texts: readonly string[], key: string): boolean {
 }
 
 describe('第 07 集 · KV Cache 与自回归生成：元数据、场景表与字幕', () => {
-  it('元数据沿用旧值、duration 为 54、注册表第 7 项与旧路径 shim 指向同一对象', () => {
+  it('元数据沿用旧值、duration 为 54、注册表第 7 项', () => {
     const typed: SeriesEpisode = kvCacheGeneration;
     expect({
       order: typed.order,
@@ -100,7 +99,6 @@ describe('第 07 集 · KV Cache 与自回归生成：元数据、场景表与�
     expect(typed.keywords).toContain('KV Cache');
     expect(typed.keywords).toContain('自回归');
     expect(SERIES_EPISODES[6]).toBe(kvCacheGeneration);
-    expect(kvCacheShim).toBe(kvCacheGeneration);
     expect(SERIES_EPISODES[6].id).toBe('kv-cache-generation');
     expect(SERIES_EPISODES[6].order).toBe(7);
   });

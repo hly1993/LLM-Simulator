@@ -1,4 +1,4 @@
-import type { LevelDefinition, StaticLevelId, ToolId, ToolSpec } from '../../engine/types';
+import type { LevelDefinition, LevelId, StaticLevelId, ToolId, ToolSpec } from '../../engine/types';
 import type { Progress } from '../../storage/save';
 import { TOOL_COST, TOOL_LABELS, TOOL_ORDER, TOOL_UNLOCK } from '../../engine/constants';
 import { TOOL_RESPONSE_SECONDS } from '../../engine/responseTime';
@@ -86,6 +86,16 @@ export function unlockedTools(progress: Progress): ToolId[] {
 }
 
 export type ToolAccessMode = 'campaign' | 'practice';
+
+/** 工具访问模式统一派生：主线未通关静态关=仅支持∩已解锁；其余（含专家/沙盒/已通关）=本关支持。 */
+export function deriveToolAccess(
+  levelId: LevelId,
+  progress: Progress,
+  expert = false,
+): ToolAccessMode {
+  if (levelId === 'sandbox' || expert) return 'practice';
+  return isLevelCleared(progress, levelId) ? 'practice' : 'campaign';
+}
 
 export interface ToolLibraryEntry {
   id: ToolId;

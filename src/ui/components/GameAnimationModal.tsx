@@ -10,7 +10,7 @@ import { hasSeenEpisode } from '../../storage/gameAnimationSeen';
 import { ModalDialog } from './ModalDialog';
 
 export interface GameAnimationModalProps {
-  /** 已解锁概念短片数量（1..7），来自 unlockedEpisodeCount(progress)。 */
+  /** 已解锁概念短片数量（1..7），来自 unlockedEpisodeCount()。 */
   unlockedCount: number;
   /** 初始选中的剧集：通常是推荐概念集；也允许 'multimodal' 兼容手动指定应用篇。 */
   initialEpisodeId: EpisodeViewId;

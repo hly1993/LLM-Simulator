@@ -83,6 +83,7 @@ function stateFor(
       responseBaseSeconds: overrides.responseBaseSeconds ?? 1.8,
       responseActions: overrides.responseActions ?? 2,
     },
+    memory: { capacity: 3, nextNoteSeq: 1, notes: [] },
     output: { statements: overrides.statements ?? [] },
   } as unknown as GameState;
 }
@@ -130,7 +131,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 6,
       now: NOW,
     };
 
@@ -140,7 +140,7 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     // 40 + 20*0.6 + 15*0.7 + 15*(6/13) + 10*0.85 = 77.923… → 78
     expect(outcome.satisfaction.satisfaction).toBe(83);
     expect(outcome.satisfaction).toEqual(
-      computeSatisfactionFromState({ state, result, intelligence: 6 }),
+      computeSatisfactionFromState({ state, result}),
     );
     expect(outcome.leftover).toBe(380);
     expect(outcome.recharge).toBe(162);
@@ -180,7 +180,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 6,
       now: NOW,
     });
     expect(first.settled).toBe(true);
@@ -191,7 +190,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 6,
       now: NOW,
     });
     expect(second.settled).toBe(false);
@@ -211,7 +209,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result: resultOf({ passed: true, stars: 3, total: 96 }),
-      intelligence: 6,
       now: '2026-12-16T02:00:00.000Z',
     });
     expect(again.reason).toBe('already_cleared');
@@ -227,7 +224,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state: stateFor('level-1', { step: 5, tokensSpent: 120 }),
       result: resultOf({ passed: true, stars: 2 }),
-      intelligence: 6,
       now: NOW,
     });
     expect(outcome.settled).toBe(true);
@@ -262,7 +258,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 3,
       now: NOW,
     });
     expect(outcome.settled).toBe(false);
@@ -281,7 +276,7 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     expect(outcome.satisfaction.qualityEff).toBe(0);
     expect(outcome.satisfaction.satisfaction).toBe(26);
     expect(outcome.satisfaction).toEqual(
-      computeSatisfactionFromState({ state, result, intelligence: 3 }),
+      computeSatisfactionFromState({ state, result}),
     );
     expect(progress).toEqual(emptyProgress());
     expect(profile).toEqual({ tokenWallet: 500, lastSatisfaction: null });
@@ -293,7 +288,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       profile: { tokenWallet: 500, lastSatisfaction: null },
       levelId: 'level-1' as const,
       state: stateFor('level-1'),
-      intelligence: 0,
       now: NOW,
     };
     const zeroStar = settleCampaignClear({
@@ -324,7 +318,20 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     });
     const state = {
       ...stateFor('level-1', { evictions: 0 }),
-      events: [{ type: 'note_written' }],
+      memory: {
+        capacity: 3,
+        nextNoteSeq: 2,
+        notes: [
+          {
+            id: 'mem-1',
+            label: '记忆整理：会议纪要',
+            fidelity: 'summary',
+            factIds: [],
+            tokens: 15,
+            createdStep: 1,
+          },
+        ],
+      },
     } as unknown as GameState;
     const result = resultOf({ passed: true, stars: 2 });
     const outcome = settleCampaignClear({
@@ -333,7 +340,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 6,
       now: NOW,
     });
     expect(outcome.settled).toBe(true);
@@ -348,7 +354,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 6,
       now: NOW,
     });
     expect(repeated.reason).toBe('already_cleared');
@@ -360,7 +365,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state: stateFor('level-1', { evictions: 1 }),
       result,
-      intelligence: 6,
       now: NOW,
     });
     expect(missed.progress.habitHistory[0]).toMatchObject({
@@ -386,7 +390,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-5',
       state,
       result: resultOf({ passed: true, stars: 3, total: 90 }),
-      intelligence: 13,
       now: NOW,
     });
     expect(outcome.settled).toBe(true);
@@ -423,7 +426,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-6',
       state,
       result: resultOf({ passed: true, stars: 3, total: 94 }),
-      intelligence: 13,
       now: NOW,
     });
     expect(outcome.settled).toBe(true);
@@ -454,7 +456,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 6,
       now: NOW,
     });
     expect(normal.satisfaction.avgResponseSeconds).toBeCloseTo(1.8, 10);
@@ -464,7 +465,6 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 6,
       reasoningSpeed: 2,
       now: NOW,
     });

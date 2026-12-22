@@ -20,7 +20,10 @@ import {
   type AnimationInitialState,
 } from './controller';
 import { DEFAULT_SCENARIO } from './presets';
-import { createAnimationRenderer, type AnimationRenderer } from './renderer';
+import {
+  createAppGraphRenderer as createAnimationRenderer,
+  type AppGraphRenderer as AnimationRenderer,
+} from './appGraphRenderer';
 import { compileScenario } from './scenario';
 import type {
   AnimationData,

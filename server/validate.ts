@@ -13,6 +13,11 @@ import {
   type Suggestion,
   type SuggestReplyRequest,
 } from '../shared/api';
+import {
+  normalizeGroundingText,
+  numericTokens,
+  stripScaffoldPhrases,
+} from '../shared/groundingText';
 import { MAX_TEXT_CHARS, totalStringChars } from '../shared/limits';
 
 export type Validated<T> =
@@ -130,16 +135,6 @@ function hasBannedContent(text: string): boolean {
   return BANNED_PATTERNS.some((pattern) => pattern.test(text));
 }
 
-/**
- * 数字 token：先 NFKC（全角数字/小数点折叠），再按完整数值提取。
- * - 5.5 不拆成 5、5；
- * - 前导小数 .5 识别为完整 token `.5`，不会退化成整数 `5`；
- * - 全角 ５ / ．５ 经 NFKC 后与 5 / .5 等价。
- */
-function numericTokens(text: string): string[] {
-  return text.normalize('NFKC').match(/(?:\d+(?:\.\d+)?|\.\d+)/g) ?? [];
-}
-
 function numbersFromLabels(labels: readonly string[]): Set<string> {
   const numbers = new Set<string>();
   for (const label of labels) {
@@ -151,17 +146,6 @@ function numbersFromLabels(labels: readonly string[]): Set<string> {
 function hasOnlyKnownNumbers(text: string, labels: readonly string[]): boolean {
   const knownNumbers = numbersFromLabels(labels);
   return numericTokens(text).every((token) => knownNumbers.has(token));
-}
-
-/**
- * 接地归一化：NFKC + 小写，去掉空白与标点/符号，只保留汉字、字母、数字。
- * 2026-12-15 审阅收紧：不再接受 2 字符 label 片段（「模板」即可夹带任意断言）。
- */
-function normalizeGrounding(value: string): string {
-  return value
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[^\p{Script=Han}a-z0-9]/gu, '');
 }
 
 /** 用户口吻允许的纯功能词/语气词；不含名词、动词性实体或可改变事实极性的裸否定词。 */
@@ -251,16 +235,16 @@ const USER_SCAFFOLD: readonly string[] = [
   '快',
   '慢',
   '好',
-].map(normalizeGrounding);
+].map(normalizeGroundingText);
 
 /**
  * 用户台词只能重组本次 plan 的事实、脚本回退句、人设与对话里已有的连续词组，
  * 以及上述功能词；数字另由 hasOnlyKnownNumbers 约束。
  */
 function userTextIsGrounded(text: string, sources: readonly string[]): boolean {
-  const target = normalizeGrounding(text).replace(/\d+/g, '');
+  const target = normalizeGroundingText(text).replace(/\d+/g, '');
   if (!target) return true;
-  const sourceWords = [...new Set(sources.map((source) => normalizeGrounding(source).replace(/\d+/g, '')))]
+  const sourceWords = [...new Set(sources.map((source) => normalizeGroundingText(source).replace(/\d+/g, '')))]
     .filter((source) => source.length >= 2);
   const reachable = new Array<boolean>(target.length + 1).fill(false);
   reachable[0] = true;
@@ -315,87 +299,13 @@ export function validateUserOutput(raw: unknown, request: SimulateUserRequest): 
   return { ok: true, text };
 }
 
-const GROUNDING_SCAFFOLD: readonly string[] = [
-  '会议决定了',
-  '会议定了',
-  '我先按这个处理',
-  '先按这个处理',
-  '按这个处理',
-  '我按',
-  '来回复',
-  '回复您',
-  '回复',
-  '关于',
-  '补充一点',
-  '补充',
-  '已确认',
-  '确认',
-  '好的',
-  '收到',
-  '明白',
-  '定了',
-  '告诉您',
-  '告诉',
-  '说明',
-  '整理',
-  '写进去',
-  '写进',
-  '进去',
-  '写',
-  '条',
-  '了',
-  '的',
-  '吧',
-  '呢',
-  '啊',
-  '呀',
-  '哦',
-  '嗯',
-  '我',
-  '你',
-  '您',
-  '请',
-  '把',
-  '都',
-  '就',
-  '已经',
-  '先',
-  '将',
-  '会',
-  '并',
-  '并且',
-  '然后',
-  '这个',
-  '这条',
-  '此',
-  '按',
-  '一下',
-  '这边',
-  '我这边',
-]
-  .map(normalizeGrounding)
-  .filter((part) => part.length > 0)
-  .sort((left, right) => right.length - left.length);
-
-function stripScaffold(value: string): string {
-  let current = value;
-  for (let pass = 0; pass < 3; pass += 1) {
-    const before = current;
-    for (const phrase of GROUNDING_SCAFFOLD) {
-      if (current.includes(phrase)) current = current.split(phrase).join('');
-    }
-    if (current === before) break;
-  }
-  return current;
-}
-
 function labelAnchors(label: string): string[] {
   const anchors = new Set<string>();
-  const full = normalizeGrounding(label);
+  const full = normalizeGroundingText(label);
   if (full) anchors.add(full);
   const colon = /[:：]/.exec(label);
   if (colon && colon.index >= 0) {
-    const body = normalizeGrounding(label.slice(colon.index + 1));
+    const body = normalizeGroundingText(label.slice(colon.index + 1));
     if (body) anchors.add(body);
   }
   return [...anchors];
@@ -413,7 +323,7 @@ export function groundedInLabels(text: string, labels: readonly string[]): boole
     .filter((anchor) => anchor.length > 0)
     .sort((left, right) => right.length - left.length);
   if (anchors.length === 0) return false;
-  let remaining = normalizeGrounding(text);
+  let remaining = normalizeGroundingText(text);
   if (!remaining) return false;
   let matchedAnchor = false;
   for (const anchor of anchors) {
@@ -423,7 +333,7 @@ export function groundedInLabels(text: string, labels: readonly string[]): boole
     }
   }
   if (!matchedAnchor) return false;
-  remaining = stripScaffold(remaining);
+  remaining = stripScaffoldPhrases(remaining);
   return remaining.length === 0;
 }
 

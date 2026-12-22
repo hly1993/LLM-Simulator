@@ -1,5 +1,7 @@
 import { LEVEL_ORDER } from '../../levels';
 import type { Progress } from '../../storage/save';
+
+// clearedStoryLevelCount 仍从存档 Progress 统计主线通关数（用于角色成长派生，不参与动画解锁）。
 import { hasSeenEpisode } from '../../storage/gameAnimationSeen';
 import { SERIES_EPISODE_IDS, type SeriesEpisode, type SeriesEpisodeId } from './types';
 
@@ -18,7 +20,6 @@ export function clearedStoryLevelCount(progress: Progress): number {
  * 与主线通关数解耦，让推理动画成为自定节奏的“知识收藏”，不再被最后一关卡住第 7 集。
  */
 export function unlockedEpisodeCount(
-  _progress: Progress,
   hasSeen: (id: SeriesEpisodeId) => boolean = hasSeenEpisode,
 ): number {
   let count = 1;
@@ -29,13 +30,12 @@ export function unlockedEpisodeCount(
   return Math.min(SERIES_EPISODE_IDS.length, count);
 }
 
-/** 剧集是否已解锁：按已解锁数量与 order 判定，不读取 progress.unlocked。 */
+/** 剧集是否已解锁：按已解锁数量与 order 判定，与主线进度无关。 */
 export function isEpisodeUnlocked(
   episode: Pick<SeriesEpisode, 'order'>,
-  progress: Progress,
   hasSeen?: (id: SeriesEpisodeId) => boolean,
 ): boolean {
-  return episode.order <= unlockedEpisodeCount(progress, hasSeen);
+  return episode.order <= unlockedEpisodeCount(hasSeen);
 }
 
 /** 锁定剧集的解锁条件文案；第 1 集返回 null。 */

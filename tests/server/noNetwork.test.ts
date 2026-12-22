@@ -86,7 +86,7 @@ describe('全局 fetch 不可用时的离线保证', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('debrief 未启用：离线也不抛错，返回 501', async () => {
+  it('debrief 未实现：离线也不抛错，返回 404', async () => {
     const app = offlineApp();
     const res = await postJson(app, '/api/debrief', {
       sessionId: 'run-1',
@@ -94,7 +94,7 @@ describe('全局 fetch 不可用时的离线保证', () => {
       passed: false,
       metrics: [],
     });
-    expect(res.status).toBe(501);
-    expect(res.body).toMatchObject({ ok: false, code: 'not_implemented' });
+    expect(res.status).toBe(404);
+    expect(res.body).toMatchObject({ ok: false, code: 'not_found' });
   });
 });

@@ -33,7 +33,6 @@ const SANDBOX_CAPABILITIES: Record<SandboxTemplateId, CapabilitySpec> = {
 };
 
 function baseLevel(
-  seed: number,
   title: string,
   subtitle: string,
   capability: CapabilitySpec,
@@ -44,9 +43,7 @@ function baseLevel(
     index: 2,
     title,
     subtitle,
-    capability,
-    seed,
-    capacity: 8,
+    capability,    capacity: 8,
     systemSlotCount: 1,
     memoryCapacity: 3,
     fatalOnHallucination: false,
@@ -70,7 +67,7 @@ function buildQa(seed: number): LevelDefinition {
   const doc = docs[docPick.value] ?? docs[0] ?? 'docs/release/policy.md';
 
   return {
-    ...baseLevel(seed, '沙盒 · 值班问答', '知识问答变体', SANDBOX_CAPABILITIES['sb-qa']),
+    ...baseLevel('沙盒 · 值班问答', '知识问答变体', SANDBOX_CAPABILITIES['sb-qa']),
     brief: {
       headline: '又一轮值班：新同事来问发布数字。',
       body: '这一轮的数字和上一轮不一样，旧记忆里的数字已经过时。',
@@ -340,7 +337,7 @@ function buildDoc(seed: number): LevelDefinition {
   const decFacts = decisions.map((_, index) => `dec.${index + 1}`);
 
   return {
-    ...baseLevel(seed, '沙盒 · 纪要与发布说明', '文档处理变体', SANDBOX_CAPABILITIES['sb-doc']),
+    ...baseLevel('沙盒 · 纪要与发布说明', '文档处理变体', SANDBOX_CAPABILITIES['sb-doc']),
     brief: {
       headline: '又一份会议纪要：把决定写成发布说明。',
       body: '决定条数与模板每轮不同；纪要里还有一条被否决的提案。',
@@ -659,7 +656,7 @@ function buildCode(seed: number): LevelDefinition {
   const log = logs[nextInt(casePick.rng, logs.length).value] ?? logs[0] ?? '组件没有绑定事件';
 
   return {
-    ...baseLevel(seed, '沙盒 · 把红变绿', '代码修复变体', SANDBOX_CAPABILITIES['sb-code']),
+    ...baseLevel('沙盒 · 把红变绿', '代码修复变体', SANDBOX_CAPABILITIES['sb-code']),
     brief: {
       headline: '又一轮 CI 红了：这次换个组件。',
       body: `失败用例每轮不同；项目用 ${framework}。工具调用有成本。`,

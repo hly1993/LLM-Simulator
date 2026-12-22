@@ -434,7 +434,7 @@ describe('响应统计：成功累加 / 拒绝不计 / undo 与 rescue 回滚 / 
     expect(state.stats.responseActions).toBe(3);
   });
 
-  it('状态可复现：相同 runId/seed/动作序列（含挂载与统计）JSON 完全一致', () => {
+  it('状态可复现：相同关卡/runId/动作序列（含挂载与统计）JSON 完全一致', () => {
     const actions: Action[] = [
       readX,
       { kind: 'speak', text: '核心事实成立。' },
@@ -444,7 +444,6 @@ describe('响应统计：成功累加 / 拒绝不计 / undo 与 rescue 回滚 / 
       actions.reduce<GameState>(
         (current, action) => applyAction(current, action).state,
         createGame(testLevel(), {
-          seed: 9,
           runId: 'fixed-run',
           mountedTools: ['read_file', 'code_subagent'],
           tokenLimit: 350,

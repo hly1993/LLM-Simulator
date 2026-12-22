@@ -19,7 +19,6 @@ export const level2: LevelDefinition = {
     body: '纪要里有三条决定和一条被否决的提案；格式必须照模板的标题行。',
     request: '写出 RELEASE_NOTES.md：三条决定都要有、被否决的提案不能写、标题行引用模板原文。',
   },
-  seed: 2002,
   capacity: 10,
   systemSlotCount: 1,
   resources: {

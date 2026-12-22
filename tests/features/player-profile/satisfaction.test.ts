@@ -19,7 +19,6 @@ function input(overrides: Partial<SatisfactionInput> = {}): SatisfactionInput {
     maxSteps: 12,
     parSteps: 8,
     avgResponseSeconds: 0,
-    intelligence: 13,
     trust: 80,
     risk: 10,
     hallucinationCount: 0,
@@ -117,7 +116,7 @@ describe('满意度常量与充值公式', () => {
 });
 
 describe('computeSatisfaction 公式与分项', () => {
-  it('四项分项、效率值、四舍五入与总分（智力不再参与）', () => {
+  it('四项分项、效率值、四舍五入与总分', () => {
     const breakdown = computeSatisfaction(
       input({
         passed: true,
@@ -125,7 +124,6 @@ describe('computeSatisfaction 公式与分项', () => {
         maxSteps: 12,
         parSteps: 8,
         avgResponseSeconds: 0,
-        intelligence: 13,
         trust: 80,
         risk: 10,
       }),
@@ -145,7 +143,6 @@ describe('computeSatisfaction 公式与分项', () => {
       maxSteps: 12,
       parSteps: 8,
       avgResponseSeconds: 0,
-      intelligence: 13,
       trust: 80,
       risk: 10,
       hallucinationCount: 0,
@@ -162,7 +159,6 @@ describe('computeSatisfaction 公式与分项', () => {
         maxSteps: 12,
         parSteps: 8,
         avgResponseSeconds: 1.5,
-        intelligence: 6.5,
         trust: 50,
         risk: 50,
         hallucinationCount: 1,
@@ -225,7 +221,6 @@ describe('computeSatisfaction 公式与分项', () => {
         maxSteps: 12,
         parSteps: 8,
         avgResponseSeconds: 0,
-        intelligence: 13,
         trust: 100,
         risk: 0,
       }),
@@ -239,7 +234,6 @@ describe('computeSatisfaction 公式与分项', () => {
         maxSteps: 12,
         parSteps: 8,
         avgResponseSeconds: 3,
-        intelligence: 0,
         trust: 0,
         risk: 100,
         hallucinationCount: 1,
@@ -271,7 +265,7 @@ describe('computeSatisfaction 公式与分项', () => {
 });
 
 describe('computeSatisfactionFromState 口径', () => {
-  it('从状态/结果取值：步数、信任/风险、通关、幻觉、fatal、智力', () => {
+  it('从状态/结果取值：步数、信任/风险、通关、幻觉、fatal', () => {
     const breakdown = computeSatisfactionFromState({
       state: stateOf({
         step: 5,
@@ -283,7 +277,6 @@ describe('computeSatisfactionFromState 口径', () => {
         responseActions: 2,
       }),
       result: resultOf({ passed: true, fatal: false, hallucinationCount: 0 }),
-      intelligence: 6,
     });
     expect(breakdown.passed).toBe(true);
     expect(breakdown.steps).toBe(5);
@@ -311,7 +304,6 @@ describe('computeSatisfactionFromState 口径', () => {
         fatalReason: 'hallucination',
         hallucinationCount: 2,
       }),
-      intelligence: 0,
     });
     expect(breakdown.passed).toBe(false);
     expect(breakdown.fatalIndicator).toBe(1);
@@ -333,7 +325,6 @@ describe('computeSatisfactionFromState 口径', () => {
     const breakdown = computeSatisfactionFromState({
       state: stateOf({ trust: 80, risk: 10, statements }),
       result: resultOf({ passed: true, fatal: false, hallucinationCount: 0 }),
-      intelligence: 13,
     });
     expect(breakdown.unverifiedStatements).toBe(3 + 1 + 0 + 1 + 3);
     // 0.85 - 0.05 * 8 = 0.45
@@ -345,7 +336,6 @@ describe('computeSatisfactionFromState 口径', () => {
     const breakdown = computeSatisfactionFromState({
       state: stateOf({ responseBaseSeconds: 5, responseActions: 0 }),
       result: resultOf(),
-      intelligence: 0,
     });
     expect(breakdown.avgResponseSeconds).toBe(0);
     expect(breakdown.latencyEff).toBe(1);
@@ -356,7 +346,6 @@ describe('computeSatisfactionFromState 口径', () => {
     const normal = computeSatisfactionFromState({
       state,
       result: resultOf(),
-      intelligence: 0,
     });
     expect(normal.avgResponseSeconds).toBeCloseTo(1.8, 10);
     expect(normal.latencyEff).toBeCloseTo(0.4, 10);
@@ -364,7 +353,6 @@ describe('computeSatisfactionFromState 口径', () => {
     const fast = computeSatisfactionFromState({
       state,
       result: resultOf(),
-      intelligence: 0,
       reasoningSpeed: 2,
     });
     expect(fast.avgResponseSeconds).toBeCloseTo(0.9, 10);
@@ -372,18 +360,12 @@ describe('computeSatisfactionFromState 口径', () => {
     expect(fast.satisfaction).toBeGreaterThan(normal.satisfaction);
   });
 
-  it('智力不再影响满意度：智力高低得到相同满意度', () => {
-    const high = computeSatisfactionFromState({
+  it('知识收藏不进入满意度输入与输出', () => {
+    const breakdown = computeSatisfactionFromState({
       state: stateOf(),
       result: resultOf(),
-      intelligence: 99,
     });
-    const low = computeSatisfactionFromState({
-      state: stateOf(),
-      result: resultOf(),
-      intelligence: -4,
-    });
-    expect(high.satisfaction).toBe(low.satisfaction);
+    expect('intelligence' in breakdown).toBe(false);
   });
 
   it('确定性：同一状态两次调用结果一致', () => {
@@ -393,8 +375,8 @@ describe('computeSatisfactionFromState 口径', () => {
       statements: [statementOf(['u1', 'u1', 'u2'])],
     });
     const result = resultOf({ passed: false, fatal: true, hallucinationCount: 1 });
-    const first = computeSatisfactionFromState({ state, result, intelligence: 4 });
-    const second = computeSatisfactionFromState({ state, result, intelligence: 4 });
+    const first = computeSatisfactionFromState({ state, result });
+    const second = computeSatisfactionFromState({ state, result });
     expect(first).toEqual(second);
     expect(first.fatalIndicator).toBe(1);
     expect(first.unverifiedStatements).toBe(2);

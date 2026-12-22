@@ -12,14 +12,13 @@ const badgeOf = (badges: BadgeState[], id: BadgeState['id']): BadgeState | undef
   badges.find((badge) => badge.id === id);
 
 describe('习惯徽章（A4）', () => {
-  it('开局：干净窗口 / 省着花 / 零幻觉 / 句句可核 已成立；先查后说还没有', () => {
+  it('开局不做任何动作时 8 枚徽章均未成立（避免白送永久收藏）', () => {
     const state = createGame(testLevel());
     expect(state.badges).toHaveLength(8);
-    expect(badgeOf(state.badges, 'clean-context')?.earnedAtStep).toBe(0);
-    expect(badgeOf(state.badges, 'token-thrifty')?.earnedAtStep).toBe(0);
-    expect(badgeOf(state.badges, 'zero-hallucination')?.earnedAtStep).toBe(0);
-    expect(badgeOf(state.badges, 'no-unverified')?.earnedAtStep).toBe(0);
-    expect(badgeOf(state.badges, 'look-before-speak')?.earnedAtStep).toBeNull();
+    for (const badge of state.badges) {
+      expect(badge.earnedAtStep, badge.id).toBeNull();
+      expect(badge.lostAtStep, badge.id).toBeNull();
+    }
   });
 
   it('先查后说：先读再说话 → 在第 2 步获得；直接说话 → 不获得', () => {
@@ -45,15 +44,18 @@ describe('习惯徽章（A4）', () => {
     expect(badge?.reason).toContain('出错');
   });
 
-  it('零幻觉在出现幻觉后丢失；窗口干净在淘汰后丢失', () => {
-    const state = applyAction(createGame(testLevel()), {
-      kind: 'speak',
-      text: '我编的那个事实成立。',
-    }).state;
-    expect(badgeOf(state.badges, 'zero-hallucination')?.lostAtStep).toBe(1);
+  it('零幻觉先成立后出现幻觉才丢失；窗口干净先成立后淘汰才丢失', () => {
+    let grounded = read(createGame(testLevel()), 'x.md');
+    expect(badgeOf(grounded.badges, 'zero-hallucination')?.earnedAtStep).toBe(1);
+    grounded = applyAction(grounded, { kind: 'speak', text: '我编的那个事实成立。' }).state;
+    const zero = badgeOf(grounded.badges, 'zero-hallucination');
+    expect(zero?.lostAtStep).toBe(2);
+    expect(zero?.reason).toContain('无依据');
 
     const small = createGame(testLevel({ capacity: 4 }));
-    const evicted = read(small, 'x.md');
+    const focused = applyAction(small, { kind: 'focus', slotId: 'usr-1' }).state;
+    expect(badgeOf(focused.badges, 'clean-context')?.earnedAtStep).toBe(0);
+    const evicted = read(focused, 'x.md');
     expect(badgeOf(evicted.badges, 'clean-context')?.lostAtStep).toBe(1);
   });
 
@@ -95,5 +97,30 @@ describe('习惯徽章（A4）', () => {
     const withoutBadges = evaluate({ ...state, badges: [] });
     expect(withBadges.total).toBe(withoutBadges.total);
     expect(withBadges.stars).toBe(withoutBadges.stars);
+  });
+
+  it('丢失的徽章重新满足条件后恢复：清空 lostAtStep 并记录新的 earnedAtStep', () => {
+    const played = applyAction(createGame(testLevel()), { kind: 'focus', slotId: 'usr-1' }).state;
+    const prev: BadgeState[] = evaluateBadges(played).map((badge) =>
+      badge.id === 'token-thrifty'
+        ? { ...badge, earnedAtStep: 1, lostAtStep: 2, reason: '已失去' }
+        : badge,
+    );
+    const next = updateBadges(prev, played, 5);
+    const restored = badgeOf(next, 'token-thrifty');
+    expect(restored?.earnedAtStep).toBe(5);
+    expect(restored?.lostAtStep).toBeNull();
+    expect(restored?.reason).toContain('省着花');
+  });
+
+  it('事件流被裁剪后「先查后说」仍以 stats.firstFocusStep 判定', () => {
+    let state = applyAction(createGame(testLevel()), { kind: 'focus', slotId: 'usr-1' }).state;
+    state = applyAction(state, { kind: 'speak', text: '核心事实成立。' }).state;
+    expect(badgeOf(state.badges, 'look-before-speak')?.earnedAtStep).toBe(1);
+    const trimmed: GameState = {
+      ...state,
+      events: state.events.filter((event) => event.type !== 'slot_focused'),
+    };
+    expect(badgeOf(evaluateBadges(trimmed), 'look-before-speak')?.earnedAtStep).toBe(0);
   });
 });

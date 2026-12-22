@@ -870,7 +870,7 @@ describe('样式与静态约束（新模块）', () => {
   });
 
   it('渲染器/场景/控制器不含随机或墙钟 API；模块文件存在', () => {
-    for (const file of ['scenario.ts', 'controller.ts', 'renderer.ts']) {
+    for (const file of ['scenario.ts', 'controller.ts', 'appGraphRenderer.ts']) {
       const source = readFileSync(resolve(process.cwd(), 'src/features/llm-animation', file), 'utf8');
       expect(source).not.toMatch(/Math\.random/);
       expect(source).not.toMatch(/Date\.now/);

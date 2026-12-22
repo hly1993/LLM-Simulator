@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hasKey, parseDotEnv } from '../../server/env';
 import {
   SimulateUserResponseSchema,
   SuggestReplyResponseSchema,
@@ -11,6 +12,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const serverDir = path.join(repoRoot, 'server');
 const testsServerDir = path.join(repoRoot, 'tests', 'server');
 const sharedDir = path.join(repoRoot, 'shared');
+const srcDir = path.join(repoRoot, 'src');
 
 function tsFilesIn(dir: string): string[] {
   if (!existsSync(dir)) return [];
@@ -19,7 +21,7 @@ function tsFilesIn(dir: string): string[] {
     const full = path.join(dir, entry);
     const info = statSync(full);
     if (info.isDirectory()) out.push(...tsFilesIn(full));
-    else if (entry.endsWith('.ts') || entry.endsWith('.mjs')) out.push(full);
+    else if (entry.endsWith('.ts') || entry.endsWith('.tsx') || entry.endsWith('.mjs')) out.push(full);
   }
   return out;
 }
@@ -40,11 +42,13 @@ describe('安全：key 只在服务端、只在 env/provider 读取（AC-V2-LLM-
     expect(offenders).toEqual([]);
   });
 
-  it('shared/ 与客户端不读取密钥（只有服务端 env/provider 碰 key）', () => {
+  it('shared/ 与客户端 src/ 不读取密钥（只有服务端 env/provider 碰 key）', () => {
     const offenders: string[] = [];
-    for (const file of tsFilesIn(sharedDir)) {
+    for (const file of [...tsFilesIn(sharedDir), ...tsFilesIn(srcDir)]) {
       const source = readFileSync(file, 'utf8');
-      if (source.includes('LLM_API_KEY')) offenders.push(rel(file));
+      if (source.includes('LLM_API_KEY') || source.includes('LLM_API_KEY'.replace('_', '-'))) {
+        offenders.push(rel(file));
+      }
     }
     expect(offenders).toEqual([]);
   });
@@ -84,8 +88,7 @@ describe('安全：key 只在服务端、只在 env/provider 读取（AC-V2-LLM-
     const simulate = await postJson(app, '/api/simulate-user', sampleSimulateUserRequest());
     const suggest = await postJson(app, '/api/suggest-reply', sampleSuggestReplyRequest());
     const health = await app.fetch('/api/health');
-    const debrief = await postJson(app, '/api/debrief', { sessionId: 'x' });
-    const all = JSON.stringify([simulate.body, suggest.body, health.body, debrief.body]);
+    const all = JSON.stringify([simulate.body, suggest.body, health.body]);
     expect(all).not.toContain(key);
     expect(all).not.toContain('sk-test');
     expect(all).not.toContain('Authorization');
@@ -105,11 +108,12 @@ describe('安全：key 只在服务端、只在 env/provider 读取（AC-V2-LLM-
     expect(ignore).toMatch(/^!\.env\.example$/m);
   });
 
-  it('.env.example 只有占位符，不含真实 key 形状', () => {
-    const example = readFileSync(path.join(repoRoot, '.env.example'), 'utf8');
-    expect(example).toContain('LLM_API_KEY=');
-    expect(example).toMatch(/LLM_API_KEY=\s*$/m);
-    expect(example).not.toMatch(/sk-[A-Za-z0-9]{16,}/);
+  it('.env.example 的 LLM_API_KEY 为空占位符（hasKey 判为 fallback），不含真实 key 形状', () => {
+    const exampleText = readFileSync(path.join(repoRoot, '.env.example'), 'utf8');
+    const parsed = parseDotEnv(exampleText);
+    expect(parsed.LLM_API_KEY ?? '').toBe('');
+    expect(hasKey({ llmKey: parsed.LLM_API_KEY ?? '' })).toBe(false);
+    expect(exampleText).not.toMatch(/sk-[A-Za-z0-9]{16,}/);
   });
 
   it('tests/server 里不出现真实外部域名（测试不得联网）', () => {

@@ -171,6 +171,56 @@ describe('server/provider', () => {
     expect(fake.calls[0]!.init.signal?.aborted).toBe(true);
   });
 
+  it('上游 headers 已到但 body 卡死 → 仍按 LLM_TIMEOUT_MS 超时', async () => {
+    const fetchImpl = (async () =>
+      new Response(new ReadableStream({ start() {} }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as unknown as typeof fetch;
+    const provider = createProvider({
+      fetchImpl,
+      env: makeEnv({ llmKey: KEY, timeoutMs: 25, maxRetries: 0 }),
+    });
+    const startedAt = Date.now();
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'timeout' });
+    expect(Date.now() - startedAt).toBeLessThan(2000);
+  });
+
+  it('上游响应体超过上限 → invalid_output 且不重试', async () => {
+    const huge = JSON.stringify({
+      model: 'x',
+      choices: [{ message: { content: 'a'.repeat(600 * 1024) } }],
+    });
+    const fetchImpl = (async () =>
+      new Response(huge, {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as unknown as typeof fetch;
+    const provider = createProvider({
+      fetchImpl,
+      env: makeEnv({ llmKey: KEY, maxRetries: 1 }),
+    });
+    const result = await provider.chat(chatReq);
+    expect(result).toMatchObject({ ok: false, code: 'invalid_output', attempts: 1 });
+  });
+
+  it('重试等待期间外部 signal 中止 → 立即返回 aborted，不等 sleep 结束', async () => {
+    const { provider, fake } = build(
+      [{ kind: 'status', status: 500 }],
+      { timeoutMs: 200, maxRetries: 1 },
+      { sleep: () => new Promise<void>(() => undefined) },
+    );
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20);
+    const startedAt = Date.now();
+    const result = await provider.chat(chatReq, { signal: controller.signal });
+    clearTimeout(timer);
+    expect(result).toMatchObject({ ok: false, code: 'aborted', attempts: 1 });
+    expect(Date.now() - startedAt).toBeLessThan(2000);
+    expect(fake.calls).toHaveLength(1);
+  });
+
   it('并发达到上限时直接回退 upstream_error，不调用付费上游', async () => {
     const { provider, fake } = build(
       [{ kind: 'hang' }, { kind: 'chat', content: 'ok' }],

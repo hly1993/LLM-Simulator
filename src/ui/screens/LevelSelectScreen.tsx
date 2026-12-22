@@ -43,9 +43,9 @@ export function LevelSelectScreen({
   const unlocked = unlockedAfter(progress);
   const sandboxLocked = !unlocked.includes('sandbox');
   const badgeCount = Object.keys(progress.badges ?? {}).length;
-  const expertCount = Object.keys(progress.challenge?.expertBest ?? {}).length;
-  const drillCount = Object.keys(progress.challenge?.drillBest ?? {}).length;
-  const dailyDays = (progress.challenge?.daily ?? []).filter((item) => item.completed).length;
+  const expertCount = Object.keys(progress.challenge.expertBest).length;
+  const drillCount = Object.keys(progress.challenge.drillBest).length;
+  const dailyDays = progress.challenge.daily.filter((item) => item.completed).length;
 
   return (
     <main className="screen screen--levels hud-screen" data-testid="level-select">

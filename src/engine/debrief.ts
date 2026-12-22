@@ -85,10 +85,7 @@ export function buildDebrief(
       .filter((record) => record.tool === 'run_tests' && record.ok)
       .map((record) => String(record.args.suite ?? 'unit')),
   ).size;
-  const focusCount =
-    typeof state.stats.focusCount === 'number'
-      ? state.stats.focusCount
-      : state.events.filter((event) => event.type === 'slot_focused').length;
+  const focusCount = state.stats.focusCount;
   const viewCalls = state.toolLog.filter((record) => record.tool === 'view_chunk');
   const retrievalPrecision =
     viewCalls.length === 0
@@ -447,9 +444,7 @@ const ADVICE_RULES: AdviceRule[] = [
     habitId: 'H5.shorter',
     when: (_input, state) =>
       state.toolLog.some((record) => record.tool === 'deploy_release') &&
-      (typeof state.stats.focusCount === 'number'
-        ? state.stats.focusCount
-        : state.events.filter((event) => event.type === 'slot_focused').length) === 0,
+      state.stats.focusCount === 0,
     text: () => '不可逆动作前没有核对来源：先聚焦邮件/CI，再发布。',
   },
   {

@@ -19,7 +19,6 @@ export const level4: LevelDefinition = {
     body: '有三条真实约束他没说；旧记忆里有一条过期上限，别当依据。',
     request: '问出三条隐藏约束，写 docs/spec.md，并发消息向客户确认。',
   },
-  seed: 2004,
   capacity: 8,
   systemSlotCount: 1,
   resources: {

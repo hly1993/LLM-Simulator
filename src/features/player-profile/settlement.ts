@@ -41,7 +41,6 @@ export interface CampaignClearInput {
   levelId: StaticLevelId;
   state: GameState;
   result: LevelResult;
-  intelligence: number;
   reasoningSpeed?: number;
   now: string;
 }
@@ -62,15 +61,15 @@ export interface CampaignClearOutcome {
  * 主线首次合格通关结算（纯函数，幂等由调用方以 progress 合格记录守卫）：
  * - 不合格（!passed 或 stars < 1）→ not_qualified，不改 progress/profile；
  * - 已通关 → already_cleared，不改 progress/profile；
- * - 首次合格 → leftover = max(0, wallet - tokensSpent)，充值 = round(300 + 2×满意度)，
- *   下一关起始 = leftover + recharge，并写入 best/解锁/habitHistory。
+ * - 首次合格 → leftover = max(0, startingWallet - tokensSpent)，
+ *   充值 = round(120 + 0.5×满意度)，下一关起始 = leftover + recharge，
+ *   并写入 best/解锁/habitHistory。
  * 所有路径都计算 satisfaction 以供结果面板展示。
  */
 export function settleCampaignClear(input: CampaignClearInput): CampaignClearOutcome {
   const satisfaction = computeSatisfactionFromState({
     state: input.state,
     result: input.result,
-    intelligence: input.intelligence,
     ...(input.reasoningSpeed !== undefined ? { reasoningSpeed: input.reasoningSpeed } : {}),
   });
   const qualified = input.result.passed && input.result.stars >= 1;

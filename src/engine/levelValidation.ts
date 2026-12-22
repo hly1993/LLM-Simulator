@@ -1,3 +1,4 @@
+import { matchClaims } from './lexicon';
 import type { FactId, LevelDefinition, Predicate } from './types';
 
 /** 谓词里引用到的事实 id（validateLevel 与工具提示共用）。 */
@@ -206,6 +207,38 @@ export function validateLevel(level: LevelDefinition): string[] {
   for (const extra of level.extraLexicon) {
     if (lexiconIds.has(extra.id)) problems.push(`duplicate extra lexicon: ${extra.id}`);
     lexiconIds.add(extra.id);
+  }
+
+  // ⑤a 词表往返自洽：参考句与别名 pattern 必须能识别自己声明的事实，且不被误判为未核验。
+  for (const group of level.phraseGroups) {
+    for (const option of group.options) {
+      if (option.snippetOnly === true) continue;
+      const report = matchClaims(option.text, level);
+      for (const factId of option.factIds ?? []) {
+        if (!report.assertedFacts.includes(factId) && !report.deniedFacts.includes(factId)) {
+          problems.push(
+            `lexicon phrase: ${group.id}.${option.id} 的参考句没有识别出声明事实 ${factId}`,
+          );
+        }
+      }
+      if (report.unverifiedText.length > 0) {
+        problems.push(
+          `lexicon phrase: ${group.id}.${option.id} 的参考句被误判为未核验：${report.unverifiedText.join('；')}`,
+        );
+      }
+    }
+  }
+  for (const extra of level.extraLexicon) {
+    for (const pattern of extra.patterns) {
+      const report = matchClaims(pattern, level);
+      for (const factId of extra.factIds) {
+        if (!report.assertedFacts.includes(factId)) {
+          problems.push(
+            `lexicon extra: ${extra.id} 的 pattern「${pattern}」没有识别出事实 ${factId}`,
+          );
+        }
+      }
+    }
   }
 
   // ⑤b 知识库（第 6 关）：chunk id 唯一、来源/标题/正文非空、token 为正数。

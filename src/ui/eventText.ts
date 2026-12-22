@@ -102,8 +102,6 @@ export function describeEvent(event: GameEvent): EventText {
         text: `用户说话（${event.intent}，${event.source === 'llm' ? '真实 LLM' : '脚本台词'}）`,
         tone: 'normal',
       };
-    case 'curveball_warned':
-      return { icon: '⚠', text: '世界变化预警', tone: 'warn' };
     case 'curveball_fired':
       return { icon: '⚠', text: '世界变了', tone: 'warn' };
     case 'curveball_skipped':

@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { makePlayingVm, makeWaiting } from '../../src/ui/workbench/fixtures';
+import { makePlayingVm, makeWaiting } from './fixtures';
 import { actionTab, renderWorkbench } from './workbenchHelpers';
 
 describe('响应等待：可见进度与无障碍（AC-WB-07 / §6.2）', () => {

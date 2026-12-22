@@ -385,7 +385,7 @@ describe('动画系列模块静态约束（原 conceptRenderer.test.ts 迁移）
   it('src/features/animation-series/** 不含随机/墙钟/网络/存储；rAF 仅允许在 controller/player', () => {
     const root = join(cwd(), 'src', 'features', 'animation-series');
     const files = collectFiles(root);
-    expect(files.length).toBeGreaterThanOrEqual(20);
+    expect(files.length).toBeGreaterThanOrEqual(15);
     for (const file of files) {
       const source = readFileSync(file, 'utf8');
       const allowRaf =

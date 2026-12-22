@@ -206,7 +206,7 @@ export function handleTool(
     if (!isSubagent && tool.id === 'write_file') {
       const path = stringArg('path');
       const content = stringArg('content');
-      const report = matchClaims(content, next.level, next.invalidatedFacts);
+      const report = matchClaims(content, next.level);
       const statement = emitStatement(
         next,
         events,
@@ -230,7 +230,7 @@ export function handleTool(
     if (!isSubagent && tool.id === 'send_message') {
       const body = stringArg('body');
       const to = stringArg('to');
-      const report = matchClaims(body, next.level, next.invalidatedFacts);
+      const report = matchClaims(body, next.level);
       const statement = emitStatement(
         next,
         events,

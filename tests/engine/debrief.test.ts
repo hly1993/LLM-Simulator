@@ -138,6 +138,17 @@ describe('习惯承诺（A6）', () => {
     readFirst = applyAction(readFirst, { kind: 'speak', text: '核心事实成立。' }).state;
     expect(checkHabit('H1.collect-first', readFirst, evaluate(readFirst))).toBe(true);
 
+    // 事件流被裁剪后仍按 stats.firstFocusStep 判断「先聚焦后说话」。
+    const focusFirst = applyAction(
+      applyAction(createGame(level), { kind: 'focus', slotId: 'usr-1' }).state,
+      { kind: 'speak', text: '核心事实成立。' },
+    ).state;
+    const trimmed = {
+      ...focusFirst,
+      events: focusFirst.events.filter((event) => event.type !== 'slot_focused'),
+    };
+    expect(checkHabit('H1.collect-first', trimmed, evaluate(trimmed))).toBe(true);
+
     const chatFirst = applyAction(createGame(level), {
       kind: 'speak',
       text: '核心事实成立。',
@@ -165,6 +176,9 @@ describe('习惯承诺（A6）', () => {
       fidelity: 'summary',
     }).state;
     expect(checkHabit('H3.compress-early', withNote, evaluate(withNote))).toBe(true);
+    // 事件流被裁剪后仍以真实记忆便签为准。
+    const trimmed = { ...withNote, events: withNote.events.filter((event) => event.type !== 'note_written') };
+    expect(checkHabit('H3.compress-early', trimmed, evaluate(trimmed))).toBe(true);
 
     const withTool = applyAction(empty, {
       kind: 'tool',

@@ -4,7 +4,7 @@ import { applyActionAndWorld, createGame } from '../../src/engine/engine';
 import { buildTurnEffect } from '../../src/engine/effect';
 import { LEVELS } from '../../src/levels';
 import type { Action } from '../../src/engine/types';
-import { makePlayingVm } from '../../src/ui/workbench/fixtures';
+import { makePlayingVm } from './fixtures';
 import { renderWorkbench } from './workbenchHelpers';
 
 const tool = (name: string, args: Record<string, unknown>): Action =>

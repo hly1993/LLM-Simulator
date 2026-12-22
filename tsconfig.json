@@ -22,6 +22,6 @@
 
     "types": ["vitest/globals"]
   },
-  "include": ["src", "tests"],
-  "exclude": ["server", "shared", "tests/server", "dist"]
+  "include": ["src", "tests", "shared/contract.ts", "shared/limits.ts"],
+  "exclude": ["server", "tests/server", "dist"]
 }

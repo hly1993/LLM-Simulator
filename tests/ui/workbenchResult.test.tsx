@@ -9,12 +9,12 @@ import {
   makeFailedSettlementView,
   makePracticeSettlementView,
   makeSettlementView,
-} from '../../src/ui/workbench/fixtures';
+} from './fixtures';
 import type {
   ResultSettlementView,
   WorkbenchActions,
 } from '../../src/ui/workbench/types';
-import { makePlayingVm } from '../../src/ui/workbench/fixtures';
+import { makePlayingVm } from './fixtures';
 import type { WorkbenchViewModel } from '../../src/ui/workbench/types';
 import { renderWorkbench } from './workbenchHelpers';
 

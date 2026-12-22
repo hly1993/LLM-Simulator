@@ -253,7 +253,7 @@ describe('集成：7 集最终注册表、元数据与场景表', () => {
   });
 });
 
-describe('集成：旧四幕模板零残留、shim/注册表与静态约束', () => {
+describe('集成：旧四幕模板零残留与静态约束', () => {
   const legacyMarkers = [
     /CONCEPT_SCENE_IDS/,
     /CONCEPT_SCENE_DURATIONS/,
@@ -265,20 +265,9 @@ describe('集成：旧四幕模板零残留、shim/注册表与静态约束', ()
     /\bscript\s*:/,
   ];
 
-  it('旧 episodes/<id>.ts 仅一行 shim；index.ts 指向 mechanism/episodes；全部动画源码无旧模板', () => {
-    for (const id of SERIES_EPISODE_IDS) {
-      const shim = readProject('src', 'features', 'animation-series', 'episodes', `${id}.ts`);
-      expect(shim.trim()).toBe(`export { default } from '../mechanism/episodes/${id}';`);
-      expect(shim.trim().split('\n')).toHaveLength(1);
-    }
-    const index = readProject('src', 'features', 'animation-series', 'episodes', 'index.ts');
-    for (const id of SERIES_EPISODE_IDS) {
-      expect(index).toContain(`from '../mechanism/episodes/${id}'`);
-    }
-    expect(index).not.toMatch(/from '\.\/(?:attention|self-attention|transformer|tokens-embeddings|positional-encoding|ffn-residual-layernorm|kv-cache-generation)'/);
-
+  it('全部动画源码无旧四幕模板残留', () => {
     const files = collectFiles(join(cwd(), 'src', 'features', 'animation-series'), ['.ts', '.tsx']);
-    expect(files.length).toBeGreaterThanOrEqual(25);
+    expect(files.length).toBeGreaterThanOrEqual(15);
     for (const file of files) {
       // timeline.ts 的 LEGACY_SCENE_IDS 是契约 §2.1 要求的校验拒绝清单，仅剔除该声明行。
       const source = readFileSync(file, 'utf8').replace(

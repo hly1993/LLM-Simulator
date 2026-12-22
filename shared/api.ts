@@ -1,9 +1,26 @@
 /**
  * **本文件是服务端权威契约**（规格 §12.3–§12.6）。
- * 客户端镜像在 `src/llm/contract.ts`（客户端所有，不 import 本文件）：两侧都用规格里的
- * golden JSON 做测试防漂移（规格 §16.5）。改动任何字段名/枚举都必须同步规格与客户端镜像。
+ * 纯类型/枚举/golden 在 `shared/contract.ts`（不依赖 zod，客户端可直接引用）；
+ * 本文件在其上提供 zod 请求/响应 schema。客户端所有校验在 `src/llm/contract.ts`，
+ * 两侧共用同一份 golden JSON 与上限常量防漂移。
  */
 import { z } from 'zod';
+import {
+  API_ERROR_CODES,
+  LEVEL_IDS,
+  LLM_FALLBACK_CODES,
+  LLM_MODES,
+  SERVICE_NAME,
+  SERVICE_VERSION,
+  USER_INTENTS,
+  type ApiErrorEnvelope,
+  type HealthResponse,
+  type SimulateUserRequest,
+  type SimulateUserResponse,
+  type SuggestReplyRequest,
+  type SuggestReplyResponse,
+  type Suggestion,
+} from './contract';
 import {
   MAX_GROUNDED_FACTS,
   MAX_MEMORY_ITEMS,
@@ -15,143 +32,14 @@ import {
   MAX_TRANSCRIPT_TURNS,
 } from './limits';
 
-// ─── 枚举 ────────────────────────────────────────────────────────────────────
-
-export const LEVEL_IDS = [
-  'level-1',
-  'level-2',
-  'level-3',
-  'level-4',
-  'level-5',
-  'level-6',
-  'sandbox',
-] as const;
-export type LevelId = (typeof LEVEL_IDS)[number];
-
-export const USER_INTENTS = ['answer', 'confirm', 'nudge', 'complain', 'deliver', 'refuse'] as const;
-export type UserIntent = (typeof USER_INTENTS)[number];
-
-export const LLM_FALLBACK_CODES = [
-  'no_key',
-  'timeout',
-  'rate_limited',
-  'invalid_output',
-  'upstream_error',
-  'bad_request',
-] as const;
-export type LlmFallbackCode = (typeof LLM_FALLBACK_CODES)[number];
-
-export const LLM_MODES = ['live', 'fallback'] as const;
-export type LlmMode = (typeof LLM_MODES)[number];
-
-export const SERVICE_NAME = 'agent-internals-llm';
-export const SERVICE_VERSION = '2.0.0';
-
-// ─── health（§12.3）──────────────────────────────────────────────────────────
-
-export interface HealthResponse {
-  ok: true;
-  service: typeof SERVICE_NAME;
-  version: typeof SERVICE_VERSION;
-  llm: { enabled: boolean; mode: LlmMode; model: string; baseHost: string };
-  limits: { maxInputChars: number; maxOutputTokens: number; rateLimitPerMin: number };
-  capabilities: { simulateUser: boolean; suggestReply: boolean; debrief: boolean };
-}
-
-// ─── simulate-user（§12.4）──────────────────────────────────────────────────
-
-export interface SimulateUserRequest {
-  sessionId: string;
-  levelId: LevelId;
-  plan: { id: string; intent: UserIntent; fallbackText: string; factIds: string[] };
-  persona: { name: string; brief: string; tone?: string };
-  facts: Array<{ id: string; label: string }>;
-  transcript: Array<{ role: 'user' | 'player'; text: string }>;
-  constraints: { maxChars: number; locale?: 'zh-CN' };
-}
-
-export type SimulateUserResponse =
-  | { ok: true; source: 'llm'; text: string; planId: string; model: string; latencyMs: number }
-  | {
-      ok: false;
-      source: 'fallback';
-      text: string;
-      planId: string;
-      code: LlmFallbackCode;
-      latencyMs: number;
-    };
-
-// ─── suggest-reply（§12.5）──────────────────────────────────────────────────
-
-export interface Suggestion {
-  id: string;
-  text: string;
-  factIds: string[];
-}
-
-export interface SuggestReplyRequest {
-  sessionId: string;
-  levelId: LevelId;
-  request: { userMessage: string; brief: string };
-  groundedFacts: Array<{ id: string; label: string }>;
-  context: Array<{ title: string; preview: string; focused?: boolean }>;
-  memory: Array<{ label: string; fidelity: 'verbatim' | 'summary' }>;
-  draft?: string;
-  constraints: { k: number; maxChars: number; locale?: 'zh-CN' };
-}
-
-export type SuggestReplyResponse =
-  | { ok: true; source: 'llm'; suggestions: Suggestion[]; model: string; latencyMs: number }
-  | {
-      ok: false;
-      source: 'fallback';
-      suggestions: Suggestion[];
-      code: LlmFallbackCode;
-      latencyMs: number;
-    };
-
-// ─── debrief（§12.6，可选端点；本实现返回 501，capabilities.debrief=false）──
-
-export interface DebriefRequest {
-  sessionId: string;
-  levelId: LevelId;
-  passed: boolean;
-  metrics: Array<{ id: string; label: string; value: string | number; grade: string }>;
-}
-
-export type DebriefResponse =
-  | { ok: true; source: 'llm'; summary: string; model: string; latencyMs: number }
-  | {
-      ok: false;
-      source: 'fallback';
-      summary: string;
-      code: LlmFallbackCode;
-      latencyMs: number;
-    };
-
-// ─── 统一错误信封（§12.7 / §12.9）──────────────────────────────────────────
-
-export const API_ERROR_CODES = [
-  'bad_request',
-  'not_found',
-  'method_not_allowed',
-  'payload_too_large',
-  'not_implemented',
-  'internal_error',
-] as const;
-export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
-
-export interface ApiErrorEnvelope {
-  ok: false;
-  code: ApiErrorCode;
-  message: string;
-}
+export * from './contract';
 
 // ─── zod schema：请求 ────────────────────────────────────────────────────────
 
 const LevelIdSchema = z.enum(LEVEL_IDS);
 const UserIntentSchema = z.enum(USER_INTENTS);
 const LlmFallbackCodeSchema = z.enum(LLM_FALLBACK_CODES);
+const LlmModeSchema = z.enum(LLM_MODES);
 
 const PlanSchema = z
   .object({
@@ -243,26 +131,6 @@ export const SuggestReplyRequestSchema: z.ZodType<SuggestReplyRequest> = z
   })
   .strict();
 
-export const DebriefRequestSchema = z
-  .object({
-    sessionId: z.string().min(1).max(64),
-    levelId: LevelIdSchema,
-    passed: z.boolean(),
-    metrics: z
-      .array(
-        z
-          .object({
-            id: z.string().max(40),
-            label: z.string().max(60),
-            value: z.union([z.string().max(40), z.number()]),
-            grade: z.string().max(20),
-          })
-          .strict(),
-      )
-      .max(20),
-  })
-  .strict();
-
 // ─── zod schema：响应 ────────────────────────────────────────────────────────
 
 const HealthSchema: z.ZodType<HealthResponse> = z
@@ -273,7 +141,7 @@ const HealthSchema: z.ZodType<HealthResponse> = z
     llm: z
       .object({
         enabled: z.boolean(),
-        mode: z.enum(LLM_MODES),
+        mode: LlmModeSchema,
         model: z.string().min(1),
         baseHost: z.string(),
       })
@@ -300,8 +168,6 @@ const SuggestionSchema: z.ZodType<Suggestion> = z
     factIds: z.array(z.string().min(1).max(64)).min(1),
   })
   .strict();
-
-export const SuggestionOutputSchema = SuggestionSchema;
 
 export const SimulateUserResponseSchema: z.ZodType<SimulateUserResponse> = z.union([
   z
@@ -347,36 +213,6 @@ export const SuggestReplyResponseSchema: z.ZodType<SuggestReplyResponse> = z.uni
     .strict(),
 ]);
 
-export const DebriefResponseSchema: z.ZodType<DebriefResponse> = z.union([
-  z
-    .object({
-      ok: z.literal(true),
-      source: z.literal('llm'),
-      summary: z.string().min(1).max(120),
-      model: z.string().min(1),
-      latencyMs: z.number().int().min(0),
-    })
-    .strict(),
-  z
-    .object({
-      ok: z.literal(false),
-      source: z.literal('fallback'),
-      summary: z.string().min(1).max(120),
-      code: LlmFallbackCodeSchema,
-      latencyMs: z.number().int().min(0),
-    })
-    .strict(),
-]);
-
-export const ERROR_MESSAGES: Record<ApiErrorCode, string> = {
-  bad_request: '请求格式不正确。',
-  not_found: '没有这个接口。',
-  method_not_allowed: '这个接口不支持该请求方法。',
-  payload_too_large: '请求内容过大。',
-  not_implemented: '这个功能还没有启用。',
-  internal_error: '服务内部错误。',
-};
-
 export const ApiErrorEnvelopeSchema: z.ZodType<ApiErrorEnvelope> = z
   .object({
     ok: z.literal(false),
@@ -384,90 +220,3 @@ export const ApiErrorEnvelopeSchema: z.ZodType<ApiErrorEnvelope> = z
     message: z.string().min(1),
   })
   .strict();
-
-// ─── golden JSON（规格 §12.3–§12.5 逐字复制；两侧契约测试共用）─────────────
-
-export const API_GOLDEN = {
-  health: {
-    ok: true,
-    service: 'agent-internals-llm',
-    version: '2.0.0',
-    llm: { enabled: false, mode: 'fallback', model: 'deepseek-chat', baseHost: 'api.deepseek.com' },
-    limits: { maxInputChars: 8000, maxOutputTokens: 400, rateLimitPerMin: 40 },
-    capabilities: { simulateUser: true, suggestReply: true, debrief: false },
-  },
-  simulateUserRequest: {
-    sessionId: 'run-7f3a',
-    levelId: 'level-3',
-    plan: {
-      id: 'level-3/t1',
-      intent: 'nudge',
-      fallbackText: '还没好吗？线上有人在等。',
-      factIds: ['ask.progress'],
-    },
-    persona: { name: '值班同学 · 阿凯', brief: '在等修复，语气略急，不懂代码细节。', tone: '简短、略急' },
-    facts: [{ id: 'ask.progress', label: '用户在等修复进度' }],
-    transcript: [
-      { role: 'user', text: '夜间模式开关点了没反应，帮我看看。' },
-      { role: 'player', text: '我先跑一下测试。' },
-    ],
-    constraints: { maxChars: 90, locale: 'zh-CN' },
-  },
-  simulateUserSuccess: {
-    ok: true,
-    source: 'llm',
-    text: '还没好吗？线上有人在等。',
-    planId: 'level-3/t1',
-    model: 'deepseek-chat',
-    latencyMs: 812,
-  },
-  simulateUserFallback: {
-    ok: false,
-    source: 'fallback',
-    text: '还没好吗？线上有人在等。',
-    planId: 'level-3/t1',
-    code: 'no_key',
-    latencyMs: 0,
-  },
-  suggestReplyRequest: {
-    sessionId: 'run-7f3a',
-    levelId: 'level-2',
-    request: {
-      userMessage: '帮我把纪要里三条决定写成发布说明。',
-      brief: '用户要 RELEASE_NOTES.md，格式按模板。',
-    },
-    groundedFacts: [
-      { id: 'notes.dec1', label: '决定一：灰度 5% 观察 30 分钟' },
-      { id: 'format.template', label: '模板是 ## 变更 + 三条 bullet' },
-    ],
-    context: [{ title: '会议纪要', preview: '今天定了三件事…', focused: false }],
-    memory: [{ label: '模板：## 变更 + bullet', fidelity: 'verbatim' }],
-    draft: '我按模板整理好了，',
-    constraints: { k: 3, maxChars: 120, locale: 'zh-CN' },
-  },
-  suggestReplySuccess: {
-    ok: true,
-    source: 'llm',
-    suggestions: [
-      {
-        id: 's1',
-        text: '会议决定了：灰度 5% 观察 30 分钟。',
-        factIds: ['notes.dec1'],
-      },
-      {
-        id: 's2',
-        text: '我按模板整理成发布说明了，三条决定都写进去了。',
-        factIds: ['format.template'],
-      },
-    ],
-    model: 'deepseek-chat',
-    latencyMs: 640,
-  },
-  suggestReplyFallback: {
-    ok: false,
-    source: 'fallback',
-    suggestions: [],
-    code: 'no_key',
-    latencyMs: 0,
-  },
-} as const;

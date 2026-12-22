@@ -7,9 +7,9 @@ import {
   TOOL_LABELS,
   TOOL_ORDER,
   TOOL_UNLOCK,
-} from '../../engine/constants';
-import { TOOL_RESPONSE_SECONDS } from '../../engine/responseTime';
-import { toolJsonSchema } from '../../engine/toolSchema';
+} from '../../src/engine/constants';
+import { TOOL_RESPONSE_SECONDS } from '../../src/engine/responseTime';
+import { toolJsonSchema } from '../../src/engine/toolSchema';
 import type {
   ContextSlot,
   GameEvent,
@@ -20,10 +20,10 @@ import type {
   ToolId,
   ToolSpec,
   TranscriptTurn,
-} from '../../engine/types';
-import { canUndo } from '../../engine/undo';
-import { deriveView } from '../../engine/view';
-import type { GameView, SlotView } from '../../engine/view';
+} from '../../src/engine/types';
+import { canUndo } from '../../src/engine/undo';
+import { deriveView } from '../../src/engine/view';
+import type { GameView, SlotView } from '../../src/engine/view';
 import type {
   FileCardView,
   PlayerAttributesView,
@@ -36,7 +36,7 @@ import type {
   WorkbenchSettlementOutcome,
   WorkbenchToolEntry,
   WorkbenchViewModel,
-} from './types';
+} from '../../src/ui/workbench/types';
 
 /** 仅在未聚焦槽位的正文里出现；任何文件卡/未聚焦槽位 DOM 都不应出现它。 */
 export const FIXTURE_SECRET_BODY = 'SECRET_BODY_SHOULD_NOT_LEAK_7f3a';
@@ -183,7 +183,6 @@ export function fixtureLevel(overrides: Partial<LevelDefinition> = {}): LevelDef
       body: '用户报告夜间模式开关点了没反应，测试有两条失败。',
       request: '请定位问题、修复并让测试通过。',
     },
-    seed: 7,
     capacity: 10,
     systemSlotCount: 1,
     resources: {
@@ -393,7 +392,6 @@ export function makeGameState(
     status: 'playing',
     endCause: null,
     step: 2,
-    rng: 7,
     resources: {
       attention: 3,
       attentionMax: level.resources.attention,

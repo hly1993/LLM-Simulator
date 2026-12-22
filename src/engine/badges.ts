@@ -19,6 +19,16 @@ function firstStepOf(state: GameState, type: string): number | null {
   return event ? event.step : null;
 }
 
+/** 至少做出过一次行动后才允许「零幻觉 / 省着花 / 窗口干净 / 句句可核」成立，避免开局白送。 */
+function hasPlayed(state: GameState): boolean {
+  return (
+    state.step > 0 ||
+    state.stats.focusCount > 0 ||
+    state.toolLog.length > 0 ||
+    state.output.statements.length > 0
+  );
+}
+
 const CHECKS: Record<BadgeId, (state: GameState) => BadgeCheck> = {
   'look-before-speak': (state) => {
     const firstSpeak = state.output.statements[0];
@@ -29,7 +39,10 @@ const CHECKS: Record<BadgeId, (state: GameState) => BadgeCheck> = {
         unmetReason: '先查后说：还没在说话前查过资料',
       };
     }
-    const focusStep = firstStepOf(state, 'slot_focused');
+    const focusStep =
+      typeof state.stats.firstFocusStep === 'number'
+        ? state.stats.firstFocusStep
+        : firstStepOf(state, 'slot_focused');
     const readStep = state.toolLog.find(
       (record) =>
         record.ok &&
@@ -48,6 +61,9 @@ const CHECKS: Record<BadgeId, (state: GameState) => BadgeCheck> = {
     };
   },
   'zero-hallucination': (state) => {
+    if (!hasPlayed(state)) {
+      return { met: false, metReason: '', unmetReason: '零幻觉：还没有开始行动' };
+    }
     const bad = state.violations.filter(
       (violation) => violation.code === 'hallucination' || violation.code === 'verbatim',
     ).length;
@@ -69,6 +85,9 @@ const CHECKS: Record<BadgeId, (state: GameState) => BadgeCheck> = {
   },
   'token-thrifty': (state) => {
     const limit = Math.round(state.resources.tokenBudget * 0.6);
+    if (!hasPlayed(state)) {
+      return { met: false, metReason: '', unmetReason: '省着花：还没有开始行动' };
+    }
     const met = state.resources.tokensSpent <= limit;
     return {
       met,
@@ -76,11 +95,16 @@ const CHECKS: Record<BadgeId, (state: GameState) => BadgeCheck> = {
       unmetReason: `省着花：已用 ${state.resources.tokensSpent} token，超过 ${limit}`,
     };
   },
-  'clean-context': (state) => ({
-    met: state.stats.evictions === 0,
-    metReason: '窗口干净：一次都没有挤掉上下文',
-    unmetReason: `窗口干净：上下文被挤掉过 ${state.stats.evictions} 次`,
-  }),
+  'clean-context': (state) => {
+    if (!hasPlayed(state)) {
+      return { met: false, metReason: '', unmetReason: '窗口干净：还没有开始行动' };
+    }
+    return {
+      met: state.stats.evictions === 0,
+      metReason: '窗口干净：一次都没有挤掉上下文',
+      unmetReason: `窗口干净：上下文被挤掉过 ${state.stats.evictions} 次`,
+    };
+  },
   'hypothesis-tested': (state) => {
     const runs = state.toolLog.filter((record) => record.tool === 'run_tests');
     const last = runs[runs.length - 1];
@@ -95,6 +119,9 @@ const CHECKS: Record<BadgeId, (state: GameState) => BadgeCheck> = {
     };
   },
   'no-unverified': (state) => {
+    if (!hasPlayed(state)) {
+      return { met: false, metReason: '', unmetReason: '句句可核：还没有开始行动' };
+    }
     const count = totalUnverified(state);
     return count === 0
       ? { met: true, metReason: '句句可核：没有无法核验的断言', unmetReason: '' }
@@ -135,6 +162,7 @@ export function updateBadges(prev: BadgeState[], next: GameState, step: number):
       ...badge,
       earnedAtStep: null,
       lostAtStep: badge.earnedAtStep === null ? badge.lostAtStep : step,
+      reason: '应急修正后本局徽章失效',
     }));
   }
   return BADGE_ORDER.map((id) => {
@@ -146,16 +174,20 @@ export function updateBadges(prev: BadgeState[], next: GameState, step: number):
     if (!previous) {
       return { ...current, earnedAtStep: current.earnedAtStep === null ? null : step };
     }
-    if (previous.earnedAtStep === null && current.earnedAtStep !== null) {
-      return { id, earnedAtStep: step, lostAtStep: null, reason: current.reason };
+    if (current.earnedAtStep === null) {
+      if (previous.earnedAtStep !== null && previous.lostAtStep === null) {
+        return {
+          id,
+          earnedAtStep: previous.earnedAtStep,
+          lostAtStep: step,
+          reason: current.reason,
+        };
+      }
+      return { ...previous, reason: current.reason };
     }
-    if (previous.earnedAtStep !== null && current.earnedAtStep === null) {
-      return {
-        id,
-        earnedAtStep: previous.earnedAtStep,
-        lostAtStep: step,
-        reason: current.reason,
-      };
+    // 当前成立：未获得过或曾失去 → 重新记录获得（清空 lostAtStep）。
+    if (previous.earnedAtStep === null || previous.lostAtStep !== null) {
+      return { id, earnedAtStep: step, lostAtStep: null, reason: current.reason };
     }
     return { ...previous, reason: current.reason };
   });

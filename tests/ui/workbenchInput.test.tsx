@@ -5,7 +5,7 @@ import {
   makeFileCards,
   makeGameState,
   makePlayingVm,
-} from '../../src/ui/workbench/fixtures';
+} from './fixtures';
 import type { GameView } from '../../src/engine/view';
 import { actionTab, lastActionCall, renderWorkbench } from './workbenchHelpers';
 

@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAppGraphRenderer } from '../../src/features/llm-animation/appGraphRenderer';
-import { createAnimationRenderer } from '../../src/features/llm-animation/renderer';
 import { compileScenario } from '../../src/features/llm-animation/scenario';
 import { CAT_SCENARIO, LIGHTHOUSE_SCENARIO } from '../../src/features/llm-animation/presets';
 import type { AnimationData, LlmAnimationScenario, SceneId } from '../../src/features/llm-animation/types';
@@ -164,34 +163,6 @@ function expectedFilledAt(data: AnimationData, t: number): number {
   }
   return count;
 }
-
-describe('createAppGraphRenderer：转发层与输出一致性', () => {
-  it('renderer.ts 转发层与 appGraphRenderer 为同一实现，渲染输出一致', () => {
-    expect(createAnimationRenderer).toBe(createAppGraphRenderer);
-    const data = compileOk(LIGHTHOUSE_SCENARIO);
-    const a = createAppGraphRenderer(data);
-    const b = createAnimationRenderer(data);
-    const ctxA = createMockContext();
-    const ctxB = createMockContext();
-    const artA = a.makeLighthouseArtCanvas();
-    const artB = b.makeLighthouseArtCanvas();
-    const sceneIndex = data.scenes.findIndex((scene) => scene.id === 'prefill');
-    for (const renderer of [
-      { renderer: a, ctx: ctxA, art: artA },
-      { renderer: b, ctx: ctxB, art: artB },
-    ]) {
-      renderer.renderer.drawFrame(asCanvasContext(renderer.ctx), {
-        sceneId: 'prefill',
-        sceneIndex,
-        t: 5.5,
-        reduced: false,
-        artCanvas: renderer.art,
-      });
-    }
-    expect(ctxB.__texts).toEqual(ctxA.__texts);
-    expect(ctxB.__nonTextOps).toEqual(ctxA.__nonTextOps);
-  });
-});
 
 describe('createAppGraphRenderer：数据驱动与动态读数', () => {
   for (const { name, scenario } of DATASETS) {
@@ -444,7 +415,7 @@ describe('createAppGraphRenderer：文字规则、图形变化与 reduced 终态
 
 describe('应用篇渲染器静态扫描（数据驱动）', () => {
   const root = cwd();
-  const files = ['appGraphRenderer.ts', 'renderer.ts', 'lighthouseArt.ts'].map((name) =>
+  const files = ['appGraphRenderer.ts', 'lighthouseArt.ts'].map((name) =>
     join(root, 'src', 'features', 'llm-animation', name),
   );
 
@@ -468,8 +439,5 @@ describe('应用篇渲染器静态扫描（数据驱动）', () => {
     ]) {
       expect(appSource).not.toContain(legacy);
     }
-    const forwarding = readFileSync(files[1]!, 'utf8');
-    expect(forwarding).toContain('createAppGraphRenderer as createAnimationRenderer');
-    expect(forwarding).not.toContain('function createAnimationRenderer(data');
   });
 });

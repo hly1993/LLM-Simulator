@@ -5,7 +5,7 @@ import {
   hasSeenEpisode,
   hasSeenGameAnimation,
 } from '../../src/storage/gameAnimationSeen';
-import { makePlayingVm } from '../../src/ui/workbench/fixtures';
+import { makePlayingVm } from './fixtures';
 import { installCanvasMock, type CanvasMockHandle } from '../helpers/canvasMock';
 import { renderWorkbench } from './workbenchHelpers';
 

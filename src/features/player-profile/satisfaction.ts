@@ -19,8 +19,6 @@ export interface SatisfactionInput {
   maxSteps: number;
   parSteps: number;
   avgResponseSeconds: number;
-  /** 仅作为玩家档案/展示字段保留；不再参与满意度公式。 */
-  intelligence?: number;
   trust: number;
   risk: number;
   hallucinationCount: number;
@@ -46,7 +44,7 @@ function clamp01(value: number): number {
 /**
  * 每关用户满意度（0–100，规格 §6.4）：
  * round(clamp(40*passed + 25*stepsEff + 15*latencyEff + 20*qualityEff, 0, 100))。
- * 智力（看过的动画/概念卡）不再影响满意度与充值，避免被动观看直接换分。
+ * 知识收藏（看过的动画/概念卡）只作玩家档案展示，不进入本公式。
  * 纯函数、确定性：不读时钟/随机数。
  */
 export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreakdown {
@@ -88,7 +86,6 @@ export function computeSatisfaction(input: SatisfactionInput): SatisfactionBreak
 export function computeSatisfactionFromState(input: {
   state: GameState;
   result: LevelResult;
-  intelligence: number;
   reasoningSpeed?: number;
 }): SatisfactionBreakdown {
   const { state, result } = input;

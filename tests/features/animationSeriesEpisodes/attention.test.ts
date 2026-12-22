@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
-import attentionShim from '../../../src/features/animation-series/episodes/attention';
 import attention from '../../../src/features/animation-series/mechanism/episodes/attention';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
 import {
@@ -85,7 +84,7 @@ function hasLabel(texts: readonly string[], label: string): boolean {
 }
 
 describe('第 01 集 attention：元数据与场景表锁定', () => {
-  it('元数据逐项沿用旧值，时长 53s，注册为第 1 集且旧 shim 指向本模块', () => {
+  it('元数据逐项沿用旧值，时长 53s，注册为第 1 集', () => {
     expect(attention.order).toBe(EXPECTED_META.order);
     expect(attention.id).toBe(EXPECTED_META.id);
     expect(attention.title).toBe(EXPECTED_META.title);
@@ -95,7 +94,6 @@ describe('第 01 集 attention：元数据与场景表锁定', () => {
     expect(attention.keywords).toEqual([...EXPECTED_META.keywords]);
     expect(attention.duration).toBe(53);
     expect(SERIES_EPISODES[0]).toBe(attention);
-    expect(attentionShim).toBe(attention);
   });
 
   it('6 镜场景表（id/title/short/duration/visual）与契约一致', () => {

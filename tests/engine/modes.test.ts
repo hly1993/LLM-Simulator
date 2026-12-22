@@ -37,7 +37,7 @@ describe('短局训练', () => {
     expect(level.objectives.map((objective) => objective.predicate.kind)).toContain('factInFinalMessage');
   });
 
-  it('eviction 短训不继承 L2 的额外目标，曲线球触发后只保留短训目标与路线', () => {
+  it('eviction 短训不继承 L2 的额外目标，也不注入主线路线目标，只保留短训目标', () => {
     const level = createDrillLevel(LEVELS, 'eviction');
     expect(level.curveball?.extraObjectives ?? []).toEqual([]);
     expect(level.curveball?.expireObjectiveIds).toEqual(['DRILL-EVICTION-O3']);
@@ -52,14 +52,9 @@ describe('短局训练', () => {
     expect(state.curveballs).toHaveLength(1);
 
     const active = activeObjectives(state).map((objective) => objective.id);
-    expect(active).toEqual(
-      expect.arrayContaining(['DRILL-EVICTION-O1', 'DRILL-EVICTION-O2', 'level-2-ROUTE']),
-    );
+    expect(active).toEqual(['DRILL-EVICTION-O1', 'DRILL-EVICTION-O2']);
     expect(active).not.toContain('DRILL-EVICTION-O3');
     expect(active.filter((id) => id.startsWith('L2-'))).toEqual([]);
-    expect(active.filter((id) => id.startsWith('DRILL-'))).toEqual([
-      'DRILL-EVICTION-O1',
-      'DRILL-EVICTION-O2',
-    ]);
+    expect(active.some((id) => id.endsWith('-ROUTE'))).toBe(false);
   });
 });

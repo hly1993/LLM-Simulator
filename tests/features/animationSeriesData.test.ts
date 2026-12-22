@@ -461,14 +461,9 @@ describe('旧四幕模板与禁止 API：animation-series 源码零残留', () =
     /\bscript\s*:/,
   ];
 
-  it('旧 episodes/<id>.ts 仅为一行转发 shim；index.ts 指向 mechanism/episodes', () => {
+  it('7 集注册表顺序与 id 一致，且每集都有独立机制分镜模块', () => {
+    expect(SERIES_EPISODES.map((episode) => episode.id)).toEqual([...SERIES_EPISODE_IDS]);
     for (const id of SERIES_EPISODE_IDS) {
-      const shim = readFileSync(
-        join(cwd(), 'src', 'features', 'animation-series', 'episodes', `${id}.ts`),
-        'utf8',
-      );
-      expect(shim.trim(), id).toBe(`export { default } from '../mechanism/episodes/${id}';`);
-      expect(shim.trim().split('\n')).toHaveLength(1);
       const modulePath = join(
         cwd(),
         'src',
@@ -479,20 +474,14 @@ describe('旧四幕模板与禁止 API：animation-series 源码零残留', () =
         `${id}.ts`,
       );
       const source = readFileSync(modulePath, 'utf8');
-      expect(source).toMatch(new RegExp(`id:\\s*['"]${id}['"]`));
+      expect(source.includes(`id: '${id}'`) || source.includes(`id: "${id}"`), id).toBe(true);
       expect(source).toContain('drawScene');
     }
-    const index = readFileSync(
-      join(cwd(), 'src', 'features', 'animation-series', 'episodes', 'index.ts'),
-      'utf8',
-    );
-    expect(index).toContain("from '../mechanism/episodes/attention'");
-    expect(index).toContain("from '../mechanism/episodes/kv-cache-generation'");
   });
 
   it('源码不含旧四幕类型/常量/场景 id 与旧 script 字段', () => {
     const files = collectFiles(join(cwd(), 'src', 'features', 'animation-series'));
-    expect(files.length).toBeGreaterThanOrEqual(20);
+    expect(files.length).toBeGreaterThanOrEqual(15);
     for (const file of files) {
       // timeline.ts 的 LEGACY_SCENE_IDS 是 §2.1 要求的校验拒绝清单（不是模板残留），扫描时仅剔除该声明行。
       const source = readFileSync(file, 'utf8').replace(

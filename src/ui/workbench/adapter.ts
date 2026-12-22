@@ -2,11 +2,13 @@
 // 领域 → 工作台 VM 适配（contracts §7.5）。纯函数，不读写存储、不产生副作用。
 // ─────────────────────────────────────────────────────────────────────────────
 import { TOOL_LABELS } from '../../engine/constants';
+import { activeObjectives } from '../../engine/objectives';
 import type { GameState, LevelDefinition, ToolId } from '../../engine/types';
 import type { ObjectiveView, SlotView } from '../../engine/view';
 import {
   campaignFloorBudget,
   campaignTokenLimit,
+  deriveToolAccess,
   MAX_INTELLIGENCE,
   toolLibrary,
   validateMountLoadout,
@@ -56,18 +58,13 @@ export function buildPlayerAttributes(input: BuildPlayerAttributesInput): Player
   const mountedCount = input.mountedTools.length;
   const playing = input.phase === 'playing';
   const state = playing ? (input.state ?? null) : null;
-  const mode: ToolAccessMode =
-    input.toolAccess ??
-    (input.level.id === 'sandbox' ||
-    (input.progress.best[input.level.id as keyof Progress['best']]?.stars ?? 0) >= 1
-      ? 'practice'
-      : 'campaign');
+  const mode: ToolAccessMode = input.toolAccess ?? deriveToolAccess(input.level.id, input.progress);
   const tokenLimit =
     input.tokenLimit ??
     (state
       ? state.resources.tokenLimit
       : mode === 'campaign'
-        ? input.profile.tokenWallet
+        ? campaignTokenLimit(input.level, input.profile.tokenWallet)
         : input.level.resources.tokenBudget);
   const tokensSpent = state ? state.resources.tokensSpent : 0;
   const slotsCount = state ? state.context.slots.length : input.level.initialSlots.length;
@@ -463,7 +460,10 @@ export function buildPrepView(input: BuildPrepViewInput): PrepView {
         : noMountCampaign
           ? '主线至少挂载 1 件工具后再开始任务'
           : null;
-  const objectives: ObjectiveView[] = input.level.objectives.map((objective) => ({
+  const objectives: ObjectiveView[] = activeObjectives({
+    level: input.level,
+    curveballs: [],
+  }).map((objective) => ({
     id: objective.id,
     label: objective.label,
     required: objective.required,

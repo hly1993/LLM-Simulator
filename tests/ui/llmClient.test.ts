@@ -502,7 +502,7 @@ describe('createLlmClient：回退与超时', () => {
       text: string;
       userSlot: GameState['context']['slots'][number] | undefined;
     } {
-      let state = createGame(level1, { seed: 4242 });
+      let state = createGame(level1);
       state = applyAction(state, { kind: 'focus', slotId: 'mem-1' }).state;
       state = applyAction(state, {
         kind: 'tool',

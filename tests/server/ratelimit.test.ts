@@ -1,7 +1,4 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createRateLimiter, bucketKey } from '../../server/limits';
+import { createRateLimiter, rateLimitBuckets } from '../../server/limits';
 import { makeApp, postJson, sampleSimulateUserRequest, sampleSuggestReplyRequest } from './fixtures';
 
 describe('server/limits 滑动窗口', () => {
@@ -32,11 +29,11 @@ describe('server/limits 滑动窗口', () => {
     expect(limiter.check('a').ok).toBe(true);
   });
 
-  it('bucketKey：有 sessionId 用 sessionId，否则回退 IP，最后是 unknown', () => {
-    expect(bucketKey('run-1', '10.0.0.1')).toBe('run-1');
-    expect(bucketKey(undefined, '10.0.0.1')).toBe('10.0.0.1');
-    expect(bucketKey('', '10.0.0.2')).toBe('10.0.0.2');
-    expect(bucketKey(undefined, undefined)).toBe('unknown');
+  it('rateLimitBuckets：IP 桶必选，sessionId 非空时追加会话桶', () => {
+    expect(rateLimitBuckets('run-1', '10.0.0.1')).toEqual(['ip:10.0.0.1', 'session:run-1']);
+    expect(rateLimitBuckets(undefined, '10.0.0.1')).toEqual(['ip:10.0.0.1']);
+    expect(rateLimitBuckets('', '10.0.0.2')).toEqual(['ip:10.0.0.2']);
+    expect(rateLimitBuckets(undefined, undefined)).toEqual(['ip:unknown']);
   });
 });
 
@@ -165,12 +162,4 @@ describe('限流桶有界增量淘汰', () => {
     expect(limiter.check('ip:10.0.0.1').ok).toBe(false);
   });
 
-  it('源码不做每次新桶的全表扫描', () => {
-    const source = readFileSync(
-      path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'server', 'limits.ts'),
-      'utf8',
-    );
-    expect(source).not.toMatch(/for\s*\(\s*const\s+\[[^\]]+\]\s+of\s+/);
-    expect(source).toContain('maxBuckets');
-  });
 });

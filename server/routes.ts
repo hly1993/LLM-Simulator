@@ -260,7 +260,3 @@ export async function handleSuggestReply(
   });
 }
 
-/** debrief 本轮不实现（规格 §12.6 可选端点）：501 + capabilities.debrief=false。 */
-export function handleDebrief(): RouteResult {
-  return errorResult(501, 'not_implemented');
-}

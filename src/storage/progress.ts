@@ -117,7 +117,7 @@ export function recordEarnedBadges(
   badges: GameState['badges'],
   now: string,
 ): Progress {
-  const current = progress.badges ?? {};
+  const current = progress.badges;
   let changed = false;
   const next = { ...current };
   for (const badge of badges) {
@@ -135,8 +135,8 @@ export function recordExpertScore(
   result: LevelResult,
 ): Progress {
   if (!result.passed) return progress;
-  const challenge = progress.challenge ?? {};
-  const expertBest = { ...(challenge.expertBest ?? {}) };
+  const challenge = progress.challenge;
+  const expertBest = { ...challenge.expertBest };
   const previous = expertBest[levelId] ?? 0;
   if (result.total <= previous) return progress;
   expertBest[levelId] = result.total;
@@ -148,9 +148,9 @@ export function recordDrillScore(
   scenario: DrillScenario,
   result: LevelResult,
 ): Progress {
-  const challenge = progress.challenge ?? {};
-  const drillBest = { ...(challenge.drillBest ?? {}) };
-  const drillRuns = { ...(challenge.drillRuns ?? {}) };
+  const challenge = progress.challenge;
+  const drillBest = { ...challenge.drillBest };
+  const drillRuns = { ...challenge.drillRuns };
   drillRuns[scenario] = (drillRuns[scenario] ?? 0) + 1;
   if (result.passed && result.total > (drillBest[scenario] ?? 0)) {
     drillBest[scenario] = result.total;
@@ -170,8 +170,8 @@ export function recordDailyScore(
   dateKey: string,
   result: LevelResult,
 ): Progress {
-  const challenge = progress.challenge ?? {};
-  const daily = [...(challenge.daily ?? [])];
+  const challenge = progress.challenge;
+  const daily = [...challenge.daily];
   const index = daily.findIndex((item) => item.date === dateKey);
   if (index >= 0) {
     const existing = daily[index]!;

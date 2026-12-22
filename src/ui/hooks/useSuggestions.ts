@@ -40,7 +40,10 @@ export function useSuggestions(options: UseSuggestionsOptions): UseSuggestions {
   // 回合键：步数/用户轮 + 撤回计数 + 上下文/记忆/失效事实版本。
   // 撤回不推进 step，但会恢复这些结构，必须触发一次建议刷新（F-04）。
   const contextKey = state.context.slots
-    .map((slot) => `${slot.id}:${slot.createdStep}:${slot.stale ? 's' : ''}`)
+    .map(
+      (slot) =>
+        `${slot.id}:${slot.createdStep}:${slot.stale ? 's' : ''}:${slot.focused ? 'f' : ''}:${slot.trustRevealed ? 't' : ''}`,
+    )
     .join('|');
   const memoryKey = state.memory.notes
     .map((note) => `${note.id}:${note.fidelity}:${note.factIds.length}`)

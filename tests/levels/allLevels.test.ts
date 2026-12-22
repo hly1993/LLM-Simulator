@@ -1,4 +1,5 @@
 import { validateLevel } from '../../src/engine/levelValidation';
+import { matchClaims } from '../../src/engine/lexicon';
 import { LEVELS, LEVEL_ORDER } from '../../src/levels';
 import { CONCEPT_CARDS } from '../../src/levels/concepts';
 import { workspaceFilesForLevel } from '../../src/levels/workspace';
@@ -360,6 +361,37 @@ describe('6 关内容完整性', () => {
         }
       }
     }
+  });
+
+  it('参考句与别名 pattern 词表往返自洽：声明事实都被断言且不误报未核验', () => {
+    const checkLevel = (label: string, level: (typeof LEVELS)[keyof typeof LEVELS]): void => {
+      for (const group of level.phraseGroups) {
+        for (const option of group.options) {
+          if (option.snippetOnly) continue;
+          const report = matchClaims(option.text, level);
+          for (const factId of option.factIds ?? []) {
+            expect(
+              report.assertedFacts.includes(factId) || report.deniedFacts.includes(factId),
+              `${label}/${group.id}/${option.id} 应识别事实 ${factId}（实际 ${report.assertedFacts.join(',')}）`,
+            ).toBe(true);
+          }
+          expect(report.unverifiedText, `${label}/${group.id}/${option.id}`).toEqual([]);
+        }
+      }
+      for (const extra of level.extraLexicon) {
+        for (const pattern of extra.patterns) {
+          const report = matchClaims(pattern, level);
+          for (const factId of extra.factIds) {
+            expect(
+              report.assertedFacts.includes(factId),
+              `${label}/extra ${extra.id} pattern「${pattern}」应识别事实 ${factId}`,
+            ).toBe(true);
+          }
+        }
+      }
+    };
+    for (const id of LEVEL_ORDER) checkLevel(id, LEVELS[id]);
+    for (let seed = 0; seed < 3; seed += 1) checkLevel(`sandbox-${seed}`, createSandboxLevel(seed));
   });
 
   it('沙盒：10 个 seed 全部通过 validateLevel，且模板各不相同', () => {

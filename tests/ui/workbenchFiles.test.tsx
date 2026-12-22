@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LevelSelectScreen } from '../../src/ui/screens/LevelSelectScreen';
 import { TitleScreen } from '../../src/ui/screens/TitleScreen';
 import { emptyProgress, defaultPrefs } from '../../src/storage/save';
-import { makeFileCards, makePlayingVm } from '../../src/ui/workbench/fixtures';
+import { makeFileCards, makePlayingVm } from './fixtures';
 import type { FileCardView } from '../../src/ui/workbench/types';
 import { renderWorkbench } from './workbenchHelpers';
 

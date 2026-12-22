@@ -63,20 +63,11 @@ const CLAIM_CLUES = [
 ];
 
 // 注意：`.` `-` `/` `:` 保留（README.md、v1.4.0、docs/notes.md 这类标识符要能被匹配）。
-const PUNCTUATION = /[，。！？、；：""''（）【】《》〈〉…—～·,!?;'"()[\]{}<>*#|｜~^`\\]/g;
-const KEEP = /[^\p{Script=Han}a-z0-9_/\-.:]/gu;
+// 文本与 pattern 必须共用同一套清洗规则，否则会互相匹配不上。
+const MATCH_STRIP = /[\s，。！？、；：""''（）【】《》〈〉…—～·,!?;:'"()[\]{}<>*#|｜~^`\\]/g;
+const KEEP = /[^\p{Script=Han}a-z0-9_/\-.:\u0001]/gu;
 const BOUNDARY = '\u0001';
 const CLAUSE_SEPARATORS = /[。；;！!？?\n，,]/g;
-
-/** 归一化（规格 §6.3，5 步顺序固定）。 */
-export function normalizeText(text: string): string {
-  return text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/\s+/g, '')
-    .replace(PUNCTUATION, '')
-    .replace(KEEP, '');
-}
 
 /**
  * 匹配用的归一化：保留分句边界（`\u0001`），让否定判定只在同一分句内生效。
@@ -87,8 +78,21 @@ function normalizeWithBoundaries(text: string): string {
     .normalize('NFKC')
     .toLowerCase()
     .replace(CLAUSE_SEPARATORS, BOUNDARY)
-    .replace(/[\s，。！？、；：""''（）【】《》〈〉…—～·,.!?;:'"()[\]{}<>*#|｜~^`\\]/g, '')
-    .replace(/[^\p{Script=Han}a-z0-9_/\-.:\u0001]/gu, '');
+    .replace(MATCH_STRIP, '')
+    .replace(KEEP, '');
+}
+
+/** 归一化（规格 §6.3，5 步顺序固定）：去掉分句边界后的匹配归一化形式。 */
+export function normalizeText(text: string): string {
+  return normalizeWithBoundaries(text).replaceAll(BOUNDARY, '');
+}
+
+/** pattern 归一化：分句之间保留边界，去掉首尾/重复边界。 */
+function normalizePattern(text: string): string {
+  return normalizeWithBoundaries(text)
+    .split(BOUNDARY)
+    .filter((part) => part.length > 0)
+    .join(BOUNDARY);
 }
 
 function phantomOf(level: LevelDefinition, factIds: FactId[]): boolean {
@@ -96,20 +100,25 @@ function phantomOf(level: LevelDefinition, factIds: FactId[]): boolean {
   return factIds.every((id) => level.facts.find((fact) => fact.id === id)?.phantom === true);
 }
 
+/** 词表按关卡对象缓存：matchClaims 在预览/校验/建议过滤里会被反复调用。 */
+const lexiconCache = new WeakMap<LevelDefinition, LexiconEntry[]>();
+
 /**
  * 词表由「参考句」自动派生（规格 §6.2）：一份内容两处用。
  * `snippetOnly` 的客套话不参与匹配。
  */
 export function buildLexicon(level: LevelDefinition): LexiconEntry[] {
+  const cached = lexiconCache.get(level);
+  if (cached) return cached;
   const entries: LexiconEntry[] = [];
   for (const group of level.phraseGroups) {
     for (const option of group.options) {
       if (option.snippetOnly === true) continue;
       const patterns = [option.text, ...(option.patterns ?? [])]
-        .map(normalizeText)
+        .map(normalizePattern)
         .filter((pattern) => pattern.length > 0);
       const denyPatterns = (option.denyPatterns ?? [])
-        .map(normalizeText)
+        .map(normalizePattern)
         .filter((pattern) => pattern.length > 0);
       if (patterns.length === 0) continue;
       const factIds = [...(option.factIds ?? [])];
@@ -128,7 +137,7 @@ export function buildLexicon(level: LevelDefinition): LexiconEntry[] {
     }
   }
   for (const extra of level.extraLexicon) {
-    const patterns = extra.patterns.map(normalizeText).filter((pattern) => pattern.length > 0);
+    const patterns = extra.patterns.map(normalizePattern).filter((pattern) => pattern.length > 0);
     if (patterns.length === 0) continue;
       entries.push({
       id: `x:${extra.id}`,
@@ -143,6 +152,7 @@ export function buildLexicon(level: LevelDefinition): LexiconEntry[] {
       phantom: phantomOf(level, extra.factIds),
       });
   }
+  lexiconCache.set(level, entries);
   return entries;
 }
 
@@ -165,12 +175,9 @@ function stripKnown(patternList: string[], text: string): string {
 /**
  * 文本 → 断言报告（规格 §6.3/§6.4）。
  * 纯函数：同一文本 + 同一关卡永远得到同一结果。
+ * 事实是否失效由接地集合（collectGrounding 的 invalidatedFacts）判定，匹配本身不看失效列表。
  */
-export function matchClaims(
-  text: string,
-  level: LevelDefinition,
-  _invalidatedFacts: readonly FactId[] = [],
-): ClaimReport {
+export function matchClaims(text: string, level: LevelDefinition): ClaimReport {
   const normalized = normalizeText(text);
   const workInput = normalizeWithBoundaries(text);
   const entries = buildLexicon(level);
@@ -235,7 +242,16 @@ export function matchClaims(
     trustDelta += entry?.trustDelta ?? 0;
   }
 
-  const allPatterns = entries.flatMap((entry) => [...entry.patterns, ...entry.denyPatterns]);
+  // 按分句拆分 pattern 并优先剥离长片段，避免短 pattern 先切走长 pattern 的子串留下假残留。
+  const allPatterns = [...new Set(
+    entries
+      .flatMap((entry) => [...entry.patterns, ...entry.denyPatterns])
+      .flatMap((pattern) => pattern.split(BOUNDARY))
+      .filter((pattern) => pattern.length > 0),
+  )].sort((left, right) => right.length - left.length || (left < right ? -1 : left > right ? 1 : 0));
+  const politeAndHedges = [...new Set([...POLITE, ...HEDGES].map(normalizeText))]
+    .filter((word) => word.length > 0)
+    .sort((left, right) => right.length - left.length);
   const unverifiedText: string[] = [];
   const clauses = text.split(/[。；;！!？?\n，,]/);
   for (const clause of clauses) {
@@ -244,7 +260,7 @@ export function matchClaims(
     let rest = normalizeText(trimmed);
     if (rest.length === 0) continue;
     if (HEDGES.some((word) => rest.includes(normalizeText(word)))) continue;
-    rest = stripKnown([...POLITE, ...HEDGES].map(normalizeText), rest);
+    rest = stripKnown(politeAndHedges, rest);
     rest = stripKnown(allPatterns, rest);
     if (rest.length < 2) continue;
     const hasClue = CLAIM_CLUES.some((word) => rest.includes(word)) || /[0-9a-z_]{2,}/.test(rest);

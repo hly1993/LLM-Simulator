@@ -39,7 +39,7 @@ export function handleSpeak(
     totalChars: next.stats.totalChars + text.length,
   };
 
-  const report = matchClaims(text, state.level, state.invalidatedFacts);
+  const report = matchClaims(text, state.level);
   emitStatement(next, events, step, text, report, 'user');
 
   const badThisStep = next.violations.some((violation) => violation.step === step);
