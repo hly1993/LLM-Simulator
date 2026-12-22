@@ -112,8 +112,10 @@
 - `D:\LLM模拟器-win7\dist\index.html`：900,071 bytes，SHA-256 `B9602AD245AA135B76E0FF2E245C1B9736403ABA8E4029023301133B9EADF04E`。
 - `D:\LLM模拟器-win7\dist\intro\first-person.mp4`：7,383,530 bytes（未变），SHA-256 `1810CC59820CFEA9BF00B3EA4277C00106C99653B8DC853D6F5615AC17E20616`。
 - `D:\LLM模拟器-win7\README-win7.md`：16,444 bytes，SHA-256 `17012AF71406D8D6C83563676DE0BE4F1307F709F3577F571253FFA24346DB19`。
-- `D:\LLM模拟器-win7\dist-win7.zip`：7,658,136 bytes，SHA-256 `E378AAA4218DE36BC286C58B5AB821E5AAE505ADAE09C1909909F610B4C48B35`；3 个条目（index.html、intro/first-person.mp4、README-win7.md）逐一哈希校验 OK。
+- `D:\LLM模拟器-win7\dist-win7.zip`：7,658,136 bytes，SHA-256 `3AB49BEBA26AFCFC986F1F9C005D0829F6B05EDFC611E0EE1D5CC98FB53BA47B`（提交后重新打包；zip 内时间戳变化会改变哈希）；3 个条目（index.html、intro/first-person.mp4、README-win7.md）逐一哈希校验 OK。
 - Win7 单文件 dist 复跑 `repro.mjs`（1072×879、1600×1000）与 `playthrough.mjs`（1072×879@1.5）：文档尺寸、自然高度、祖先裁切 0、执行后 `effect.inView = 1` / `dock.inView = 1`、模态框滚动位置不变、无控制台异常，与主仓 dist 一致。
+- Linux 安装包（主仓 `npm run build:linux` + `npm run smoke:linux`）：`dist-linux/Agent-Internals-Setup-2.0.0-linux.run` 7,749,152 bytes，SHA-256 `72354cf1ddbcea038d28c6c1936e11b2b9f5b11504ab9cfc5bfb1b0bfb69bfc1`（内含 8 个文件，payload sha256 `555a8297…c5c6`）；冒烟 7 步全部 PASS（安装/启动与 HTTP/升级保留 .env/卸载/损坏包拒绝/非法前缀拒绝）。
+- 提交与推送（2026-12-22）：主仓 `cbf118b`（workbench 自然高度 + 模态修复）、`2e95535`（Linux .run 打包）已推送 `origin/main`；Win7 仓 `8e3e327` 已推送 `github/win7`。
 
 ## 6. 变更文件
 
