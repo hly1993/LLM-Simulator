@@ -32,6 +32,9 @@ pnpm-debug.log*
 dist-win7/
 dist-win7.zip
 
+# Linux 发布产物（npm run build:linux 生成；发布包不进入主仓库）
+dist-linux/
+
 # 团队过程证据：报告/契约/结构化结果/QA 脚本纳入版本控制，截图与原始日志保留本地
 .superpowers/*
 !.superpowers/sdd/

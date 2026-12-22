@@ -22,6 +22,8 @@
     "build": "npm run build:client",
     "build:client": "tsc -p tsconfig.json --noEmit && vite build",
     "build:win7": "tsc -p tsconfig.json --noEmit && node scripts/build-win7-singlefile.mjs",
+    "build:linux": "tsc -p tsconfig.json --noEmit && node scripts/build-linux-release.mjs",
+    "smoke:linux": "node scripts/smoke-linux-package.mjs",
     "preview": "vite preview",
     "start": "node --import tsx server/index.ts"
   },
@@ -39,6 +41,7 @@
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
     "@vitejs/plugin-react": "4.3.4",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",

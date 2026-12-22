@@ -32,12 +32,12 @@
 npm ci
 npx tsc -p tsconfig.json --noEmit
 npx vite build --base=/agent-internals/ --outDir .deploy/dist
-# esbuild 不是 package.json 的直接依赖（仅由 Vite 传递引入），固定版本显式调用：
-npx --yes esbuild@0.28.2 server/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=.deploy/server.mjs
+# esbuild 已作为 devDependency 精确固定为 0.28.2（与 package-lock.json 一致）：
+npx esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=.deploy/server.mjs
 ```
 
 - 客户端必须用 `--base=/agent-internals/`；否则 assets/视频/API 子路径会 404。
-- `esbuild` 只是 Vite 的传递依赖，不应依赖裸 `npx esbuild` 恰好命中本地 hoist 的版本；请像上面一样固定 `esbuild@0.28.2`（与 `package-lock.json` 一致），或先 `npm install --no-save esbuild@0.28.2` 再运行 `npx esbuild`。
+- `esbuild` 已在 `package.json` 的 `devDependencies` 中固定为 `0.28.2`（与 `package-lock.json` 一致）；`npm ci` 后直接 `npx esbuild` 即可，不依赖裸 `npx --yes esbuild` 联网解析版本。
 - `src/llm/client.ts` 从 `import.meta.env.BASE_URL` 推导 API 基址；`IntroSequence` 用相对 `intro/first-person.mp4`。
 - Node 运行时用官方 Node 20 Linux x64，放在 `/opt/agent-internals/runtime/`；不使用系统 Node 18。
 - `.env` 只放服务器本地，权限 640 root:www-data；不要提交。
