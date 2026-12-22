@@ -13,7 +13,7 @@ export const CONCEPTS: Record<ConceptId, string> = {
 export const CONCEPT_CARDS: Record<StaticLevelId, ConceptCard> = {
   'level-1': {
     id: 'cc-level-1',
-    title: '接地：说得出处的话',
+    title: '接地：说有出处的话',
     concepts: ['C1.grounding', 'C3.toolcall'],
     points: [
       '上下文里没有的，别断言。',

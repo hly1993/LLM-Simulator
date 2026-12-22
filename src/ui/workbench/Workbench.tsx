@@ -824,6 +824,16 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   const contextCapacity = playing
     ? (state?.context.capacity ?? 0)
     : (vm.prep?.dynamicCapacity ?? 0);
+  // 运行阶段简报放在左列顶部，避免和聊天流/输入区争抢中央列高度（规格 §8.2）。
+  // 准备阶段仍保留在中央默认展开，与原准备阶段交互一致。
+  const briefDrawer = briefOpen ? (
+    <div className="wb-brief" data-testid={phase === 'prep' ? 'prep-brief' : 'brief-drawer'}>
+      <BriefPanel
+        brief={vm.level.brief}
+        objectives={playing && view ? view.objectives : (vm.prep?.objectives ?? [])}
+      />
+    </div>
+  ) : null;
 
   return (
     <div
@@ -948,6 +958,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
       </header>
 
       <aside className="wb-left" aria-label="文件与上下文" data-testid="workbench-left">
+        {phase === 'playing' ? briefDrawer : null}
         <FilePanel files={vm.files} interactive={interactive} onFileAction={handleFileAction} />
         <div className="wb-context">
           <SlotGrid
@@ -1020,14 +1031,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
           </div>
         </div>
 
-        {briefOpen ? (
-          <div className="wb-brief" data-testid={phase === 'prep' ? 'prep-brief' : 'brief-drawer'}>
-            <BriefPanel
-              brief={vm.level.brief}
-              objectives={playing && view ? view.objectives : (vm.prep?.objectives ?? [])}
-            />
-          </div>
-        ) : null}
+        {phase === 'prep' ? briefDrawer : null}
 
         {playing && game && view ? (
           <>
