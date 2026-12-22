@@ -27,12 +27,24 @@ export function handleFocus(
   if (!target) {
     return reject('focus', 'invalid_target', state.step, `槽位 ${action.slotId} 不在上下文里。`);
   }
+  if (target.focused) {
+    return reject(
+      'focus',
+      'invalid_target',
+      state.step,
+      `「${target.title}」已经聚焦过了，不需要重复观察。`,
+    );
+  }
 
   const step = state.step;
   const next = copyState(state);
   const events: GameEvent[] = [];
   next.resources.tokensSpent += COST.focus.tokens;
-  next.stats = { ...next.stats, focusCount: next.stats.focusCount + 1 };
+  next.stats = {
+    ...next.stats,
+    focusCount: next.stats.focusCount + 1,
+    firstFocusStep: next.stats.firstFocusStep ?? step,
+  };
   adjustResource(next, events, step, 'attention', -COST.focus.attention, '聚焦观察');
 
   const focused = focusSlot(next.context, action.slotId);

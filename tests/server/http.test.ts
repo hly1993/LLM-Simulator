@@ -1,4 +1,5 @@
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
@@ -78,7 +79,7 @@ describe('server/http 路由与错误信封', () => {
 
   it('JSON 解析失败 → 400 bad_request（中文文案、无堆栈）', async () => {
     const { app } = await makeApp({ env: { llmKey: '' } });
-    for (const path of ['/api/simulate-user', '/api/suggest-reply', '/api/debrief']) {
+    for (const path of ['/api/simulate-user', '/api/suggest-reply']) {
       const res = await postJson(app, path, '{ not json');
       expect(res.status).toBe(400);
       const body = res.body as { ok: boolean; code: string; message: string };
@@ -112,7 +113,7 @@ describe('server/http 路由与错误信封', () => {
     expect(missing.body).toMatchObject({ ok: false, code: 'bad_request' });
   });
 
-  it('/api/debrief 未启用 → 501 not_implemented，且 capabilities.debrief=false', async () => {
+  it('/api/debrief 未实现 → 404 not_found，且 capabilities.debrief=false', async () => {
     const { app } = await makeApp({ env: { llmKey: '' } });
     const res = await postJson(app, '/api/debrief', {
       sessionId: 'run-1',
@@ -120,8 +121,8 @@ describe('server/http 路由与错误信封', () => {
       passed: true,
       metrics: [],
     });
-    expect(res.status).toBe(501);
-    expect(res.body).toMatchObject({ ok: false, code: 'not_implemented' });
+    expect(res.status).toBe(404);
+    expect(res.body).toMatchObject({ ok: false, code: 'not_found' });
     const health = await app.fetch('/api/health');
     expect((health.body as { capabilities: { debrief: boolean } }).capabilities.debrief).toBe(false);
   });
@@ -163,6 +164,35 @@ describe('server/http 静态托管', () => {
     const { app } = await makeApp({ env: { llmKey: '' }, rootDir: tempRoot(true) });
     const health = await app.fetch('/api/health');
     expect(health.headers['content-type']).toContain('application/json');
+  });
+
+  it('静态资源支持 Range（206/416）、HEAD 不返回正文，并带缓存与安全头', async () => {
+    const { app } = await makeApp({ env: { llmKey: '' }, rootDir: tempRoot(true) });
+    const ranged = await app.fetch('/intro/first-person.mp4', { headers: { Range: 'bytes=1-3' } });
+    expect(ranged.status).toBe(206);
+    expect(ranged.headers['content-range']).toBe('bytes 1-3/5');
+    expect(ranged.headers['content-length']).toBe('3');
+    expect(ranged.headers['accept-ranges']).toBe('bytes');
+    expect([...(ranged.body as Buffer)]).toEqual([1, 2, 3]);
+
+    const suffix = await app.fetch('/intro/first-person.mp4', { headers: { Range: 'bytes=-2' } });
+    expect(suffix.status).toBe(206);
+    expect([...(suffix.body as Buffer)]).toEqual([3, 255]);
+
+    const invalid = await app.fetch('/intro/first-person.mp4', { headers: { Range: 'bytes=9-10' } });
+    expect(invalid.status).toBe(416);
+    expect(invalid.headers['content-range']).toBe('bytes */5');
+
+    const head = await app.fetch('/intro/first-person.mp4', { method: 'HEAD' });
+    expect(head.status).toBe(200);
+    expect(head.headers['content-length']).toBe('5');
+    expect(head.headers['x-content-type-options']).toBe('nosniff');
+    expect(head.body).toBe('');
+
+    const asset = await app.fetch('/assets/app.js');
+    expect(asset.headers['cache-control']).toContain('immutable');
+    const html = await app.fetch('/');
+    expect(html.headers['cache-control']).toBe('no-cache');
   });
 });
 
@@ -219,6 +249,50 @@ describe('server/http 真实 node:http 服务（listen 127.0.0.1:0）', () => {
   });
 });
 
+
+describe('server/http 真实 node:http 预检前置与防慢请求', () => {
+  it('跨站 Origin / 非 JSON / 超大 Content-Length 在未发送 body 时即被拒绝；设置请求超时', async () => {
+    const { createHttpServer } = await import('../../server/http');
+    const { server } = createHttpServer({ env: makeEnv({ llmKey: '', logLevel: 'silent' }) });
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+    expect(server.requestTimeout).toBeLessThanOrEqual(60_000);
+    expect(server.headersTimeout).toBeLessThanOrEqual(30_000);
+    const sendHeadersOnly = (headers: Record<string, string>): Promise<number> =>
+      new Promise((resolve, reject) => {
+        const req = httpRequest(
+          `http://127.0.0.1:${port}/api/simulate-user`,
+          { method: 'POST', headers: { 'content-length': '1000', ...headers } },
+          (res) => {
+            const status = res.statusCode ?? 0;
+            res.resume();
+            res.on('end', () => {
+              req.destroy();
+              resolve(status);
+            });
+          },
+        );
+        req.on('error', (error) => {
+          if ((error as NodeJS.ErrnoException).code !== 'ECONNRESET') reject(error);
+        });
+        req.flushHeaders();
+      });
+    try {
+      await expect(
+        sendHeadersOnly({ 'content-type': 'application/json', origin: 'https://evil.example' }),
+      ).resolves.toBe(403);
+      await expect(sendHeadersOnly({ 'content-type': 'text/plain' })).resolves.toBe(415);
+      await expect(
+        sendHeadersOnly({ 'content-type': 'application/json', 'content-length': '40000' }),
+      ).resolves.toBe(413);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  }, 8000);
+});
 
 describe('server/http 浏览器请求边界', () => {
   it('拒绝跨站 Origin，即使 JSON 请求体合法', async () => {

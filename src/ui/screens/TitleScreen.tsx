@@ -51,9 +51,9 @@ export function TitleScreen({
   const badgeCount = Object.keys(progress.badges ?? {}).filter((id) =>
     (BADGE_ORDER as string[]).includes(id),
   ).length;
-  const expertCount = Object.keys(progress.challenge?.expertBest ?? {}).length;
-  const drillCount = Object.keys(progress.challenge?.drillBest ?? {}).length;
-  const dailyDays = (progress.challenge?.daily ?? []).filter((item) => item.completed).length;
+  const expertCount = Object.keys(progress.challenge.expertBest).length;
+  const drillCount = Object.keys(progress.challenge.drillBest).length;
+  const dailyDays = progress.challenge.daily.filter((item) => item.completed).length;
   const levelOneCapability = LEVELS['level-1'].capability;
   const capabilityLine =
     capabilityLabel ??

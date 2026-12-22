@@ -12,87 +12,24 @@
  *   intro/first-person.mp4     相对路径素材（不内联大视频）
  *
  * 常规 `npm run build`（云端/本地服务用分包产物）不受影响。
- *
- * 本地默认 TEMP 下 esbuild 清理临时目录可能被权限拒绝；这里统一把 TEMP/TMP 指向工作区内临时目录。
  */
-import { build } from 'vite';
-import react from '@vitejs/plugin-react';
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSingleFileHtml } from './lib/inline-singlefile.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, '.win7-singlefile-build');
 const tempDir = path.join(root, '.win7-singlefile-temp');
 const distDir = path.join(root, 'dist');
 
-function findAsset(files, extension) {
-  const matches = files.filter((name) => name.endsWith(extension));
-  if (matches.length !== 1) {
-    throw new Error(`expected exactly one ${extension} asset, got: ${matches.join(', ') || '(none)'}`);
-  }
-  return matches[0];
-}
-
-function escapeInlineScript(source) {
-  return source.replace(/<\/script/gi, '<\\/script');
-}
-
-function escapeInlineStyle(source) {
-  return source.replace(/<\/style/gi, '<\\/style');
-}
-
-await mkdir(tempDir, { recursive: true });
-const previousTemp = process.env.TEMP;
-const previousTmp = process.env.TMP;
-process.env.TEMP = tempDir;
-process.env.TMP = tempDir;
-
 try {
-  await rm(outDir, { recursive: true, force: true });
-  await build({
-    configFile: false,
+  const { html, files, jsName, cssName, js } = await buildSingleFileHtml({
     root,
-    base: './',
-    plugins: [react()],
-    logLevel: 'info',
-    build: {
-      outDir,
-      emptyOutDir: true,
-      cssCodeSplit: false,
-      target: 'es2020',
-      modulePreload: { polyfill: false },
-      rollupOptions: {
-        input: path.join(root, 'index.html'),
-        output: {
-          inlineDynamicImports: true,
-          entryFileNames: 'app.js',
-          chunkFileNames: '[name].js',
-          assetFileNames: (assetInfo) =>
-            assetInfo.name?.endsWith('.css') ? 'app.css' : 'assets/[name][extname]',
-        },
-      },
-    },
+    entryHtml: path.join(root, 'index.html'),
+    outDir,
+    tempDir,
   });
-
-  const files = await readdir(outDir);
-  const jsName = findAsset(files, '.js');
-  const cssName = findAsset(files, '.css');
-  const builtHtml = await readFile(path.join(outDir, 'index.html'), 'utf8');
-  const js = await readFile(path.join(outDir, jsName), 'utf8');
-  const css = await readFile(path.join(outDir, cssName), 'utf8');
-
-  let html = builtHtml
-    .replace(/<script\b[^>]*\bsrc="[^"]*app\.js"[^>]*><\/script>\s*/g, '')
-    .replace(/<link\b[^>]*\bhref="[^"]*app\.css"[^>]*>\s*/g, '')
-    .replace(/<link\b[^>]*\brel="modulepreload"[^>]*>\s*/g, '');
-
-  const styleTag = `<style>\n${escapeInlineStyle(css)}\n</style>`;
-  const scriptTag = `<script type="module">\n${escapeInlineScript(js)}\n</script>`;
-  // 使用函数形式替换，避免 CSS/JS 中的 `$&`、`$'` 等被 String.replace 当特殊替换模式。
-  html = html
-    .replace('</head>', () => `${styleTag}\n</head>`)
-    .replace('</body>', () => `${scriptTag}\n</body>`);
 
   if (/<script\b[^>]*\bsrc=/.test(html) || /<link\b[^>]*\brel="stylesheet"/.test(html)) {
     throw new Error('singlefile build still contains external script/stylesheet tags');
@@ -118,7 +55,5 @@ try {
   );
 } finally {
   await rm(outDir, { recursive: true, force: true });
-  process.env.TEMP = previousTemp;
-  process.env.TMP = previousTmp;
   await rm(tempDir, { recursive: true, force: true });
 }

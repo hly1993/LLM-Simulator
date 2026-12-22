@@ -24,6 +24,7 @@ import { LEVELS } from './levels';
 import { habitById } from './levels/habits';
 import { createLlmClient } from './llm/client';
 import {
+  canPersistRun,
   clearSave,
   emptySave,
   loadSave,
@@ -139,6 +140,8 @@ export function App(): JSX.Element {
   );
   const pendingResultRef = useRef<PendingResult | null>(null);
   const settledRunIdRef = useRef<string | null>(null);
+  /** 放弃修正后仍欠的失败重试费：与 pendingResultRef 解耦，防止「放弃修正→重试」绕过扣费。 */
+  const retryFeeDueRef = useRef<{ runId: string; fee: number } | null>(null);
   const [resultSettlement, setResultSettlement] = useState<ResultSettlementView | null>(null);
   const [seenVersion, setSeenVersion] = useState(0);
   const bumpSeenVersion = useCallback(() => setSeenVersion((value) => value + 1), []);
@@ -304,6 +307,7 @@ export function App(): JSX.Element {
   const handleStateChange = useCallback(
     (state: GameState) => {
       if (state.levelId === 'sandbox' || playMode.kind !== 'standard') return;
+      if (!canPersistRun(state)) return;
       // 已结算的 run 不再写回，保持 run:null（刷新/重放不重复发放）。
       if (settledRunIdRef.current !== null && state.runId === settledRunIdRef.current) return;
       const current = saveRef.current;
@@ -333,11 +337,19 @@ export function App(): JSX.Element {
     if (settledRunIdRef.current !== null && state.runId === settledRunIdRef.current) return;
     // 徽章是跨局收藏：先合并，再进入各模式的结算流程。
     const progressWithBadges = recordEarnedBadges(current.progress, state.badges, now);
-    if (progressWithBadges !== current.progress) {
-      current = { ...current, savedAt: now, progress: progressWithBadges };
+    // 当前局对应的已结束 run（不可应急修正）立即从存档清除，避免刷新后被「继续上次」复活成结束局；
+    // 非标准模式未落盘主线 run，不得误清别的主线进度。
+    const keepRescuableRun = playMode.kind === 'standard' && canPersistRun(state);
+    const shouldClearRun = current.run !== null && current.run.runId === state.runId && !keepRescuableRun;
+    if (progressWithBadges !== current.progress || shouldClearRun) {
+      current = {
+        ...current,
+        savedAt: now,
+        progress: progressWithBadges,
+        ...(shouldClearRun ? { run: null } : {}),
+      };
       persist(current);
     }
-    const intelligenceForResult = deriveIntelligence(current.progress);
     if (playMode.kind === 'expert' || playMode.kind === 'drill') {
       let progress = current.progress;
       if (playMode.kind === 'expert' && state.levelId !== 'sandbox') {
@@ -354,7 +366,6 @@ export function App(): JSX.Element {
       const breakdown = computeSatisfactionFromState({
         state,
         result,
-        intelligence: intelligenceForResult,
         reasoningSpeed: REASONING_SPEED,
       });
       setResultSettlement(
@@ -391,7 +402,6 @@ export function App(): JSX.Element {
         levelId,
         state,
         result,
-        intelligence: intelligenceForResult,
         reasoningSpeed: REASONING_SPEED,
         now,
       });
@@ -473,7 +483,6 @@ export function App(): JSX.Element {
     const breakdown = computeSatisfactionFromState({
       state,
       result,
-      intelligence: intelligenceForResult,
       reasoningSpeed: REASONING_SPEED,
     });
     setResultSettlement(
@@ -489,12 +498,34 @@ export function App(): JSX.Element {
 
   const handleResultDecision = (decision: ResultDecision): void => {
     const pending = pendingResultRef.current;
-    if (!pending) return;
+    if (!pending) {
+      // 已点过「放弃修正」：此时再点重试仍需补扣本局失败试错费（只扣一次）。
+      if (decision === 'retry') {
+        const due = retryFeeDueRef.current;
+        retryFeeDueRef.current = null;
+        if (due && due.fee > 0) {
+          const current = saveRef.current;
+          const fee = Math.min(current.profile.tokenWallet, due.fee);
+          if (fee > 0) {
+            persist({
+              ...current,
+              savedAt: nowIso(),
+              profile: { ...current.profile, tokenWallet: current.profile.tokenWallet - fee },
+            });
+          }
+        }
+      } else if (decision !== 'rescue') {
+        retryFeeDueRef.current = null;
+      }
+      return;
+    }
     if (decision === 'rescue') {
       pendingResultRef.current = null;
+      retryFeeDueRef.current = null;
       return;
     }
     pendingResultRef.current = null;
+    if (decision !== 'decline') retryFeeDueRef.current = null;
     const current = saveRef.current;
     const now = nowIso();
     if (pending.scope === 'mainline') {
@@ -506,13 +537,14 @@ export function App(): JSX.Element {
       const progress = { ...recorded, habit: current.progress.habit };
       const failedCampaign =
         !wasClearedBefore && !(pending.result.passed && pending.result.stars >= 1);
+      const dueFee = failedCampaign
+        ? campaignRetryFee(pending.state.resources.tokensSpent)
+        : 0;
       const retryFee =
-        decision === 'retry' && failedCampaign
-          ? Math.min(
-              current.profile.tokenWallet,
-              campaignRetryFee(pending.state.resources.tokensSpent),
-            )
-          : 0;
+        decision === 'retry' ? Math.min(current.profile.tokenWallet, dueFee) : 0;
+      if (decision === 'decline' && dueFee > 0) {
+        retryFeeDueRef.current = { runId: pending.state.runId, fee: dueFee };
+      }
       const profile =
         retryFee > 0
           ? { ...current.profile, tokenWallet: current.profile.tokenWallet - retryFee }
@@ -529,14 +561,13 @@ export function App(): JSX.Element {
       return;
     }
     if (pending.scope === 'sandbox' || pending.scope === 'daily') {
+      // 重试 = 放弃当前 run 重新开一局：不推进、不记账（避免把被放弃的局算成已完成挑战）。
+      if (decision === 'retry') return;
       const baseRun = pending.sandboxRunBefore ?? sandboxRunRef.current ?? createSandboxRun(0);
       const nextRun = advanceSandboxRun(baseRun, pending.result);
       setSandboxRun(nextRun);
       const shouldRecord =
-        nextRun.status === 'ended' ||
-        decision === 'exit' ||
-        decision === 'retry' ||
-        decision === 'decline';
+        nextRun.status === 'ended' || decision === 'exit' || decision === 'decline';
       let progress = shouldRecord
         ? recordSandboxRun(current.progress, nextRun.runScore)
         : current.progress;
@@ -626,6 +657,7 @@ export function App(): JSX.Element {
     setSandboxLevel(null);
     pendingResultRef.current = null;
     settledRunIdRef.current = null;
+    retryFeeDueRef.current = null;
     setResultSettlement(null);
     setHabitAtStart(null);
     bumpSeenVersion();
@@ -767,7 +799,7 @@ export function App(): JSX.Element {
         onToggleQuick={() => updatePrefs({ quickMode: !saveRef.current.prefs.quickMode })}
         reduceMotion={reduceMotionEffective}
         quickMode={save.prefs.quickMode}
-        seriesUnlockedCount={unlockedEpisodeCount(save.progress)}
+        seriesUnlockedCount={unlockedEpisodeCount()}
         llmAssist={save.prefs.llmAssist}
         client={client}
         expertMode={playMode.kind === 'expert'}

@@ -111,6 +111,11 @@ describe('沙盒：3 个真实题材模板', () => {
     expect(advanced.runScore).toBe(passed.total);
     const failed = advanceSandboxRun(run, { ...passed, passed: false });
     expect(failed.status).toBe('ended');
+    expect(failed.runScore).toBe(passed.total);
+    // 先通过一轮再失败：两轮的分数都计入本次 run 总分。
+    const afterAdvance = advanceSandboxRun(advanced, { ...passed, passed: false });
+    expect(afterAdvance.status).toBe('ended');
+    expect(afterAdvance.runScore).toBe(passed.total * 2);
   });
 
   it('逐规则机械生效：sb-code p2 假绿 / e2e required / p3 风险', () => {

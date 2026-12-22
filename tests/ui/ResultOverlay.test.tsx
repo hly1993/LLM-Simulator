@@ -4,7 +4,7 @@ import { buildDebrief } from '../../src/engine/debrief';
 import { level1 } from '../../src/levels/level1-qa';
 import { level5 } from '../../src/levels/level5-delivery';
 import { ResultOverlay } from '../../src/ui/components/ResultOverlay';
-import { makeSettlementView } from '../../src/ui/workbench/fixtures';
+import { makeSettlementView } from './fixtures';
 
 function passed() {
   let state = createGame(level1);

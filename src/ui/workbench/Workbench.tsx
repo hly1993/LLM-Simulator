@@ -1,4 +1,12 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from 'react';
 import { COST, REJECTION_TEXT } from '../../engine/constants';
 import { buildCoach, type CoachAction } from '../../engine/coach';
 import { buildDebrief } from '../../engine/debrief';
@@ -64,9 +72,9 @@ const GameAnimationModal = lazy(async () => {
 interface SpeakEngineEditorProps {
   vm: WorkbenchViewModel;
   game: WorkbenchGameView;
-  draft: string;
-  onDraftChange: (text: string) => void;
-  onSend: () => void;
+  /** 草稿存在父组件 ref 中：逐字输入只重渲本编辑器，不触发整棵 Workbench 重渲。 */
+  draftRef: MutableRefObject<string>;
+  onSend: (text: string) => boolean;
   disabled: boolean;
   disabledReason: string | null;
 }
@@ -75,13 +83,24 @@ interface SpeakEngineEditorProps {
 function SpeakEngineEditor({
   vm,
   game,
-  draft,
-  onDraftChange,
+  draftRef,
   onSend,
   disabled,
   disabledReason,
 }: SpeakEngineEditorProps): JSX.Element {
   const state = game.state;
+  const [draft, setDraft] = useState<string>(() => draftRef.current);
+  const updateDraft = (text: string): void => {
+    draftRef.current = text;
+    setDraft(text);
+  };
+  const send = (): void => {
+    if (draft.trim().length === 0) return;
+    if (onSend(draft)) {
+      draftRef.current = '';
+      setDraft('');
+    }
+  };
   const suggestions = useSuggestions({
     client: vm.llmClient,
     state,
@@ -92,8 +111,8 @@ function SpeakEngineEditor({
   return (
     <Composer
       draft={draft}
-      onDraftChange={onDraftChange}
-      onSend={onSend}
+      onDraftChange={updateDraft}
+      onSend={send}
       snippets={game.view.snippets}
       suggestions={suggestions.suggestions}
       rejectedSuggestions={suggestions.rejected}
@@ -128,12 +147,15 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   const disableMotion = vm.reduceMotion || vm.quickMode;
   const result = view?.result ?? null;
   const resultOpen = Boolean(result && game?.settlement);
-  const debrief = result && state ? buildDebrief(state, result, { detailMode: vm.detailMode }) : null;
+  const debrief = useMemo(
+    () => (result && state ? buildDebrief(state, result, { detailMode: vm.detailMode }) : null),
+    [result, state, vm.detailMode],
+  );
 
   // ── 本地 UI 状态 ─────────────────────────────────────────────────────────
   const [selected, setSelected] = useState<ActionKind | null>('speak');
   const [tab, setTab] = useState<'speak' | 'tool'>('speak');
-  const [draft, setDraft] = useState('');
+  const draftRef = useRef('');
   const [focusSlotId, setFocusSlotId] = useState<string | null>(null);
   const [locatedSlotId, setLocatedSlotId] = useState<string | null>(null);
   const [thinkTopic, setThinkTopic] = useState<'plan' | 'risk'>('plan');
@@ -146,6 +168,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   const [submitPending, setSubmitPending] = useState(false);
   const [undoPending, setUndoPending] = useState(false);
   const [rescueDeclined, setRescueDeclined] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<HTMLDivElement>(null);
@@ -252,19 +275,25 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
   }, [lockReason, mountedToolSpecs, view]);
 
   const memoryFull = view ? view.memory.length >= vm.level.memoryCapacity : false;
-  const compressCheck =
-    memorySelection.length > 0 && state
-      ? canApply(state, {
-          kind: 'memory',
-          op: 'compress',
-          slotIds: memorySelection,
-          fidelity,
-        })
-      : null;
-  const dropCheck =
-    memorySelection.length > 0 && state
-      ? canApply(state, { kind: 'memory', op: 'drop', slotIds: memorySelection })
-      : null;
+  const compressCheck = useMemo(
+    () =>
+      memorySelection.length > 0 && state
+        ? canApply(state, {
+            kind: 'memory',
+            op: 'compress',
+            slotIds: memorySelection,
+            fidelity,
+          })
+        : null,
+    [state, memorySelection, fidelity],
+  );
+  const dropCheck = useMemo(
+    () =>
+      memorySelection.length > 0 && state
+        ? canApply(state, { kind: 'memory', op: 'drop', slotIds: memorySelection })
+        : null,
+    [state, memorySelection],
+  );
   const compressDisabledReason =
     disabled.memory ??
     (memorySelection.length === 0
@@ -302,7 +331,8 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
 
   useEffect(() => {
     if (!locatedSlotId) return;
-    const target = document.querySelector<HTMLElement>(`[data-testid="slot-${locatedSlotId}"]`);
+    const escaped = locatedSlotId.replace(/["\\]/g, '\\$&');
+    const target = rootRef.current?.querySelector<HTMLElement>(`[data-slot-id="${escaped}"]`);
     target?.scrollIntoView?.({ block: 'nearest' });
   }, [locatedSlotId]);
 
@@ -313,20 +343,22 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     const nowWaiting = waiting !== null;
     prevWaitingRef.current = nowWaiting;
     if (!wasWaiting || nowWaiting || !interactive) return;
+    const root = rootRef.current;
     const target = (() => {
+      if (!root) return null;
       if (selected === 'speak') {
-        return document.querySelector<HTMLElement>('[data-testid="composer-input"]');
+        return root.querySelector<HTMLElement>('#composer-input');
       }
       if (selected === 'tool') {
-        return document.querySelector<HTMLElement>('[data-testid="tool-args"]');
+        return root.querySelector<HTMLElement>('[data-focus-target="tool-args"]');
       }
       if (selected === 'think') {
-        return document.querySelector<HTMLElement>('[data-testid="think-topic"]');
+        return root.querySelector<HTMLElement>('[data-focus-target="think-topic"]');
       }
       if (selected === 'focus') {
         return (
-          document.querySelector<HTMLElement>('[data-testid="focus-slot-select"]') ??
-          document.querySelector<HTMLElement>('[data-testid="focus-execute"]')
+          root.querySelector<HTMLElement>('[data-focus-target="focus-slot-select"]') ??
+          root.querySelector<HTMLElement>('[data-focus-target="focus-execute"]')
         );
       }
       if (selected === 'memory') {
@@ -342,9 +374,15 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     vm.level.capabilityLabel ??
     (vm.level.capability ? `能力测试：${vm.level.capability.label}` : null);
   const playedRound = vm.sandbox ? Math.max(1, vm.sandbox.round + 1) : 0;
-  const sandboxNote = vm.sandbox
-    ? `第 ${playedRound} 轮 · 本次总分 ${vm.sandbox.runScore} · 历史最高 ${vm.sandbox.best}`
+  const sandboxTopNote = vm.sandbox
+    ? `第 ${playedRound} 轮 · 累计 ${vm.sandbox.runScore} · 历史最高 ${vm.sandbox.best}`
     : null;
+  const sandboxResultNote =
+    vm.sandbox && result
+      ? `第 ${playedRound} 轮 · 本轮 ${result.total} · 累计 ${
+          vm.sandbox.runScore + result.total
+        } · 历史最高 ${vm.sandbox.best}`
+      : sandboxTopNote;
   const previousHabitView = useMemo(() => {
     if (!vm.previousHabit || !result || !state) return null;
     const habit = habitById(vm.previousHabit.id);
@@ -378,7 +416,10 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     const value = Math.round((game.lastEffect.output.asserted.length / delta) * 100);
     return `每 100 token 换到 ${value} 条断言`;
   })();
-  const coach = game?.lastBefore && state ? buildCoach(game.lastBefore, state) : null;
+  const coach = useMemo(
+    () => (game?.lastBefore && state ? buildCoach(game.lastBefore, state) : null),
+    [game?.lastBefore, state],
+  );
 
   // ── 交互回调 ─────────────────────────────────────────────────────────────
   const selectAction = (kind: ActionKind): void => {
@@ -436,11 +477,10 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
     setToolDraft({ tool: id, argsText: toolExampleText(spec) });
   };
 
-  const sendDraft = (): void => {
-    if (!interactive || disabled.speak !== undefined) return;
-    if (draft.trim().length === 0) return;
-    const accepted = actions.onAction({ kind: 'speak', text: draft });
-    if (accepted) setDraft('');
+  const handleSendDraft = (text: string): boolean => {
+    if (!interactive || disabled.speak !== undefined) return false;
+    if (text.trim().length === 0) return false;
+    return actions.onAction({ kind: 'speak', text });
   };
 
   const executeThink = (): void => {
@@ -696,9 +736,8 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
               <SpeakEngineEditor
                 vm={vm}
                 game={game}
-                draft={draft}
-                onDraftChange={setDraft}
-                onSend={sendDraft}
+                draftRef={draftRef}
+                onSend={handleSendDraft}
                 disabled={disabled.speak !== undefined}
                 disabledReason={disabled.speak ?? null}
               />
@@ -726,6 +765,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
             <span className="mono-label">聚焦槽位</span>
             <select
               data-testid="focus-slot-select"
+              data-focus-target="focus-slot-select"
               value={focusSlotId ?? ''}
               disabled={disabled.focus !== undefined}
               onChange={(event) => setFocusSlotId(event.target.value || null)}
@@ -754,6 +794,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
               type="button"
               className="btn btn--primary"
               data-testid="focus-execute"
+              data-focus-target="focus-execute"
               disabled={!focusSlot || disabled.focus !== undefined}
               title={disabled.focus ?? undefined}
               onClick={executeFocus}
@@ -771,6 +812,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
             <span className="mono-label">想什么</span>
             <select
               data-testid="think-topic"
+              data-focus-target="think-topic"
               value={thinkTopic}
               disabled={disabled.think !== undefined}
               onChange={(event) => setThinkTopic(event.target.value as 'risk' | 'plan')}
@@ -837,6 +879,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
 
   return (
     <div
+      ref={rootRef}
       className="game-layout workbench"
       data-testid="workbench"
       data-phase={phase}
@@ -868,9 +911,9 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
               {capabilityLabel}
             </span>
           ) : null}
-          {sandboxNote ? (
+          {sandboxTopNote ? (
             <span className="sandbox-note mono-label" data-testid="sandbox-note">
-              {sandboxNote}
+              {sandboxTopNote}
             </span>
           ) : null}
         </span>
@@ -1141,7 +1184,7 @@ export function Workbench({ vm, actions }: WorkbenchProps): JSX.Element {
           notes={vm.level.debriefNotes}
           nextLevelId={vm.nextLevelId}
           nextLevelLabel={vm.nextLevelLabel}
-          sandboxNote={sandboxNote}
+          sandboxNote={sandboxResultNote}
           hasViolations={state ? state.violations.length > 0 : false}
           previousHabit={previousHabitView}
           committedHabitId={vm.committedHabitId}

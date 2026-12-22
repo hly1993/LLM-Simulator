@@ -37,8 +37,9 @@ export function sandboxLevelForRun(
   });
 }
 
-/** 一轮结束后推进 run：通关则累加分数并进入下一轮，失败则 run 结束。 */
+/** 一轮结束后推进 run：本轮得分总是计入累计；通关进入下一轮，失败则 run 结束。 */
 export function advanceSandboxRun(run: SandboxRun, result: LevelResult): SandboxRun {
-  if (!result.passed) return { ...run, status: 'ended' };
-  return { ...run, runScore: run.runScore + result.total, round: run.round + 1 };
+  const runScore = run.runScore + result.total;
+  if (!result.passed) return { ...run, runScore, status: 'ended' };
+  return { ...run, runScore, round: run.round + 1 };
 }

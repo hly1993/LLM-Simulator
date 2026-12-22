@@ -20,6 +20,7 @@ import {
   SAVE_KEY,
   SAVE_MAX_BYTES,
   SAVE_REJECTED_KEY,
+  SAVE_REJECTED_RUN_KEY,
   SAVE_V1_BACKUP_KEY,
   SAVE_VERSION,
 } from './keys';
@@ -66,13 +67,13 @@ export interface Progress {
   habitHistory: HabitHistoryRecord[];
   migratedFromV1: boolean;
   /** 跨局徽章收藏：首次获得时间（ISO）。 */
-  badges?: Partial<Record<BadgeId, string>>;
+  badges: Partial<Record<BadgeId, string>>;
   /** 专家 / 短训 / 每日的轻量记录。 */
-  challenge?: {
-    expertBest?: Partial<Record<StaticLevelId, number>>;
-    drillBest?: Partial<Record<DrillScenario, number>>;
-    drillRuns?: Partial<Record<DrillScenario, number>>;
-    daily?: Array<{ date: string; runs: number; best: number; completed: boolean }>;
+  challenge: {
+    expertBest: Partial<Record<StaticLevelId, number>>;
+    drillBest: Partial<Record<DrillScenario, number>>;
+    drillRuns: Partial<Record<DrillScenario, number>>;
+    daily: Array<{ date: string; runs: number; best: number; completed: boolean }>;
   };
 }
 
@@ -81,6 +82,8 @@ export interface RunSnapshot {
   levelId: StaticLevelId;
   levelVersion: number;
   savedAt: string;
+  /** 关卡内容指纹：关卡数据变化后旧 run 不再兼容（旧档缺省时容忍）。 */
+  levelFingerprint?: string;
   state: Omit<GameState, 'level'>;
 }
 
@@ -180,7 +183,6 @@ const EVENT_TYPES = [
   'resource_changed',
   'violation',
   'user_turn',
-  'curveball_warned',
   'curveball_fired',
   'curveball_skipped',
   'undo_applied',
@@ -467,8 +469,6 @@ function isEventShape(value: unknown): boolean {
         (value.source === 'script' || value.source === 'llm') &&
         typeof value.enteredContext === 'boolean'
       );
-    case 'curveball_warned':
-      return typeof value.curveballId === 'string';
     case 'curveball_fired':
       return (
         typeof value.curveballId === 'string' &&
@@ -573,11 +573,20 @@ function isStatsShape(value: unknown): boolean {
   ];
   if (!requiredFields.every((key) => isNumber(value[key]))) return false;
   // v3 起响应统计是必填字段：缺失/非法按坏 run 处理，不做静默 0 兼容。
+  if (
+    !(
+      isNumber(value.responseBaseSeconds) &&
+      value.responseBaseSeconds >= 0 &&
+      isNumber(value.responseActions) &&
+      value.responseActions >= 0
+    )
+  ) {
+    return false;
+  }
   return (
-    isNumber(value.responseBaseSeconds) &&
-    value.responseBaseSeconds >= 0 &&
-    isNumber(value.responseActions) &&
-    value.responseActions >= 0
+    value.firstFocusStep === undefined ||
+    value.firstFocusStep === null ||
+    isNumber(value.firstFocusStep)
   );
 }
 
@@ -631,7 +640,7 @@ function isStateFields(state: Record<string, unknown>, options: StateCheckOption
   ) {
     return false;
   }
-  if (!isNumber(state.step) || !isNumber(state.rng)) return false;
+  if (!isNumber(state.step)) return false;
   if (options.requireUndo && 'level' in state) return false;
 
   const resources = state.resources;
@@ -801,7 +810,7 @@ function sanitizeProgress(value: unknown): Progress {
   };
 }
 
-function sanitizeChallenge(value: unknown): NonNullable<Progress['challenge']> {
+function sanitizeChallenge(value: unknown): Progress['challenge'] {
   const empty: NonNullable<Progress['challenge']> = {
     expertBest: {},
     drillBest: {},
@@ -910,6 +919,20 @@ function migrateV2toV3(raw: Record<string, unknown>, now: string): SaveFile {
   };
 }
 
+function isRescuableEndedState(state: RunSnapshot['state']): boolean {
+  return (
+    state.status === 'ended' &&
+    state.endCause === 'fatal_violation' &&
+    !state.rescueUsed &&
+    state.undo.snapshot !== null
+  );
+}
+
+function isPersistableRunState(state: RunSnapshot['state']): boolean {
+  if (state.levelId === 'sandbox') return false;
+  return state.status === 'playing' || isRescuableEndedState(state);
+}
+
 /** 版本白名单 + 结构校验；不合法返回 null（调用方决定是否备份原值）。 */
 export function migrateSave(raw: unknown, now: string): SaveFile | null {
   if (!isRecord(raw)) return null;
@@ -919,20 +942,26 @@ export function migrateSave(raw: unknown, now: string): SaveFile | null {
 
   const run = raw.run;
   let normalizedRun: RunSnapshot | null = null;
-  if (run !== undefined && run !== null) {
-    if (!isRecord(run)) return null;
+  if (run !== undefined && run !== null && isRecord(run)) {
     const state = run.state;
-    if (!isStaticLevelId(run.levelId)) return null;
-    if (!isNumber(run.levelVersion)) return null;
-    if (!isRunStateShape(state)) return null;
-    if (state.levelId !== run.levelId) return null;
-    normalizedRun = {
-      runId: typeof run.runId === 'string' ? run.runId : '',
-      levelId: run.levelId,
-      levelVersion: run.levelVersion,
-      savedAt: typeof run.savedAt === 'string' ? run.savedAt : now,
-      state,
-    };
+    if (
+      isStaticLevelId(run.levelId) &&
+      isNumber(run.levelVersion) &&
+      isRunStateShape(state) &&
+      state.levelId === run.levelId &&
+      isPersistableRunState(state)
+    ) {
+      normalizedRun = {
+        runId: typeof run.runId === 'string' ? run.runId : '',
+        levelId: run.levelId,
+        levelVersion: run.levelVersion,
+        savedAt: typeof run.savedAt === 'string' ? run.savedAt : now,
+        ...(typeof run.levelFingerprint === 'string' && run.levelFingerprint.length > 0
+          ? { levelFingerprint: run.levelFingerprint }
+          : {}),
+        state,
+      };
+    }
   }
 
   return {
@@ -982,6 +1011,19 @@ export function loadSave(storage: Storage): SaveFile | null {
     writeQuietly(storage, SAVE_REJECTED_KEY, raw);
     return null;
   }
+  if (
+    isRecord(parsed) &&
+    parsed.version === 3 &&
+    parsed.run !== undefined &&
+    parsed.run !== null &&
+    migrated.run === null
+  ) {
+    try {
+      writeQuietly(storage, SAVE_REJECTED_RUN_KEY, JSON.stringify(parsed.run));
+    } catch {
+      // run 内含环或不可序列化字段时放弃备份，仍保留已清洗的 progress/profile。
+    }
+  }
   return migrated;
 }
 
@@ -1005,26 +1047,46 @@ export function clearSave(storage: Storage): void {
   }
 }
 
-/** 只有 5 个主线关卡能落 run（沙盒由 seed 生成，无法静态复装配）。 */
+/** 关卡数据指纹（FNV-1a）：关卡内容变更后旧 run 失效，避免新关卡定义套用旧进度。 */
+function levelFingerprintOf(level: LevelDefinition): string {
+  const text = JSON.stringify(level);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `lv3-${(hash >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+/**
+ * 只有 6 个主线关卡能落 run（沙盒由 seed 生成，无法静态复装配）。
+ * 进行中的局与「可应急修正的致命结束」允许持久化；其他已结束状态（提交/步数耗尽/已救援）不落盘。
+ */
 export function canPersistRun(state: GameState): boolean {
-  return state.levelId !== 'sandbox';
+  if (state.levelId === 'sandbox') return false;
+  if (state.status === 'playing') return true;
+  return isRescuableEndedState(state);
 }
 
 export function serializeRun(state: GameState, now: string): RunSnapshot {
   if (state.levelId === 'sandbox') {
     throw new Error('sandbox runs are not persisted');
   }
-  const { level: _level, ...rest } = state;
+  if (!canPersistRun(state)) {
+    throw new Error('run is not persistable');
+  }
+  const { level, ...rest } = state;
   return {
     runId: state.runId,
     levelId: state.levelId,
     levelVersion: state.levelVersion,
     savedAt: now,
+    levelFingerprint: levelFingerprintOf(level),
     state: rest,
   };
 }
 
-/** 用当前关卡内容重新装配存档里的状态；版本不一致视为不兼容。 */
+/** 用当前关卡内容重新装配存档里的状态；版本或内容指纹不一致视为不兼容。 */
 export function reviveRun(
   snapshot: RunSnapshot,
   levels: Record<StaticLevelId, LevelDefinition>,
@@ -1034,9 +1096,16 @@ export function reviveRun(
   const level = levels[snapshot.levelId];
   if (!level) return null;
   if (!isNumber(snapshot.levelVersion) || snapshot.levelVersion !== level.version) return null;
+  if (
+    snapshot.levelFingerprint !== undefined &&
+    snapshot.levelFingerprint !== levelFingerprintOf(level)
+  ) {
+    return null;
+  }
   const state = snapshot.state;
   if (!isRunStateShape(state)) return null;
   if (state.levelId !== snapshot.levelId || state.levelVersion !== snapshot.levelVersion) return null;
+  if (state.status !== 'playing' && !isRescuableEndedState(state)) return null;
   return {
     ...state,
     level,

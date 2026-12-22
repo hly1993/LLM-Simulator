@@ -54,6 +54,7 @@ export function SlotCard({
       type="button"
       className={className}
       data-slot-card="true"
+      data-slot-id={slot.id}
       data-testid={`slot-${slot.id}`}
       data-stale={slot.stale ? 'true' : 'false'}
       data-selected={selected ? 'true' : 'false'}

@@ -82,17 +82,11 @@ export function createRateLimiter(options: RateLimiterOptions): RateLimiter {
   };
 }
 
-/** 兼容旧调用：单桶键；新路由使用 `rateLimitBuckets` 同时约束 IP 与会话。 */
-export function bucketKey(sessionId?: string, remoteAddress?: string): string {
-  const session = (sessionId ?? '').trim();
-  if (session) return session;
-  const address = (remoteAddress ?? '').trim();
-  if (address) return address;
-  return 'unknown';
-}
-
+/** 路由同时约束 IP 桶与 session 桶；IP 缺失时归入 unknown 桶。 */
 export function rateLimitBuckets(sessionId?: string, remoteAddress?: string): string[] {
-  const ip = `ip:${bucketKey(undefined, remoteAddress)}`;
+  const address = (remoteAddress ?? '').trim() || 'unknown';
+  const buckets = [`ip:${address}`];
   const session = (sessionId ?? '').trim();
-  return session ? [ip, `session:${session}`] : [ip];
+  if (session) buckets.push(`session:${session}`);
+  return buckets;
 }

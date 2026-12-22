@@ -4,7 +4,7 @@ import {
   fixtureLevel,
   fixtureTools,
   makePrepVm,
-} from '../../src/ui/workbench/fixtures';
+} from './fixtures';
 import { renderWorkbench } from './workbenchHelpers';
 
 describe('准备阶段：简报、初始上下文与文件区（§6.2 / §8.7）', () => {

@@ -19,8 +19,8 @@ import {
   campaignTokenLimit,
   contextCapacity as computeContextCapacity,
   defaultProfile,
+  deriveToolAccess,
   intelligence as computeIntelligence,
-  isLevelCleared,
   REASONING_SPEED,
   toggleMountTool,
   validateMountLoadout,
@@ -156,7 +156,6 @@ function buildStandaloneSettlement(
   const breakdown = computeSatisfactionFromState({
     state,
     result,
-    intelligence: derived.intelligence,
     reasoningSpeed: derived.reasoningSpeed,
   });
   const levelId = state.levelId;
@@ -171,7 +170,6 @@ function buildStandaloneSettlement(
       levelId: levelId as StaticLevelId,
       state,
       result,
-      intelligence: derived.intelligence,
       reasoningSpeed: derived.reasoningSpeed,
       now: STANDALONE_NOW,
     });
@@ -317,7 +315,7 @@ function PlayingGame({
     if (waitingRef.current !== null || current.state.status === 'ended' || current.userTurnPending) {
       return false;
     }
-    if (!isDelayedAction(action) || action.kind === 'focus' || action.kind === 'memory' || action.kind === 'submit') {
+    if (!isDelayedAction(action)) {
       const outcome = current.act(action);
       return outcome.ok;
     }
@@ -488,14 +486,8 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const capacity = props.contextCapacity ?? computeContextCapacity(progress);
   const intelligence = props.intelligence ?? computeIntelligence(progress);
   const reasoningSpeed = props.reasoningSpeed ?? REASONING_SPEED;
-  const isStatic = props.level.id !== 'sandbox';
   const derivedToolAccess: ToolAccessMode =
-    props.toolAccess ??
-    (isStatic &&
-    !expertMode &&
-    !isLevelCleared(progress, props.level.id as StaticLevelId)
-      ? 'campaign'
-      : 'practice');
+    props.toolAccess ?? deriveToolAccess(props.level.id, progress, expertMode);
   const derivedModeKind: WorkbenchViewModel['modeKind'] =
     props.modeKind ??
     (expertMode

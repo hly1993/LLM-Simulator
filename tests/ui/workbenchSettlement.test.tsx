@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../src/App';
 import { applyAction } from '../../src/engine/engine';
-import { intelligence as deriveIntelligence } from '../../src/features/player-profile/profile';
+import { campaignRetryFee } from '../../src/features/player-profile/profile';
 import {
   computeSatisfactionFromState,
   rechargeForSatisfaction,
@@ -12,6 +12,8 @@ import { emptyProgress, reviveRun } from '../../src/storage/save';
 import {
   allUnlockedProgress,
   clearedBest,
+  L5_FATAL_DEPLOY,
+  l5SaveWithPrereq,
   openLevelSelect,
   performAction,
   readSave,
@@ -65,11 +67,9 @@ describe('主线首次合格立即结算（App 级）', () => {
     const expectedResult = ended.result!;
     expect(expectedResult.passed).toBe(true);
     expect(expectedResult.stars).toBeGreaterThanOrEqual(1);
-    const intel = deriveIntelligence(seedProgressSeenLevel1());
     const expectedSat = computeSatisfactionFromState({
       state: ended,
       result: expectedResult,
-      intelligence: intel,
       reasoningSpeed: 1,
     });
     const expectedLeftover = Math.max(0, 500 - ended.resources.tokensSpent);
@@ -254,7 +254,6 @@ describe('主线首次合格立即结算（App 级）', () => {
     const expectedSat = computeSatisfactionFromState({
       state: ended,
       result: expectedResult,
-      intelligence: deriveIntelligence(seedProgressSeenLevel1()),
       reasoningSpeed: 1,
     });
 
@@ -277,8 +276,8 @@ describe('主线首次合格立即结算（App 级）', () => {
     expect(failedSave.profile).toEqual({ tokenWallet: 700, lastSatisfaction: 66 });
     expect(failedSave.progress.best['level-1']).toBeUndefined();
     expect(failedSave.progress.habitHistory).toEqual([]);
-    // 失败时 run 仍保留以支持刷新后应急/继续。
-    expect(failedSave.run).not.toBeNull();
+    // 非致命结束（无法应急修正）不保留已结束的 run，避免刷新后被「继续上次」复活。
+    expect(failedSave.run).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
@@ -378,5 +377,31 @@ describe('主线失败重试的试错费', () => {
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
     expect(readSave().profile).toEqual({ tokenWallet: 497, lastSatisfaction: null });
+  });
+
+  it('失败后先点「放弃修正」再点「重试」：仍扣 10% 试错费（不可绕过）', async () => {
+    l5SaveWithPrereq();
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /继续上次/ }));
+    const walletBefore = readSave().profile.tokenWallet;
+    performAction({
+      kind: 'tool',
+      tool: 'deploy_release',
+      argsText: L5_FATAL_DEPLOY,
+    });
+    expect(await screen.findByTestId('rescue-offer')).toBeInTheDocument();
+    const failedRun = reviveRun(readSave().run!, LEVELS);
+    expect(failedRun).not.toBeNull();
+    const expectedFee = campaignRetryFee(failedRun!.resources.tokensSpent);
+    expect(expectedFee).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByTestId('rescue-decline'));
+    expect(screen.queryByTestId('rescue-offer')).toBeNull();
+    expect(readSave().profile.tokenWallet).toBe(walletBefore);
+    expect(readSave().run).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
+    expect(readSave().profile.tokenWallet).toBe(walletBefore - expectedFee);
   });
 });

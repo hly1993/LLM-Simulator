@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TOOL_RESPONSE_SECONDS } from '../../src/engine/responseTime';
 import type { ToolCallRecord, ToolId, ToolSpec } from '../../src/engine/types';
 import { ToolJsonEditor, toolExampleText } from '../../src/ui/components/ToolJsonEditor';
-import { fixtureTools } from '../../src/ui/workbench/fixtures';
+import { fixtureTools } from './fixtures';
 
 const allTools = fixtureTools();
 const mountedTools = allTools.filter((tool) =>

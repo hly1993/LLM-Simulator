@@ -5,7 +5,7 @@ set -euo pipefail
 BASE="${BASE:-/opt/agent-internals}"
 REL="${REL:-/tmp/agent-internals-release.tar.gz}"
 NODE_TAR="${NODE_TAR:-/tmp/node-v20.18.1-linux-x64.tar.xz}"
-NGINX_CONF="${NGINX_CONF:-/etc/nginx/sites-available/cloud.hanly.fun}"
+NGINX_CONF="${NGINX_CONF:-/etc/nginx/sites-available/your-site}"
 SNIPPET="${SNIPPET:-/etc/nginx/snippets/agent-internals.conf}"
 AUTH="${AUTH:-/etc/nginx/.htpasswd_agent_internals}"
 UNIT="${UNIT:-/etc/systemd/system/agent-internals.service}"
@@ -118,6 +118,18 @@ test -f "$BASE/.env"
 id www-data >/dev/null
 
 mkdir -p "$BASE/runtime"
+if ! TAR_LISTING=$(tar -tf "$REL" 2>/dev/null); then
+  echo "无法读取发布包：$REL" >&2
+  exit 1
+fi
+if printf '%s\n' "$TAR_LISTING" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+  echo "发布包包含不安全路径成员，已拒绝解包：$REL" >&2
+  exit 1
+fi
+if tar -tvf "$REL" 2>/dev/null | grep -Eq '^[lh]'; then
+  echo "发布包包含符号链接或硬链接成员，已拒绝解包：$REL" >&2
+  exit 1
+fi
 tar -xzf "$REL" -C "$STAGE"
 for required in \
   dist/index.html \

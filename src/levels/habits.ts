@@ -33,7 +33,10 @@ export const HABITS: HabitDef[] = [
     conceptId: 'C1.grounding',
     check: (state) => {
       const speakStep = firstSpeakStep(state);
-      const focusStep = firstStepOf(state, 'slot_focused');
+      const focusStep =
+        typeof state.stats.firstFocusStep === 'number'
+          ? state.stats.firstFocusStep
+          : firstStepOf(state, 'slot_focused');
       const toolStep = state.toolLog.find(
         (record) => record.ok && (record.tool === 'search_docs' || record.tool === 'read_file'),
       )?.step;
@@ -62,9 +65,7 @@ export const HABITS: HabitDef[] = [
     label: '读完就压缩',
     promise: '这一局，读完就把细节压成便签。',
     conceptId: 'C2.context',
-    check: (state) =>
-      (state.events ?? []).some((event) => event.type === 'note_written') &&
-      state.stats.evictions === 0,
+    check: (state) => state.memory.notes.length > 0 && state.stats.evictions === 0,
   },
   {
     id: 'H4.read-schema',

@@ -109,7 +109,6 @@ export function testLevel(overrides: Partial<LevelDefinition> = {}): LevelDefini
     title: '夹具关',
     subtitle: 'fixture',
     brief: { headline: '简报标题', body: '简报正文', request: '简报请求' },
-    seed: 7,
     capacity: 8,
     systemSlotCount: 1,
     resources: {

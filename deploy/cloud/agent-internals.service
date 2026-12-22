@@ -15,9 +15,8 @@ RestartSec=3
 LimitNOFILE=65536
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectSystem=full
+ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/opt/agent-internals
 
 [Install]
 WantedBy=multi-user.target

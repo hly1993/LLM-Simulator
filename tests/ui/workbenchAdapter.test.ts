@@ -19,7 +19,7 @@ import { computeSatisfactionFromState } from '../../src/features/player-profile/
 import { SETTLEMENT_STATUS, settleCampaignClear } from '../../src/features/player-profile/settlement';
 import { LEVELS, LEVEL_ORDER } from '../../src/levels';
 import { emptyProgress, emptySave, type Progress } from '../../src/storage/save';
-import { fixtureLevel, fixtureTools } from '../../src/ui/workbench/fixtures';
+import { fixtureLevel, fixtureTools } from './fixtures';
 import {
   buildPlayerAttributes,
   buildPrepView,
@@ -418,6 +418,7 @@ describe('workbench adapter：工具库与玩家属性', () => {
       phase: 'prep',
       toolAccess: 'campaign',
     });
+    // 钱包高于建议预算时，主线本局 Token 上限仍按建议预算封顶（不再直接回退成原始钱包）。
     expect(prep).toEqual({
       contextCapacity: 10,
       contextUsed: 7,
@@ -427,8 +428,8 @@ describe('workbench adapter：工具库与玩家属性', () => {
       intelligence: 4,
       maxIntelligence: 13,
       tokenWallet: 650,
-      tokenLimit: 650,
-      tokensAvailable: 650,
+      tokenLimit: 600,
+      tokensAvailable: 600,
       suggestedBudget: 600,
       lastSatisfaction: 75,
     });
@@ -550,7 +551,6 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 7,
       reasoningSpeed: 1,
       now: '2026-12-16T00:00:00.000Z',
     });
@@ -602,7 +602,6 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
     const breakdown = computeSatisfactionFromState({
       state: ended,
       result,
-      intelligence: 7,
       reasoningSpeed: 1,
     });
     expect(result.passed).toBe(false);
@@ -642,7 +641,6 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
     const breakdown = computeSatisfactionFromState({
       state: ended,
       result,
-      intelligence: 13,
       reasoningSpeed: 1,
     });
     const view = buildSettlementView({
@@ -673,7 +671,6 @@ describe('workbench adapter：结算视图（所有结束状态）', () => {
       levelId: 'level-1',
       state,
       result,
-      intelligence: 7,
       reasoningSpeed: 1,
       now: '2026-12-16T00:00:00.000Z',
     });

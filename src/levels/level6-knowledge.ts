@@ -25,7 +25,6 @@ export const level6: LevelDefinition = {
     body: '相似度只告诉你「哪段文字像问题」，不告诉你「哪段仍然有效」。看来源与版本，再回答。',
     request: '建立索引、检索候选、查看正确文档，然后回答：灰度比例是多少？发布负责人是谁？',
   },
-  seed: 2006,
   capacity: 8,
   systemSlotCount: 1,
   resources: {
@@ -243,7 +242,7 @@ export const level6: LevelDefinition = {
         {
           id: 'archived',
           text: '旧政策已归档，以现行政策 v2.1 为准。',
-          patterns: ['旧政策已归档', '旧版已归档'],
+          patterns: ['旧政策已归档', '旧版已归档', '以现行政策 v2.1 为准', '现行政策 v2.1 为准'],
           factIds: ['kb.archived'],
         },
         {

@@ -219,4 +219,41 @@ describe('useSuggestions', () => {
     view.rerender({ state: undone.state });
     await waitFor(() => expect(calls).toBeGreaterThan(callsAfterSearch));
   });
+
+  it('聚焦槽位后建议会重新请求并带出聚焦后的正文', async () => {
+    const start = createGame(level1);
+    const slot = start.context.slots.find((item) => !item.system);
+    if (!slot) throw new Error('level1 应存在可聚焦槽位');
+    const focused = applyAction(start, { kind: 'focus', slotId: slot.id });
+    expect(focused.ok).toBe(true);
+    if (!focused.ok) return;
+
+    const requests: Parameters<LlmClient['suggestReply']>[0][] = [];
+    const client: LlmClient = {
+      health: async () => ({ enabled: false, mode: 'fallback' }),
+      simulateUser: async (request) => ({
+        text: request.plan.fallbackText,
+        source: 'script',
+        code: 'no_key',
+      }),
+      suggestReply: async (request) => {
+        requests.push(request);
+        return { suggestions: localSuggestions(request), source: 'script' };
+      },
+    };
+    const view = renderHook(
+      (props: { state: typeof start }) =>
+        useSuggestions({ client, state: props.state, enabled: true, draft: '' }),
+      { initialProps: { state: start } },
+    );
+    await waitFor(() => expect(view.result.current.status).toBe('ready'));
+    const before = requests.length;
+
+    view.rerender({ state: focused.state });
+    await waitFor(() => expect(requests.length).toBeGreaterThan(before));
+    const latest = requests[requests.length - 1];
+    expect(latest?.context.some((item) => item.focused && item.preview === slot.body.slice(0, 200))).toBe(
+      true,
+    );
+  });
 });

@@ -95,6 +95,7 @@ export function createDrillLevel(
     resources: { ...base.resources, maxSteps: 8, parSteps: 5 },
     objectives,
     curveball,
+    includeRouteObjective: false,
     estimatedMinutes: [2, 3],
   };
 }

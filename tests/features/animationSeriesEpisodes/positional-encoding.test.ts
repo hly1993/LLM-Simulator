@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
-import positionalEncodingShim from '../../../src/features/animation-series/episodes/positional-encoding';
 import positionalEncoding from '../../../src/features/animation-series/mechanism/episodes/positional-encoding';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
 import {
@@ -87,7 +86,7 @@ function hasLabel(texts: readonly string[], label: string): boolean {
 }
 
 describe('第 05 集 positional-encoding：元数据与场景表锁定', () => {
-  it('元数据逐项沿用旧值，时长 46s，注册为第 5 集且旧 shim 指向本模块', () => {
+  it('元数据逐项沿用旧值，时长 46s，注册为第 5 集', () => {
     expect(positionalEncoding.order).toBe(EXPECTED_META.order);
     expect(positionalEncoding.id).toBe(EXPECTED_META.id);
     expect(positionalEncoding.title).toBe(EXPECTED_META.title);
@@ -97,7 +96,6 @@ describe('第 05 集 positional-encoding：元数据与场景表锁定', () => {
     expect(positionalEncoding.keywords).toEqual([...EXPECTED_META.keywords]);
     expect(positionalEncoding.duration).toBe(46);
     expect(SERIES_EPISODES[4]).toBe(positionalEncoding);
-    expect(positionalEncodingShim).toBe(positionalEncoding);
   });
 
   it('5 镜场景表（id/title/short/duration/visual）与契约一致', () => {

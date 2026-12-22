@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { makePlayingVm, makePrepVm } from '../../src/ui/workbench/fixtures';
+import { makePlayingVm, makePrepVm } from './fixtures';
 import { actionTab, renderWorkbench } from './workbenchHelpers';
 
 const readCss = (name: string): string =>

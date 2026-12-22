@@ -17,5 +17,23 @@ export default defineConfig({
     // 单 chunk 应用不需要 modulepreload polyfill（它会注入一段 fetch 调用）。
     // 规格 AC-G-03 要求产物里不出现 fetch(，这里主动关掉。
     modulePreload: { polyfill: false },
+    rollupOptions: {
+      output: {
+        // 把 React 与关卡/引擎数据拆成独立缓存块，避免单 chunk 超过 500KB 警告。
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+            return 'vendor-react';
+          }
+          if (
+            id.includes('/src/engine/') ||
+            id.includes('/src/levels/') ||
+            id.includes('/src/features/player-profile/')
+          ) {
+            return 'game-core';
+          }
+          return undefined;
+        },
+      },
+    },
   },
 });

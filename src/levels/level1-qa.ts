@@ -19,7 +19,6 @@ export const level1: LevelDefinition = {
     body: '内部 wiki 刚搬到检索接口；旧记忆里有一条去年的灰度比例。',
     request: '回答：灰度比例是多少？发布负责人是谁？只能回答资料里查得到的内容。',
   },
-  seed: 2001,
   capacity: 8,
   systemSlotCount: 1,
   resources: {

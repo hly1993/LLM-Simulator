@@ -4,7 +4,7 @@ import { Workbench } from '../../src/ui/workbench/Workbench';
 import {
   makePlayingVm,
   makeWorkbenchActions,
-} from '../../src/ui/workbench/fixtures';
+} from './fixtures';
 import type { WorkbenchActions, WorkbenchViewModel } from '../../src/ui/workbench/types';
 
 type Mocked<F> = F extends (...args: infer A) => infer R ? Mock<(...args: A) => R> : never;

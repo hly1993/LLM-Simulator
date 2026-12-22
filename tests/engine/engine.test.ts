@@ -47,25 +47,21 @@ describe('createGame（v3 状态骨架）', () => {
     expect(state.undo).toEqual({ used: false, count: 0, snapshot: null });
   });
 
-  it('seed 覆盖 level.seed 并写入 rng；默认 runId 不再由 seed 派生', () => {
-    expect(createGame(testLevel(), { seed: 4242 }).rng).toBe(4242);
-    const first = createGame(testLevel(), { seed: 4242 });
-    const second = createGame(testLevel(), { seed: 4242 });
-    expect(first.runId).not.toBe('level-1-4242');
+  it('默认 runId 由 Web Crypto 随机生成，不再由关卡/seed 派生；可显式指定', () => {
+    const first = createGame(testLevel());
+    const second = createGame(testLevel());
+    expect(first.runId).not.toBe('level-1-2001');
     expect(first.runId).not.toBe(second.runId);
     expect(first.runId).toMatch(
       /^run-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
-    expect(createGame(testLevel(), { seed: 4242, runId: 'explicit-run' }).runId).toBe(
-      'explicit-run',
-    );
+    expect(createGame(testLevel(), { runId: 'explicit-run' }).runId).toBe('explicit-run');
   });
 
-  it('不同局默认 runId 不同，但相同 seed 的 rng 与计分仍可复现', () => {
-    const first = createGame(testLevel(), { seed: 9 });
-    const second = createGame(testLevel(), { seed: 9 });
+  it('不同局默认 runId 不同，但相同关卡与动作序列的计分仍可复现', () => {
+    const first = createGame(testLevel());
+    const second = createGame(testLevel());
     expect(first.runId).not.toBe(second.runId);
-    expect(first.rng).toBe(second.rng);
     expect(evaluate(first)).toEqual(evaluate(second));
 
     const actions: Action[] = [readX, { kind: 'speak', text: '核心事实成立。' }];
@@ -88,15 +84,15 @@ describe('applyAction 纯度', () => {
     expect(JSON.stringify(state)).toBe(before);
   });
 
-  it('相同 seed 与动作序列结果相同（可复现）', () => {
+  it('相同关卡与动作序列结果相同（可复现）', () => {
     const actions: Action[] = [readX, { kind: 'speak', text: '核心事实成立。' }];
     const first = actions.reduce<GameState>(
       (current, action) => applyAction(current, action).state,
-      createGame(testLevel(), { seed: 9, runId: 'fixed-run' }),
+      createGame(testLevel(), { runId: 'fixed-run' }),
     );
     const second = actions.reduce<GameState>(
       (current, action) => applyAction(current, action).state,
-      createGame(testLevel(), { seed: 9, runId: 'fixed-run' }),
+      createGame(testLevel(), { runId: 'fixed-run' }),
     );
     expect(JSON.stringify(first)).toBe(JSON.stringify(second));
     expect(evaluate(first)).toEqual(evaluate(second));

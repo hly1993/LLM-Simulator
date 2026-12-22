@@ -13,12 +13,17 @@ function badgeStateOf(badge: BadgeState | undefined): 'earned' | 'lost' | 'locke
 
 /** 习惯徽章条（A4）：8 格，实时触发 + aria-live 播报；徽章不加分。 */
 export function BadgeStrip({ badges }: BadgeStripProps): JSX.Element {
-  const previous = useRef<string[]>([]);
+  const previous = useRef<string[] | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
     const earned = badges.filter((badge) => badgeStateOf(badge) === 'earned').map((badge) => badge.id);
-    const fresh = earned.filter((id) => !previous.current.includes(id));
+    // 首次挂载只记录基线，不播报（避免进入关卡瞬间误报「获得徽章」）。
+    if (previous.current === null) {
+      previous.current = earned;
+      return;
+    }
+    const fresh = earned.filter((id) => !previous.current?.includes(id));
     previous.current = earned;
     if (fresh.length > 0) {
       setAnnouncement(`获得徽章：${fresh.map((id) => BADGE_NAMES[id]).join('、')}`);

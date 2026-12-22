@@ -5,6 +5,11 @@ import { buildCoach } from '../../src/engine/coach';
 import { routeObjectiveForLevel } from '../../src/engine/routes';
 import { level1 } from '../../src/levels/level1-qa';
 import { level5 } from '../../src/levels/level5-delivery';
+import { buildPrepView } from '../../src/ui/workbench/adapter';
+import {
+  defaultProfile,
+} from '../../src/features/player-profile/profile';
+import { emptyProgress } from '../../src/storage/save';
 
 describe('两难路线', () => {
   it('每关只有一个可选路线，高效或稳健任一达成即可', () => {
@@ -24,6 +29,22 @@ describe('两难路线', () => {
   it('L5 稳健路线要求聚焦 3 次', () => {
     const route = routeObjectiveForLevel(level5);
     expect(route.predicate).toMatchObject({ kind: 'route', safe: { kind: 'focusedAtLeast', n: 3 } });
+  });
+
+  it('准备阶段目标清单与运行/结算目标一致（包含路线目标）', () => {
+    const prep = buildPrepView({
+      level: level1,
+      progress: emptyProgress(),
+      profile: defaultProfile(),
+      mode: 'campaign',
+      mountedTools: ['search_docs'],
+      contextCapacity: 10,
+      intelligence: 0,
+      reasoningSpeed: 1,
+    });
+    const activeIds = activeObjectives(createGame(level1)).map((objective) => objective.id);
+    expect(prep.objectives.map((objective) => objective.id)).toEqual(activeIds);
+    expect(activeIds).toContain(routeObjectiveForLevel(level1).id);
   });
 });
 

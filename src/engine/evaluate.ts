@@ -344,10 +344,7 @@ export function evaluatePredicate(
     }
 
     case 'focusedAtLeast': {
-      const count =
-        typeof state.stats.focusCount === 'number'
-          ? state.stats.focusCount
-          : state.events.filter((event) => event.type === 'slot_focused').length;
+      const count = state.stats.focusCount;
       return {
         passed: count >= predicate.n,
         detail: `聚焦观察了 ${count} 次（需要 ${predicate.n} 次）。`,

@@ -240,6 +240,7 @@ export function ToolJsonEditor({
               id="tool-args"
               className="tool-editor__input"
               data-testid="tool-args"
+              data-focus-target="tool-args"
               value={argsText}
               rows={4}
               spellCheck={false}

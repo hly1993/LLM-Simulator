@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
-import shim from '../../../src/features/animation-series/episodes/transformer';
 import episode from '../../../src/features/animation-series/mechanism/episodes/transformer';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
@@ -160,7 +159,6 @@ describe('第 03 集 Transformer 架构：元数据锁定', () => {
       '堆叠',
     ]);
     expect(SERIES_EPISODES[2]).toBe(episode);
-    expect(shim).toBe(episode);
     expect(SERIES_EPISODES.filter((item) => item.id === 'transformer')).toHaveLength(1);
   });
 

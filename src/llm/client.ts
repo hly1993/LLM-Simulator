@@ -11,6 +11,20 @@ import {
   parseSimulateUserResponse,
   parseSuggestReplyResponse,
 } from './contract';
+import {
+  CLIENT_DEFAULT_RETRIES,
+  CLIENT_DEFAULT_TIMEOUT_MS,
+  HEALTH_CACHE_TTL_MS,
+  HEALTH_TIMEOUT_MS,
+  SIMULATE_USER_TIMEOUT_MS,
+} from './limits';
+
+export {
+  CLIENT_DEFAULT_RETRIES,
+  CLIENT_DEFAULT_TIMEOUT_MS,
+  HEALTH_CACHE_TTL_MS,
+  SIMULATE_USER_TIMEOUT_MS,
+} from './limits';
 
 /**
  * 同源 API 基址：根部署是 `/api`，子路径部署（Vite base=/agent-internals/）是
@@ -49,17 +63,7 @@ export interface LlmClient {
   suggestReply(req: SuggestReplyRequest): Promise<SuggestedReplies>;
 }
 
-/**
- * 与服务端预算对齐（server/env.ts + .env.example）：
- * - 服务端默认 12000ms × (1 + 1) + 250ms = 24250ms；
- * - .env.example / 本地部署 60000ms × (1 + 0) = 60000ms。
- * 客户端取 65000ms 覆盖两者；默认不重试非幂等业务 POST。
- */
-export const CLIENT_DEFAULT_TIMEOUT_MS = 65_000;
-export const CLIENT_DEFAULT_RETRIES = 0;
-export const SIMULATE_USER_TIMEOUT_MS = 8000;
-export const HEALTH_CACHE_TTL_MS = 10000;
-const HEALTH_TIMEOUT_MS = 3000;
+// 超时/重试预算常量见 ./limits（服务端测试也直接校验同一份数字）。
 
 interface JsonAttempt {
   status: number;
@@ -252,10 +256,6 @@ export function createLlmClient(options: LlmClientOptions = {}): LlmClient {
   }
 
   return { health, simulateUser, suggestReply };
-}
-
-export function isLlmAbort(error: unknown): boolean {
-  return isAbortError(error);
 }
 
 export type { SimulateUserResponse, SuggestReplyResponse };

@@ -32,9 +32,8 @@ export function snapshotOf(state: GameState): GameSnapshot {
   return rest;
 }
 
-/** 从关卡定义创建一局游戏。seed 覆盖 level.seed 并写进 state.rng。 */
+/** 从关卡定义创建一局游戏。 */
 export function createGame(level: LevelDefinition, options?: CreateGameOptions): GameState {
-  const seed = (options?.seed ?? level.seed) >>> 0;
   const requestedCapacity = options?.contextCapacity;
   const capacity =
     requestedCapacity !== undefined && Number.isFinite(requestedCapacity) && requestedCapacity >= 0
@@ -79,7 +78,6 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
     status: 'playing',
     endCause: null,
     step: 0,
-    rng: seed,
     resources: {
       attention: resources.attention,
       attentionMax: resources.attention,
@@ -127,6 +125,7 @@ export function createGame(level: LevelDefinition, options?: CreateGameOptions):
       speakCount: 0,
       totalChars: 0,
       focusCount: 0,
+      firstFocusStep: null,
       responseBaseSeconds: 0,
       responseActions: 0,
     },

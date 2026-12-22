@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ModalDialog } from './ModalDialog';
 import { UserScene } from './UserScene';
 
@@ -76,24 +77,6 @@ const STATE_TEXT: Record<IntroPhase, string> = {
   reveal: 'STABLE',
   static: 'STATIC LINK',
 };
-
-/** OS 级 prefers-reduced-motion：与存档里的 reduceMotion 偏好取并集。 */
-function usePrefersReducedMotion(): boolean {
-  const query = '(prefers-reduced-motion: reduce)';
-  const read = (): boolean => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia(query).matches;
-  };
-  const [prefers, setPrefers] = useState<boolean>(read);
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return undefined;
-    const mql = window.matchMedia(query);
-    const onChange = (): void => setPrefers(mql.matches);
-    mql.addEventListener?.('change', onChange);
-    return () => mql.removeEventListener?.('change', onChange);
-  }, []);
-  return prefers;
-}
 
 /**
  * 首次启动第一人称开场（18–24s）：

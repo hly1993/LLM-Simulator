@@ -61,6 +61,8 @@ export interface ProviderDeps {
 }
 
 const DEFAULT_MAX_CONCURRENT = 8;
+/** 上游响应体字节上限：正常 JSON 信封远小于此值，超出按 invalid_output 拒绝。 */
+const MAX_UPSTREAM_BODY_BYTES = 512 * 1024;
 
 class UpstreamTimeoutError extends Error {
   constructor() {
@@ -151,20 +153,17 @@ export function createProvider(deps: ProviderDeps): Provider {
     };
     if (request.json) body.response_format = { type: 'json_object' };
 
-    try {
-      const response = await Promise.race([
-        fetchImpl(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${key}`,
-          },
-          body: JSON.stringify(body),
-          signal: controller.signal,
-        }),
-        timeoutPromise,
-        abortPromise,
-      ]);
+    // 把「fetch + 读完 body」整体放进同一超时/中止竞态：headers 先到但 body 卡死也会超时。
+    const work = (async (): Promise<AttemptOutcome> => {
+      const response = await fetchImpl(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
 
       if (!response.ok) {
         // 4xx 是配置/鉴权问题，重试没有意义；5xx 才重试。
@@ -172,6 +171,9 @@ export function createProvider(deps: ProviderDeps): Provider {
       }
 
       const raw = await response.text();
+      if (Buffer.byteLength(raw, 'utf8') > MAX_UPSTREAM_BODY_BYTES) {
+        return { ok: false, code: 'invalid_output', retryable: false };
+      }
       let payload: unknown;
       try {
         payload = JSON.parse(raw);
@@ -190,6 +192,12 @@ export function createProvider(deps: ProviderDeps): Provider {
         model: extracted.model || env.llmModel,
         retryable: false,
       };
+    })();
+    // 竞态由超时/中止先结算时，work 的后续拒绝不能变成 unhandledRejection。
+    work.catch(() => undefined);
+
+    try {
+      return await Promise.race([work, timeoutPromise, abortPromise]);
     } catch (error) {
       if (error instanceof ClientAbortError || externalSignal?.aborted) {
         return { ok: false, code: 'aborted', retryable: false };
@@ -207,6 +215,26 @@ export function createProvider(deps: ProviderDeps): Provider {
       if (externalSignal && abortListener) {
         externalSignal.removeEventListener('abort', abortListener);
       }
+    }
+  }
+
+  /** 重试等待；外部 signal 中止时立即返回 false，不再等满 sleep。 */
+  async function sleepUnlessAborted(ms: number, signal?: AbortSignal): Promise<boolean> {
+    if (!signal) {
+      await sleep(ms);
+      return true;
+    }
+    if (signal.aborted) return false;
+    let onAbort: (() => void) | undefined;
+    const aborted = new Promise<'aborted'>((resolve) => {
+      onAbort = () => resolve('aborted');
+      signal.addEventListener('abort', onAbort, { once: true });
+    });
+    try {
+      await Promise.race([sleep(ms), aborted]);
+      return !signal.aborted;
+    } finally {
+      if (onAbort) signal.removeEventListener('abort', onAbort);
     }
   }
 
@@ -253,8 +281,7 @@ export function createProvider(deps: ProviderDeps): Provider {
               attempts,
             };
           }
-          await sleep(PROVIDER_RETRY_DELAY_MS);
-          if (signal?.aborted) {
+          if (!(await sleepUnlessAborted(PROVIDER_RETRY_DELAY_MS, signal))) {
             return { ok: false, code: 'aborted', latencyMs: Math.max(0, now() - startedAt), attempts };
           }
         }

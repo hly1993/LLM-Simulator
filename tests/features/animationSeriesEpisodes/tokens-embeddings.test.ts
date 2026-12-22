@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SERIES_EPISODES } from '../../../src/features/animation-series/episodes';
-import tokensEmbeddingsShim from '../../../src/features/animation-series/episodes/tokens-embeddings';
 import tokensEmbeddings from '../../../src/features/animation-series/mechanism/episodes/tokens-embeddings';
 import { filterSeriesEpisodes } from '../../../src/features/animation-series/search';
 import {
@@ -77,7 +76,7 @@ function hasText(texts: readonly string[], key: string): boolean {
 }
 
 describe('第 04 集 · 词元与嵌入：元数据、场景表与字幕', () => {
-  it('元数据沿用旧值、duration 为 47、注册表第 4 项与旧路径 shim 指向同一对象', () => {
+  it('元数据沿用旧值、duration 为 47、注册表第 4 项', () => {
     const typed: SeriesEpisode = tokensEmbeddings;
     expect({
       order: typed.order,
@@ -92,7 +91,6 @@ describe('第 04 集 · 词元与嵌入：元数据、场景表与字幕', () =>
     expect(typed.keywords).toContain('BPE');
     expect(typed.keywords).toContain('Embedding');
     expect(SERIES_EPISODES[3]).toBe(tokensEmbeddings);
-    expect(tokensEmbeddingsShim).toBe(tokensEmbeddings);
     expect(SERIES_EPISODES.map((episode) => episode.id)).toEqual([
       'attention',
       'self-attention',

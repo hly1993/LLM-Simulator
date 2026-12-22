@@ -197,8 +197,10 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     expect(screen.getByTestId('mission-stamp')).toHaveTextContent('PASS');
     const total = parseResultTotal();
-    // 结果出现但未决定前不推进 sandboxRun：结算弹层里的本次总分仍是 0。
-    expect(screen.getByTestId('result-sandbox')).toHaveTextContent('本次总分 0');
+    // 结果出现但未决定前不推进 sandboxRun：弹层展示「本轮得分 + 预计累计」，落盘仍为 0。
+    expect(screen.getByTestId('result-sandbox')).toHaveTextContent(
+      `第 1 轮 · 本轮 ${total} · 累计 ${total} · 历史最高 0`,
+    );
     expect(readSave().progress.sandbox).toEqual({ best: 0, runs: 0 });
     expect(screen.getByTestId('result-settlement-status')).toHaveTextContent(
       '练习模式 · 不结算 Token',
@@ -266,7 +268,9 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
     expect(screen.getByTestId('mission-stamp')).toHaveTextContent('PASS');
     const total = parseResultTotal();
-    expect(screen.getByTestId('result-sandbox')).toHaveTextContent('本次总分 0');
+    expect(screen.getByTestId('result-sandbox')).toHaveTextContent(
+      `第 1 轮 · 本轮 ${total} · 累计 ${total} · 历史最高 0`,
+    );
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
     expect(readSave().progress.sandbox).toEqual({ best: total, runs: 1 });
@@ -315,15 +319,37 @@ describe('每日挑战与沙盒结算（App 级）', () => {
     expect(screen.getByTestId('sandbox-note')).toHaveTextContent('第 2 轮');
     startCurrentPrep('all');
 
-    // 第二轮失败，尚未决定时 progress 仍未登记。
+    // 第二轮失败，尚未决定时 progress 仍未登记；弹层显示本轮 + 两轮累计。
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
-    expect(screen.getByTestId('result-sandbox')).toHaveTextContent(`本次总分 ${total1}`);
+    const total2 = parseResultTotal();
+    expect(screen.getByTestId('result-sandbox')).toHaveTextContent(
+      `第 2 轮 · 本轮 ${total2} · 累计 ${total1 + total2} · 历史最高 0`,
+    );
     expect(readSave().progress.sandbox).toEqual({ best: 0, runs: 0 });
 
     fireEvent.click(screen.getByRole('button', { name: '回大厅' }));
     await screen.findByTestId('level-select');
-    expect(readSave().progress.sandbox).toEqual({ best: total1, runs: 1 });
+    expect(readSave().progress.sandbox).toEqual({ best: total1 + total2, runs: 1 });
+  });
+
+  it('沙盒失败后点重试：不把被放弃的本局记入 runs/best', async () => {
+    freezeDate(new Date(4294967296));
+    seedSave({
+      progress: allUnlockedProgress({ sandbox: { best: 0, runs: 0 } }),
+      prefs: { llmAssist: false },
+    });
+    render(<App />);
+    enterLevelFromMap(/无尽夜班/);
+    const level = createSandboxLevel(Date.now() >>> 0);
+    expectLevelBrief(level);
+    submitViaUi();
+    expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
+    expect(screen.getByTestId('mission-stamp')).toHaveTextContent('FAIL');
+
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
+    expect(readSave().progress.sandbox).toEqual({ best: 0, runs: 0 });
   });
 });
 

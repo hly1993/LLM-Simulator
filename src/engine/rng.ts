@@ -1,5 +1,4 @@
-// mulberry32：32-bit 状态的内联 PRNG。引擎所有随机性都从这里来，
-// 状态存在 GameState.rng 里，因此 (level, seed, actionSeq) 决定一切。
+// mulberry32：32-bit 状态的内联 PRNG。用于沙盒模板的参数化生成（同 seed 必得同关卡）。
 
 /** 单步推进 PRNG，返回 32-bit 无符号值与新状态。 */
 export function nextU32(rng: number): { value: number; rng: number } {

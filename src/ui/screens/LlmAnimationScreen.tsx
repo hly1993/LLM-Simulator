@@ -29,14 +29,14 @@ import {
   markEpisodeSeen,
   markGameAnimationSeen,
 } from '../../storage/gameAnimationSeen';
-import { emptyProgress, type Progress } from '../../storage/save';
+import type { Progress } from '../../storage/save';
 
 export interface LlmAnimationScreenProps {
   onBack: () => void;
   backLabel?: string;
   /** 来自 App 的减弱动态偏好（系统 prefers-reduced-motion 或存档 reduceMotion）。 */
   reduced?: boolean;
-  /** 来自 App 的存档进度；省略时按 emptyProgress()（仅第 1 集解锁）。 */
+  /** 历史入参（兼容旧调用方）；解锁只由已看标记决定，不再读取 progress。 */
   progress?: Progress;
 }
 
@@ -117,7 +117,6 @@ export function LlmAnimationScreen({
   onBack,
   backLabel = '返回标题',
   reduced,
-  progress,
 }: LlmAnimationScreenProps): JSX.Element {
   const ids = useId();
   const editorId = `${ids}-editor`;
@@ -129,8 +128,7 @@ export function LlmAnimationScreen({
   const errorId = `${ids}-errors`;
   const searchId = `${ids}-search`;
 
-  const effectiveProgress = useMemo(() => progress ?? emptyProgress(), [progress]);
-  const unlockedCount = unlockedEpisodeCount(effectiveProgress);
+  const unlockedCount = unlockedEpisodeCount();
 
   // 默认选中在挂载时只计算一次：下一集已解锁未看，否则第 1 集；永不默认选中应用篇，不写已看。
   const [view, setView] = useState<EpisodeViewId>(() => {

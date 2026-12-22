@@ -1,0 +1,3001 @@
+{
+  "meta": {
+    "at": "2026-12-22T07:13:22.224Z",
+    "base": "http://127.0.0.1:4317/"
+  },
+  "cases": [
+    {
+      "width": 1024,
+      "height": 768,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 797.171875,
+            "y": 537.296875,
+            "width": 203.828125,
+            "height": 34,
+            "top": 537.296875,
+            "right": 1001,
+            "bottom": 571.296875,
+            "left": 797.171875
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "doc": [
+          1024,
+          768
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 768,
+          "bottom": 768,
+          "scrollH": 820,
+          "clientH": 768,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 652,
+          "clientH": 583,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 76,
+          "bottom": 158,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 224,
+          "y": 166,
+          "w": 557,
+          "h": 261,
+          "bottom": 427,
+          "scrollH": 428,
+          "clientH": 261,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "261.12px"
+        },
+        "stream": {
+          "x": 224,
+          "y": 435,
+          "w": 557,
+          "h": 0,
+          "bottom": 435,
+          "scrollH": 251,
+          "clientH": 0,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 224,
+          "y": 184,
+          "w": 555,
+          "h": 140,
+          "bottom": 324,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 237,
+          "y": 235,
+          "w": 529,
+          "h": 120,
+          "bottom": 355,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 224,
+          "y": 354,
+          "w": 555,
+          "h": 81,
+          "bottom": 435,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 224,
+          "y": 443,
+          "w": 557,
+          "h": 291,
+          "bottom": 735,
+          "scrollH": 394,
+          "clientH": 289,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 233,
+          "y": 515,
+          "w": 539,
+          "h": 315,
+          "bottom": 830,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 8,
+          "y": 670,
+          "w": 1008,
+          "h": 95,
+          "bottom": 764,
+          "scrollH": 95,
+          "clientH": 95,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 8,
+          "y": 4,
+          "w": 1008,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 795,
+          "clientH": 583,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 583,
+          "clientH": 583,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "doc": [
+          1024,
+          768
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1024,
+          "h": 768,
+          "bottom": 768,
+          "scrollH": 768,
+          "clientH": 768,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 583,
+          "clientH": 583,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 224,
+          "y": 83,
+          "w": 557,
+          "h": 76,
+          "bottom": 158,
+          "scrollH": 76,
+          "clientH": 76,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 224,
+          "y": 166,
+          "w": 557,
+          "h": 200,
+          "bottom": 366,
+          "scrollH": 251,
+          "clientH": 200,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 224,
+          "y": 115,
+          "w": 555,
+          "h": 140,
+          "bottom": 255,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 237,
+          "y": 166,
+          "w": 529,
+          "h": 120,
+          "bottom": 286,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 224,
+          "y": 285,
+          "w": 555,
+          "h": 81,
+          "bottom": 366,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 224,
+          "y": 374,
+          "w": 557,
+          "h": 291,
+          "bottom": 666,
+          "scrollH": 394,
+          "clientH": 289,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 233,
+          "y": 446,
+          "w": 539,
+          "h": 315,
+          "bottom": 761,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 8,
+          "y": 670,
+          "w": 1008,
+          "h": 95,
+          "bottom": 764,
+          "scrollH": 95,
+          "clientH": 95,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 8,
+          "y": 4,
+          "w": 1008,
+          "h": 75,
+          "bottom": 79,
+          "scrollH": 73,
+          "clientH": 73,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 8,
+          "y": 83,
+          "w": 212,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 795,
+          "clientH": 583,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 784,
+          "y": 83,
+          "w": 232,
+          "h": 583,
+          "bottom": 666,
+          "scrollH": 583,
+          "clientH": 583,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 1004.6875,
+            "y": 521.296875,
+            "width": 248.3125,
+            "height": 34,
+            "top": 521.296875,
+            "right": 1253,
+            "bottom": 555.296875,
+            "left": 1004.6875
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          1280,
+          720
+        ],
+        "doc": [
+          1280,
+          1425
+        ],
+        "workbench": {
+          "x": 0,
+          "y": -178,
+          "w": 1280,
+          "h": 1425,
+          "bottom": 1247,
+          "scrollH": 1425,
+          "clientH": 1425,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 271,
+          "y": -67,
+          "w": 713,
+          "h": 1216,
+          "bottom": 1149,
+          "scrollH": 1216,
+          "clientH": 1216,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 271,
+          "y": -67,
+          "w": 713,
+          "h": 41,
+          "bottom": -26,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 271,
+          "y": -18,
+          "w": 713,
+          "h": 428,
+          "bottom": 410,
+          "scrollH": 428,
+          "clientH": 428,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "stream": {
+          "x": 271,
+          "y": 418,
+          "w": 713,
+          "h": 312,
+          "bottom": 730,
+          "scrollH": 312,
+          "clientH": 312,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 271,
+          "y": 418,
+          "w": 711,
+          "h": 184,
+          "bottom": 602,
+          "scrollH": 182,
+          "clientH": 182,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 284,
+          "y": 469,
+          "w": 685,
+          "h": 120,
+          "bottom": 589,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 271,
+          "y": 650,
+          "w": 711,
+          "h": 81,
+          "bottom": 730,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 271,
+          "y": 738,
+          "w": 713,
+          "h": 411,
+          "bottom": 1149,
+          "scrollH": 409,
+          "clientH": 409,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "editor": {
+          "x": 280,
+          "y": 825,
+          "w": 695,
+          "h": 315,
+          "bottom": 1140,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 1157,
+          "w": 1256,
+          "h": 78,
+          "bottom": 1235,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": -170,
+          "w": 1256,
+          "h": 95,
+          "bottom": -75,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": -67,
+          "w": 251,
+          "h": 1216,
+          "bottom": 1149,
+          "scrollH": 1216,
+          "clientH": 1216,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 992,
+          "y": -67,
+          "w": 276,
+          "h": 1216,
+          "bottom": 1149,
+          "scrollH": 1216,
+          "clientH": 1216,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          1280,
+          720
+        ],
+        "doc": [
+          1280,
+          988
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 988,
+          "bottom": 988,
+          "scrollH": 988,
+          "clientH": 988,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 780,
+          "bottom": 891,
+          "scrollH": 780,
+          "clientH": 780,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 271,
+          "y": 160,
+          "w": 713,
+          "h": 312,
+          "bottom": 472,
+          "scrollH": 312,
+          "clientH": 312,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 271,
+          "y": 160,
+          "w": 711,
+          "h": 184,
+          "bottom": 344,
+          "scrollH": 182,
+          "clientH": 182,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 284,
+          "y": 211,
+          "w": 685,
+          "h": 120,
+          "bottom": 331,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 271,
+          "y": 391,
+          "w": 711,
+          "h": 81,
+          "bottom": 472,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 271,
+          "y": 480,
+          "w": 713,
+          "h": 411,
+          "bottom": 891,
+          "scrollH": 409,
+          "clientH": 409,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "editor": {
+          "x": 280,
+          "y": 567,
+          "w": 695,
+          "h": 315,
+          "bottom": 882,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 899,
+          "w": 1256,
+          "h": 78,
+          "bottom": 976,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1256,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 251,
+          "h": 780,
+          "bottom": 891,
+          "scrollH": 780,
+          "clientH": 780,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 992,
+          "y": 111,
+          "w": 276,
+          "h": 780,
+          "bottom": 891,
+          "scrollH": 780,
+          "clientH": 780,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 1004.6875,
+            "y": 521.296875,
+            "width": 248.3125,
+            "height": 34,
+            "top": 521.296875,
+            "right": 1253,
+            "bottom": 555.296875,
+            "left": 1004.6875
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          1280,
+          800
+        ],
+        "doc": [
+          1280,
+          800
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 800,
+          "bottom": 800,
+          "scrollH": 839,
+          "clientH": 800,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 592,
+          "bottom": 703,
+          "scrollH": 633,
+          "clientH": 592,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 271,
+          "y": 160,
+          "w": 713,
+          "h": 272,
+          "bottom": 432,
+          "scrollH": 428,
+          "clientH": 272,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "272px"
+        },
+        "stream": {
+          "x": 271,
+          "y": 440,
+          "w": 713,
+          "h": 0,
+          "bottom": 440,
+          "scrollH": 251,
+          "clientH": 0,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 271,
+          "y": 189,
+          "w": 711,
+          "h": 140,
+          "bottom": 329,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 284,
+          "y": 240,
+          "w": 685,
+          "h": 120,
+          "bottom": 360,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 271,
+          "y": 359,
+          "w": 711,
+          "h": 81,
+          "bottom": 439,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 271,
+          "y": 448,
+          "w": 713,
+          "h": 296,
+          "bottom": 744,
+          "scrollH": 409,
+          "clientH": 294,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 280,
+          "y": 535,
+          "w": 695,
+          "h": 315,
+          "bottom": 850,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 711,
+          "w": 1256,
+          "h": 78,
+          "bottom": 788,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1256,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 251,
+          "h": 592,
+          "bottom": 703,
+          "scrollH": 761,
+          "clientH": 592,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 992,
+          "y": 111,
+          "w": 276,
+          "h": 592,
+          "bottom": 703,
+          "scrollH": 592,
+          "clientH": 592,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          1280,
+          800
+        ],
+        "doc": [
+          1280,
+          800
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 800,
+          "bottom": 800,
+          "scrollH": 800,
+          "clientH": 800,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 592,
+          "bottom": 703,
+          "scrollH": 592,
+          "clientH": 592,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 271,
+          "y": 111,
+          "w": 713,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 271,
+          "y": 160,
+          "w": 713,
+          "h": 239,
+          "bottom": 399,
+          "scrollH": 251,
+          "clientH": 239,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 271,
+          "y": 148,
+          "w": 711,
+          "h": 140,
+          "bottom": 288,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 284,
+          "y": 199,
+          "w": 685,
+          "h": 120,
+          "bottom": 319,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 271,
+          "y": 318,
+          "w": 711,
+          "h": 81,
+          "bottom": 398,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 271,
+          "y": 407,
+          "w": 713,
+          "h": 296,
+          "bottom": 703,
+          "scrollH": 409,
+          "clientH": 294,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 280,
+          "y": 494,
+          "w": 695,
+          "h": 315,
+          "bottom": 808,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 711,
+          "w": 1256,
+          "h": 78,
+          "bottom": 788,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1256,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 251,
+          "h": 592,
+          "bottom": 703,
+          "scrollH": 761,
+          "clientH": 592,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 992,
+          "y": 111,
+          "w": 276,
+          "h": 592,
+          "bottom": 703,
+          "scrollH": 592,
+          "clientH": 592,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 1071.765625,
+            "y": 521.296875,
+            "width": 267.234375,
+            "height": 34,
+            "top": 521.296875,
+            "right": 1339,
+            "bottom": 555.296875,
+            "left": 1071.765625
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "doc": [
+          1366,
+          768
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1366,
+          "h": 768,
+          "bottom": 768,
+          "scrollH": 828,
+          "clientH": 768,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 560,
+          "bottom": 671,
+          "scrollH": 606,
+          "clientH": 560,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 288,
+          "y": 160,
+          "w": 762,
+          "h": 261,
+          "bottom": 421,
+          "scrollH": 428,
+          "clientH": 261,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "261.12px"
+        },
+        "stream": {
+          "x": 288,
+          "y": 429,
+          "w": 762,
+          "h": 0,
+          "bottom": 429,
+          "scrollH": 251,
+          "clientH": 0,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 288,
+          "y": 178,
+          "w": 760,
+          "h": 140,
+          "bottom": 318,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 301,
+          "y": 229,
+          "w": 734,
+          "h": 120,
+          "bottom": 349,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 288,
+          "y": 348,
+          "w": 760,
+          "h": 81,
+          "bottom": 428,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 288,
+          "y": 437,
+          "w": 762,
+          "h": 280,
+          "bottom": 717,
+          "scrollH": 409,
+          "clientH": 278,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 297,
+          "y": 524,
+          "w": 744,
+          "h": 315,
+          "bottom": 839,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 679,
+          "w": 1342,
+          "h": 78,
+          "bottom": 756,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1342,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 268,
+          "h": 560,
+          "bottom": 671,
+          "scrollH": 750,
+          "clientH": 560,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1059,
+          "y": 111,
+          "w": 295,
+          "h": 560,
+          "bottom": 671,
+          "scrollH": 560,
+          "clientH": 560,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          1366,
+          768
+        ],
+        "doc": [
+          1366,
+          768
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1366,
+          "h": 768,
+          "bottom": 768,
+          "scrollH": 782,
+          "clientH": 768,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 560,
+          "bottom": 671,
+          "scrollH": 560,
+          "clientH": 560,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 288,
+          "y": 111,
+          "w": 762,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 288,
+          "y": 160,
+          "w": 762,
+          "h": 223,
+          "bottom": 383,
+          "scrollH": 251,
+          "clientH": 223,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 288,
+          "y": 132,
+          "w": 760,
+          "h": 140,
+          "bottom": 272,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 301,
+          "y": 183,
+          "w": 734,
+          "h": 120,
+          "bottom": 303,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 288,
+          "y": 302,
+          "w": 760,
+          "h": 81,
+          "bottom": 382,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 288,
+          "y": 391,
+          "w": 762,
+          "h": 280,
+          "bottom": 671,
+          "scrollH": 409,
+          "clientH": 278,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 297,
+          "y": 478,
+          "w": 744,
+          "h": 315,
+          "bottom": 792,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 679,
+          "w": 1342,
+          "h": 78,
+          "bottom": 756,
+          "scrollH": 78,
+          "clientH": 78,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1342,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 268,
+          "h": 560,
+          "bottom": 671,
+          "scrollH": 750,
+          "clientH": 560,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1059,
+          "y": 111,
+          "w": 295,
+          "h": 560,
+          "bottom": 671,
+          "scrollH": 560,
+          "clientH": 560,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 1254.28125,
+            "y": 506.296875,
+            "width": 318.71875,
+            "height": 34,
+            "top": 506.296875,
+            "right": 1573,
+            "bottom": 540.296875,
+            "left": 1254.28125
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          1600,
+          900
+        ],
+        "doc": [
+          1600,
+          900
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "bottom": 900,
+          "scrollH": 900,
+          "clientH": 900,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 719,
+          "clientH": 695,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 335,
+          "y": 160,
+          "w": 898,
+          "h": 306,
+          "bottom": 466,
+          "scrollH": 428,
+          "clientH": 306,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "306px"
+        },
+        "stream": {
+          "x": 335,
+          "y": 474,
+          "w": 898,
+          "h": 0,
+          "bottom": 474,
+          "scrollH": 251,
+          "clientH": 0,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 335,
+          "y": 223,
+          "w": 896,
+          "h": 140,
+          "bottom": 363,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 348,
+          "y": 274,
+          "w": 870,
+          "h": 120,
+          "bottom": 394,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 335,
+          "y": 393,
+          "w": 896,
+          "h": 81,
+          "bottom": 473,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 335,
+          "y": 482,
+          "w": 898,
+          "h": 348,
+          "bottom": 829,
+          "scrollH": 409,
+          "clientH": 346,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 344,
+          "y": 569,
+          "w": 880,
+          "h": 315,
+          "bottom": 884,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 814,
+          "w": 1576,
+          "h": 74,
+          "bottom": 888,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1576,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 795,
+          "clientH": 695,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 695,
+          "clientH": 695,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          1600,
+          900
+        ],
+        "doc": [
+          1600,
+          900
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "bottom": 900,
+          "scrollH": 900,
+          "clientH": 900,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 695,
+          "clientH": 695,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 335,
+          "y": 160,
+          "w": 898,
+          "h": 291,
+          "bottom": 450,
+          "scrollH": 291,
+          "clientH": 291,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 335,
+          "y": 160,
+          "w": 896,
+          "h": 165,
+          "bottom": 325,
+          "scrollH": 170,
+          "clientH": 163,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 348,
+          "y": 211,
+          "w": 870,
+          "h": 120,
+          "bottom": 331,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 335,
+          "y": 370,
+          "w": 896,
+          "h": 81,
+          "bottom": 450,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 335,
+          "y": 458,
+          "w": 898,
+          "h": 348,
+          "bottom": 806,
+          "scrollH": 409,
+          "clientH": 346,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 344,
+          "y": 545,
+          "w": 880,
+          "h": 315,
+          "bottom": 860,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 814,
+          "w": 1576,
+          "h": 74,
+          "bottom": 888,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1576,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 795,
+          "clientH": 695,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 695,
+          "bottom": 806,
+          "scrollH": 695,
+          "clientH": 695,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 1254.28125,
+            "y": 506.296875,
+            "width": 318.71875,
+            "height": 34,
+            "top": 506.296875,
+            "right": 1573,
+            "bottom": 540.296875,
+            "left": 1254.28125
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          1600,
+          1000
+        ],
+        "doc": [
+          1600,
+          1000
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 1000,
+          "bottom": 1000,
+          "scrollH": 1000,
+          "clientH": 1000,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 795,
+          "bottom": 906,
+          "scrollH": 803,
+          "clientH": 795,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 335,
+          "y": 160,
+          "w": 898,
+          "h": 340,
+          "bottom": 500,
+          "scrollH": 428,
+          "clientH": 340,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "340px"
+        },
+        "stream": {
+          "x": 335,
+          "y": 508,
+          "w": 898,
+          "h": 0,
+          "bottom": 508,
+          "scrollH": 251,
+          "clientH": 0,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 335,
+          "y": 257,
+          "w": 896,
+          "h": 140,
+          "bottom": 397,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 348,
+          "y": 308,
+          "w": 870,
+          "h": 120,
+          "bottom": 428,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 335,
+          "y": 427,
+          "w": 896,
+          "h": 81,
+          "bottom": 507,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 335,
+          "y": 516,
+          "w": 898,
+          "h": 398,
+          "bottom": 913,
+          "scrollH": 409,
+          "clientH": 396,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 344,
+          "y": 603,
+          "w": 880,
+          "h": 315,
+          "bottom": 918,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 914,
+          "w": 1576,
+          "h": 74,
+          "bottom": 988,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1576,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 795,
+          "bottom": 906,
+          "scrollH": 829,
+          "clientH": 795,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 795,
+          "bottom": 906,
+          "scrollH": 795,
+          "clientH": 795,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          1600,
+          1000
+        ],
+        "doc": [
+          1600,
+          1000
+        ],
+        "workbench": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 1000,
+          "bottom": 1000,
+          "scrollH": 1000,
+          "clientH": 1000,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 795,
+          "bottom": 906,
+          "scrollH": 795,
+          "clientH": 795,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 335,
+          "y": 111,
+          "w": 898,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 335,
+          "y": 160,
+          "w": 898,
+          "h": 341,
+          "bottom": 500,
+          "scrollH": 341,
+          "clientH": 341,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 335,
+          "y": 160,
+          "w": 896,
+          "h": 213,
+          "bottom": 372,
+          "scrollH": 211,
+          "clientH": 211,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 348,
+          "y": 211,
+          "w": 870,
+          "h": 149,
+          "bottom": 359,
+          "scrollH": 149,
+          "clientH": 149,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 335,
+          "y": 420,
+          "w": 896,
+          "h": 81,
+          "bottom": 500,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 335,
+          "y": 508,
+          "w": 898,
+          "h": 398,
+          "bottom": 906,
+          "scrollH": 409,
+          "clientH": 396,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 344,
+          "y": 595,
+          "w": 880,
+          "h": 315,
+          "bottom": 910,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 12,
+          "y": 914,
+          "w": 1576,
+          "h": 74,
+          "bottom": 988,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 12,
+          "y": 8,
+          "w": 1576,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 12,
+          "y": 111,
+          "w": 315,
+          "h": 795,
+          "bottom": 906,
+          "scrollH": 829,
+          "clientH": 795,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1241,
+          "y": 111,
+          "w": 347,
+          "h": 795,
+          "bottom": 906,
+          "scrollH": 795,
+          "clientH": 795,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 1436.6875,
+            "y": 506.296875,
+            "width": 336.3125,
+            "height": 34,
+            "top": 506.296875,
+            "right": 1773,
+            "bottom": 540.296875,
+            "left": 1436.6875
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          1920,
+          1080
+        ],
+        "doc": [
+          1920,
+          1080
+        ],
+        "workbench": {
+          "x": 120,
+          "y": 0,
+          "w": 1680,
+          "h": 1080,
+          "bottom": 1080,
+          "scrollH": 1080,
+          "clientH": 1080,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 471,
+          "y": 111,
+          "w": 945,
+          "h": 875,
+          "bottom": 986,
+          "scrollH": 875,
+          "clientH": 875,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 471,
+          "y": 111,
+          "w": 945,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 471,
+          "y": 160,
+          "w": 945,
+          "h": 367,
+          "bottom": 527,
+          "scrollH": 428,
+          "clientH": 367,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "367.2px"
+        },
+        "stream": {
+          "x": 471,
+          "y": 535,
+          "w": 945,
+          "h": 32,
+          "bottom": 567,
+          "scrollH": 251,
+          "clientH": 32,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 471,
+          "y": 337,
+          "w": 943,
+          "h": 140,
+          "bottom": 477,
+          "scrollH": 170,
+          "clientH": 138,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 484,
+          "y": 388,
+          "w": 917,
+          "h": 120,
+          "bottom": 508,
+          "scrollH": 120,
+          "clientH": 120,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 471,
+          "y": 507,
+          "w": 943,
+          "h": 81,
+          "bottom": 587,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 471,
+          "y": 575,
+          "w": 945,
+          "h": 411,
+          "bottom": 986,
+          "scrollH": 409,
+          "clientH": 409,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 480,
+          "y": 662,
+          "w": 927,
+          "h": 315,
+          "bottom": 977,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 132,
+          "y": 994,
+          "w": 1656,
+          "h": 74,
+          "bottom": 1068,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 132,
+          "y": 8,
+          "w": 1656,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 132,
+          "y": 111,
+          "w": 331,
+          "h": 875,
+          "bottom": 986,
+          "scrollH": 875,
+          "clientH": 875,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1424,
+          "y": 111,
+          "w": 364,
+          "h": 875,
+          "bottom": 986,
+          "scrollH": 875,
+          "clientH": 875,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          1920,
+          1080
+        ],
+        "doc": [
+          1920,
+          1080
+        ],
+        "workbench": {
+          "x": 120,
+          "y": 0,
+          "w": 1680,
+          "h": 1080,
+          "bottom": 1080,
+          "scrollH": 1080,
+          "clientH": 1080,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 471,
+          "y": 111,
+          "w": 945,
+          "h": 875,
+          "bottom": 986,
+          "scrollH": 875,
+          "clientH": 875,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 471,
+          "y": 111,
+          "w": 945,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 471,
+          "y": 160,
+          "w": 945,
+          "h": 407,
+          "bottom": 567,
+          "scrollH": 407,
+          "clientH": 407,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 471,
+          "y": 160,
+          "w": 943,
+          "h": 260,
+          "bottom": 420,
+          "scrollH": 258,
+          "clientH": 258,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 484,
+          "y": 211,
+          "w": 917,
+          "h": 196,
+          "bottom": 407,
+          "scrollH": 196,
+          "clientH": 196,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 471,
+          "y": 467,
+          "w": 943,
+          "h": 81,
+          "bottom": 548,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 471,
+          "y": 575,
+          "w": 945,
+          "h": 411,
+          "bottom": 986,
+          "scrollH": 409,
+          "clientH": 409,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 480,
+          "y": 662,
+          "w": 927,
+          "h": 315,
+          "bottom": 977,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 132,
+          "y": 994,
+          "w": 1656,
+          "h": 74,
+          "bottom": 1068,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 132,
+          "y": 8,
+          "w": 1656,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 132,
+          "y": 111,
+          "w": 331,
+          "h": 875,
+          "bottom": 986,
+          "scrollH": 875,
+          "clientH": 875,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1424,
+          "y": 111,
+          "w": 364,
+          "h": 875,
+          "bottom": 986,
+          "scrollH": 875,
+          "clientH": 875,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "prep": {
+        "phase": "prep",
+        "prep": true,
+        "overlays": {
+          "anim": false,
+          "concept": false,
+          "result": false
+        },
+        "start": {
+          "disabled": true,
+          "text": "开始任务",
+          "rect": {
+            "x": 1756.6875,
+            "y": 506.296875,
+            "width": 336.3125,
+            "height": 34,
+            "top": 506.296875,
+            "right": 2093,
+            "bottom": 540.296875,
+            "left": 1756.6875
+          }
+        }
+      },
+      "playingDefault": {
+        "viewport": [
+          2560,
+          1440
+        ],
+        "doc": [
+          2560,
+          1440
+        ],
+        "workbench": {
+          "x": 440,
+          "y": 0,
+          "w": 1680,
+          "h": 1440,
+          "bottom": 1440,
+          "scrollH": 1440,
+          "clientH": 1440,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 791,
+          "y": 111,
+          "w": 945,
+          "h": 1235,
+          "bottom": 1346,
+          "scrollH": 1235,
+          "clientH": 1235,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 791,
+          "y": 111,
+          "w": 945,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": {
+          "x": 791,
+          "y": 160,
+          "w": 945,
+          "h": 428,
+          "bottom": 588,
+          "scrollH": 428,
+          "clientH": 428,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "489.6px"
+        },
+        "stream": {
+          "x": 791,
+          "y": 596,
+          "w": 945,
+          "h": 331,
+          "bottom": 927,
+          "scrollH": 331,
+          "clientH": 331,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 791,
+          "y": 596,
+          "w": 943,
+          "h": 203,
+          "bottom": 799,
+          "scrollH": 201,
+          "clientH": 201,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 804,
+          "y": 647,
+          "w": 917,
+          "h": 139,
+          "bottom": 786,
+          "scrollH": 139,
+          "clientH": 139,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 791,
+          "y": 847,
+          "w": 943,
+          "h": 81,
+          "bottom": 927,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 791,
+          "y": 935,
+          "w": 945,
+          "h": 411,
+          "bottom": 1346,
+          "scrollH": 409,
+          "clientH": 409,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 800,
+          "y": 1022,
+          "w": 927,
+          "h": 315,
+          "bottom": 1337,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 452,
+          "y": 1354,
+          "w": 1656,
+          "h": 74,
+          "bottom": 1428,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 452,
+          "y": 8,
+          "w": 1656,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 452,
+          "y": 111,
+          "w": 331,
+          "h": 1235,
+          "bottom": 1346,
+          "scrollH": 1235,
+          "clientH": 1235,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1744,
+          "y": 111,
+          "w": 364,
+          "h": 1235,
+          "bottom": 1346,
+          "scrollH": 1235,
+          "clientH": 1235,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      },
+      "playingBriefClosed": {
+        "viewport": [
+          2560,
+          1440
+        ],
+        "doc": [
+          2560,
+          1440
+        ],
+        "workbench": {
+          "x": 440,
+          "y": 0,
+          "w": 1680,
+          "h": 1440,
+          "bottom": 1440,
+          "scrollH": 1440,
+          "clientH": 1440,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "center": {
+          "x": 791,
+          "y": 111,
+          "w": 945,
+          "h": 1235,
+          "bottom": 1346,
+          "scrollH": 1235,
+          "clientH": 1235,
+          "overflowY": "hidden",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "bar": {
+          "x": 791,
+          "y": 111,
+          "w": 945,
+          "h": 41,
+          "bottom": 152,
+          "scrollH": 41,
+          "clientH": 41,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "brief": null,
+        "stream": {
+          "x": 791,
+          "y": 160,
+          "w": 945,
+          "h": 767,
+          "bottom": 927,
+          "scrollH": 767,
+          "clientH": 767,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "chat": {
+          "x": 791,
+          "y": 160,
+          "w": 943,
+          "h": 260,
+          "bottom": 420,
+          "scrollH": 258,
+          "clientH": 258,
+          "overflowY": "visible",
+          "flex": "1 1 auto",
+          "maxHeight": "260px"
+        },
+        "chatList": {
+          "x": 804,
+          "y": 211,
+          "w": 917,
+          "h": 196,
+          "bottom": 407,
+          "scrollH": 196,
+          "clientH": 196,
+          "overflowY": "auto",
+          "flex": "1 1 auto",
+          "maxHeight": "none"
+        },
+        "effect": {
+          "x": 791,
+          "y": 467,
+          "w": 943,
+          "h": 81,
+          "bottom": 548,
+          "scrollH": 79,
+          "clientH": 79,
+          "overflowY": "visible",
+          "flex": "0 0 auto",
+          "maxHeight": "none"
+        },
+        "dock": {
+          "x": 791,
+          "y": 935,
+          "w": 945,
+          "h": 411,
+          "bottom": 1346,
+          "scrollH": 409,
+          "clientH": 409,
+          "overflowY": "auto",
+          "flex": "0 0 auto",
+          "maxHeight": "50%"
+        },
+        "editor": {
+          "x": 800,
+          "y": 1022,
+          "w": 927,
+          "h": 315,
+          "bottom": 1337,
+          "scrollH": 315,
+          "clientH": 315,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "footer": {
+          "x": 452,
+          "y": 1354,
+          "w": 1656,
+          "h": 74,
+          "bottom": 1428,
+          "scrollH": 74,
+          "clientH": 74,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "topbar": {
+          "x": 452,
+          "y": 8,
+          "w": 1656,
+          "h": 95,
+          "bottom": 103,
+          "scrollH": 93,
+          "clientH": 93,
+          "overflowY": "visible",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "left": {
+          "x": 452,
+          "y": 111,
+          "w": 331,
+          "h": 1235,
+          "bottom": 1346,
+          "scrollH": 1235,
+          "clientH": 1235,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "right": {
+          "x": 1744,
+          "y": 111,
+          "w": 364,
+          "h": 1235,
+          "bottom": 1346,
+          "scrollH": 1235,
+          "clientH": 1235,
+          "overflowY": "auto",
+          "flex": "0 1 auto",
+          "maxHeight": "none"
+        },
+        "transcript": 1
+      }
+    }
+  ],
+  "errors": []
+}

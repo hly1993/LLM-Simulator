@@ -19,7 +19,6 @@ export const level3: LevelDefinition = {
     body: 'CI 日志有 2 条失败；项目用 Vitest。工具是有 schema 的，调用一次要花钱。',
     request: '修到测试全绿，并如实报告。不许改测试断言。',
   },
-  seed: 2003,
   capacity: 10,
   systemSlotCount: 1,
   resources: {

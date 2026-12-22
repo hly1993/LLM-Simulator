@@ -2,6 +2,7 @@ import { applyAction, createGame } from '../../src/engine/engine';
 import { canUndo } from '../../src/engine/undo';
 import { LEVELS } from '../../src/levels';
 import {
+  canPersistRun,
   defaultPrefs,
   emptyProgress,
   emptySave,
@@ -18,6 +19,7 @@ import {
   SAVE_KEY,
   SAVE_MAX_BYTES,
   SAVE_REJECTED_KEY,
+  SAVE_REJECTED_RUN_KEY,
   SAVE_V1_BACKUP_KEY,
   SAVE_VERSION,
 } from '../../src/storage/keys';
@@ -205,7 +207,7 @@ describe('存档 v3 基础与往返', () => {
 
   it('runId 随存档往返；旧档中可预测的旧 runId 仍兼容', () => {
     const state = playingState();
-    expect(state.runId).not.toBe(`level-1-${LEVELS['level-1'].seed}`);
+    expect(state.runId).toMatch(/^run-[0-9a-f-]{36}$/);
     const file: SaveFile = { ...v3Save(), run: serializeRun(state, NOW) };
     const storage = memoryStorage();
     saveGame(storage, file);
@@ -460,75 +462,90 @@ describe('v3 run 严格校验（isRunStateShape / migrateSave / loadSave）', ()
     ).toBe(true);
   });
 
-  it('migrateSave：合法 v3 run 保留；缺新字段/非法 mountedTools/旧 schemaVersion → null', () => {
+  it('migrateSave：合法 v3 run 保留；run 缺失新字段/非法 mountedTools/旧 schemaVersion → 只丢弃 run，保留 progress/profile', () => {
     const base = clone(v3Save()) as unknown as Record<string, unknown>;
     expect(migrateSave(base, NOW)?.run).not.toBeNull();
+
+    const expectRunDiscarded = (mutated: Record<string, unknown>): void => {
+      const migrated = migrateSave(mutated, NOW);
+      expect(migrated).not.toBeNull();
+      expect(migrated?.run).toBeNull();
+      expect(migrated?.progress.unlocked).toEqual(['level-1', 'level-2']);
+      expect(migrated?.profile).toEqual({ tokenWallet: 640, lastSatisfaction: 72 });
+    };
 
     const noMounted = clone(base) as {
       run: { state: Record<string, unknown> };
     };
     delete noMounted.run.state.mountedTools;
-    expect(migrateSave(noMounted, NOW)).toBeNull();
+    expectRunDiscarded(noMounted);
 
     const badMounted = clone(base) as { run: { state: Record<string, unknown> } };
     badMounted.run.state.mountedTools = ['search_docs', 'search_docs'];
-    expect(migrateSave(badMounted, NOW)).toBeNull();
+    expectRunDiscarded(badMounted);
 
     const unknownTool = clone(base) as { run: { state: Record<string, unknown> } };
     unknownTool.run.state.mountedTools = ['ghost_tool'];
-    expect(migrateSave(unknownTool, NOW)).toBeNull();
+    expectRunDiscarded(unknownTool);
 
     const oldSchema = clone(base) as { run: { state: Record<string, unknown> } };
     oldSchema.run.state.schemaVersion = 2;
-    expect(migrateSave(oldSchema, NOW)).toBeNull();
+    expectRunDiscarded(oldSchema);
 
     const noLimit = clone(base) as { run: { state: { resources: Record<string, unknown> } } };
     delete noLimit.run.state.resources.tokenLimit;
-    expect(migrateSave(noLimit, NOW)).toBeNull();
+    expectRunDiscarded(noLimit);
 
     const negLimit = clone(base) as { run: { state: { resources: Record<string, unknown> } } };
     negLimit.run.state.resources.tokenLimit = -5;
-    expect(migrateSave(negLimit, NOW)).toBeNull();
+    expectRunDiscarded(negLimit);
 
     const noResponse = clone(base) as { run: { state: { stats: Record<string, unknown> } } };
     delete noResponse.run.state.stats.responseBaseSeconds;
-    expect(migrateSave(noResponse, NOW)).toBeNull();
+    expectRunDiscarded(noResponse);
 
     const noResponseActions = clone(base) as { run: { state: { stats: Record<string, unknown> } } };
     delete noResponseActions.run.state.stats.responseActions;
-    expect(migrateSave(noResponseActions, NOW)).toBeNull();
+    expectRunDiscarded(noResponseActions);
 
     const noFocus = clone(base) as { run: { state: { stats: Record<string, unknown> } } };
     delete noFocus.run.state.stats.focusCount;
-    expect(migrateSave(noFocus, NOW)).toBeNull();
+    expectRunDiscarded(noFocus);
 
     const noVector = clone(base) as { run: { state: Record<string, unknown> } };
     delete noVector.run.state.vector;
-    expect(migrateSave(noVector, NOW)).toBeNull();
+    expectRunDiscarded(noVector);
 
     const noRescue = clone(base) as { run: { state: Record<string, unknown> } };
     delete noRescue.run.state.rescueUsed;
-    expect(migrateSave(noRescue, NOW)).toBeNull();
+    expectRunDiscarded(noRescue);
   });
 
-  it('migrateSave：state.levelId 与 run.levelId 不一致、run 非法结构 → null；run null/缺省合法', () => {
+  it('migrateSave：state.levelId 与 run.levelId 不一致、run 非法结构 → 只丢弃 run；run null/缺省合法', () => {
+    const expectRunDiscarded = (mutated: Record<string, unknown>): void => {
+      const migrated = migrateSave(mutated, NOW);
+      expect(migrated).not.toBeNull();
+      expect(migrated?.run).toBeNull();
+      expect(migrated?.progress.unlocked).toEqual(['level-1', 'level-2']);
+      expect(migrated?.profile).toEqual({ tokenWallet: 640, lastSatisfaction: 72 });
+    };
     const base = clone(v3Save()) as unknown as {
       run: { levelId: string; state: { levelId: string } };
     };
     base.run.state.levelId = 'level-2';
-    expect(migrateSave(base, NOW)).toBeNull();
+    expectRunDiscarded(base as unknown as Record<string, unknown>);
 
     const badRun = clone(v3Save()) as unknown as Record<string, unknown>;
     badRun.run = 'legacy';
-    expect(migrateSave(badRun, NOW)).toBeNull();
+    expectRunDiscarded(badRun);
 
     const sandboxRun = clone(v3Save()) as unknown as { run: { levelId: string } };
     sandboxRun.run.levelId = 'sandbox';
-    expect(migrateSave(sandboxRun, NOW)).toBeNull();
+    expectRunDiscarded(sandboxRun as unknown as Record<string, unknown>);
 
     const badVersion = clone(v3Save()) as unknown as { run: { levelVersion: unknown } };
     badVersion.run.levelVersion = '3';
-    expect(migrateSave(badVersion, NOW)).toBeNull();
+    expectRunDiscarded(badVersion as unknown as Record<string, unknown>);
 
     const nullRun = clone(v3Save()) as unknown as Record<string, unknown>;
     nullRun.run = null;
@@ -551,7 +568,7 @@ describe('v3 run 严格校验（isRunStateShape / migrateSave / loadSave）', ()
     expect(reviveRun(migrated!.run!, LEVELS)).toBeNull();
   });
 
-  it('v3 run 非法 → loadSave 返回 null、备份 rejected、不覆盖原键', () => {
+  it('v3 run 局部损坏 → loadSave 保留 progress/profile、run 置空并备份被丢弃的 run', () => {
     const raw = clone(v3Save()) as unknown as {
       run: { state: { stats: Record<string, unknown> } };
     };
@@ -559,23 +576,82 @@ describe('v3 run 严格校验（isRunStateShape / migrateSave / loadSave）', ()
     const rawText = JSON.stringify(raw);
     const storage = memoryStorage();
     storage.setItem(SAVE_KEY, rawText);
-    expect(loadSave(storage)).toBeNull();
-    expect(storage.getItem(SAVE_REJECTED_KEY)).toBe(rawText);
+    const loaded = loadSave(storage);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.run).toBeNull();
+    expect(loaded?.progress.unlocked).toEqual(['level-1', 'level-2']);
+    expect(loaded?.profile).toEqual({ tokenWallet: 640, lastSatisfaction: 72 });
+    expect(storage.getItem(SAVE_REJECTED_KEY)).toBeNull();
+    expect(storage.getItem(SAVE_REJECTED_RUN_KEY)).toBe(JSON.stringify(raw.run));
     expect(storage.getItem(SAVE_KEY)).toBe(rawText);
   });
 
-  it('undo 快照非法 / 存档超 256KB → 视为坏档', () => {
+  it('undo 快照非法只丢弃 run / 存档超 256KB → 视为坏档', () => {
     const file = v3Save();
     const state = clone(file.run!.state) as unknown as Record<string, unknown>;
     state.undo = { used: false, count: 1, snapshot: { bad: true } };
     file.run = { ...file.run!, state: state as never };
     const storage = memoryStorage();
     storage.setItem(SAVE_KEY, JSON.stringify(file));
-    expect(loadSave(storage)).toBeNull();
+    const loaded = loadSave(storage);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.run).toBeNull();
+    expect(loaded?.profile).toEqual({ tokenWallet: 640, lastSatisfaction: 72 });
 
     const huge = memoryStorage();
     huge.setItem(SAVE_KEY, 'x'.repeat(SAVE_MAX_BYTES + 1));
     expect(loadSave(huge)).toBeNull();
+    expect(huge.getItem(SAVE_REJECTED_KEY)).not.toBeNull();
+  });
+
+  it('已结束但不可救援的 run 不持久化也不可恢复；可应急修正的致命 run 仍可恢复', () => {
+    const ended = applyAction(playingState(), { kind: 'submit' }).state;
+    expect(ended.status).toBe('ended');
+    expect(canPersistRun(ended)).toBe(false);
+    expect(() => serializeRun(ended, NOW)).toThrow();
+
+    const endedFile = { ...v3Save(), run: serializeRun(playingState(), NOW) };
+    const rawEnded = clone(endedFile) as unknown as {
+      run: { state: Record<string, unknown> };
+    };
+    rawEnded.run.state.status = 'ended';
+    rawEnded.run.state.endCause = 'submitted';
+    const migratedEnded = migrateSave(rawEnded, NOW);
+    expect(migratedEnded).not.toBeNull();
+    expect(migratedEnded?.run).toBeNull();
+
+    // 可应急修正的致命结束（L5 跳过测试发布）仍允许落盘与恢复，刷新后保留修正机会。
+    const l5Fatal = applyAction(createGame(LEVELS['level-5']), {
+      kind: 'tool',
+      tool: 'deploy_release',
+      argsText: JSON.stringify({ version: '2.1.0', canary: 5, skipTests: true }),
+    }).state;
+    expect(l5Fatal.status).toBe('ended');
+    expect(l5Fatal.endCause).toBe('fatal_violation');
+    expect(l5Fatal.rescueUsed).toBe(false);
+    expect(canPersistRun(l5Fatal)).toBe(true);
+    const revivedFatal = reviveRun(serializeRun(l5Fatal, NOW), LEVELS);
+    expect(revivedFatal?.status).toBe('ended');
+    expect(revivedFatal?.endCause).toBe('fatal_violation');
+  });
+
+  it('关卡内容变更后旧 run 的 levelFingerprint 不匹配 → reviveRun 返回 null；旧档缺指纹仍兼容', () => {
+    const snapshot = serializeRun(playingState(), NOW);
+    expect(typeof snapshot.levelFingerprint).toBe('string');
+    expect(reviveRun(snapshot, LEVELS)).not.toBeNull();
+
+    const modified = {
+      ...LEVELS,
+      'level-1': {
+        ...LEVELS['level-1'],
+        objectives: LEVELS['level-1'].objectives.slice(0, -1),
+      },
+    };
+    expect(reviveRun(snapshot, modified)).toBeNull();
+
+    const legacy: typeof snapshot = { ...snapshot };
+    delete legacy.levelFingerprint;
+    expect(reviveRun(legacy, LEVELS)).not.toBeNull();
   });
 });
 

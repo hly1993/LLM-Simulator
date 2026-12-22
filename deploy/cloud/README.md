@@ -2,17 +2,20 @@
 
 ## 目标
 
-- ECS：`hans-cloud` / `i-2vcfvp9613lzq5v2o1ax` / `cn-chengdu`
-- OS：Debian 12，公网 `47.109.27.228`
-- 公网入口：`https://cloud.hanly.fun/agent-internals/`
-- 访问保护：Nginx HTTP Basic Auth（TLS 终止在现有 Nginx，证书覆盖 `cloud.hanly.fun`）
+> 部署前把占位符替换为你自己的环境信息；真实 IP、实例 ID、域名与账号密码不要写入仓库。
+
+- ECS：`<INSTANCE_NAME>` / `<INSTANCE_ID>` / `<REGION>`
+- OS：Debian 12，公网 `<ECS_PUBLIC_IP>`
+- 公网入口：`https://<YOUR_DOMAIN>/agent-internals/`
+- 访问保护：Nginx HTTP Basic Auth（TLS 终止在现有 Nginx，证书覆盖 `<YOUR_DOMAIN>`）
 - Node 服务只监听 `127.0.0.1:8787`，由 Nginx 反代；8787 不对公网开放。
+- `deploy.sh` 默认 `NGINX_CONF=/etc/nginx/sites-available/your-site`；部署时用同名环境变量指定实际的 Nginx 站点文件路径。
 
 ## 发布前配置
 
 在 `/opt/agent-internals/.env` 先预置 LLM 配置并设为 `root:www-data`、权限 `640`。发布包不需要也不应包含 `.env`；`deploy.sh` 会保留该文件，缺少时直接停止，不会解包覆盖现有应用。
 
-超时/重试预算见 `.env.example`：当前部署按 reasoning 模型延迟设为 `LLM_TIMEOUT_MS=60000`、`LLM_MAX_RETRIES=0`；服务端最坏耗时 = `LLM_TIMEOUT_MS × (1 + LLM_MAX_RETRIES) + 250ms × LLM_MAX_RETRIES`，客户端默认超时 65s 且超时后不自动重试业务 POST（服务端会在客户端断开时取消上游调用）。
+超时/重试预算见 `.env.example`：当前部署按 reasoning 模型延迟设为 `LLM_TIMEOUT_MS=60000`、`LLM_MAX_RETRIES=0`；服务端最坏耗时 = `LLM_TIMEOUT_MS × (1 + LLM_MAX_RETRIES) + 250ms × LLM_MAX_RETRIES`，客户端建议回复默认超时 65s 且超时后不自动重试业务 POST（服务端会在客户端断开时取消上游调用）；客户端「用户模拟」有独立 8s 硬上限，超时即回退脚本台词。
 
 `TRUSTED_PROXIES` 默认留空：本机 Nginx 经 `127.0.0.1` 反代，loopback 永远受信，服务端会按 `X-Real-IP` / `X-Forwarded-For` 识别真实客户端 IP 做限流；仅当前面还有其它反代跳数时才填写逗号分隔的 IP/CIDR。
 
@@ -47,7 +50,7 @@ npx --yes esbuild@0.28.2 server/index.ts --bundle --platform=node --format=esm -
   server.mjs         # esbuild 单文件服务
   .env               # LLM key 等，640
   runtime/           # Node 20
-/etc/nginx/.htpasswd_agent_internals   # {SHA} 哈希，640 root:www-data
+/etc/nginx/.htpasswd_agent_internals   # 强哈希（如 SHA-512 crypt），640 root:www-data
 /etc/nginx/snippets/agent-internals.conf
 /etc/systemd/system/agent-internals.service
 ```
@@ -55,7 +58,7 @@ npx --yes esbuild@0.28.2 server/index.ts --bundle --platform=node --format=esm -
 ## Nginx
 
 把 `nginx-agent-internals.conf` 放到 `/etc/nginx/snippets/agent-internals.conf`，
-在 `cloud.hanly.fun` 的 `server {}` 内 include：
+在 `<YOUR_DOMAIN>` 的 `server {}` 内 include：
 
 ```nginx
 include /etc/nginx/snippets/agent-internals.conf;
@@ -66,33 +69,31 @@ include /etc/nginx/snippets/agent-internals.conf;
 然后 `nginx -t && systemctl reload nginx`。修改现有站点前先备份：
 
 ```bash
-cp -a /etc/nginx/sites-available/cloud.hanly.fun \
-      /etc/nginx/sites-available/cloud.hanly.fun.bak-agent-internals-$(date +%Y%m%d%H%M%S)
+cp -a /etc/nginx/sites-available/<YOUR_SITE> \
+      /etc/nginx/sites-available/<YOUR_SITE>.bak-agent-internals-$(date +%Y%m%d%H%M%S)
 ```
 
 ## 鉴权
 
-Basic Auth 用户名 `agent`；密码不写入仓库。重新生成：
+Basic Auth 用户名与强哈希写入 `/etc/nginx/.htpasswd_agent_internals`；密码不写入仓库，生成时使用 SHA-512 crypt（`openssl passwd -6`），不要使用无盐 `{SHA}`。可再叠加 IP 白名单。
 
 ```bash
 read -r -p "new password: " PW
-HASH=$(printf '%s' "$PW" | openssl passwd -6 -stdin)   # 或本地生成 {SHA}
+HASH=$(printf '%s' "$PW" | openssl passwd -6 -stdin)
 printf 'agent:%s\n' "$HASH" > /etc/nginx/.htpasswd_agent_internals
 chown root:www-data /etc/nginx/.htpasswd_agent_internals
 chmod 640 /etc/nginx/.htpasswd_agent_internals
 systemctl reload nginx
 ```
 
-当前部署使用 `{SHA}` 哈希；密码只在交付时私下转达。建议改用更强哈希或 IP 白名单。
-
 ## 验证
 
 ```bash
 # 无凭据必须 401
-curl -sS -o /dev/null -w '%{http_code}\n' https://cloud.hanly.fun/agent-internals/
+curl -sS -o /dev/null -w '%{http_code}\n' https://<YOUR_DOMAIN>/agent-internals/
 # 带凭据 200；API 与视频也走同一 auth
-curl -sS -u agent:<password> https://cloud.hanly.fun/agent-internals/api/health
-curl -sS -u agent:<password> -I https://cloud.hanly.fun/agent-internals/intro/first-person.mp4
+curl -sS -u agent:<password> https://<YOUR_DOMAIN>/agent-internals/api/health
+curl -sS -u agent:<password> -I https://<YOUR_DOMAIN>/agent-internals/intro/first-person.mp4
 # 8787 不应从公网可达
 ```
 
@@ -105,6 +106,7 @@ systemctl restart agent-internals
 ```
 
 - 服务 `Restart=always`，已 enable，重启 ECS 后自动起。
-- 服务器只有 1.7GB 内存；当前服务约 25MB，构建建议在本地做后上传，不在 ECS 跑 npm build。
-- 现有 `cloud.hanly.fun` 根路径仍返回 444；本部署只新增 `/agent-internals/` 前缀，不改根站。
-- 证书是现有 DigiCert `cloud.hanly.fun`，非 Let's Encrypt；注意到期续期。
+- 服务器内存有限；构建建议在本地做后上传，不在 ECS 跑 npm build。
+- 现有 `<YOUR_DOMAIN>` 根路径保持不变；本部署只新增 `/agent-internals/` 前缀，不改根站。
+- 证书沿用现有站点证书（非 Let's Encrypt 时注意跟踪到期续期）。
+- `deploy.sh` 解包前会校验发布包成员：拒绝绝对路径、`..` 路径穿越以及符号链接/硬链接；systemd 单元不再授予应用目录写权限（`ProtectSystem=strict`，服务只读运行）。

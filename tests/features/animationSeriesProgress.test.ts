@@ -21,30 +21,24 @@ describe('解锁进度：clearedStoryLevelCount / unlockedEpisodeCount / isEpiso
     const empty: Progress = { ...emptyProgress() };
     expect(clearedStoryLevelCount(empty)).toBe(0);
     const noneSeen = () => false;
-    expect(unlockedEpisodeCount(empty, noneSeen)).toBe(1);
-    expect(isEpisodeUnlocked({ order: 1 }, empty, noneSeen)).toBe(true);
-    expect(isEpisodeUnlocked({ order: 2 }, empty, noneSeen)).toBe(false);
+    expect(unlockedEpisodeCount(noneSeen)).toBe(1);
+    expect(isEpisodeUnlocked({ order: 1 }, noneSeen)).toBe(true);
+    expect(isEpisodeUnlocked({ order: 2 }, noneSeen)).toBe(false);
     expect(unlockHint({ order: 1 })).toBeNull();
     expect(unlockHint({ order: 2 })).toBe('看完第 1 集解锁');
     expect(unlockHint({ order: 7 })).toBe('看完第 6 集解锁');
 
-    // 通关数再多，只要没看过第 1 集也仍只解锁第 1 集。
-    const allCleared: Progress = {
-      ...empty,
-      best: Object.fromEntries(
-        ['level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'level-6'].map((id) => [id, stars(2)]),
-      ),
-    };
-    expect(unlockedEpisodeCount(allCleared, noneSeen)).toBe(1);
+    // 解锁只看连续看完的剧集，与主线通关数解耦。
+    expect(unlockedEpisodeCount(noneSeen)).toBe(1);
 
     const oneSeen = (id: string) => id === 'attention';
-    expect(unlockedEpisodeCount(empty, oneSeen)).toBe(2);
-    expect(isEpisodeUnlocked({ order: 2 }, empty, oneSeen)).toBe(true);
-    expect(isEpisodeUnlocked({ order: 3 }, empty, oneSeen)).toBe(false);
+    expect(unlockedEpisodeCount(oneSeen)).toBe(2);
+    expect(isEpisodeUnlocked({ order: 2 }, oneSeen)).toBe(true);
+    expect(isEpisodeUnlocked({ order: 3 }, oneSeen)).toBe(false);
 
     const allSeen = () => true;
-    expect(unlockedEpisodeCount(empty, allSeen)).toBe(7);
-    expect(isEpisodeUnlocked({ order: 7 }, empty, allSeen)).toBe(true);
+    expect(unlockedEpisodeCount(allSeen)).toBe(7);
+    expect(isEpisodeUnlocked({ order: 7 }, allSeen)).toBe(true);
   });
 
   it('非连续已看不越过缺失前置；clearedStoryLevelCount 仍只统计 ≥1 星主线', () => {
@@ -56,8 +50,8 @@ describe('解锁进度：clearedStoryLevelCount / unlockedEpisodeCount / isEpiso
     expect(clearedStoryLevelCount(skipped)).toBe(1);
     // 没看第 1 集，即使第 2 集已看也只解锁第 1 集。
     const seenSecondOnly = (id: string) => id === 'self-attention';
-    expect(unlockedEpisodeCount(skipped, seenSecondOnly)).toBe(1);
-    expect(isEpisodeUnlocked({ order: 2 }, skipped, seenSecondOnly)).toBe(false);
+    expect(unlockedEpisodeCount(seenSecondOnly)).toBe(1);
+    expect(isEpisodeUnlocked({ order: 2 }, seenSecondOnly)).toBe(false);
 
     const zeroAndOne: Progress = {
       ...emptyProgress(),

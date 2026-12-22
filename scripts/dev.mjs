@@ -45,7 +45,10 @@ function start(name, args) {
     if (code !== 0) {
       console.error(`[dev] ${name} 退出码 ${code}`);
       shutdown(code ?? 1);
+      return;
     }
+    // 任一子进程正常退出（例如 server 收到 SIGTERM 干净退出）也结束另一个，避免留下孤儿进程。
+    shutdown(0);
   });
   return child;
 }

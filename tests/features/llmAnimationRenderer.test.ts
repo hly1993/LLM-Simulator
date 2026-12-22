@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createAnimationRenderer } from '../../src/features/llm-animation/renderer';
+import { createAppGraphRenderer as createAnimationRenderer } from '../../src/features/llm-animation/appGraphRenderer';
 import { compileScenario } from '../../src/features/llm-animation/scenario';
 import { CAT_SCENARIO, LIGHTHOUSE_SCENARIO } from '../../src/features/llm-animation/presets';
 import type { AnimationData, LlmAnimationScenario, SceneId } from '../../src/features/llm-animation/types';
@@ -488,11 +488,10 @@ describe('createAnimationRenderer：动态数据与边界', () => {
 describe('应用篇渲染器静态扫描', () => {
   const root = cwd();
   const appFile = join(root, 'src', 'features', 'llm-animation', 'appGraphRenderer.ts');
-  const rendererFile = join(root, 'src', 'features', 'llm-animation', 'renderer.ts');
   const artFile = join(root, 'src', 'features', 'llm-animation', 'lighthouseArt.ts');
 
   it('新渲染文件无随机/墙钟/网络/存储/定时器/rAF 与 @ts-nocheck', () => {
-    for (const file of [appFile, rendererFile, artFile]) {
+    for (const file of [appFile, artFile]) {
       const source = readFileSync(file, 'utf8');
       expect(forbiddenApiViolations(source)).toEqual([]);
       expect(source).not.toContain('@ts-nocheck');
@@ -509,13 +508,4 @@ describe('应用篇渲染器静态扫描', () => {
     }
   });
 
-  it('renderer.ts 为兼容转发层并保留原导出签名', () => {
-    const forwarding = readFileSync(rendererFile, 'utf8');
-    expect(forwarding).toContain("from './appGraphRenderer'");
-    expect(forwarding).toContain('createAppGraphRenderer as createAnimationRenderer');
-    expect(forwarding).toContain('AppRenderFrameOptions as RenderFrameOptions');
-    expect(forwarding).toContain('AppGraphRenderer as AnimationRenderer');
-    expect(forwarding.length).toBeLessThan(800);
-    expect(forwarding).not.toContain('function createAnimationRenderer');
-  });
 });
