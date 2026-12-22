@@ -34,6 +34,8 @@ describe('工程约束（规格 §15.3 / §15.4 / AC-V2-G-08）', () => {
       'lint',
       'build',
       'build:client',
+      'build:linux',
+      'smoke:linux',
       'preview',
       'start',
     ];
@@ -56,6 +58,7 @@ describe('工程约束（规格 §15.3 / §15.4 / AC-V2-G-08）', () => {
     expect(pkg.engines?.node).toBe('>=20.6');
     expect(pkg.dependencies?.zod).toMatch(/^\d+\.\d+\.\d+$/);
     expect(pkg.devDependencies?.tsx).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(pkg.devDependencies?.esbuild).toBe('0.28.2');
     expect(pkg.devDependencies?.['@types/node']).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
@@ -69,10 +72,31 @@ describe('工程约束（规格 §15.3 / §15.4 / AC-V2-G-08）', () => {
       'eslint.config.js',
       'scripts/dev.mjs',
       'scripts/build-win7-singlefile.mjs',
+      'scripts/build-linux-release.mjs',
+      'scripts/smoke-linux-package.mjs',
       'scripts/build-all-animations.mjs',
+      'packaging/linux/installer-header.sh',
+      'packaging/linux/start.sh',
+      'packaging/linux/install_desktop.sh',
+      'packaging/linux/app_logo.png',
+      'packaging/linux/README-linux.md',
       '.env.example',
     ]) {
       expect(existsSync(path.join(repoRoot, file)), file).toBe(true);
+    }
+  });
+
+  it('Linux .run 安装器模板含载荷标记与替换占位符且为 LF', () => {
+    const header = readRepoFile('packaging/linux/installer-header.sh');
+    expect(header.startsWith('#!/bin/sh\n')).toBe(true);
+    expect(header.includes('\r')).toBe(false);
+    expect(header.split('\n').filter((line) => line === '#__PAYLOAD_BELOW__')).toHaveLength(1);
+    expect(header.trimEnd().endsWith('#__PAYLOAD_BELOW__')).toBe(true);
+    for (const placeholder of ['@APP_VERSION@', '@PAYLOAD_SHA256@', '@INSTALL_SIZE@']) {
+      expect(header).toContain(placeholder);
+    }
+    for (const script of ['packaging/linux/start.sh', 'packaging/linux/install_desktop.sh']) {
+      expect(readRepoFile(script).includes('\r'), script).toBe(false);
     }
   });
 

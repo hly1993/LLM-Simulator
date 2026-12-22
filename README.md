@@ -228,6 +228,8 @@ npm run build          # 构建 dist/（= build:client，分包：vendor-react /
 npm run preview        # 预览 dist/ 构建产物
 npm run start          # 用 tsx 起本地服务
 npm run build:win7     # Win7 离线单文件构建（内联 JS/CSS，保留相对 intro 视频）
+npm run build:linux    # Linux 发布包构建（.run 自解压安装包，产物在 dist-linux/）
+npm run smoke:linux    # Linux 安装包冒烟（临时前缀安装/启动/升级保留 .env/卸载）
 node scripts/build-all-animations.mjs  # 重建 standalone/all-animations.html
 bash deploy/cloud/verify-rollback.sh   # 本地沙箱验证云部署回滚事务
 ```
@@ -250,4 +252,5 @@ bash deploy/cloud/verify-rollback.sh   # 本地沙箱验证云部署回滚事务
 - 历史 QA 过程记录与复跑脚本：`.superpowers/sdd/`（**历史存档**，现行行为以本 README、源码与自动化测试为准）
 - 服务端契约：`shared/contract.ts` + `shared/api.ts`；客户端解析：`src/llm/contract.ts`
 - 云端部署：`deploy/cloud/README.md`；环境变量模板：`.env.example`
+- Linux `.run` 发布包（使用/构建/卸载说明）：`packaging/linux/README-linux.md`
 - 独立动画总览：`standalone/README.md`；海报组：`posters/README.md`
