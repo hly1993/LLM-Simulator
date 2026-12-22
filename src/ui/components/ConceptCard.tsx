@@ -93,7 +93,7 @@ export function ConceptCard({
                 ))}
               </ul>
             ) : (
-              <p className="concept__practice">{card.practice}</p>
+              <p className="concept__practice">本关工具请在准备阶段右侧查看与挂载。</p>
             )}
             <p className="concept__practice">
               <span className="mono-label">// PROTOCOL</span> {card.practice}

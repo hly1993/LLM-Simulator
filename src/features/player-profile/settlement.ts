@@ -9,7 +9,6 @@ import { LEVELS } from '../../levels';
 import { recordResult } from '../../storage/progress';
 import type { Progress } from '../../storage/save';
 import {
-  campaignStartingWallet,
   contextCapacity,
   isLevelCleared,
   unlockedTools,
@@ -53,6 +52,8 @@ export interface CampaignClearOutcome {
   satisfaction: SatisfactionBreakdown;
   leftover: number | null;
   recharge: number | null;
+  /** 本局使用的保底预支中由本次充值归还的数量（未结算为 null）。 */
+  advanceRepaid: number | null;
   nextWallet: number | null;
   growth: CampaignGrowth | null;
 }
@@ -61,9 +62,9 @@ export interface CampaignClearOutcome {
  * 主线首次合格通关结算（纯函数，幂等由调用方以 progress 合格记录守卫）：
  * - 不合格（!passed 或 stars < 1）→ not_qualified，不改 progress/profile；
  * - 已通关 → already_cleared，不改 progress/profile；
- * - 首次合格 → leftover = max(0, startingWallet - tokensSpent)，
- *   充值 = round(120 + 0.5×满意度)，下一关起始 = leftover + recharge，
- *   并写入 best/解锁/habitHistory。
+ * - 首次合格 → leftover = max(0, 钱包 − tokensSpent)（真实钱包口径，保底预支不虚增钱包），
+ *   充值 = round(120 + 0.5×满意度)，nextWallet = max(0, 钱包 − tokensSpent + 充值)，
+ *   advanceRepaid = leftover + recharge − nextWallet（从充值里归还的预支），写入 best/解锁/habitHistory。
  * 所有路径都计算 satisfaction 以供结果面板展示。
  */
 export function settleCampaignClear(input: CampaignClearInput): CampaignClearOutcome {
@@ -82,6 +83,7 @@ export function settleCampaignClear(input: CampaignClearInput): CampaignClearOut
       satisfaction,
       leftover: null,
       recharge: null,
+      advanceRepaid: null,
       nextWallet: null,
       growth: null,
     };
@@ -95,16 +97,18 @@ export function settleCampaignClear(input: CampaignClearInput): CampaignClearOut
       satisfaction,
       leftover: null,
       recharge: null,
+      advanceRepaid: null,
       nextWallet: null,
       growth: null,
     };
   }
 
-  // 钱包不足保底时视为用户预支：以保底预算作为本关实际可动用余额，避免负数与软锁。
-  const startingWallet = campaignStartingWallet(input.state.level, input.profile.tokenWallet);
-  const leftover = Math.max(0, startingWallet - input.state.resources.tokensSpent);
+  const walletBefore = input.profile.tokenWallet;
+  const tokensSpent = input.state.resources.tokensSpent;
+  const leftover = Math.max(0, walletBefore - tokensSpent);
   const recharge = rechargeForSatisfaction(satisfaction.satisfaction);
-  const nextWallet = leftover + recharge;
+  const nextWallet = Math.max(0, walletBefore - tokensSpent + recharge);
+  const advanceRepaid = leftover + recharge - nextWallet;
   const profileAfter: PlayerProfile = {
     tokenWallet: nextWallet,
     lastSatisfaction: satisfaction.satisfaction,
@@ -132,6 +136,7 @@ export function settleCampaignClear(input: CampaignClearInput): CampaignClearOut
     satisfaction,
     leftover,
     recharge,
+    advanceRepaid,
     nextWallet,
     growth,
   };

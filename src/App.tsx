@@ -1,6 +1,6 @@
-import { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createDrillLevel, dailySeed, DRILL_LABELS, type DrillScenario } from './engine/modes';
-import type { GameState, HabitId, LevelDefinition, LevelResult, StaticLevelId } from './engine/types';
+import type { GameState, HabitId, LevelDefinition, LevelResult, StaticLevelId, ToolId } from './engine/types';
 import {
   advanceSandboxRun,
   createSandboxLevel,
@@ -9,18 +9,17 @@ import {
   type SandboxRun,
 } from './engine/sandbox';
 import {
-  campaignRetryFee,
   campaignTokenLimit,
   contextCapacity as deriveContextCapacity,
   intelligence as deriveIntelligence,
   isLevelCleared,
-  REASONING_SPEED,
+  reasoningSpeed,
   type PlayerProfile,
   type ToolAccessMode,
 } from './features/player-profile/profile';
 import { computeSatisfactionFromState } from './features/player-profile/satisfaction';
 import { settleCampaignClear } from './features/player-profile/settlement';
-import { LEVELS } from './levels';
+import { LEVELS, LEVEL_ORDER } from './levels';
 import { habitById } from './levels/habits';
 import { createLlmClient } from './llm/client';
 import {
@@ -140,8 +139,8 @@ export function App(): JSX.Element {
   );
   const pendingResultRef = useRef<PendingResult | null>(null);
   const settledRunIdRef = useRef<string | null>(null);
-  /** 放弃修正后仍欠的失败重试费：与 pendingResultRef 解耦，防止「放弃修正→重试」绕过扣费。 */
-  const retryFeeDueRef = useRef<{ runId: string; fee: number } | null>(null);
+  /** 本次会话内各关卡最近一次开始/调整的挂载，重试或重进时保留以减少重复勾选摩擦。 */
+  const lastLoadoutsRef = useRef<Record<string, ToolId[]>>({});
   const [resultSettlement, setResultSettlement] = useState<ResultSettlementView | null>(null);
   const [seenVersion, setSeenVersion] = useState(0);
   const bumpSeenVersion = useCallback(() => setSeenVersion((value) => value + 1), []);
@@ -170,6 +169,39 @@ export function App(): JSX.Element {
     () => deriveContextCapacity(save.progress),
     [save.progress],
   );
+  const reasoningSpeedNow = useMemo(
+    () => reasoningSpeed(save.progress),
+    [save.progress],
+  );
+  const [llmHealthMode, setLlmHealthMode] = useState<'unknown' | 'live' | 'fallback'>('unknown');
+  useEffect(() => {
+    if (!save.prefs.llmAssist) return;
+    let active = true;
+    void client.health().then((health) => {
+      if (active) setLlmHealthMode(health.enabled && health.mode === 'live' ? 'live' : 'fallback');
+    });
+    return () => {
+      active = false;
+    };
+  }, [client, save.prefs.llmAssist]);
+
+  const primaryStart = useMemo(() => {
+    const next = LEVEL_ORDER.find((id) => !isLevelCleared(save.progress, id));
+    if (!next) return { label: '主线已通关 · 选择关卡', target: null as StaticLevelId | null };
+    const clearedCount = LEVEL_ORDER.filter((id) => isLevelCleared(save.progress, id)).length;
+    return {
+      label: clearedCount === 0 ? '开始主线任务' : `继续主线：${LEVELS[next].title}`,
+      target: next as StaticLevelId | null,
+    };
+  }, [save.progress]);
+
+  const llmStatusLabel = !save.prefs.llmAssist
+    ? '用户模拟：纯离线脚本（LLM 辅助已关）'
+    : llmHealthMode === 'live'
+      ? '用户模拟：已连接真实 LLM'
+      : llmHealthMode === 'fallback'
+        ? '用户模拟：脚本台词回退（未接入 LLM，玩法与计分不变）'
+        : '用户模拟：正在检测 LLM 连接…';
 
   const finishIntro = useCallback((): void => {
     markIntroSeen();
@@ -366,7 +398,7 @@ export function App(): JSX.Element {
       const breakdown = computeSatisfactionFromState({
         state,
         result,
-        reasoningSpeed: REASONING_SPEED,
+        reasoningSpeed: reasoningSpeedNow,
       });
       setResultSettlement(
         buildSettlementView({
@@ -402,7 +434,7 @@ export function App(): JSX.Element {
         levelId,
         state,
         result,
-        reasoningSpeed: REASONING_SPEED,
+        reasoningSpeed: reasoningSpeedNow,
         now,
       });
       if (outcome.settled) {
@@ -483,7 +515,7 @@ export function App(): JSX.Element {
     const breakdown = computeSatisfactionFromState({
       state,
       result,
-      reasoningSpeed: REASONING_SPEED,
+      reasoningSpeed: reasoningSpeedNow,
     });
     setResultSettlement(
       buildSettlementView({
@@ -498,63 +530,25 @@ export function App(): JSX.Element {
 
   const handleResultDecision = (decision: ResultDecision): void => {
     const pending = pendingResultRef.current;
-    if (!pending) {
-      // 已点过「放弃修正」：此时再点重试仍需补扣本局失败试错费（只扣一次）。
-      if (decision === 'retry') {
-        const due = retryFeeDueRef.current;
-        retryFeeDueRef.current = null;
-        if (due && due.fee > 0) {
-          const current = saveRef.current;
-          const fee = Math.min(current.profile.tokenWallet, due.fee);
-          if (fee > 0) {
-            persist({
-              ...current,
-              savedAt: nowIso(),
-              profile: { ...current.profile, tokenWallet: current.profile.tokenWallet - fee },
-            });
-          }
-        }
-      } else if (decision !== 'rescue') {
-        retryFeeDueRef.current = null;
-      }
-      return;
-    }
+    if (!pending) return;
     if (decision === 'rescue') {
       pendingResultRef.current = null;
-      retryFeeDueRef.current = null;
       return;
     }
     pendingResultRef.current = null;
-    if (decision !== 'decline') retryFeeDueRef.current = null;
     const current = saveRef.current;
     const now = nowIso();
     if (pending.scope === 'mainline') {
       const levelId = pending.levelId;
       if (!levelId) return;
-      const wasClearedBefore = isLevelCleared(current.progress, levelId);
       const baseProgress = { ...current.progress, habit: pending.habitBefore };
       const recorded = recordResult(baseProgress, levelId, pending.result, now, pending.state);
       const progress = { ...recorded, habit: current.progress.habit };
-      const failedCampaign =
-        !wasClearedBefore && !(pending.result.passed && pending.result.stars >= 1);
-      const dueFee = failedCampaign
-        ? campaignRetryFee(pending.state.resources.tokensSpent)
-        : 0;
-      const retryFee =
-        decision === 'retry' ? Math.min(current.profile.tokenWallet, dueFee) : 0;
-      if (decision === 'decline' && dueFee > 0) {
-        retryFeeDueRef.current = { runId: pending.state.runId, fee: dueFee };
-      }
-      const profile =
-        retryFee > 0
-          ? { ...current.profile, tokenWallet: current.profile.tokenWallet - retryFee }
-          : current.profile;
       persist({
         ...current,
         savedAt: now,
         run: null,
         progress,
-        ...(profile !== current.profile ? { profile } : {}),
       });
       // 结算面板里可能刚提交了新习惯；重试同一关时提醒/上次承诺必须与最新承诺一致。
       if (decision === 'retry') setHabitAtStart(progress.habit);
@@ -657,7 +651,7 @@ export function App(): JSX.Element {
     setSandboxLevel(null);
     pendingResultRef.current = null;
     settledRunIdRef.current = null;
-    retryFeeDueRef.current = null;
+    lastLoadoutsRef.current = {};
     setResultSettlement(null);
     setHabitAtStart(null);
     bumpSeenVersion();
@@ -681,7 +675,16 @@ export function App(): JSX.Element {
         hasRun={save.run !== null}
         notice={notice}
         profileSummary={profileSummary}
-        onStart={() => startLevel('level-1')}
+        startLabel={primaryStart.label}
+        llmStatusLabel={llmStatusLabel}
+        onStart={() => {
+          if (primaryStart.target) startLevel(primaryStart.target);
+          else {
+            acknowledgeMigration();
+            setNotice(null);
+            setScreen('levels');
+          }
+        }}
         onDaily={startDaily}
         onLevels={() => {
           acknowledgeMigration();
@@ -747,9 +750,12 @@ export function App(): JSX.Element {
     const campaignPending =
       isStaticMainline && !isLevelCleared(save.progress, activeLevelId);
     const toolAccess: ToolAccessMode = campaignPending ? 'campaign' : 'practice';
-    const tokenLimit = campaignPending
-      ? campaignTokenLimit(level, profileNow.tokenWallet)
-      : level.resources.tokenBudget;
+    const tokenLimit =
+      playMode.kind === 'expert'
+        ? Math.round(level.resources.tokenBudget * 0.8)
+        : campaignPending
+          ? campaignTokenLimit(level, profileNow.tokenWallet)
+          : level.resources.tokenBudget;
     const modeKind: WorkbenchViewModel['modeKind'] =
       playMode.kind === 'expert'
         ? 'expert'
@@ -764,7 +770,7 @@ export function App(): JSX.Element {
                 : 'practice';
     const modeLabel =
       playMode.kind === 'expert'
-        ? '专家 · 无建议 / 禁撤回'
+        ? '专家 · 紧预算 / 无建议 / 禁撤回'
         : playMode.kind === 'drill' && playMode.scenario
           ? `短训 · ${DRILL_LABELS[playMode.scenario]}`
           : playMode.kind === 'daily'
@@ -793,7 +799,7 @@ export function App(): JSX.Element {
         progress={save.progress}
         contextCapacity={contextCapacityNow}
         intelligence={intelligenceNow}
-        reasoningSpeed={REASONING_SPEED}
+        reasoningSpeed={reasoningSpeedNow}
         detailMode={save.prefs.detailMode}
         onToggleDetail={() => updatePrefs({ detailMode: !saveRef.current.prefs.detailMode })}
         onToggleQuick={() => updatePrefs({ quickMode: !saveRef.current.prefs.quickMode })}
@@ -815,6 +821,12 @@ export function App(): JSX.Element {
         onConceptSeen={handleConceptSeen}
         onAnimationSeen={bumpSeenVersion}
         onCommitHabit={handleCommitHabit}
+        initialLoadout={
+          standardLevelId !== null ? lastLoadoutsRef.current[activeLevelId] : undefined
+        }
+        onLoadoutChange={(tools) => {
+          lastLoadoutsRef.current[activeLevelId] = tools;
+        }}
         onExit={() => {
           setRevived(null);
           setPlayMode({ kind: 'standard' });

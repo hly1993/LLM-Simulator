@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type {
   DebriefReport,
   HabitId,
@@ -90,38 +90,40 @@ export function ResultOverlay({
 }: ResultOverlayProps): JSX.Element {
   // 失败时也要先看到未完成目标：结算页签始终默认展示“本局结果”，复盘由玩家主动切换。
   const [tab, setTab] = useState<ResultTab>('result');
-  const [roll, setRoll] = useState(reduceMotion ? result.total : 0);
   const retryRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (reduceMotion) {
-      setRoll(result.total);
-      return undefined;
-    }
-    const started = Date.now();
-    const timer = setInterval(() => {
-      const progress = Math.min(1, (Date.now() - started) / 300);
-      setRoll(Math.round(result.total * progress));
-      if (progress >= 1) clearInterval(timer);
-    }, 30);
-    return () => clearInterval(timer);
-  }, [result.total, reduceMotion]);
+  const rescueRef = useRef<HTMLButtonElement>(null);
 
   const failedRequired = result.objectives.filter((objective) => objective.required && !objective.passed);
-  const reason =
-    !result.passed && result.fatalReason
+  const orderedObjectives = [
+    ...failedRequired,
+    ...result.objectives.filter((objective) => !objective.required || objective.passed),
+  ];
+  const reason = result.passed
+    ? null
+    : result.fatal && result.fatalReason && result.fatalReason !== 'objective_failed'
       ? REASON_TEXT[result.fatalReason] ?? '目标没有全部达成'
       : failedRequired.length > 0
-        ? REASON_TEXT.objective_failed ?? ''
-        : null;
+        ? `未达成必需目标：${failedRequired
+            .slice(0, 2)
+            .map((objective) => objective.label)
+            .join('、')}${failedRequired.length > 2 ? ` 等 ${failedRequired.length} 项` : ''}`
+        : result.fatalReason
+          ? REASON_TEXT[result.fatalReason] ?? '目标没有全部达成'
+          : '目标没有全部达成';
 
   return (
     <ModalDialog
       className={`overlay__panel result-panel${reduceMotion ? ' is-static' : ''}`}
       labelledBy="result-title"
       onClose={onExit}
-      initialFocusRef={result.passed && onNext ? nextRef : retryRef}
+      initialFocusRef={
+        result.fatal && rescueAvailable && onRescue
+          ? rescueRef
+          : result.passed && onNext
+            ? nextRef
+            : retryRef
+      }
       data-testid="mission-debrief"
     >
         <header className="overlay__head">
@@ -156,9 +158,7 @@ export function ResultOverlay({
             <span className="overlay__total" data-testid="result-total">
               总分 {result.total}
             </span>
-            <span className="overlay__total-roll mono-label" data-testid="debrief-roll" aria-hidden="true">
-              {roll}
-            </span>
+            <span className="mono-label">决定星级与解锁</span>
             <span className="overlay__stars" data-testid="result-stars" aria-label={`${result.stars} 星`}>
               {'★'.repeat(result.stars)}
               <span className="overlay__stars-empty">{'☆'.repeat(3 - result.stars)}</span>
@@ -209,6 +209,9 @@ export function ResultOverlay({
                 <p className="result-settlement__satisfaction" data-testid="result-satisfaction">
                   用户满意度 {settlement.satisfaction} / 100
                 </p>
+                <p className="mono-label result-settlement__hint">
+                  满意度决定 Token 充值；上方总分决定星级与解锁（两套权重用途不同）
+                </p>
                 <div className="satisfaction-breakdown" data-testid="satisfaction-breakdown">
                   <ul className="satisfaction-breakdown__items">
                     <li data-testid="sat-success">
@@ -217,21 +220,30 @@ export function ResultOverlay({
                     <li data-testid="sat-steps">
                       步数 {settlement.breakdown.stepsPoints.toFixed(1)} / 25
                     </li>
-                    <li data-testid="sat-latency">
+                    <li
+                      data-testid="sat-latency"
+                      title="只统计说话/思考/子 Agent 的基准生成耗时与推理速度，不含查询工具，也不是玩家思考用时"
+                    >
                       响应 {settlement.breakdown.latencyPoints.toFixed(1)} / 15
                     </li>
-                    <li data-testid="sat-quality">
+                    <li
+                      data-testid="sat-quality"
+                      title="质量取信任、把握度与低风险三者均值，再扣除幻觉与未核验表述"
+                    >
                       质量 {settlement.breakdown.qualityPoints.toFixed(1)} / 20
                     </li>
                   </ul>
-                  <p className="satisfaction-breakdown__inputs">
-                    步数 {settlement.breakdown.steps} / {settlement.breakdown.maxSteps}（par{' '}
-                    {settlement.breakdown.parSteps}） · 平均响应{' '}
+                  <p
+                    className="satisfaction-breakdown__inputs"
+                    title="未核验句按每条陈述去重、每条封顶 3 再累计；生成均时只计说话/思考/子 Agent"
+                  >
+                    步数 {settlement.breakdown.steps} / {settlement.breakdown.maxSteps}（标准{' '}
+                    {settlement.breakdown.parSteps} 步） · 生成均时{' '}
                     {settlement.breakdown.avgResponseSeconds.toFixed(2)} 秒 · 信任{' '}
-                    {settlement.breakdown.trust} · 风险 {settlement.breakdown.risk} · 幻觉{' '}
-                    {settlement.breakdown.hallucinationCount} · 未核验{' '}
-                    {settlement.breakdown.unverifiedStatements}（每条陈述去重、每条封顶 3） ·
-                    fatal {settlement.breakdown.fatalIndicator}
+                    {settlement.breakdown.trust} · 把握 {settlement.breakdown.confidence} · 风险{' '}
+                    {settlement.breakdown.risk} · 幻觉 {settlement.breakdown.hallucinationCount} · 未核验{' '}
+                    {settlement.breakdown.unverifiedStatements} 句 · 致命{' '}
+                    {settlement.breakdown.fatalIndicator === 1 ? '有' : '无'}
                   </p>
                 </div>
                 <dl className="result-settlement__tokens">
@@ -244,7 +256,9 @@ export function ResultOverlay({
                     <dd data-testid="result-suggested-budget">{settlement.suggestedBudget}</dd>
                   </div>
                   <div>
-                    <dt className="mono-label">钱包节余</dt>
+                    <dt className="mono-label" title="原钱包余额减去本关 Token 消耗（保底预支不直接计入钱包）">
+                      钱包节余
+                    </dt>
                     <dd data-testid="result-leftover">
                       {settlement.leftover === null ? '—' : settlement.leftover}
                     </dd>
@@ -253,6 +267,12 @@ export function ResultOverlay({
                     <dt className="mono-label">用户充值</dt>
                     <dd data-testid="result-recharge">
                       {settlement.recharge === null ? '—' : settlement.recharge}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono-label">归还预支</dt>
+                    <dd data-testid="result-advance-repaid">
+                      {settlement.advanceRepaid === null ? '—' : settlement.advanceRepaid}
                     </dd>
                   </div>
                   <div>
@@ -266,6 +286,9 @@ export function ResultOverlay({
                     <dd data-testid="result-wallet-balance">{settlement.walletBalance}</dd>
                   </div>
                 </dl>
+                <p className="mono-label result-settlement__hint" data-testid="result-wallet-formula">
+                  节余 + 充值 − 归还预支 = 下一关起始余额
+                </p>
                 {settlement.growth ? (
                   <div className="result-growth" data-testid="result-growth">
                     <span className="mono-label">成长</span>
@@ -290,15 +313,21 @@ export function ResultOverlay({
             <section className="overlay__section">
               <h3 className="mono-label">目标</h3>
               <ul className="overlay__objectives">
-                {result.objectives.map((objective) => (
+                {orderedObjectives.map((objective) => (
                   <li
                     key={objective.id}
-                    className={`overlay__objective${objective.passed ? ' is-passed' : ' is-failed'}`}
+                    className={`overlay__objective${
+                      objective.passed
+                        ? ' is-passed'
+                        : objective.required
+                          ? ' is-failed'
+                          : ' is-optional-unmet'
+                    }`}
                     data-testid={`result-objective-${objective.id}`}
                     data-passed={objective.passed ? 'true' : 'false'}
                   >
                     <span className="overlay__obj-icon" aria-hidden="true">
-                      {objective.passed ? '✔' : '✘'}
+                      {objective.passed ? '✔' : objective.required ? '✘' : '○'}
                     </span>
                     <span className="overlay__obj-label">
                       <span className="overlay__obj-req">{objective.required ? '◆' : '◇'}</span>
@@ -344,14 +373,20 @@ export function ResultOverlay({
 
         {settlement?.outcome === 'campaign-failed' ? (
           <p className="overlay__note" data-testid="retry-fee-note">
-            重试会扣除本局已用 Token 的 10% 作为试错费；选择应急修正则不扣。
+            重试不扣 Token 钱包；回到准备阶段后可调整工具挂载再开始。
           </p>
         ) : null}
 
         {result.fatal && rescueAvailable && onRescue ? (
           <div className="rescue" data-testid="rescue-offer">
             <p>恢复上一步，步数不退、token 退一半；徽章失效，本次最高 1 星。</p>
-            <button type="button" className="btn btn--primary" data-testid="rescue-button" onClick={onRescue}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              ref={rescueRef}
+              data-testid="rescue-button"
+              onClick={onRescue}
+            >
               应急修正
             </button>
             <button

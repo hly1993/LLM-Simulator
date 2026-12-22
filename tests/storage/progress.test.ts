@@ -157,6 +157,20 @@ describe('长期记录：徽章与挑战模式', () => {
     expect(progress.challenge?.daily).toEqual([
       { date: '20261221', runs: 2, best: 78, completed: true },
     ]);
+    expect(progress.challenge?.dailyCompleted).toBe(1);
+  });
+
+  it('每日已完成总天数持久累计：超过 14 天裁剪窗口后不倒退也不封顶 14', () => {
+    let progress = emptyProgress();
+    for (let day = 1; day <= 20; day += 1) {
+      const date = `202701${String(day).padStart(2, '0')}`;
+      progress = recordDailyScore(progress, date, failedResult(50, 0));
+      expect(progress.challenge.dailyCompleted).toBe(day - 1);
+      progress = recordDailyScore(progress, date, result(80, 2));
+      expect(progress.challenge.dailyCompleted).toBe(day);
+    }
+    expect(progress.challenge.daily).toHaveLength(14);
+    expect(progress.challenge.dailyCompleted).toBe(20);
   });
 });
 

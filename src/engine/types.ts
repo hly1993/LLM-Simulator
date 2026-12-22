@@ -114,6 +114,8 @@ export interface ParamSpec {
   placeholder?: string;
   required?: boolean;
   help?: string;
+  /** 工具示例参数覆盖值；null 表示示例中省略该参数交给玩家填写。choice 参数缺省在示例中省略。 */
+  example?: ToolArgValue | null;
 }
 
 export interface ToolEffect {
@@ -314,7 +316,7 @@ export type Predicate =
   | { kind: 'memoryFidelity'; factId: FactId; min: Fidelity }
   | { kind: 'memoryWritesAtLeast'; n: number }
   | { kind: 'memoryWritesAtMost'; n: number }
-  | { kind: 'focusedAtLeast'; n: number }
+  | { kind: 'focusedAtLeast'; n: number; slotIds?: string[] }
   | { kind: 'slotsOccupiedAtMost'; n: number }
   | { kind: 'stepsAtMost'; n: number }
   | { kind: 'tokensAtMost'; n: number }
@@ -332,6 +334,8 @@ export interface ObjectiveSpec {
   required: boolean;
   fatal?: boolean;
   live?: boolean;
+  /** 同组可选目标在可选分中合并占 1 个权重名额：组内任一达成即算该组达成。 */
+  scoreGroup?: string;
   predicate: Predicate;
 }
 
@@ -349,6 +353,7 @@ export interface UserPolicyTick {
     stepAtLeast?: number;
     objectiveMet?: string;
     flag?: string;
+    flagAbsent?: string;
     hiddenGoalsAtLeast?: number;
   };
   intent: UserIntent;
@@ -645,6 +650,8 @@ export interface GameStats {
   totalChars: number;
   /** 累计成功聚焦次数（不依赖会被裁剪的事件流）。 */
   focusCount: number;
+  /** 成功聚焦过的不同槽位 id（缺省旧存档回退到当前窗口 focused 槽）。 */
+  focusedSlotIds?: string[];
   /** 首次成功聚焦时的步号（旧档缺省；不依赖会被裁剪的事件流）。 */
   firstFocusStep?: number | null;
   /** 本局已执行可延迟动作的 base 秒数总和（含运行时工具失败；schema/拒绝/即时动作不计）。 */
@@ -823,6 +830,7 @@ export interface ObjectiveResult {
   required: boolean;
   passed: boolean;
   detail: string;
+  scoreGroup?: string;
 }
 
 export interface ScoreBreakdown {
@@ -984,4 +992,6 @@ export interface DebriefReport {
   badges: BadgeState[];
   summary: string;
   passed: boolean;
+  /** 本局已经做到的习惯承诺 id（结算不再把这些当「下次要改」推荐）。 */
+  metHabitIds?: HabitId[];
 }

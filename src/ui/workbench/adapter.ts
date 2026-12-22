@@ -9,6 +9,7 @@ import {
   campaignFloorBudget,
   campaignTokenLimit,
   deriveToolAccess,
+  dynamicEvidenceCapacity,
   MAX_INTELLIGENCE,
   toolLibrary,
   validateMountLoadout,
@@ -70,7 +71,7 @@ export function buildPlayerAttributes(input: BuildPlayerAttributesInput): Player
   const slotsCount = state ? state.context.slots.length : input.level.initialSlots.length;
   const dynamicCapacity = state
     ? state.context.capacity
-    : Math.max(0, input.contextCapacity - mountedCount);
+    : dynamicEvidenceCapacity(input.contextCapacity, mountedCount, input.level.capacity);
   return {
     contextCapacity: input.contextCapacity,
     contextUsed: mountedCount + slotsCount,
@@ -292,7 +293,6 @@ export function deriveFileCards(input: DeriveFileCardsInput): FileCardView[] {
             action: { kind: 'none' },
             enabled: false,
             disabledReason: null,
-            note: KNOWLEDGE_NOTE,
           });
           continue;
         }
@@ -304,7 +304,7 @@ export function deriveFileCards(input: DeriveFileCardsInput): FileCardView[] {
             action: { kind: 'focus_slot', slotId: spec.slotId },
             enabled: false,
             disabledReason: '准备阶段不可聚焦',
-            note: KNOWLEDGE_NOTE,
+            note: '进局后聚焦对应上下文槽查看来源细节',
           });
           continue;
         }
@@ -315,7 +315,7 @@ export function deriveFileCards(input: DeriveFileCardsInput): FileCardView[] {
           action: { kind: 'focus_slot', slotId: spec.slotId },
           enabled: playingReady,
           disabledReason: playingReady ? null : endedReason,
-          note: KNOWLEDGE_NOTE,
+          note: '聚焦对应上下文槽查看来源细节',
         });
         continue;
       }
@@ -443,9 +443,10 @@ export function buildPrepView(input: BuildPrepViewInput): PrepView {
   const tokenMode: 'wallet' | 'budget' = input.mode === 'campaign' ? 'wallet' : 'budget';
   const tokenFloor = campaignFloorBudget(input.level);
   const tokenStart =
-    tokenMode === 'wallet'
-      ? (input.tokenLimit ?? campaignTokenLimit(input.level, input.profile.tokenWallet))
-      : input.level.resources.tokenBudget;
+    input.tokenLimit ??
+    (tokenMode === 'wallet'
+      ? campaignTokenLimit(input.level, input.profile.tokenWallet)
+      : input.level.resources.tokenBudget);
   const tokenAdvanced =
     tokenMode === 'wallet' ? Math.max(0, tokenFloor - input.profile.tokenWallet) : 0;
   const capacityMessage = validation.overCapacity
@@ -468,6 +469,7 @@ export function buildPrepView(input: BuildPrepViewInput): PrepView {
     label: objective.label,
     required: objective.required,
     state: 'unmet',
+    ...(objective.scoreGroup !== undefined ? { scoreGroup: objective.scoreGroup } : {}),
   }));
   return {
     initialSlotCount: validation.initialSlotCount,
@@ -503,6 +505,7 @@ export function toSatisfactionBreakdownView(
     avgResponseSeconds: breakdown.avgResponseSeconds,
     latencyEff: breakdown.latencyEff,
     trust: breakdown.trust,
+    confidence: breakdown.confidence,
     risk: breakdown.risk,
     hallucinationCount: breakdown.hallucinationCount,
     unverifiedStatements: breakdown.unverifiedStatements,
@@ -560,6 +563,7 @@ export function buildSettlementView(input: BuildSettlementViewInput): ResultSett
       suggestedBudget: level.resources.tokenBudget,
       leftover: outcome.leftover,
       recharge: outcome.recharge,
+      advanceRepaid: outcome.advanceRepaid,
       nextWallet: outcome.nextWallet,
       walletBalance: outcome.profile.tokenWallet,
       growth: outcome.growth
@@ -585,6 +589,7 @@ export function buildSettlementView(input: BuildSettlementViewInput): ResultSett
     suggestedBudget: input.level.resources.tokenBudget,
     leftover: null,
     recharge: null,
+    advanceRepaid: null,
     nextWallet: null,
     walletBalance: input.profile.tokenWallet,
     growth: null,

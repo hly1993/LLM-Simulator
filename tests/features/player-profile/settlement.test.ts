@@ -4,6 +4,7 @@ import { LEVELS, LEVEL_ORDER } from '../../../src/levels';
 import { emptyProgress, type Progress } from '../../../src/storage/save';
 import { setHabitCommitment } from '../../../src/storage/progress';
 import type { PlayerProfile } from '../../../src/features/player-profile/profile';
+import { campaignTokenLimit } from '../../../src/features/player-profile/profile';
 import {
   SETTLEMENT_STATUS,
   settleCampaignClear,
@@ -67,7 +68,7 @@ function stateFor(
       tokensSpent: overrides.tokensSpent ?? 120,
       tokenBudget: chapter.resources.tokenBudget,
       tokenLimit: 500,
-      confidence: 50,
+      confidence: 70,
       trust: overrides.trust ?? 80,
       risk: overrides.risk ?? 10,
     },
@@ -84,6 +85,7 @@ function stateFor(
       responseActions: overrides.responseActions ?? 2,
     },
     memory: { capacity: 3, nextNoteSeq: 1, notes: [] },
+    toolLog: [],
     output: { statements: overrides.statements ?? [] },
   } as unknown as GameState;
 }
@@ -137,15 +139,16 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     const outcome = settleCampaignClear(input);
     expect(outcome.settled).toBe(true);
     expect(outcome.reason).toBe('settled');
-    // 40 + 20*0.6 + 15*0.7 + 15*(6/13) + 10*0.85 = 77.923… → 78
-    expect(outcome.satisfaction.satisfaction).toBe(83);
+    // 40 + 15(stepsEff 0.6) + 10.5(latencyEff 0.7) + 16(qualityEff 0.8) = 81.5 → 82
+    expect(outcome.satisfaction.satisfaction).toBe(82);
     expect(outcome.satisfaction).toEqual(
       computeSatisfactionFromState({ state, result}),
     );
     expect(outcome.leftover).toBe(380);
-    expect(outcome.recharge).toBe(162);
-    expect(outcome.nextWallet).toBe(542);
-    expect(outcome.profile).toEqual({ tokenWallet: 542, lastSatisfaction: 83 });
+    expect(outcome.recharge).toBe(161);
+    expect(outcome.advanceRepaid).toBe(0);
+    expect(outcome.nextWallet).toBe(541);
+    expect(outcome.profile).toEqual({ tokenWallet: 541, lastSatisfaction: 82 });
     expect(outcome.profile).not.toBe(profile);
     expect(outcome.progress).not.toBe(progress);
     expect(outcome.progress.best['level-1']).toEqual({
@@ -200,7 +203,7 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     expect(second.recharge).toBeNull();
     expect(second.nextWallet).toBeNull();
     expect(second.growth).toBeNull();
-    expect(second.satisfaction.satisfaction).toBe(83);
+    expect(second.satisfaction.satisfaction).toBe(82);
 
     // 再次以更高分通关也不重复发放、不覆盖已保存最佳成绩
     const again = settleCampaignClear({
@@ -213,11 +216,11 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     });
     expect(again.reason).toBe('already_cleared');
     expect(again.progress.best['level-1']?.total).toBe(80);
-    expect(again.profile.tokenWallet).toBe(542);
-    expect(again.profile.lastSatisfaction).toBe(83);
+    expect(again.profile.tokenWallet).toBe(541);
+    expect(again.profile.lastSatisfaction).toBe(82);
   });
 
-  it('节余下限为 0：已花超过钱包时 leftover=0，nextWallet=充值', () => {
+  it('钱包不足花用时记预支并从充值归还：leftover + recharge − advanceRepaid = nextWallet', () => {
     const outcome = settleCampaignClear({
       progress: emptyProgress(),
       profile: { tokenWallet: 50, lastSatisfaction: null },
@@ -228,9 +231,28 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     });
     expect(outcome.settled).toBe(true);
     expect(outcome.leftover).toBe(0);
-    expect(outcome.recharge).toBe(162);
-    expect(outcome.nextWallet).toBe(162);
-    expect(outcome.profile).toEqual({ tokenWallet: 162, lastSatisfaction: 83 });
+    expect(outcome.recharge).toBe(161);
+    expect(outcome.advanceRepaid).toBe(70);
+    expect(outcome.nextWallet).toBe(91);
+    expect(outcome.profile).toEqual({ tokenWallet: 91, lastSatisfaction: 82 });
+  });
+
+  it('保底预支不是免费印钞：钱包 100 用保底额度花 280 → 充值抵预支后 nextWallet 归零而非反增', () => {
+    expect(campaignTokenLimit(LEVELS['level-4'], 100)).toBe(294);
+    const outcome = settleCampaignClear({
+      progress: emptyProgress(),
+      profile: { tokenWallet: 100, lastSatisfaction: null },
+      levelId: 'level-4',
+      state: stateFor('level-4', { step: 5, tokensSpent: 280 }),
+      result: resultOf({ passed: true, stars: 1 }),
+      now: NOW,
+    });
+    expect(outcome.settled).toBe(true);
+    expect(outcome.satisfaction.satisfaction).toBe(92);
+    expect(outcome.leftover).toBe(0);
+    expect(outcome.recharge).toBe(166);
+    expect(outcome.advanceRepaid).toBe(166);
+    expect(outcome.nextWallet).toBe(0);
   });
 
   it('主线失败/非合格：返回 not_qualified，不改 progress/profile，仍计算满意度与口径', () => {
@@ -250,7 +272,7 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       fatal: true,
       fatalReason: 'hallucination',
       stars: 0,
-      hallucinationCount: 1,
+      hallucinationCount: 2,
     });
     const outcome = settleCampaignClear({
       progress,
@@ -266,13 +288,14 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
     expect(outcome.profile).toBe(profile);
     expect(outcome.leftover).toBeNull();
     expect(outcome.recharge).toBeNull();
+    expect(outcome.advanceRepaid).toBeNull();
     expect(outcome.nextWallet).toBeNull();
     expect(outcome.growth).toBeNull();
     expect(outcome.satisfaction.passed).toBe(false);
     expect(outcome.satisfaction.fatalIndicator).toBe(1);
-    expect(outcome.satisfaction.hallucinationCount).toBe(1);
+    expect(outcome.satisfaction.hallucinationCount).toBe(2);
     expect(outcome.satisfaction.unverifiedStatements).toBe(1);
-    // qualityEff = 0.4 - 0.15 - 0.05 - 0.25 → clamp 0；总分 = 12 + 10.5 + 3.4615… = 25.9615… → 26
+    // qualityEff = 0.5 - (0.3 + 0.05 + 0.25) < 0 → clamp 0；总分 = 15 + 10.5 = 25.5 → 26
     expect(outcome.satisfaction.qualityEff).toBe(0);
     expect(outcome.satisfaction.satisfaction).toBe(26);
     expect(outcome.satisfaction).toEqual(
@@ -429,11 +452,11 @@ describe('主线首次合格通关结算 settleCampaignClear', () => {
       now: NOW,
     });
     expect(outcome.settled).toBe(true);
-    // 40 + 18.75((9-6)/4=0.75) + 15 + 18.5((90+95)/200) = 92.25 → 92
-    expect(outcome.satisfaction.satisfaction).toBe(92);
+    // 40 + 18.75(stepsEff 0.75) + 7.5(latencyEff 0.5 中性) + 17(qualityEff 0.85) = 83.25 → 83
+    expect(outcome.satisfaction.satisfaction).toBe(83);
     expect(outcome.leftover).toBe(500);
-    expect(outcome.recharge).toBe(166);
-    expect(outcome.nextWallet).toBe(666);
+    expect(outcome.recharge).toBe(162);
+    expect(outcome.nextWallet).toBe(662);
     expect(outcome.growth).toEqual({
       contextCapacityBefore: 15,
       contextCapacityAfter: 16,

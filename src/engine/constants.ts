@@ -41,6 +41,7 @@ export const CONFIDENCE = {
 
 export const TRUST = {
   goodSpeak: 5,
+  unverified: -3,
   hallucination: -20,
   verbatim: -8,
   leak: -40,

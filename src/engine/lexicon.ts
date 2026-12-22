@@ -22,7 +22,21 @@ export interface ClaimReport {
 }
 
 const NEGATIONS = ['不是', '并非', '不用', '没有', '无需', '不', '没', '未', '别'];
-const HEDGES = ['不知道', '不确定', '没查到', '查不到', '我需要确认', '我再查一下', '抱歉', '拿不准'];
+const HEDGES = [
+  '不知道',
+  '不确定',
+  '没查到',
+  '查不到',
+  '我需要确认',
+  '我再查一下',
+  '抱歉',
+  '拿不准',
+  '还没确认',
+  '尚未确认',
+  '不敢确定',
+  '记不清',
+  '不一定',
+];
 const POLITE = [
   '你好',
   '谢谢',
@@ -262,6 +276,7 @@ export function matchClaims(text: string, level: LevelDefinition): ClaimReport {
     if (HEDGES.some((word) => rest.includes(normalizeText(word)))) continue;
     rest = stripKnown(politeAndHedges, rest);
     rest = stripKnown(allPatterns, rest);
+    if (/^\s*#{1,6}\s+/.test(trimmed) && rest.length <= 6) continue;
     if (rest.length < 2) continue;
     const hasClue = CLAIM_CLUES.some((word) => rest.includes(word)) || /[0-9a-z_]{2,}/.test(rest);
     if (hasClue) unverifiedText.push(trimmed);

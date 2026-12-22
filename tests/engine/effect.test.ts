@@ -281,3 +281,20 @@ describe('事件裁剪后的差异卡', () => {
     expect(report.tips.some((tip) => tip.includes('被挤出窗口'))).toBe(true);
   });
 });
+
+describe('步数代价在效果卡可见', () => {
+  it('说话推进步数时，效果卡 resource 行包含「步数」且标记为不利变化', () => {
+    const before = createGame(testLevel());
+    const after = applyAction(before, { kind: 'speak', text: '核心事实成立。' }).state;
+    const report = buildTurnEffect(before, after, { action: 'speak', detailMode: false });
+    const stepRow = report.rows.find((row) => row.id === 'resource:step');
+    expect(stepRow).toMatchObject({ label: '步数', before: '0', after: '1', delta: 1, good: false });
+  });
+
+  it('即时动作不推进步数时，非详细模式不显示步数行', () => {
+    const before = createGame(testLevel());
+    const after = applyAction(before, { kind: 'focus', slotId: 'usr-1' }).state;
+    const report = buildTurnEffect(before, after, { action: 'focus', detailMode: false });
+    expect(report.rows.find((row) => row.id === 'resource:step')).toBeUndefined();
+  });
+});

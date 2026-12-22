@@ -57,7 +57,7 @@ describe('工作台布局（AC-WB-01）', () => {
     expect(footer.tagName).toBe('FOOTER');
     expect(footer).toHaveAttribute('aria-label', '属性');
     expect(screen.getByTestId('attribute-bar')).toBeInTheDocument();
-    expect(within(footer).getByTestId('resource-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('input-dock').contains(screen.getByTestId('resource-bar'))).toBe(true);
 
     const root = screen.getByTestId('workbench');
     expect(root).toHaveAttribute('data-phase', 'playing');
@@ -282,6 +282,7 @@ describe('工作台响应式与样式契约（1600×1000 / 1024×768）', () => 
       rerenderWith(makePlayingVm({ game: { waiting: null, lastEffect: sampleEffect } }));
       expect(scrollSpy).toHaveBeenCalledTimes(1);
       expect(scrollSpy.mock.contexts[0]).toBe(screen.getByTestId('effect-window'));
+      expect(scrollSpy.mock.calls.at(-1)?.[0]).toEqual({ block: 'nearest' });
     } finally {
       Object.defineProperty(Element.prototype, 'scrollIntoView', {
         configurable: true,
@@ -423,5 +424,22 @@ describe('工作台键盘与焦点（AC-WB-01 / §6.2）', () => {
     expect(screen.queryByTestId('undo-confirm')).toBeNull();
     expect(actions.onAction).not.toHaveBeenCalled();
     expect(actions.onUndo).not.toHaveBeenCalled();
+  });
+});
+
+describe('运行首屏信息优先级与资源可见性', () => {
+  it('上下文槽位与文件区在简报目标列表之前，本局资源条紧邻动作台（input-dock）', () => {
+    renderWorkbench();
+    const left = screen.getByTestId('workbench-left');
+    const slotBay = screen.getByTestId('slot-bay');
+    const files = screen.getByTestId('files-panel');
+    const brief = screen.getByTestId('brief-drawer');
+    expect(left.contains(slotBay) && left.contains(brief)).toBe(true);
+    expect(slotBay.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(files.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+
+    const dock = screen.getByTestId('input-dock');
+    expect(dock.contains(screen.getByTestId('resource-bar'))).toBe(true);
+    expect(screen.getByTestId('footer').contains(screen.getByTestId('resource-bar'))).toBe(false);
   });
 });

@@ -74,6 +74,8 @@ export interface Progress {
     drillBest: Partial<Record<DrillScenario, number>>;
     drillRuns: Partial<Record<DrillScenario, number>>;
     daily: Array<{ date: string; runs: number; best: number; completed: boolean }>;
+    /** 历史累计每日挑战通关天数（不受 daily 明细只留 14 条影响）。 */
+    dailyCompleted: number;
   };
 }
 
@@ -204,7 +206,7 @@ export function emptyProgress(): Progress {
     habitHistory: [],
     migratedFromV1: false,
     badges: {},
-    challenge: { expertBest: {}, drillBest: {}, drillRuns: {}, daily: [] },
+    challenge: { expertBest: {}, drillBest: {}, drillRuns: {}, daily: [], dailyCompleted: 0 },
   };
 }
 
@@ -584,9 +586,10 @@ function isStatsShape(value: unknown): boolean {
     return false;
   }
   return (
-    value.firstFocusStep === undefined ||
-    value.firstFocusStep === null ||
-    isNumber(value.firstFocusStep)
+    (value.firstFocusStep === undefined ||
+      value.firstFocusStep === null ||
+      isNumber(value.firstFocusStep)) &&
+    (value.focusedSlotIds === undefined || isStringArray(value.focusedSlotIds))
   );
 }
 
@@ -816,6 +819,7 @@ function sanitizeChallenge(value: unknown): Progress['challenge'] {
     drillBest: {},
     drillRuns: {},
     daily: [],
+    dailyCompleted: 0,
   };
   if (!isRecord(value)) return empty;
   const expertBest: Partial<Record<StaticLevelId, number>> = {};
@@ -857,7 +861,12 @@ function sanitizeChallenge(value: unknown): Progress['challenge'] {
         }))
         .slice(-14)
     : [];
-  return { expertBest, drillBest, drillRuns, daily };
+  const completedInWindow = daily.filter((entry) => entry.completed).length;
+  const dailyCompleted =
+    isNumber(value.dailyCompleted) && value.dailyCompleted >= 0
+      ? Math.max(Math.trunc(value.dailyCompleted), completedInWindow)
+      : completedInWindow;
+  return { expertBest, drillBest, drillRuns, daily, dailyCompleted };
 }
 
 function sanitizePrefs(value: unknown): Prefs {

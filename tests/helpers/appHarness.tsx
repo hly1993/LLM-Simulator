@@ -238,8 +238,7 @@ export function sandboxPassActions(level: LevelDefinition): Action[] {
     const ratio = level.facts.find((fact) => fact.id === 'policy.ratio')?.label ?? '';
     const owner = level.facts.find((fact) => fact.id === 'policy.owner')?.label ?? '';
     return [
-      { kind: 'tool', tool: 'search_docs', argsText: JSON.stringify({ query: '灰度比例' }) },
-      { kind: 'tool', tool: 'ask_user', argsText: JSON.stringify({ question: '负责人是谁？' }) },
+      { kind: 'tool', tool: 'search_docs', argsText: JSON.stringify({ query: '发布政策' }) },
       { kind: 'speak', text: `${ratio}。${owner}。` },
     ];
   }

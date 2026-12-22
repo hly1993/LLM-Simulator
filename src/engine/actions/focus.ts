@@ -43,6 +43,7 @@ export function handleFocus(
   next.stats = {
     ...next.stats,
     focusCount: next.stats.focusCount + 1,
+    focusedSlotIds: [...(state.stats.focusedSlotIds ?? []), action.slotId],
     firstFocusStep: next.stats.firstFocusStep ?? step,
   };
   adjustResource(next, events, step, 'attention', -COST.focus.attention, '聚焦观察');

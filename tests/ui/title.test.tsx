@@ -119,3 +119,40 @@ describe('TitleScreen：快速模式', () => {
     expect(onToggleQuick).toHaveBeenCalled();
   });
 });
+
+describe('TitleScreen：主按钮标签、中文名与 LLM 状态可见', () => {
+  const baseProps = {
+    progress: emptyProgress(),
+    prefs: defaultPrefs(),
+    hasRun: false,
+    notice: null,
+    onStart: () => undefined,
+    onLevels: () => undefined,
+    onContinue: () => undefined,
+    onReset: () => undefined,
+    onReplayIntro: () => undefined,
+    onToggleLlmAssist: () => undefined,
+    onToggleDetail: () => undefined,
+  };
+
+  it('主按钮默认「开始主线任务」，支持传入「继续主线」标签并触发 onStart', () => {
+    const onStart = vi.fn();
+    const { rerender } = render(<TitleScreen {...baseProps} />);
+    expect(screen.getByRole('button', { name: '开始主线任务' })).toBeInTheDocument();
+
+    rerender(
+      <TitleScreen {...baseProps} onStart={onStart} startLabel="继续主线：把纪要变成发布说明" />,
+    );
+    const primary = screen.getByRole('button', { name: '继续主线：把纪要变成发布说明' });
+    fireEvent.click(primary);
+    expect(onStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('显示中文作品名与传入的 LLM 用户模式状态标识', () => {
+    render(
+      <TitleScreen {...baseProps} llmStatusLabel="用户模拟：脚本台词回退（未接入 LLM）" />,
+    );
+    expect(screen.getByTestId('title-cn-name')).toHaveTextContent('Agent 内部');
+    expect(screen.getByTestId('title-llm-status')).toHaveTextContent('脚本台词回退');
+  });
+});

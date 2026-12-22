@@ -20,19 +20,18 @@ export interface PlayerProfile {
 export const INITIAL_TOKEN_WALLET = 500;
 export const BASE_CONTEXT_CAPACITY = 10;
 export const MAX_CONTEXT_CAPACITY = 16;
-/** 固定基础值：本版推理速度不随通关 / 智力成长。 */
+/** 推理速度基础值与每通关一关的增量（只随主线进度成长，不受知识收藏影响）。 */
 export const REASONING_SPEED = 1.0;
+export const REASONING_SPEED_PER_CLEAR = 0.05;
 export const MAX_INTELLIGENCE = 13;
-/** 主线保底预算：建议预算的 70%，钱包不足时由用户预支，避免软锁。 */
+/** 主线保底预算：建议预算的 70%，钱包不足时由用户预支（预支部分结算时从充值归还），避免软锁。 */
 export const CAMPAIGN_FLOOR_RATIO = 0.7;
-/** 主线失败后选择“重试”的试错费比例：本局已用 Token 的 10%。 */
-export const CAMPAIGN_RETRY_FEE_RATE = 0.1;
 
 export function campaignFloorBudget(level: LevelDefinition): number {
   return Math.ceil(level.resources.tokenBudget * CAMPAIGN_FLOOR_RATIO);
 }
 
-/** 本关实际可动用的钱包口径：钱包不足保底时按保底预支。 */
+/** 本关起始预支/钱包可用口径：钱包不足保底时按保底预支（仅用于本关 Token 上限）。 */
 export function campaignStartingWallet(level: LevelDefinition, tokenWallet: number): number {
   return Math.max(tokenWallet, campaignFloorBudget(level));
 }
@@ -42,9 +41,13 @@ export function campaignTokenLimit(level: LevelDefinition, tokenWallet: number):
   return Math.min(level.resources.tokenBudget, campaignStartingWallet(level, tokenWallet));
 }
 
-export function campaignRetryFee(tokensSpent: number): number {
-  if (!Number.isFinite(tokensSpent) || tokensSpent <= 0) return 0;
-  return Math.round(tokensSpent * CAMPAIGN_RETRY_FEE_RATE);
+/** 动态证据容量：既受玩家属性容量减挂载数约束，也不超过关卡自身的窗口上限。 */
+export function dynamicEvidenceCapacity(
+  playerContextCapacity: number,
+  mountedCount: number,
+  levelCapacity: number,
+): number {
+  return Math.max(0, Math.min(playerContextCapacity - mountedCount, levelCapacity));
 }
 
 export function defaultProfile(): PlayerProfile {
@@ -75,8 +78,10 @@ export function intelligence(progress: Progress): number {
   return Math.min(MAX_INTELLIGENCE, count);
 }
 
-export function reasoningSpeed(): number {
-  return REASONING_SPEED;
+export function reasoningSpeed(progress?: Progress): number {
+  if (!progress) return REASONING_SPEED;
+  const speed = REASONING_SPEED + REASONING_SPEED_PER_CLEAR * clearedStoryLevelCount(progress);
+  return Math.round(speed * 100) / 100;
 }
 
 /** 已解锁工具：由主线通关数推导（TOOL_UNLOCK = 通关第 N 关后解锁，0 = 初始可用）。 */
@@ -188,7 +193,11 @@ export function validateMountLoadout(input: MountValidationInput): MountValidati
   const mountedCount = uniqueMounted.length;
   const mountable = new Set(mountableTools(input.level, input.progress, input.mode));
   const invalidTools = uniqueMounted.filter((id) => !mountable.has(id));
-  const dynamicCapacity = Math.max(0, playerContextCapacity - mountedCount);
+  const dynamicCapacity = dynamicEvidenceCapacity(
+    playerContextCapacity,
+    mountedCount,
+    input.level.capacity,
+  );
   const remainingCapacity = playerContextCapacity - initialSlotCount - mountedCount;
   const overCapacity = initialSlotCount + mountedCount > playerContextCapacity;
   const reason: MountValidation['reason'] =

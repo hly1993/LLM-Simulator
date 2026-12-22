@@ -134,6 +134,20 @@
   position: relative;
 }
 
+.title__cn-name {
+  margin: 4px 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--c-context);
+}
+
+.title__llm-status {
+  flex: 0 0 100%;
+  color: var(--c-text-dim);
+  font-size: 11px;
+}
+
 .title__wordmark {
   position: relative;
   font-size: clamp(40px, 6vw, 72px);

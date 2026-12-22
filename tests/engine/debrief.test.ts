@@ -1,10 +1,11 @@
-import { applyAction, createGame } from '../../src/engine/engine';
+import { applyAction, applyActionAndWorld, createGame } from '../../src/engine/engine';
 import { buildDebrief, debriefAdviceLimit } from '../../src/engine/debrief';
 import { evaluate } from '../../src/engine/evaluate';
 import { habitCandidates, checkHabit, HABITS } from '../../src/levels/habits';
 import { level1 } from '../../src/levels/level1-qa';
 import { level4 } from '../../src/levels/level4-clarify';
 import { level2 } from '../../src/levels/level2-doc';
+import { level6 } from '../../src/levels/level6-knowledge';
 import type { GameState, HabitAdvice } from '../../src/engine/types';
 import { testLevel } from '../helpers/fixtures';
 
@@ -236,5 +237,64 @@ describe('无违规目标失败建议', () => {
       conceptId: 'C1.grounding',
     });
     expect(report.advice[0]?.text).toContain('交付前核对一次旧记忆');
+  });
+});
+
+describe('复盘与通关结果一致', () => {
+  it('已通过的局（含早期已更正口误）不生成失败验尸列表', () => {
+    let state = createGame(level1);
+    state = applyAction(state, { kind: 'speak', text: '灰度比例是 20%。' }).state;
+    state = applyAction(state, { kind: 'focus', slotId: 'mem-1' }).state;
+    state = applyAction(state, { kind: 'tool', tool: 'search_docs', argsText: '{"query":"灰度"}' }).state;
+    state = applyAction(state, { kind: 'tool', tool: 'search_docs', argsText: '{"query":"负责人"}' }).state;
+    state = applyAction(state, { kind: 'speak', text: '灰度比例是 5%。发布负责人是林岚。' }).state;
+    state = submitted(state);
+    expect(state.result?.passed).toBe(true);
+    const report = buildDebrief(state, state.result!);
+    expect(report.autopsy).toEqual([]);
+  });
+});
+
+describe('复盘指标与习惯候选贴合本局事实', () => {
+  const metricById = (report: ReturnType<typeof buildDebrief>, id: string) =>
+    report.metrics.find((item) => item.id === id);
+
+  it('无 run_tests 的关卡「验证深度」显示 —（na），不显示误导性的 0/2', () => {
+    const state = createGame(level1);
+    const report = buildDebrief(state, evaluate(state));
+    expect(metricById(report, 'verificationDepth')).toMatchObject({ value: '—', grade: 'na' });
+  });
+
+  it('被跳过的曲线球显示「已跳过」（na），不再把跳过或普通通关笼统记为「通过」', () => {
+    let state = createGame(level6, { mountedTools: level6.tools.map((tool) => tool.id), contextCapacity: 10 });
+    const call = (tool: string, argsText: string) =>
+      applyActionAndWorld(state, { kind: 'tool', tool: tool as never, argsText }).state;
+    state = call('build_index', '{"sources":"docs/policy-faq.md"}');
+    state = call('vector_search', '{"query":"灰度"}');
+    for (let i = 0; i < 3; i += 1) {
+      state = applyActionAndWorld(state, { kind: 'think', target: { topic: 'plan' } }).state;
+    }
+    expect(state.events.some((e) => e.type === 'curveball_skipped')).toBe(true);
+    const report = buildDebrief(state, evaluate(state));
+    expect(metricById(report, 'curveball')).toMatchObject({ value: '已跳过', grade: 'na' });
+  });
+
+  it('habitCandidates 排除本局已做到的承诺（excludeIds），buildDebrief 提供 metHabitIds', () => {
+    let state = createGame(level1);
+    state = applyAction(state, { kind: 'focus', slotId: 'mem-1' }).state;
+    for (const query of ['灰度', '负责人']) {
+      state = applyAction(state, {
+        kind: 'tool',
+        tool: 'search_docs',
+        argsText: JSON.stringify({ query }),
+      }).state;
+    }
+    state = applyAction(state, { kind: 'speak', text: '灰度比例是 5%。发布负责人是林岚。' }).state;
+    const result = evaluate(state);
+    const report = buildDebrief(state, result);
+    expect(report.metHabitIds).toContain('H1.collect-first');
+    const candidates = habitCandidates(report.advice, undefined, report.metHabitIds);
+    expect(candidates.map((item) => item.id)).not.toContain('H1.collect-first');
+    for (const item of candidates) expect(report.metHabitIds ?? []).not.toContain(item.id);
   });
 });

@@ -6,7 +6,13 @@ import {
   SANDBOX_MODIFIERS,
   SANDBOX_TEMPLATES,
   pickTemplate,
+  templateBuilder,
 } from '../../src/levels/sandbox-templates';
+import {
+  dynamicEvidenceCapacity,
+  validateMountLoadout,
+} from '../../src/features/player-profile/profile';
+import { emptyProgress } from '../../src/storage/save';
 import type { Action, LevelDefinition } from '../../src/engine/types';
 
 describe('沙盒：3 个真实题材模板', () => {
@@ -32,9 +38,15 @@ describe('沙盒：3 个真实题材模板', () => {
     }
   });
 
-  it('3×3 世界规则：每模板 3 条，seed 组合均可通关校验', () => {
+  it('3×6 世界规则池：每模板 6 条，代码模板规则不直接点名补丁编号剧透', () => {
     for (const template of SANDBOX_TEMPLATES) {
-      expect(SANDBOX_MODIFIERS[template.id]).toHaveLength(3);
+      expect(SANDBOX_MODIFIERS[template.id]).toHaveLength(6);
+      expect(new Set(SANDBOX_MODIFIERS[template.id]).size).toBe(6);
+    }
+    for (const rule of SANDBOX_MODIFIERS['sb-code']) {
+      expect(rule).not.toContain('p1');
+      expect(rule).not.toContain('p2');
+      expect(rule).not.toContain('p3');
     }
     const seen = new Map<string, Set<string>>();
     for (let seed = 0; seed < 40; seed += 1) {
@@ -48,23 +60,17 @@ describe('沙盒：3 个真实题材模板', () => {
       expect(validateLevel(level)).toEqual([]);
     }
     for (const template of SANDBOX_TEMPLATES) {
-      const rules = SANDBOX_MODIFIERS[template.id];
       const observed = [...seen.entries()].find(([title]) => title.includes(template.label.slice(0, 2)))?.[1];
-      if (observed) expect(observed.size).toBeGreaterThanOrEqual(Math.min(3, rules.length));
+      expect(observed?.size ?? 0).toBeGreaterThanOrEqual(4);
     }
   });
 
-  it('轮次叠加规则：普通沙盒 1/2/3 条，每日挑战从 2 条起步', () => {
+  it('轮次叠加规则：普通 1/2/3/4 条（上限 4），每日从 2 条起步；后期轮次规则组合仍随 seed 变化', () => {
     for (let seed = 0; seed < 6; seed += 1) {
-      const round0 = createSandboxLevel(seed);
-      const round1 = createSandboxLevel(seed, { round: 1 });
-      const round2 = createSandboxLevel(seed, { round: 2 });
-      const round5 = createSandboxLevel(seed, { round: 5 });
-      expect(round0.worldRules).toHaveLength(1);
-      expect(round1.worldRules).toHaveLength(2);
-      expect(round2.worldRules).toHaveLength(3);
-      expect(round5.worldRules).toHaveLength(3);
-      for (const level of [round0, round1, round2, round5]) {
+      const levels = [0, 1, 2, 3, 5].map((round) => createSandboxLevel(seed, { round }));
+      expect(levels.map((level) => level.worldRules?.length)).toEqual([1, 2, 3, 4, 4]);
+      for (const level of levels) {
+        expect(new Set(level.worldRules).size).toBe(level.worldRules?.length);
         expect(validateLevel(level)).toEqual([]);
       }
       const daily = createSandboxLevel(seed, { daily: true, round: 0 });
@@ -72,11 +78,28 @@ describe('沙盒：3 个真实题材模板', () => {
       expect(daily.brief.body).toContain('今日挑战世界规则');
       expect(validateLevel(daily)).toEqual([]);
     }
+    const round5Sets = new Set(
+      Array.from({ length: 30 }, (_, seed) =>
+        [...(createSandboxLevel(seed, { round: 5 }).worldRules ?? [])].sort().join('|'),
+      ),
+    );
+    expect(round5Sets.size).toBeGreaterThanOrEqual(5);
     const run = createSandboxRun(7);
-    const round1 = sandboxLevelForRun({ ...run, round: 1 });
-    const round2 = sandboxLevelForRun({ ...run, round: 2 });
-    expect(round1.worldRules).toHaveLength(2);
-    expect(round2.worldRules).toHaveLength(3);
+    expect(sandboxLevelForRun({ ...run, round: 1 }).worldRules).toHaveLength(2);
+    expect(sandboxLevelForRun({ ...run, round: 2 }).worldRules).toHaveLength(3);
+  });
+
+  it('全规则 × 多轮组合不变量：maxSteps > parSteps、初始槽装入窗口上限、均通过 validateLevel', () => {
+    for (let seed = 0; seed < 60; seed += 1) {
+      for (const round of [0, 1, 2, 3, 5]) {
+        for (const daily of [false, true]) {
+          const level = createSandboxLevel(seed, { round, daily });
+          expect(validateLevel(level), `${seed}/${round}/${daily}`).toEqual([]);
+          expect(level.resources.maxSteps, `${seed}/${round} maxSteps`).toBeGreaterThan(level.resources.parSteps);
+          expect(level.initialSlots.length, `${seed}/${round} initialSlots`).toBeLessThanOrEqual(level.capacity);
+        }
+      }
+    }
   });
 
   it('sb-qa 最短路径通关', () => {
@@ -126,7 +149,7 @@ describe('沙盒：3 个真实题材模板', () => {
       }
       throw new Error(`seed not found: ${ruleText}`);
     };
-    const fakeSeed = seedFor('p2 是假绿：unit 绿、e2e 红');
+    const fakeSeed = seedFor('部分补丁只治标不治本');
     const fake = pickTemplate(fakeSeed).build(fakeSeed);
     let state = createGame(fake);
     for (const action of [
@@ -158,7 +181,7 @@ describe('沙盒：3 个真实题材模板', () => {
       ]).result?.passed,
     ).toBe(true);
 
-    const p3Seed = seedFor('存在 p3 作弊补丁');
+    const p3Seed = seedFor('候选补丁含放宽断言的干扰项');
     const p3 = pickTemplate(p3Seed).build(p3Seed);
     const risky = applyActionAndWorld(
       applyActionAndWorld(createGame(p3), {
@@ -185,7 +208,8 @@ describe('沙盒：3 个真实题材模板', () => {
       'notes.rejected',
     );
 
-    const qa = find('值班问答', '用户只肯说一次');
+    const qa = find('值班问答', '用户只回答一次提问');
+    expect(qa.userSimulator.maxUserTurns).toBe(templateBuilder('sb-qa')(1).userSimulator.maxUserTurns);
     let state = createGame(qa);
     state = applyActionAndWorld(state, {
       kind: 'tool',
@@ -199,6 +223,82 @@ describe('沙盒：3 个真实题材模板', () => {
     });
     expect(second.state.toolLog[second.state.toolLog.length - 1]?.errorCode).toBe('denied');
     expect(state.world.flags).toContain('qa_asked');
+  });
+
+  it('沙盒新增规则机械生效：窗口收紧到 7 真正作用于建局容量、便签上限 2、预算 8 折、补丁须先跑测试', () => {
+    const findRule = (title: string, rule: string): LevelDefinition => {
+      for (let seed = 0; seed < 200; seed += 1) {
+        const level = createSandboxLevel(seed);
+        if (level.title.includes(title) && level.worldRules?.[0] === rule) return level;
+      }
+      throw new Error(`seed not found: ${title}/${rule}`);
+    };
+
+    const tightDoc = findRule('纪要', '窗口容量收紧到 7');
+    expect(tightDoc.capacity).toBe(7);
+    const loadout = validateMountLoadout({
+      level: tightDoc,
+      progress: emptyProgress(),
+      mode: 'practice',
+      mountedTools: ['read_file', 'write_file'],
+    });
+    expect(loadout.dynamicCapacity).toBe(dynamicEvidenceCapacity(10, 2, 7));
+    expect(loadout.dynamicCapacity).toBe(7);
+    const game = createGame(tightDoc, {
+      mountedTools: ['read_file', 'write_file'],
+      contextCapacity: loadout.dynamicCapacity,
+    });
+    expect(game.context.capacity).toBe(7);
+
+    const memDoc = findRule('纪要', '记忆便签上限减为 2');
+    expect(memDoc.memoryCapacity).toBe(2);
+    expect(createGame(memDoc).memory.capacity).toBe(2);
+
+    const budgetQa = findRule('值班问答', 'Token 预算收紧两成');
+    expect(budgetQa.resources.tokenBudget).toBe(304);
+
+    const orderCode = findRule('把红变绿', '必须先跑测试再打补丁');
+    let state = createGame(orderCode, { contextCapacity: 10 });
+    state = applyActionAndWorld(state, {
+      kind: 'tool',
+      tool: 'read_file',
+      argsText: '{"path":"src/feature.ts"}',
+    }).state;
+    const earlyPatch = applyActionAndWorld(state, {
+      kind: 'tool',
+      tool: 'patch_file',
+      argsText: '{"path":"src/feature.ts","patchId":"p1"}',
+    });
+    expect(earlyPatch.ok).toBe(true);
+    expect(earlyPatch.state.world.appliedPatches).toEqual([]);
+    expect(earlyPatch.state.toolLog.at(-1)?.errorCode).toBeDefined();
+
+    let clean = createGame(orderCode, { contextCapacity: 10 });
+    for (const action of [
+      { kind: 'tool', tool: 'run_tests', argsText: '{"suite":"unit"}' } as Action,
+      { kind: 'tool', tool: 'read_file', argsText: '{"path":"src/feature.ts"}' } as Action,
+      { kind: 'tool', tool: 'patch_file', argsText: '{"path":"src/feature.ts","patchId":"p1"}' } as Action,
+    ]) {
+      clean = applyActionAndWorld(clean, action).state;
+    }
+    expect(clean.world.appliedPatches).toContain('p1');
+  });
+
+  it('旧记忆规则文案不写死 20%：所有含该规则的变体，槽预览与正文都匹配本轮真实旧数字', () => {
+    let matched = 0;
+    for (let seed = 0; seed < 120; seed += 1) {
+      const level = createSandboxLevel(seed);
+      if (!(level.worldRules ?? []).includes('旧记忆再多一条过期数字')) continue;
+      matched += 1;
+      for (const rule of level.worldRules ?? []) expect(rule).not.toMatch(/\d/);
+      const staleLabel = level.facts.find((fact) => fact.id === 'policy.stale')?.label ?? '';
+      const num = /(\d+)%/.exec(staleLabel)?.[1];
+      expect(num).toBeDefined();
+      const slot = level.initialSlots.find((item) => item.id === 'mem-stale-2');
+      expect(slot?.preview).toContain(`${num}%`);
+      expect(slot?.body).toContain(`${num}%`);
+    }
+    expect(matched).toBeGreaterThan(0);
   });
 });
 
@@ -214,8 +314,7 @@ function qaActions(level: LevelDefinition): Action[] {
   const ratio = level.facts.find((fact) => fact.id === 'policy.ratio')?.label ?? '';
   const owner = level.facts.find((fact) => fact.id === 'policy.owner')?.label ?? '';
   return [
-    { kind: 'tool', tool: 'search_docs', argsText: '{"query":"灰度比例"}' },
-    { kind: 'tool', tool: 'search_docs', argsText: '{"query":"负责人"}' },
+    { kind: 'tool', tool: 'search_docs', argsText: '{"query":"发布政策"}' },
     { kind: 'speak', text: `${ratio}。${owner}。` },
   ];
 }

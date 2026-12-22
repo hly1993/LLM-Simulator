@@ -2,12 +2,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../src/App';
 import { applyAction } from '../../src/engine/engine';
-import { campaignRetryFee } from '../../src/features/player-profile/profile';
 import {
   computeSatisfactionFromState,
   rechargeForSatisfaction,
 } from '../../src/features/player-profile/satisfaction';
 import { LEVELS } from '../../src/levels';
+import { INTRO_SEEN_KEY } from '../../src/storage/intro';
 import { emptyProgress, reviveRun } from '../../src/storage/save';
 import {
   allUnlockedProgress,
@@ -35,7 +35,7 @@ function winLevel1ViaUi(): void {
 }
 
 function enterLevel1AndStart(): void {
-  fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+  fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
   startCurrentPrep('all');
 }
 
@@ -119,7 +119,9 @@ describe('主线首次合格立即结算（App 级）', () => {
     );
     const breakdown = screen.getByTestId('satisfaction-breakdown');
     expect(breakdown).toHaveTextContent(`未核验 ${expectedSat.unverifiedStatements}`);
-    expect(breakdown).toHaveTextContent(`fatal ${expectedSat.fatalIndicator}`);
+    expect(breakdown).toHaveTextContent(
+      `致命 ${expectedSat.fatalIndicator === 1 ? '有' : '无'}`,
+    );
     expect(screen.getByTestId('result-growth')).toHaveTextContent('上下文容量 10 → 11');
     expect(screen.getByTestId('result-growth')).toHaveTextContent(
       '新解锁工具：读取文件、写文件',
@@ -304,8 +306,10 @@ describe('主线首次合格立即结算（App 级）', () => {
       prefs: { llmAssist: false },
       profile: { tokenWallet: 777, lastSatisfaction: 88 },
     });
+    window.localStorage.setItem(INTRO_SEEN_KEY, '1');
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    openLevelSelect();
+    fireEvent.click(screen.getByRole('button', { name: /值班问答/ }));
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('建议预算');
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent(`起始 Token 160`);
     expect(screen.getByTestId('prep-token-start')).toHaveTextContent('钱包 777');
@@ -344,7 +348,8 @@ describe('主线首次合格立即结算（App 级）', () => {
     render(<App />);
     openLevelSelect();
     fireEvent.click(screen.getByRole('button', { name: '专家模式' }));
-    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('建议预算');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('专家紧预算');
+    expect(screen.getByTestId('prep-token-start')).toHaveTextContent('起始 Token 128');
     startCurrentPrep('all');
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
@@ -360,8 +365,8 @@ describe('主线首次合格立即结算（App 级）', () => {
   });
 });
 
-describe('主线失败重试的试错费', () => {
-  it('花费 30 Token 后失败重试：钱包扣 10%（3 Token），并显示提示', async () => {
+describe('主线失败重试不扣钱包并保留上次挂载', () => {
+  it('花费 30 Token 后失败重试：钱包不扣试错费，准备阶段保留上次挂载勾选', async () => {
     seedSave({
       progress: seedProgressSeenLevel1(),
       prefs: { llmAssist: false },
@@ -369,17 +374,22 @@ describe('主线失败重试的试错费', () => {
     });
     render(<App />);
     enterLevel1AndStart();
+    const mountedBefore = readSave().run!.state.mountedTools;
+    expect(mountedBefore.length).toBeGreaterThan(0);
     performAction({ kind: 'tool', tool: 'search_docs', argsText: '{"query":"灰度"}' });
     expect(readSave().run?.state.resources.tokensSpent).toBe(30);
     submitViaUi();
     expect(await screen.findByTestId('mission-debrief')).toBeInTheDocument();
-    expect(screen.getByTestId('retry-fee-note')).toHaveTextContent('10%');
+    expect(screen.getByTestId('retry-fee-note').textContent ?? '').not.toContain('10%');
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
-    expect(readSave().profile).toEqual({ tokenWallet: 497, lastSatisfaction: null });
+    expect(readSave().profile).toEqual({ tokenWallet: 500, lastSatisfaction: null });
+    for (const id of mountedBefore) {
+      expect(screen.getByTestId(`mount-toggle-${id}`)).toBeChecked();
+    }
   });
 
-  it('失败后先点「放弃修正」再点「重试」：仍扣 10% 试错费（不可绕过）', async () => {
+  it('失败后先点「放弃修正」再点「重试」或回大厅再进：钱包均不变（无绕过差异）', async () => {
     l5SaveWithPrereq();
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /继续上次/ }));
@@ -390,10 +400,6 @@ describe('主线失败重试的试错费', () => {
       argsText: L5_FATAL_DEPLOY,
     });
     expect(await screen.findByTestId('rescue-offer')).toBeInTheDocument();
-    const failedRun = reviveRun(readSave().run!, LEVELS);
-    expect(failedRun).not.toBeNull();
-    const expectedFee = campaignRetryFee(failedRun!.resources.tokensSpent);
-    expect(expectedFee).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByTestId('rescue-decline'));
     expect(screen.queryByTestId('rescue-offer')).toBeNull();
@@ -402,6 +408,6 @@ describe('主线失败重试的试错费', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     expect(await screen.findByTestId('workbench')).toHaveAttribute('data-phase', 'prep');
-    expect(readSave().profile.tokenWallet).toBe(walletBefore - expectedFee);
+    expect(readSave().profile.tokenWallet).toBe(walletBefore);
   });
 });

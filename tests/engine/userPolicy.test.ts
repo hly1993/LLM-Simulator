@@ -122,4 +122,32 @@ describe('applyUserTurn', () => {
     state = applyUserTurnOrThrow(state, plan.id, plan.fallbackText, 'script');
     expect(state.resources.trust).toBe(47);
   });
+
+  it('无事实的催促/寒暄轮不占上下文槽、不淘汰已有槽，仍记对话与信任变化', () => {
+    const base = testLevel();
+    const custom = testLevel({
+      capacity: 6,
+      userSimulator: {
+        ...base.userSimulator,
+        ticks: [
+          {
+            id: 'nudge-1',
+            trigger: { after: ['tool'] },
+            intent: 'nudge',
+            fallbackText: '还没好吗？',
+            factIds: [],
+            trustDelta: -4,
+          },
+        ],
+      },
+    });
+    let state: GameState = applyAction(createGame(custom), readTool).state;
+    const slotsBefore = state.context.slots.map((slot) => slot.id);
+    const plan = nextUserTurn(state)!;
+    state = applyUserTurnOrThrow(state, plan.id, plan.fallbackText, 'script');
+    expect(state.context.slots.map((slot) => slot.id)).toEqual(slotsBefore);
+    expect(state.userTurns[0]?.enteredContext).toBe(false);
+    expect(state.resources.trust).toBe(46);
+    expect(state.transcript.at(-1)?.text).toBe('还没好吗？');
+  });
 });

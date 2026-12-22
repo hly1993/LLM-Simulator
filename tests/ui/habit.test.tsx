@@ -100,7 +100,7 @@ describe('下次改一个习惯（A6）', () => {
 
 describe('F-02：同一结算里提交承诺后不再显示「上次承诺」', () => {
   function enterLevel(): void {
-    fireEvent.click(screen.getByRole('button', { name: /进入运行时/ }));
+    fireEvent.click(screen.getByRole('button', { name: /开始主线任务/ }));
     closeConceptIfOpen();
     startMissionWithTools('all');
   }

@@ -19,13 +19,13 @@ function firstStepOf(state: GameState, type: string): number | null {
   return event ? event.step : null;
 }
 
-/** 至少做出过一次行动后才允许「零幻觉 / 省着花 / 窗口干净 / 句句可核」成立，避免开局白送。 */
+/** 至少做过真实取证/输出/整理动作才允许状态型徽章成立；纯「思考」或原地不动不点亮。 */
 function hasPlayed(state: GameState): boolean {
   return (
-    state.step > 0 ||
+    state.stats.toolCalls > 0 ||
+    state.output.statements.length > 0 ||
     state.stats.focusCount > 0 ||
-    state.toolLog.length > 0 ||
-    state.output.statements.length > 0
+    state.memory.notes.length > 0
   );
 }
 

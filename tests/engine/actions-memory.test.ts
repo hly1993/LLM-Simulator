@@ -74,7 +74,7 @@ describe('memory', () => {
     expect(result.rejection).toBe('memory_full');
   });
 
-  it('drop 移除槽且不产生便签', () => {
+  it('drop 移除槽且不产生便签，作为即时整理不推进步数', () => {
     const result = applyAction(createGame(testLevel()), {
       kind: 'memory',
       op: 'drop',
@@ -84,6 +84,7 @@ describe('memory', () => {
     expect(result.state.memory.notes).toHaveLength(0);
     expect(result.state.context.slots.some((s) => s.id === 'mem-1')).toBe(false);
     expect(result.state.resources.tokensSpent).toBe(0);
+    expect(result.state.step).toBe(0);
   });
 
   it('drop 系统槽 → invalid_target', () => {

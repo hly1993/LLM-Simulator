@@ -51,7 +51,7 @@ export function handleMemory(
   const refusal = checkCommon(state, tokenCost);
   if (refusal) return reject('memory', refusal, state.step);
 
-  const step = state.step + 1;
+  const step = action.op === 'drop' ? state.step : state.step + 1;
   const next = copyState(state);
   const events: GameEvent[] = [];
   next.step = step;
